@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-175",
   "meta": {
-    "title": "Termite Mounds 白蚁丘",
+    "title": "Termite Mounds",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "83. P3 - Termite Mounds 白蚁丘.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/83. P3 - Termite Mounds 白蚁丘/",
-    "legacyFilename": "83. P3 - Termite Mounds 白蚁丘.html",
+    "pdfFilename": "83. P3 - Termite Mounds.pdf",
+    "legacyPath": "",
+    "legacyFilename": "83. P3 - Termite Mounds.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,8 +81,8 @@
     "q14": "YES"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/83. P3 - Termite Mounds 白蚁丘/83. P3 - Termite Mounds 白蚁丘.html",
-    "pdf": "ReadingPractice/PDF/83. P3 - Termite Mounds 白蚁丘.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/83. P3 - Termite Mounds/83. P3 - Termite Mounds.html",
+    "pdf": "ReadingPractice/PDF/83. P3 - Termite Mounds.pdf",
     "ieltsHtml": "IELTS/P3/Termite Mounds.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-026.termite-mounds",

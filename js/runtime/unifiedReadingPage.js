@@ -13,8 +13,8 @@
     const READING_NOTE_STYLE_ID = 'reading-note-style';
     const READING_DISPLAY_CONTROL_STYLE_ID = 'reading-display-control-style';
     const OPTION_CONSUMED_STYLE_ID = 'reading-option-consumed-style';
-    // 候选池容器/选项 class 不统一，统一选择器覆盖所有变体。
-    // .headings-pool 当前都包裹 .pool-items 但作为防御一并纳入。
+    // Pool container/option classes vary across datasets; unify selectors to cover all variants.
+    // .headings-pool currently wraps .pool-items, included defensively as well.
     const POOL_ITEM_SELECTOR = '.drag-item, .draggable-word, .card';
     const POOL_CONTAINER_SELECTOR = '.pool-items, #word-options, .options-pool, .option-pool, .cardpool, .headings-pool, .pool';
     const PRACTICE_TIMER_BRIDGE_KEY = '__IELTS_PRACTICE_TIMER__';
@@ -145,10 +145,10 @@
         noteHighlightMetaDirty: true,
         noteEditorPendingSync: false,
         reviewRecordId: '',
-        // 单篇阅读 final-submit 成功后，宿主通过 PRACTICE_RECORD_SAVED 回传的已存档
-        // practice record id。持有该 id 时，笔记编辑在只读提交页仍然可写，并且
-        // syncReadingAnnotation 会以该 recordId 发送 READING_ANNOTATION_SYNC，把
-        // 结果页上的笔记改动持久化回已存档的练习记录。
+        // Saved practice record id returned by host via PRACTICE_RECORD_SAVED after
+        // single-passage final-submit succeeds. While holding this id, note editing remains
+        // writable on the read-only submitted page, and syncReadingAnnotation sends
+        // READING_ANNOTATION_SYNC with this recordId to persist note edits back to the record.
         submittedRecordId: '',
         highlightVisibility: {
             locators: true,
@@ -1029,15 +1029,15 @@
             return;
         }
         const questionCount = Array.isArray(state.dataset?.questionOrder) ? state.dataset.questionOrder.length : 0;
-        const parts = ['统一阅读页'];
+        const parts = ['Reading'];
         if (state.memorizeMode) {
-            parts.push('背题模式');
+            parts.push('Study Mode');
         }
         if (state.dataset?.meta?.category) {
             parts.push(state.dataset.meta.category);
         }
         if (questionCount) {
-            parts.push(`${questionCount} 题`);
+            parts.push(`${questionCount} Questions`);
         }
         dom.subtitle.textContent = parts.join(' · ');
     }
@@ -1380,9 +1380,9 @@
                 marks = normalizeMarkedQuestions(raw);
             } catch (_) { marks = []; }
         }
-        // 只有当 host 没有 give 出结果时（函数不存在或抛错）才回退到缓存；
-        // 用户清空最后一个标记时 host 会返回 []，这是有效空集，不能再被 state.markedQuestions 复活，
-        // 否则清空无法持久，并会在后续 draft/annotation sync 中重新写入旧标记。
+        // Fall back to cache only when the host does not return a result (missing function or thrown error);
+        // when the user clears the last mark, the host returns [] as a valid empty set that must not be revived
+        // from state.markedQuestions, otherwise clearing would not persist across draft/annotation syncs.
         if (!hostResolved && !marks.length) {
             marks = normalizeMarkedQuestions(state.markedQuestions);
         }
@@ -1866,7 +1866,7 @@
         global.AppData.preferences.setReadingDisplay({
             highlightVisibility: state.highlightVisibility,
             questionNavCollapsed: state.questionNavCollapsed
-        }).catch((error) => console.warn('[ReadingDisplay] 保存失败:', error));
+        }).catch((error) => console.warn('[ReadingDisplay] Failed to save:', error));
     }
 
     async function loadReadingDisplayPreferences() {
@@ -1902,7 +1902,7 @@
             // is-on means the question card bar is currently visible.
             navToggle.classList.toggle('is-on', !collapsed);
             navToggle.setAttribute('aria-pressed', collapsed ? 'false' : 'true');
-            navToggle.title = collapsed ? '显示题卡' : '隐藏题卡';
+            navToggle.title = collapsed ? 'Show question navigator' : 'Hide question navigator';
             navToggle.textContent = 'Q';
         }
     }
@@ -1919,12 +1919,12 @@
             const group = document.createElement('div');
             group.id = 'reading-display-toggle-group';
             group.className = 'reading-display-toggle-group';
-            group.setAttribute('aria-label', '阅读显示控制');
+            group.setAttribute('aria-label', 'Reading display controls');
             group.innerHTML = [
-                '<button type="button" class="reading-display-toggle" data-highlight-toggle="locators" title="显示/隐藏答案定位">A</button>',
-                '<button type="button" class="reading-display-toggle" data-highlight-toggle="notes" title="显示/隐藏笔记高亮">N</button>',
-                '<button type="button" class="reading-display-toggle" data-highlight-toggle="highlights" title="显示/隐藏普通高亮">H</button>',
-                '<button type="button" class="reading-display-toggle" id="reading-question-nav-toggle" data-question-nav-toggle title="隐藏题卡" aria-pressed="true">Q</button>'
+                '<button type="button" class="reading-display-toggle" data-highlight-toggle="locators" title="Show/Hide answer locators">A</button>',
+                '<button type="button" class="reading-display-toggle" data-highlight-toggle="notes" title="Show/Hide note highlights">N</button>',
+                '<button type="button" class="reading-display-toggle" data-highlight-toggle="highlights" title="Show/Hide highlights">H</button>',
+                '<button type="button" class="reading-display-toggle" id="reading-question-nav-toggle" data-question-nav-toggle title="Hide question navigator" aria-pressed="true">Q</button>'
             ].join('');
             const settingsButton = document.getElementById('settings-btn');
             headerRight.insertBefore(group, settingsButton?.parentNode === headerRight ? settingsButton : null);
@@ -1955,7 +1955,7 @@
                 button.className = 'reading-display-toggle';
                 button.id = 'reading-question-nav-toggle';
                 button.setAttribute('data-question-nav-toggle', '');
-                button.title = '隐藏题卡';
+                button.title = 'Hide question navigator';
                 button.setAttribute('aria-pressed', 'true');
                 button.textContent = 'Q';
                 button.addEventListener('click', (event) => {
@@ -2462,9 +2462,10 @@
 
     function wrapNoteTextInRoot(root, note, quote) {
         const nodes = getHighlightShared()?.getTextNodes?.(root) || [];
-        // 先统计整段里命中次数；saved highlight 缺失才会走到这条兜底路径，若同一引文
-        // 多次出现，按“首次命中”绑定会静默定位到错误位置。这里要求全局唯一匹配才绑定，
-        // 否则放弃恢复该笔记的锚点，而不是盲目绑到第一个重复位置。
+        // Count occurrences across the entire passage first; this fallback path only runs when
+        // a saved highlight is missing. If the same quote appears multiple times, binding to the
+        // first hit would silently anchor in the wrong place. Require a globally unique match,
+        // otherwise skip restoring the anchor rather than attaching to an arbitrary duplicate.
         let matchNode = null;
         let matchIndex = -1;
         let totalMatches = 0;
@@ -2495,8 +2496,8 @@
     function findRestorableNoteAnchor(note) {
         const quote = normalizeNoteText(note?.quote);
         if (!quote || quote.length < 2) return null;
-        // 唯一性的判定需要在整篇 passage 范围内完成；逐 root 绑定会让跨 root
-        // 的重复引文被误判为“当前 root 内唯一”。先聚合所有命中，再决定绑定。
+        // Uniqueness must be evaluated across the entire passage; binding per root could misclassify
+        // cross-root duplicate quotes as unique within a single root. Aggregate all hits first.
         const roots = [dom.left, dom.groups].filter(Boolean);
         let totalMatches = 0;
         let matchRoot = null;
@@ -2676,10 +2677,10 @@
             });
             return;
         }
-        // 单篇 final-submit 后（submitted=true，reviewMode=false），宿主在保存练习
-        // 记录后通过 PRACTICE_RECORD_SAVED 回传 recordId。持有该 id 时，结果页笔记
-        // 改动需要以 READING_ANNOTATION_SYNC 直接写回已存档的练习记录，而非走草稿
-        // 同步（草稿在提交时已被清除，且 draft 分支在此状态下会被跳过）。
+        // After single-passage final-submit (submitted=true, reviewMode=false), the host returns
+        // recordId via PRACTICE_RECORD_SAVED once persisted. With that id, note edits on the result
+        // page are written back to the saved record via READING_ANNOTATION_SYNC instead of draft
+        // sync (drafts are cleared on submit and skipped in this state).
         if (state.submitted && state.submittedRecordId && !state.memorizeMode) {
             postMessage('READING_ANNOTATION_SYNC', {
                 examId: state.examId,
@@ -2930,7 +2931,7 @@
         if (!markup) {
             return '';
         }
-        // 检查是否有独立的 "group" class（不是 question-group 等）
+        // Check for a standalone "group" class (not question-group, etc.)
         const hasGroupClass = /class\s*=\s*["'](?:[^"']*\s)?group(?:\s[^"']*)?["']/i.test(markup);
         if (hasGroupClass) {
             return markup;
@@ -2972,9 +2973,9 @@
             .join('\n');
         const questionCount = Array.isArray(dataset.questionOrder) ? dataset.questionOrder.length : 0;
 
-        document.title = dataset.meta?.title || 'IELTS 阅读练习';
+        document.title = dataset.meta?.title || 'IELTS Reading Practice';
         if (dom.title) {
-            dom.title.textContent = dataset.meta?.title || 'IELTS 阅读练习';
+            dom.title.textContent = dataset.meta?.title || 'IELTS Reading Practice';
         }
         if (dom.subtitle) {
             renderReadingSubtitle();
@@ -3007,7 +3008,7 @@
         if (html.includes('data-clone="true"') || html.includes("data-clone='true'")) {
             return true;
         }
-        if (/(nb[^a-z0-9]*you may use|可重复使用|可重复选|可多次使用)/i.test(html)) {
+        if (/nb[^a-z0-9]*you may use/i.test(html)) {
             return true;
         }
         return false;
@@ -3029,7 +3030,7 @@
             }
             const hint = document.createElement('p');
             hint.className = 'nb-hint';
-            hint.textContent = 'NB: 该题型允许同一选项重复使用。';
+            hint.textContent = 'NB: You may use any option more than once.';
             const anchor = groupEl.querySelector('h4, h3, p');
             if (anchor && anchor.parentElement === groupEl) {
                 anchor.insertAdjacentElement('afterend', hint);
@@ -3447,7 +3448,7 @@
             const percent = Math.round((leftWidth / contentWidth) * 100);
             const clampedPercent = Math.max(0, Math.min(100, percent));
             divider.setAttribute('aria-valuenow', String(clampedPercent));
-            divider.setAttribute('aria-valuetext', `原文 ${clampedPercent}%`);
+            divider.setAttribute('aria-valuetext', `Passage ${clampedPercent}%`);
         };
 
         const applyPaneWidth = (leftWidth) => {
@@ -3917,7 +3918,7 @@
             const note = notes[index];
             const target = targets[index];
             if (!note || !target) continue;
-            const label = note.label || `${state.explanation?.meta?.noteType || '段落讲解'} ${index + 1}`;
+            const label = note.label || `${state.explanation?.meta?.noteType || 'Paragraph Note'} ${index + 1}`;
             const card = createExplanationCard(label, note.text || '', 'reading-passage-explanation');
             target.insertAdjacentElement('afterend', card);
         }
@@ -3961,7 +3962,7 @@
     }
 
     function renderGroupExplanation(groupEl, section, questionNumbers) {
-        const title = section?.sectionTitle || `题型讲解（Q${questionNumbers[0] || ''}）`;
+        const title = section?.sectionTitle || `Question Type Explanation (Q${questionNumbers[0] || ''})`;
         const text = section?.text || '';
         if (!text) {
             return;
@@ -3988,7 +3989,7 @@
             if (!text) return;
             const container = locateQuestionContainer(groupEl, questionId);
             if (container) {
-                const card = createExplanationCard(`Q${number} 讲解`, text, 'reading-question-explanation');
+                const card = createExplanationCard(`Q${number} Explanation`, text, 'reading-question-explanation');
                 container.appendChild(card);
             } else {
                 fallback.push({ number, text });
@@ -4001,7 +4002,7 @@
         const wrapper = document.createElement('div');
         wrapper.className = 'reading-question-explanation-list';
         const heading = document.createElement('h5');
-        heading.textContent = section?.sectionTitle || '题目讲解';
+        heading.textContent = section?.sectionTitle || 'Question Explanations';
         wrapper.appendChild(heading);
         fallback.forEach(({ number, text }) => {
             const item = createExplanationCard(`Q${number}`, text, 'reading-question-explanation-item');
@@ -4082,11 +4083,11 @@
 
         const label = document.createElement('div');
         label.className = 'reading-answer-key-card__label';
-        label.textContent = `Q${displayLabel(questionId)} 答案`;
+        label.textContent = `Q${displayLabel(questionId)} Answer`;
 
         const value = document.createElement('div');
         value.className = 'reading-answer-key-card__value';
-        value.textContent = displayAnswerValue(answerValue, '无答案');
+        value.textContent = displayAnswerValue(answerValue, 'No Answer');
 
         card.appendChild(label);
         card.appendChild(value);
@@ -4154,7 +4155,7 @@
         }
         const cleaned = String(text)
             .replace(/\s+/g, ' ')
-            .replace(/^[\s"'“”‘’「」『』()（）.,;:，。；：]+|[\s"'“”‘’「」『』()（）.,;:，。；：]+$/g, '')
+            .replace(/^[\s"'“”‘’().,;:]+|[\s"'“”‘’().,;:]+$/g, '')
             .trim();
         if (cleaned.length < 10 || !/[A-Za-z]/.test(cleaned)) {
             return;
@@ -4173,7 +4174,7 @@
         let match = pattern.exec(source);
         while (match) {
             String(match[1] || '')
-                .split(/(?:\.{3,}|…+|。|；|;)/)
+                .split(/(?:\.{3,}|…+|;)/)
                 .map((entry) => entry.trim())
                 .filter(Boolean)
                 .forEach((entry) => snippets.push(entry));
@@ -4219,7 +4220,7 @@
         target.classList.add('reading-locator-overlap');
         target.dataset.questionId = questionId;
         target.dataset.locatorOverlap = 'true';
-        target.title = `Q${displayLabel(questionId)} 定位`;
+        target.title = `Q${displayLabel(questionId)} Locator`;
         return target;
     }
 
@@ -4297,7 +4298,7 @@
                     if (matches.length) break;
                     matches = shared.wrapTextMatches(dom.left, variant, {
                         className: 'reading-locator-highlight',
-                        attrs: { 'data-question-id': questionId, title: `Q${displayLabel(questionId)} 定位` },
+                        attrs: { 'data-question-id': questionId, title: `Q${displayLabel(questionId)} Locator` },
                         limit: 2,
                         skipSelector: '.hl, .reading-locator-highlight, .reading-locator-block'
                     });
@@ -4331,7 +4332,7 @@
             for (const variant of buildLocatorSnippetVariants(snippet)) {
                 const matches = shared?.wrapTextMatches?.(dom.left, variant, {
                     className: 'reading-locator-highlight',
-                    attrs: { 'data-question-id': normalized, title: `Q${displayLabel(normalized)} 定位` },
+                    attrs: { 'data-question-id': normalized, title: `Q${displayLabel(normalized)} Locator` },
                     limit: 1,
                     skipSelector: '.hl, .reading-locator-highlight, .reading-locator-block'
                 }) || [];
@@ -4397,7 +4398,7 @@
         const previousPayload = getDropzonePayload(dropzone);
         dropzone.dataset.answerValue = '';
         dropzone.dataset.answerLabel = '';
-        // 清除判卷残留的标记，避免重置后旧颜色残留
+        // Clear leftover grading markers so old colors do not remain after reset
         dropzone.classList.remove('correct', 'wrong');
         if (dropzone.classList.contains('drop-target-summary')) {
             dropzone.innerHTML = '';
@@ -4407,7 +4408,7 @@
                 holder.innerHTML = '';
             }
         }
-        // 清空后恢复 pool 中对应选项的显示（不允许复用的题组）
+        // Restore the corresponding option in the pool after clearing (when reuse is disabled)
         if (previousPayload) {
             restorePoolOption(dropzone, previousPayload);
         }
@@ -4469,7 +4470,7 @@
         }
         item.dataset.dragBound = '1';
         item.addEventListener('dragstart', (event) => {
-            // 已被使用的选项不可拖拽
+            // Consumed options cannot be dragged
             if (item.classList.contains('option-consumed') || item.dataset.consumed === '1') {
                 event.preventDefault();
                 return;
@@ -4494,7 +4495,7 @@
         const normalizedLabel = String(label || value || '').trim();
         dropzone.dataset.answerValue = normalizedValue;
         dropzone.dataset.answerLabel = normalizedLabel;
-        // 作答阶段移除判卷残留的标记，避免旧颜色泄露
+        // Remove leftover grading markers during answering to prevent old colors from leaking
         dropzone.classList.remove('correct', 'wrong');
         const holder = ensureDropzoneHolder(dropzone);
         if (!holder) {
@@ -4525,21 +4526,21 @@
     }
 
     function resolvePoolContainer(group) {
-        // 候选池容器 class 不统一：.pool-items / #word-options / .options-pool /
-        // .option-pool / .cardpool 均可能是（.option-pool 与 .options-pool 是不同 class，
-        // .cardpool 用于卡片匹配题，二者都必须覆盖）
+        // Pool container classes vary: .pool-items / #word-options / .options-pool /
+        // .option-pool / .cardpool (.option-pool and .options-pool are distinct classes;
+        // .cardpool is used for card matching questions, so all must be covered)
         if (!group) return null;
         return group.querySelector(POOL_CONTAINER_SELECTOR);
     }
 
     function resolveOptionGroupAndPool(dropzone, payload) {
-        // 辅助函数：在左右分栏布局下也能找到正确的题组容器和选项池。
-        // 优先用 dropzone 定位所属组（consume/restore 针对放置/清空的答案区所属组，
-        // 跨组交换时不能用 payload 来源定位，否则会误伤源组），sourcePoolId 作兜底。
+        // Helper: locate the right question group container and option pool even in split-pane layouts.
+        // Prefer locating the group from the dropzone (consume/restore belongs to the target/source dropzone's
+        // group; do not use payload source during cross-group swaps), with sourcePoolId as fallback.
         let group = null;
         let pool = null;
 
-        // 1. 优先从 dropzone 向上查找 group（目标/源答案区所属组）
+        // 1. Prefer finding the group upward from the dropzone (target/source answer slot's group)
         if (dropzone) {
             group = dropzone.closest('.unified-group');
             if (group) {
@@ -4547,7 +4548,7 @@
             }
         }
 
-        // 2. 尝试通过 payload.sourcePoolId 查找 pool（兼容分栏下 closest 失效）
+        // 2. Try finding the pool via payload.sourcePoolId (fallback when closest fails in split layout)
         if (!group && payload && payload.sourcePoolId) {
             pool = document.getElementById(payload.sourcePoolId);
             if (pool) {
@@ -4555,7 +4556,7 @@
             }
         }
 
-        // 3. 如果还没找到，找到页面上 allowOptionReuse=false 的 group
+        // 3. If still not found, look for a group on the page with allowOptionReuse=false
         if (!group) {
             group = document.querySelector('.unified-group[data-allow-option-reuse="false"]');
             if (group) {
@@ -4563,7 +4564,7 @@
             }
         }
 
-        // 4. 最后兜底：直接找第一个 pool
+        // 4. Final fallback: pick the first pool directly
         if (!pool) {
             pool = document.querySelector(POOL_CONTAINER_SELECTOR);
             if (pool) {
@@ -4575,7 +4576,7 @@
     }
 
     function findPoolItemByValue(pool, consumedValue) {
-        // 统一候选 item 类型：.drag-item（段落/匹配）、.draggable-word（选词填空）
+        // Unified candidate item types: .drag-item (paragraph/matching), .draggable-word (word bank)
         if (!pool) return null;
         const items = pool.querySelectorAll(POOL_ITEM_SELECTOR);
         for (const item of items) {
@@ -4591,8 +4592,8 @@
     }
 
     function consumePoolOption(dropzone, payload) {
-        // 段落匹配等不允许复用的题组：选项拖走后在候选池标记为已使用（禁用+标灰），
-        // 便于用户直观看到哪些选项已被使用，且不可再次选择。
+        // For non-reusable groups (e.g., paragraph matching), mark dragged options as consumed (disabled + muted)
+        // in the pool so users can clearly see which options are already used and cannot pick them again.
         if (!dropzone || !payload || !payload.value) {
             return;
         }
@@ -4617,9 +4618,9 @@
         if (!group || !pool || group.dataset.allowOptionReuse !== 'false') {
             return;
         }
-        // 限定到当前组的 questionIds：同一页面可能有多个不允许复用的题组
-        // 使用相同选项字母（如 p2-high-233 组2/组3 都用 A-E），
-        // 跨组扫描会误伤其他组的独立选项。
+        // Scope to the current group's questionIds: multiple non-reusable groups on the same page
+        // may share option letters (e.g., p2-high-233 group 2 and group 3 both use A-E),
+        // so cross-group scanning would affect unrelated groups.
         const groupQuestionIds = new Set(
             String(group.dataset.questionIds || '')
                 .split(',')
@@ -4629,9 +4630,9 @@
         const restoredValue = canonicalizeAnswerToken(payload.value);
         const item = findPoolItemByValue(pool, restoredValue);
         if (item && item.dataset.consumed) {
-            // 仅当该选项未被当前组的其他 dropzone 使用时才恢复
-            // 左右分栏布局下 dropzone 不在 group 内，需按 questionId 匹配；
-            // summary 填空题的答案也存在 .drop-target-summary 中，需一并检查
+            // Restore only if the option is not used by any other dropzone in the current group.
+            // In split-pane layouts, dropzones live outside the group, so match by questionId;
+            // summary completion answers also reside in .drop-target-summary and must be checked too.
             const groupDropzones = Array.from(document.querySelectorAll('.paragraph-dropzone, .match-dropzone, .drop-target-summary'))
                 .filter((zone) => {
                     const zoneQuestion = zone.dataset.question || zone.dataset.questionId || '';
@@ -4649,8 +4650,8 @@
             if (!stillUsed) {
                 delete item.dataset.consumed;
                 item.classList.remove('option-consumed');
-                // 恢复可用性时需保留当前交互锁：计时器锁定或只读状态下
-                // 不允许重新启用选项，否则可绕过锁定继续作答
+                // Preserve active interaction locks when restoring availability: never re-enable
+                // options while timer-locked or read-only, or users could bypass the lock.
                 const interactionLocked = Boolean(state.readOnly || state.timerLocked);
                 item.setAttribute('draggable', interactionLocked ? 'false' : 'true');
                 item.classList.toggle('drag-item-locked', interactionLocked);
@@ -4673,7 +4674,7 @@
         const sourcePreviousPayload = getDropzonePayload(sourceDropzone);
         setDropzoneAnswer(dropzone, payload.value, payload.label);
 
-        // 目标 dropzone：消耗新值；若原来有值且被替换，恢复原值（仅当不再被使用）
+        // Target dropzone: consume new value; if an old value was replaced, restore it if unused
         consumePoolOption(dropzone, payload);
         if (previousPayload && previousPayload.value
             && canonicalizeAnswerToken(previousPayload.value) !== canonicalizeAnswerToken(payload.value)) {
@@ -4681,15 +4682,15 @@
         }
 
         if (sourceDropzone && sourceDropzone !== dropzone) {
-            // 跨答案区拖动：先把目标旧值移入源 dropzone（消耗源组对应选项），
-            // 再恢复源旧值——此时源已更新，才能正确判断源旧值是否仍被使用
+            // Cross-dropzone swap: move the target's old value into the source dropzone first (consuming it
+            // in the source group), then restore the source's old value once the source has been updated.
             if (previousPayload && previousPayload.value) {
                 setDropzoneAnswer(sourceDropzone, previousPayload.value, previousPayload.label);
                 consumePoolOption(sourceDropzone, previousPayload);
             } else {
                 clearDropzone(sourceDropzone);
             }
-            // 源 dropzone 的旧值已被移走，恢复其在 pool 中的状态（仅当不再被使用）
+            // Source dropzone's old value was moved away; restore its pool state if unused
             if (sourcePreviousPayload && sourcePreviousPayload.value) {
                 restorePoolOption(sourceDropzone, sourcePreviousPayload);
             }
@@ -4705,7 +4706,7 @@
         if (!sourceDropzone) {
             return;
         }
-        // 先记录原答案，清空后恢复 pool 中的选项显示
+        // Record previous answer first, then restore its pool option after clearing
         const previousPayload = getDropzonePayload(sourceDropzone);
         clearDropzone(sourceDropzone);
         if (previousPayload) {
@@ -4912,7 +4913,7 @@
         return /^\[object\s/i.test(text) ? '' : text;
     }
 
-    function displayAnswerValue(value, fallback = '未作答') {
+    function displayAnswerValue(value, fallback = 'No Answer') {
         const text = normalizeAnswerForReplay(value, 'label');
         return text || fallback;
     }
@@ -5018,7 +5019,7 @@
         }
         const label = normalizeAnswerForReplay(rawValue, 'label') || value;
         setDropzoneAnswer(dropzone, value, label);
-        // 回放答案时也需要标记选项为已使用（不允许复用的题组）
+        // Mark options as consumed when replaying answers (for non-reusable groups)
         consumePoolOption(dropzone, { value, label });
         return true;
     }
@@ -5276,8 +5277,8 @@
             ? questionGroup.questionIds.map((entry) => normalizeQuestionId(entry)).filter(Boolean)
             : [];
         const selectedTokens = collectGroupChoiceTokens(answers, questionIds);
-        // 数量校验：用户选择数不能超过正确答案总数（如 5选2 最多选 2 个）。
-        // 超选（如全选 A-E）视为整组错误，防止通过多选选项刷满分。
+        // Count validation: user selections must not exceed the total number of correct answers
+        // (e.g., max 2 selections for a "choose 2 of 5" question). Over-selection marks the whole group wrong.
         const expectedCount = questionIds
             .map((questionId) => canonicalizeAnswerToken(answerKey[questionId]))
             .filter(Boolean)
@@ -5345,8 +5346,8 @@
         if (tokens.length === 0) {
             return false;
         }
-        // 拆分多选题组：一个 questionId 持有了整组的选中集合，
-        // 需按组内期望数量判断是否真正作答完毕（如 5选2 需选满 2 个）。
+        // Split multi-select group: a single questionId holds the group's selected set,
+        // so check against the expected count to determine whether it is fully answered (e.g., 2 of 5).
         const normalizedQuestionId = normalizeQuestionId(questionId) || questionId;
         const questionGroup = buildQuestionGroupLookup(dataset).get(normalizedQuestionId) || null;
         const isSplitMultiChoiceGroup = Boolean(
@@ -5502,10 +5503,9 @@
         return Number.isFinite(number) ? number : null;
     }
 
-    // 结果表格必须按题号（显示题号，已通过 questionDisplayMap 换算）升序展示。
-    // answerComparison 的键顺序在持久化/回放等环节可能被规范化为字符串字典序
-    // （如 q1,q10,q11,…,q2），直接 Object.values 会让 q10–q13（显示 23–26）
-    // 排到 q2（显示 15）之前，因此这里在展示层统一做一次稳定的数字排序兜底。
+    // Results table must be sorted ascending by display question number (mapped via questionDisplayMap).
+    // answerComparison key order may become lexicographic after persistence/replay (e.g. q1, q10, q11, ..., q2),
+    // so apply a stable numeric sort fallback at the display layer.
     function orderResultEntries(entries) {
         return entries.slice().sort((left, right) => {
             const leftNumber = resultEntryOrderNumber(left);
@@ -5541,7 +5541,7 @@
                 : (isPartial ? 'result-partial' : (correctnessKnown ? 'result-incorrect' : 'result-unknown'));
             return `
                 <tr>
-                    <td><button type="button" class="question-jump-btn" data-result-question-id="${escapeHtml(entry.questionId)}" aria-label="跳转到题号 ${label} 的原文证据">${label}</button></td>
+                    <td><button type="button" class="question-jump-btn" data-result-question-id="${escapeHtml(entry.questionId)}" aria-label="Jump to passage evidence for question ${label}">${label}</button></td>
                     <td>${userAnswer}</td>
                     <td>${correctAnswer || ''}</td>
                     <td class="${statusClass}">${status}</td>
@@ -5549,15 +5549,15 @@
             `;
         }).join('');
         dom.results.innerHTML = `
-            <h4>答题结果</h4>
-            <p>得分 ${results.scoreInfo.correct} / ${results.scoreInfo.totalQuestions} · ${results.scoreInfo.percentage}%</p>
+            <h4>Results</h4>
+            <p>Score ${results.scoreInfo.correct} / ${results.scoreInfo.totalQuestions} · ${results.scoreInfo.percentage}%</p>
             <table class="results-table">
                 <thead>
                     <tr>
-                        <th>题号</th>
-                        <th>你的答案</th>
-                        <th>正确答案</th>
-                        <th>结果</th>
+                        <th>Question</th>
+                        <th>Your Answer</th>
+                        <th>Correct Answer</th>
+                        <th>Result</th>
                     </tr>
                 </thead>
                 <tbody>${rows}</tbody>
@@ -5586,9 +5586,9 @@
             return;
         }
         const comparison = results.answerComparison;
-        // 先清除所有旧标记，再按判卷结果重新标记。
-        // 按 class 全局清除（不依赖容器选择器），确保 legacy 容器（.mcq/.location-options 等）
-        // 的旧绿/红标记也被清理，避免 replay 不同记录时残留。
+        // Clear all previous markers first, then re-apply based on grading results.
+        // Clear globally by class (independent of container selectors) so legacy containers
+        // (.mcq/.location-options, etc.) also lose old green/red states across record replays.
         document.querySelectorAll('.option-correct, .option-wrong, .drop-target-summary.correct, .drop-target-summary.wrong, .paragraph-dropzone.correct, .paragraph-dropzone.wrong, .match-dropzone.correct, .match-dropzone.wrong, [data-result-filled="true"]').forEach((node) => {
             node.classList.remove('correct', 'wrong', 'option-correct', 'option-wrong');
             if (node.dataset && node.dataset.resultFilled === 'true') {
@@ -5596,22 +5596,21 @@
                 delete node.dataset.resultFilled;
             }
         });
-        // 把 comparison 条目按 checkbox/radio 组聚合：组内任一拆分子题的正确答案
-        // 都属于该组，避免拆分多选题时"正确选项在另一子题被当成用户错选"而标红。
-        // 正确答案未知（legacy 记录无 correctAnswerMap，isCorrect 为 null）时跳过该组，
-        // 避免把历史记录的所有选择都标红。
+        // Group comparison entries by checkbox/radio group: correct answers from any split sub-question
+        // belong to the whole group so valid choices are not falsely marked wrong against another sub-question.
+        // Skip the group when correctness is unknown (legacy records without correctAnswerMap, isCorrect === null).
         const groupEntries = new Map();
         Object.values(comparison).forEach((entry) => {
             const questionId = entry.questionId;
             const inputNodes = collectChoiceInputsForQuestion(questionId);
             if (!inputNodes.length) {
-                return; // 无 input 时走 dropzone 分支
+                return; // Fall through to dropzone branch when no input exists
             }
             const correctValues = (Array.isArray(entry.correctAnswer) ? entry.correctAnswer : [entry.correctAnswer])
                 .map((value) => canonicalizeAnswerToken(value))
                 .filter(Boolean);
             if (correctValues.length === 0) {
-                return; // 正确答案未知，不标记对错
+                return; // Correct answer unknown; skip marking correctness
             }
             const groupKey = inputNodes[0].name || questionId;
             if (!groupEntries.has(groupKey)) {
@@ -5643,13 +5642,13 @@
                 }
             });
         });
-        // 剩余条目：dropzone（拖拽/表格非 input 类）单独处理
+        // Remaining entries: handle dropzones (drag-and-drop / non-input table cells) separately
         Object.values(comparison).forEach((entry) => {
             const questionId = entry.questionId;
             if (collectChoiceInputsForQuestion(questionId).length) {
-                return; // 已按组处理
+                return; // Already handled by group
             }
-            // 正确答案未知（isCorrect 为 null）时跳过，避免历史记录被误标红
+            // Skip when correct answer is unknown (isCorrect === null) to avoid false errors on legacy records
             if (entry.isCorrect === null || entry.isCorrect === undefined) {
                 return;
             }
@@ -5673,7 +5672,7 @@
             }
             if (dropzoneNode) {
                 dropzoneNode.classList.add(isCorrect ? 'correct' : 'wrong');
-                // 未作答的拖拽区：补上 filled 状态，让 wrong/correct 样式能生效
+                // Unanswered dropzone: add filled state so wrong/correct styles apply
                 if (!dropzoneNode.classList.contains('dropzone-filled')) {
                     dropzoneNode.classList.add('dropzone-filled');
                     dropzoneNode.dataset.resultFilled = 'true';
@@ -5706,12 +5705,12 @@
 
     function collectChoiceInputsForQuestion(questionId) {
         const normalizedTarget = normalizeQuestionId(questionId);
-        // 直接匹配
+        // Direct match
         let inputs = document.querySelectorAll(`input[type="checkbox"][name="${escapeSelector(questionId)}"], input[type="radio"][name="${escapeSelector(questionId)}"]`);
         if (inputs.length) {
             return Array.from(inputs);
         }
-        // 扫描所有 checkbox/radio 组，匹配 name 展开后的题目序列
+        // Scan all checkbox/radio groups and match the expanded question sequence from name
         const matched = [];
         document.querySelectorAll('input[type="checkbox"][name], input[type="radio"][name]').forEach((input) => {
             const name = input.name || '';
@@ -5972,8 +5971,8 @@
     }
 
     function applyReplayAnswersToDom(answers = {}) {
-        // 连续 replay 不同记录时，先重置所有候选池的已使用状态，
-        // 再按新记录的完整答案集重新消耗，避免新旧答案的选项都保持禁用
+        // When replaying different records consecutively, reset all pool consumed states first,
+        // then re-consume using the new record's full answer set so old options do not stay disabled.
         resetAllConsumedOptions();
         applyAnswersToDom(answers);
     }
@@ -5989,7 +5988,7 @@
                 dom.submitBtn.dataset.defaultLabel = dom.submitBtn.title || 'Submit';
             }
             dom.submitBtn.disabled = state.readOnly;
-            const label = state.readOnly ? '回顾模式' : dom.submitBtn.dataset.defaultLabel;
+            const label = state.readOnly ? 'Review Mode' : dom.submitBtn.dataset.defaultLabel;
             if (dom.submitBtn.classList.contains('nav-submit-circle-btn')) {
                 dom.submitBtn.title = label;
             } else {
@@ -6002,8 +6001,8 @@
         const controls = document.querySelectorAll('input, textarea, select');
         controls.forEach((control) => {
             if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement || control instanceof HTMLSelectElement) {
-                // review、普通进行中练习、以及已回传 recordId 的结果页允许编辑笔记；
-                // 只读/计时锁定/背诵模式仍保持禁用，避免改动无法保存或破坏答题流程。
+                // Allow note editing in review mode, active practice, and submitted result pages with recordId;
+                // keep disabled in read-only, timer-locked, or study modes where edits cannot be saved safely.
                 const canEditNotes = canEditReadingNotes();
                 if (
                     canEditNotes
@@ -6026,7 +6025,7 @@
         const locked = Boolean(state.readOnly || state.timerLocked);
         document.querySelectorAll('.drag-item, .draggable-word, .card').forEach((item) => {
             if (!(item instanceof HTMLElement)) return;
-            // 如果选项已被使用（option-consumed），始终保持不可拖拽
+            // Keep already-consumed options non-draggable
             const isConsumed = item.classList.contains('option-consumed') || item.dataset.consumed === '1';
             item.setAttribute('draggable', locked || isConsumed ? 'false' : 'true');
             item.classList.toggle('drag-item-locked', locked);
@@ -6390,7 +6389,7 @@
             if (dom.resetBtn) {
                 dom.resetBtn.style.display = '';
                 dom.resetBtn.setAttribute('type', 'button');
-                dom.resetBtn.textContent = '重置测试';
+                dom.resetBtn.textContent = 'Reset Test';
                 dom.resetBtn.disabled = false;
             }
             return;
@@ -6455,8 +6454,8 @@
         bar = document.createElement('div');
         bar.id = 'review-nav-bar';
         bar.innerHTML = `
-            <button type="button" data-review-dir="prev">上一题</button>
-            <button type="button" data-review-dir="next">下一题</button>
+            <button type="button" data-review-dir="prev">Previous</button>
+            <button type="button" data-review-dir="next">Next</button>
         `;
         bar.addEventListener('click', (event) => {
             const button = event.target instanceof HTMLElement ? event.target.closest('button[data-review-dir]') : null;
@@ -6524,7 +6523,7 @@
         clearExplanations();
         document.body.classList.remove('review-readonly-mode');
         document.body.classList.remove('timer-locked-mode');
-        // 清除判卷残留的绿/红标记，避免切回作答态后用户看到旧的对错反馈
+        // Clear leftover green/red grading markers so returning to answering mode shows no stale feedback
         document.querySelectorAll('.option-correct, .option-wrong, .correct, .wrong, [data-result-filled="true"]').forEach((node) => {
             node.classList.remove('option-correct', 'option-wrong', 'correct', 'wrong');
             if (node.dataset && node.dataset.resultFilled === 'true') {
@@ -6581,7 +6580,7 @@
             syncPrimaryActionButtons();
         } else {
             state.reviewMode = true;
-            // 进入 review 视图后，单篇 submitted 回传的 recordId 已不再适用，清空避免误用。
+            // Clear single-passage submitted recordId upon entering review view to avoid misuse.
             state.submittedRecordId = '';
             if (data.readOnly !== false) {
                 enterSubmittedReadOnlyState('stationary-review');
@@ -6608,7 +6607,7 @@
                     ? entry.metadata.markedQuestions
                     : (Array.isArray(replayData.markedQuestions) ? replayData.markedQuestions : [])));
         state.reviewRecordId = String(data.recordId || entry.id || '').trim();
-            // 进入 review 回放后，单篇 submitted 回传的 recordId 已不再适用，清空避免误用。
+            // Clear single-passage submitted recordId upon entering review replay to avoid misuse.
             state.submittedRecordId = '';
         if (data.reviewSessionId) {
             state.reviewSessionId = data.reviewSessionId;
@@ -6994,8 +6993,8 @@
             return '';
         }
         try {
-            // updatedAt 每次调用都会刷新（Date.now()），若纳入指纹会让周期性比对永远不相等，
-            // 导致空闲时每 1.5s 都会重复 POST/持久化草稿。只用稳定内容计算指纹。
+            // updatedAt refreshes on every call (Date.now()); including it in the fingerprint would make
+            // periodic comparisons always differ and re-post drafts every 1.5s while idle. Hash stable content only.
             if ('updatedAt' in draft) {
                 return JSON.stringify(Object.assign({}, draft, { updatedAt: null }));
             }
@@ -7141,9 +7140,9 @@
             syncReadingDraftSnapshot(reason);
             return;
         }
-        // 草稿同步在 submitted/只读态被跳过；但单篇 final-submit 后若宿主已回传
-        // submittedRecordId，结果页笔记改动仍需要落库——这里同步触发一次标注同步，
-        // 防止页面在 450ms 防抖触发前关闭/隐藏而丢失 READING_ANNOTATION_SYNC。
+        // Draft sync is skipped in submitted/read-only states; however, if the host already returned
+        // submittedRecordId after single-passage final-submit, result-page note edits still need to persist.
+        // Trigger an immediate annotation sync here so edits are not lost before the 450ms debounce fires.
         if (state.submitted && state.submittedRecordId && !state.memorizeMode && !state.reviewMode) {
             syncReadingAnnotation(reason);
         }
@@ -7406,8 +7405,8 @@
     }
 
     function resetAllConsumedOptions() {
-        // 重置所有候选池选项的已使用状态（覆盖 .drag-item 和 .draggable-word）。
-        // 供重置和 replay 前调用，避免连续 replay 时新旧答案的选项都保持禁用。
+        // Reset consumed state on all pool options (covering .drag-item and .draggable-word).
+        // Called before reset and replay so options from previous answers do not stay disabled.
         document.querySelectorAll(`${POOL_ITEM_SELECTOR}`).forEach((item) => {
             if (item.dataset.consumed || item.classList.contains('option-consumed')) {
                 delete item.dataset.consumed;
@@ -7432,9 +7431,9 @@
         getDropzones().forEach((dropzone) => {
             clearDropzone(dropzone);
         });
-        // 兜底：确保所有选项池中的选项都恢复为可用状态
+        // Fallback: ensure all options in pools are restored to available state
         resetAllConsumedOptions();
-        // 清除选择题/表格判卷残留的绿/红标记
+        // Clear leftover green/red grading markers on multiple-choice/table items
         document.querySelectorAll('.option-correct, .option-wrong, .correct, .wrong').forEach((node) => {
             node.classList.remove('option-correct', 'option-wrong', 'correct', 'wrong');
         });
@@ -7806,7 +7805,7 @@
             }
             if (data.reviewMode) {
                 state.reviewMode = true;
-                // init 中的 review 模式同样不应沿用单篇 submitted 回传的 recordId。
+                // Review mode during init must likewise not reuse a single-passage submitted recordId.
                 state.submittedRecordId = '';
                 if (data.readOnly !== false) {
                     enterSubmittedReadOnlyState('stationary-review');
@@ -7871,8 +7870,8 @@
             return;
         }
         if (type === 'PRACTICE_RECORD_SAVED') {
-            // 宿主在单篇阅读 final-submit 落库成功后回传已存档 recordId，
-            // 用于支持结果页笔记改动的持久化（syncReadingAnnotation 的 submitted 分支）。
+            // Host returns the persisted recordId after single-passage final-submit succeeds,
+            // enabling result-page note edits to persist via the submitted branch of syncReadingAnnotation.
             const payloadExamId = data && data.examId != null ? String(data.examId).trim() : '';
             const currentExamId = state.examId != null ? String(state.examId).trim() : '';
             if (payloadExamId && currentExamId && payloadExamId !== currentExamId && !state.suite?.inline) {
@@ -8046,10 +8045,9 @@
     function attachReadingDraftLifecycleHooks() {
         const flush = (reason) => {
             try {
-                // 先把编辑器里未提交的笔记立刻刷出：review 页面 flushReadingDraftOnLifecycle
-                // 会因 canSyncReadingDraft 直接 no-op，笔记只能靠 450ms 防抖提交，页面在
-                // 防抖触发前关闭/隐藏就会丢失 READING_ANNOTATION_SYNC。这里同步触发一次，
-                // review 路径在同步里发出最新的 note，正常阅读路径则继续走 draft 快照。
+                // Flush uncommitted note edits immediately: on review pages flushReadingDraftOnLifecycle
+                // is a no-op due to canSyncReadingDraft, leaving notes dependent on the 450ms debounce.
+                // Triggering synchronously here ensures review sends the latest note while active practice uses draft snapshots.
                 if (typeof flushActiveNoteFromEditor === 'function') {
                     flushActiveNoteFromEditor();
                 }
@@ -8120,9 +8118,9 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         bootstrap().catch((error) => {
-            console.error('[UnifiedReadingPage] 初始化失败:', error);
+            console.error('[UnifiedReadingPage] Initialization failed:', error);
             if (dom.groups) {
-                dom.groups.innerHTML = `<div class="group"><h4>加载失败</h4><p>${error.message}</p></div>`;
+                dom.groups.innerHTML = `<div class="group"><h4>Failed to Load</h4><p>${error.message}</p></div>`;
             }
         });
     });

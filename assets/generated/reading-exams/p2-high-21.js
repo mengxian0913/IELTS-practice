@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-21",
   "meta": {
-    "title": "Stress Less 工作压力",
+    "title": "Stress Less",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "117. P2 - Stress Less 工作压力【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/117. P2 - Stress Less 工作压力【高】/",
-    "legacyFilename": "117. P2 - Stress Less 工作压力【高】.html",
+    "pdfFilename": "117. P2 - Stress Less.pdf",
+    "legacyPath": "",
+    "legacyFilename": "117. P2 - Stress Less.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "workloads"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/117. P2 - Stress Less 工作压力【高】/117. P2 - Stress Less 工作压力【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/117. P2 - Stress Less 工作压力【高】/117. P2 - Stress Less 工作压力【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/117. P2 - Stress Less/117. P2 - Stress Less.html",
+    "pdf": "/2. (11.20)[192 ]/117. P2 - Stress Less/117. P2 - Stress Less.pdf",
     "ieltsHtml": "IELTS/P2/Stress Less.html",
     "passageRelease": {
       "passageId": "passage.b007.p2-061.stress-less",

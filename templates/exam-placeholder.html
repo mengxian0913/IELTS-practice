@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>IELTS 阅读练习占位页</title>
+    <title>IELTS Reading Practice Placeholder</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
         :root {
@@ -34,7 +34,7 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
             background: radial-gradient(circle at top, rgba(56,189,248,0.16), transparent 55%), var(--bg);
             color: var(--text);
         }
@@ -212,74 +212,74 @@
     </style>
 </head>
 <body data-exam-id="" data-exam-state="initial">
-<!-- 环境检查警告覆盖层 -->
-<div id="access-denied-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.95); color: #e2e8f0; z-index: 9999; align-items: center; justify-content: center; flex-direction: column; padding: 40px; text-align: center; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;">
+<!-- Environment check warning overlay -->
+<div id="access-denied-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.95); color: #e2e8f0; z-index: 9999; align-items: center; justify-content: center; flex-direction: column; padding: 40px; text-align: center; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;">
     <div style="max-width: 600px; background: rgba(30, 41, 59, 0.9); border-radius: 16px; padding: 32px; border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);">
         <div style="font-size: 48px; margin-bottom: 16px;">🚫</div>
-        <h1 style="margin: 0 0 16px; font-size: 24px; color: #fecaca; font-weight: 600;">访问被拒绝</h1>
-        <p style="margin: 0 0 20px; color: #cbd5e1; line-height: 1.6;">此页面是 <strong>测试专用页面</strong>，严禁在生产环境中访问。</p>
+        <h1 style="margin: 0 0 16px; font-size: 24px; color: #fecaca; font-weight: 600;">Access Denied</h1>
+        <p style="margin: 0 0 20px; color: #cbd5e1; line-height: 1.6;">This page is a <strong>test-only page</strong> and is strictly prohibited in production environments.</p>
         <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 16px; margin: 20px 0; text-align: left;">
-            <h3 style="margin: 0 0 8px; font-size: 16px; color: #fca5a5;">页面信息</h3>
+            <h3 style="margin: 0 0 8px; font-size: 16px; color: #fca5a5;">Page Details</h3>
             <ul style="margin: 0; padding-left: 20px; color: #94a3b8; font-size: 14px;">
-                <li>文件: <code>templates/exam-placeholder.html</code></li>
-                <li>用途: IELTS 套题练习占位页</li>
-                <li>限制: 仅限测试环境使用</li>
+                <li>File: <code>templates/exam-placeholder.html</code></li>
+                <li>Purpose: IELTS suite practice placeholder page</li>
+                <li>Restriction: Test environments only</li>
             </ul>
         </div>
-        <button onclick="window.close()" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: none; border-radius: 8px; padding: 12px 24px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 16px;">关闭页面</button>
-        <p style="margin: 16px 0 0; font-size: 12px; color: #64748b;">如有疑问，请联系开发团队</p>
+        <button onclick="window.close()" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: none; border-radius: 8px; padding: 12px 24px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 16px;">Close Page</button>
+        <p style="margin: 16px 0 0; font-size: 12px; color: #64748b;">Contact the development team if you have any questions.</p>
     </div>
 </div>
 <header>
-    <h1 id="exam-title">IELTS 阅读练习占位页</h1>
-    <p id="exam-subtitle">当前题目无法加载，系统已切换到占位练习页。完成练习后将自动跳转至下一篇。</p>
+    <h1 id="exam-title">IELTS Reading Practice Placeholder</h1>
+    <p id="exam-subtitle">The current exam could not be loaded, so the system switched to the placeholder practice page. After completion, it will advance to the next passage.</p>
 </header>
 <main>
     <section class="panel">
-        <h2>当前题目信息</h2>
+        <h2>Current Exam Info</h2>
         <div class="meta-grid">
             <div class="meta-item">
-                <span class="meta-label">题目编号</span>
+                <span class="meta-label">Exam ID</span>
                 <span class="meta-value" id="meta-exam-id">-</span>
             </div>
             <div class="meta-item">
-                <span class="meta-label">套题类别</span>
+                <span class="meta-label">Suite Category</span>
                 <span class="meta-value" id="meta-category">P1</span>
             </div>
             <div class="meta-item">
-                <span class="meta-label">会话编号</span>
-                <span class="meta-value" id="meta-session">等待握手</span>
+                <span class="meta-label">Session ID</span>
+                <span class="meta-value" id="meta-session">Waiting for handshake</span>
             </div>
             <div class="meta-item">
-                <span class="meta-label">套题会话</span>
+                <span class="meta-label">Suite Session</span>
                 <span class="meta-value" id="meta-suite">-</span>
             </div>
         </div>
         <div class="status" id="status-block">
-            <strong id="status-title">等待父页面握手...</strong>
-            <span id="status-detail">若长时间无响应，请返回主页面重新开启套题模式。</span>
+            <strong id="status-title">Waiting for parent window handshake...</strong>
+            <span id="status-detail">If there is no response, return to the main page and restart suite mode.</span>
         </div>
         <div class="actions">
-            <button id="complete-exam-btn" disabled>提交本篇成绩</button>
-            <button id="force-ready-btn" style="background:linear-gradient(135deg, var(--success), color-mix(in srgb, var(--success) 65%, #f1f5f9)); color:#042f2e;">重新发送握手</button>
+            <button id="complete-exam-btn" disabled>Submit Passage Score</button>
+            <button id="force-ready-btn" style="background:linear-gradient(135deg, var(--success), color-mix(in srgb, var(--success) 65%, #f1f5f9)); color:#042f2e;">Resend Handshake</button>
         </div>
     </section>
     <section class="panel">
-        <h2>练习说明</h2>
-        <p>本页面用于在题目 HTML 缺失或跨域加载失败时继续套题流程。点击“提交本篇成绩”将模拟当前篇章的作答结果，并通知父页面进入下一篇。</p>
+        <h2>Instructions</h2>
+        <p>This page keeps the suite workflow running when an exam HTML file is missing or blocked by cross-origin restrictions. Clicking "Submit Passage Score" simulates results for this passage and notifies the parent page to proceed.</p>
         <div class="meta-item" style="margin-top:12px;">
-            <span class="meta-label">自动生成成绩范围</span>
-            <span class="meta-value" id="meta-score">正确 8 / 总题数 13（62%）</span>
+            <span class="meta-label">Simulated Score Range</span>
+            <span class="meta-value" id="meta-score">Correct 8 / Total 13 (62%)</span>
         </div>
         <div class="meta-item">
-            <span class="meta-label">预计用时</span>
-            <span class="meta-value" id="meta-duration">~12 分钟</span>
+            <span class="meta-label">Estimated Duration</span>
+            <span class="meta-value" id="meta-duration">~12 min</span>
         </div>
         <div class="log-area" id="event-log"></div>
     </section>
 </main>
 <footer>
-    占位页将继续向父页面发送 SESSION_READY / PRACTICE_COMPLETE 消息，保障套题练习与练习记录聚合流程正常执行。
+    This placeholder page sends SESSION_READY / PRACTICE_COMPLETE messages to the parent page so suite practice and record aggregation continue normally.
 </footer>
 <script src="../js/utils/environmentDetector.js"></script>
 <script src="../js/utils/suiteBackGuard.js"></script>
@@ -309,7 +309,7 @@
             overlay.style.display = 'flex';
         }
         document.body.dataset.examState = 'blocked';
-        console.warn('[SuitePlaceholder] 非测试环境禁止访问，占位页已锁定。');
+        console.warn('[SuitePlaceholder] Access blocked outside test environment; placeholder page locked.');
         return;
     }
 
@@ -318,7 +318,7 @@
     }
     const state = {
         examId: null,
-        title: 'IELTS 阅读练习',
+        title: 'IELTS Reading Practice',
         category: 'P1',
         sessionId: null,
         suiteSessionId: null,
@@ -368,8 +368,8 @@
         bar = document.createElement('div');
         bar.id = 'practice-review-nav';
         bar.innerHTML = `
-            <button type="button" data-review-nav="prev">上一题</button>
-            <button type="button" data-review-nav="next">下一题</button>
+            <button type="button" data-review-nav="prev">Previous</button>
+            <button type="button" data-review-nav="next">Next</button>
         `;
         bar.addEventListener('click', (event) => {
             const button = event.target && event.target.closest
@@ -456,8 +456,8 @@
         state.category = category;
         state.suiteSessionId = suiteSessionId;
         state.sequenceIndex = seq != null ? Number(seq) : null;
-        // 占位页在复用窗口切换时可能先于 INIT_SESSION 完成首帧渲染；
-        // 从受宿主签名的 URL 上下文恢复手动回看开关，确保导航栏不丢失。
+        // When reusing a window, the placeholder may render its first frame before INIT_SESSION arrives;
+        // restore manual review mode from the host-provided URL context so the nav bar is preserved.
         if (suiteFlowMode.toLowerCase() === 'stationary') {
             state.autoAdvanceAfterSubmit = false;
             state.suiteReviewMode = true;
@@ -474,16 +474,16 @@
         }
 
         document.body.dataset.examId = examId || '';
-        dom.title.textContent = title || 'IELTS 阅读练习占位页';
+        dom.title.textContent = title || 'IELTS Reading Practice Placeholder';
         dom.subtitle.innerHTML = seq != null
-            ? `当前为套题第 <span class="pill">${Number(seq) + 1}</span> 篇，请在完成后点击提交。`
-            : '当前题目无法加载，系统已切换到占位练习页。';
-        dom.metaExam.textContent = examId || '未提供';
+            ? `Currently on suite passage <span class="pill">${Number(seq) + 1}</span>. Click Submit once finished.`
+            : 'The current exam could not be loaded, so the system switched to the placeholder practice page.';
+        dom.metaExam.textContent = examId || 'Not provided';
         dom.metaCategory.textContent = category || 'P1';
         dom.metaSuite.textContent = suiteSessionId || '-';
         updateSuiteBackGuard();
-        dom.metaScore.textContent = `正确 ${state.correctCount} / 总题数 ${state.totalCount}（${Math.round((state.correctCount / state.totalCount) * 100)}%）`;
-        dom.metaDuration.textContent = '~12 分钟';
+        dom.metaScore.textContent = `Correct ${state.correctCount} / Total ${state.totalCount} (${Math.round((state.correctCount / state.totalCount) * 100)}%)`;
+        dom.metaDuration.textContent = '~12 min';
         applyFallbackManualNavContext();
     }
 
@@ -527,7 +527,7 @@
 
     function postMessage(type, payload) {
         if (!opener || opener === window) {
-            log('未检测到父窗口，消息未发送。', 'warn');
+            log('No parent window detected; message not sent.', 'warn');
             return;
         }
         try {
@@ -535,13 +535,13 @@
                 ? state.parentOrigin
                 : (state.expectedParentOrigin || (window.location.protocol === 'file:' ? '*' : ''));
             if (!targetOrigin) {
-                log(`缺少可信父窗口 origin，未发送 ${type}`, 'warn');
+                log(`Missing trusted parent origin; did not send ${type}`, 'warn');
                 return;
             }
             opener.postMessage(buildEnvelope(type, payload), targetOrigin);
-            log(`已发送 ${type} 消息`, 'info');
+            log(`Sent ${type} message`, 'info');
         } catch (error) {
-            log(`发送 ${type} 消息失败: ${error}`, 'error');
+            log(`Failed to send ${type} message: ${error}`, 'error');
         }
     }
 
@@ -564,19 +564,19 @@
             ? window.SuiteBackGuard.create
             : (typeof window.createSuiteBackGuard === 'function' ? window.createSuiteBackGuard : null);
         if (!factory) {
-            log('SuiteBackGuard 未就绪，跳过防退回守护。', 'warn');
+            log('SuiteBackGuard not ready; skipping back-navigation guard.', 'warn');
             return;
         }
         suiteBackGuardController = factory({
             getSuiteSessionId: () => state.suiteSessionId || null,
             onBlocked: () => {
                 notifySuiteCloseAttempt('history_back_blocked');
-                log('已拦截历史后退，保持当前篇。', 'warn');
+                log('Blocked browser back navigation to stay on the current passage.', 'warn');
             }
         });
         if (!suiteBackGuardController || typeof suiteBackGuardController.activate !== 'function') {
             suiteBackGuardController = null;
-            log('SuiteBackGuard 工厂返回无效控制器，跳过防退回守护。', 'warn');
+            log('SuiteBackGuard factory returned an invalid controller; skipping back-navigation guard.', 'warn');
             return;
         }
         suiteBackGuardController.activate();
@@ -608,7 +608,7 @@
         state.reviewMode = Boolean(readOnly);
         const disabled = !state.handshakeReady || state.reviewMode || state.submitted;
         dom.completeBtn.disabled = disabled;
-        dom.completeBtn.textContent = state.reviewMode ? '回顾模式' : '提交本篇成绩';
+        dom.completeBtn.textContent = state.reviewMode ? 'Review Mode' : 'Submit Passage Score';
     }
 
     function markState(stateLabel, detail) {
@@ -939,10 +939,10 @@
     function formatDuration(seconds) {
         const normalized = Number(seconds);
         if (!Number.isFinite(normalized) || normalized <= 0) {
-            return '~12 分钟';
+            return '~12 min';
         }
         const minutes = Math.max(1, Math.round(normalized / 60));
-        return `${minutes} 分钟`;
+        return `${minutes} min`;
     }
 
     function updateScoreDisplay(scoreInfo, duration) {
@@ -950,7 +950,7 @@
         state.correctCount = normalized.correct;
         state.totalCount = normalized.total;
         state.scoreInfo = normalized;
-        dom.metaScore.textContent = `正确 ${normalized.correct} / 总题数 ${normalized.total}（${normalized.percentage}%）`;
+        dom.metaScore.textContent = `Correct ${normalized.correct} / Total ${normalized.total} (${normalized.percentage}%)`;
         dom.metaDuration.textContent = formatDuration(duration || state.baseDuration);
     }
 
@@ -1006,21 +1006,21 @@
         const answerCount = Object.keys(snapshot.answers || {}).length;
         const comparisonCount = Object.keys(snapshot.answerComparison || {}).length;
         if (answerCount) {
-            parts.push(`答案 ${answerCount}`);
+            parts.push(`${answerCount} answers`);
         }
         if (comparisonCount) {
-            parts.push(`对照 ${comparisonCount}`);
+            parts.push(`${comparisonCount} comparisons`);
         }
         if (snapshot.markedQuestions.length) {
-            parts.push(`标记 ${snapshot.markedQuestions.length}`);
+            parts.push(`${snapshot.markedQuestions.length} flagged`);
         }
         if (snapshot.highlights.length) {
-            parts.push(`高亮 ${snapshot.highlights.length}`);
+            parts.push(`${snapshot.highlights.length} highlights`);
         }
         if (snapshot.scrollY > 0) {
-            parts.push(`滚动 ${Math.round(snapshot.scrollY)}px`);
+            parts.push(`scroll ${Math.round(snapshot.scrollY)}px`);
         }
-        return parts.length ? `已恢复${parts.join('、')}。` : '已回灌本篇结果。';
+        return parts.length ? `Restored ${parts.join(', ')}.` : 'Passage results replayed.';
     }
 
     function appendReplaySummary(detail) {
@@ -1030,7 +1030,7 @@
     function applyReviewContext(context = {}) {
         const scope = extractPayloadScope(context);
         if (!canAcceptScopedPayload(scope, { allowSuiteBind: true })) {
-            log(`忽略错篇 REVIEW_CONTEXT: incoming=${scope.examId}, current=${state.examId}`, 'warn');
+            log(`Ignoring mismatched REVIEW_CONTEXT: incoming=${scope.examId}, current=${state.examId}`, 'warn');
             return;
         }
         applyPayloadScope(scope);
@@ -1075,24 +1075,24 @@
                 state.finalizeOnNext = false;
                 setReadOnlyMode(false);
             }
-            markState('当前为作答态', '请完成当前篇章后点击“提交本篇成绩”。');
+            markState('Answering Mode', 'Complete this passage and click "Submit Passage Score".');
             return;
         }
 
         state.submitted = true;
         setReadOnlyMode(context.readOnly !== false);
         if (state.finalizeOnNext) {
-            markState('当前为回看态（末篇）', appendReplaySummary('点击“下一题”将完成并保存整套记录。'));
+            markState('Review Mode (Final Passage)', appendReplaySummary('Click "Next" to finalize and save the full suite record.'));
             return;
         }
-        markState('当前为回看态', appendReplaySummary('可使用顶部“上一题/下一题”切换篇章。'));
+        markState('Review Mode', appendReplaySummary('Use "Previous / Next" in the header to switch passages.'));
     }
 
     function applyReplayRecord(payload = {}) {
         const entry = payload && typeof payload.entry === 'object' ? payload.entry : payload;
         const scope = extractPayloadScope(payload, entry);
         if (!canAcceptScopedPayload(scope, { allowSuiteBind: true })) {
-            log(`忽略错篇 REPLAY_PRACTICE_RECORD: incoming=${scope.examId}, current=${state.examId}`, 'warn');
+            log(`Ignoring mismatched REPLAY_PRACTICE_RECORD: incoming=${scope.examId}, current=${state.examId}`, 'warn');
             return;
         }
         applyPayloadScope(scope);
@@ -1114,7 +1114,7 @@
         state.reviewViewMode = 'review';
         state.submitted = true;
         setReadOnlyMode(payload.readOnly !== false);
-        markState('当前为回看态', appendReplaySummary('已回灌本篇结果，可切题继续回看。'));
+        markState('Review Mode', appendReplaySummary('Passage results loaded; you can switch passages to continue reviewing.'));
     }
 
     function sendSessionReady() {
@@ -1132,15 +1132,15 @@
 
     function submitResults() {
         if (!state.handshakeReady || !state.sessionId || !state.windowSessionToken) {
-            log('会话尚未完成可信握手，暂不能提交本篇成绩。', 'warn');
+            log('Session handshake not yet completed; cannot submit passage score.', 'warn');
             return;
         }
         if (state.submitted) {
-            log('当前篇章已提交，忽略重复点击。', 'warn');
+            log('Passage already submitted; ignoring duplicate click.', 'warn');
             return;
         }
         if (state.reviewMode) {
-            log('当前为回看态，忽略提交请求。', 'warn');
+            log('Currently in review mode; ignoring submit request.', 'warn');
             return;
         }
         const duration = state.baseDuration + Math.round(Math.random() * 180);
@@ -1209,7 +1209,7 @@
                     updatedAt
                 }
             });
-            markState('已提交本篇，等待下一篇...', '请稍候，系统将自动进入下一篇套题。');
+            markState('Submitted; loading next passage...', 'Please wait while the system advances to the next passage in the suite.');
             return;
         }
 
@@ -1218,7 +1218,7 @@
         state.submitted = true;
         state.reviewViewMode = 'review';
         if (state.suiteSessionId && isManualReviewModeEnabled()) {
-            // 即使宿主 REVIEW_CONTEXT 尚未回到当前帧，stationary 提交也必须立即进入套题回看态。
+            // Even if host REVIEW_CONTEXT has not arrived yet, stationary submissions enter suite review mode immediately.
             state.suiteReviewMode = true;
         }
         setReadOnlyMode(true);
@@ -1244,9 +1244,9 @@
                 nextBtn.disabled = true;
             }
             setReviewNavVisibility(true);
-            markState('成绩已上报，正在等待保存确认...', '保存成功后将启用顶部“下一题”进入下一篇。');
+            markState('Score reported; waiting for save confirmation...', 'Once saved, click "Next" in the header to proceed.');
         } else {
-            markState('已上报成绩，等待下一篇...', '请稍候，系统将自动跳转至下一篇套题。');
+            markState('Score reported; loading next passage...', 'Please wait while the system navigates to the next passage in the suite.');
         }
     }
 
@@ -1298,7 +1298,7 @@
             const incomingExamId = data && data.examId != null ? String(data.examId).trim() : '';
             const currentExamId = state.examId != null ? String(state.examId).trim() : '';
             if (incomingExamId && currentExamId && incomingExamId !== currentExamId) {
-                log(`忽略错篇 INIT_SESSION: incoming=${incomingExamId}, current=${currentExamId}`, 'warn');
+                log(`Ignoring mismatched INIT_SESSION: incoming=${incomingExamId}, current=${currentExamId}`, 'warn');
                 return;
             }
             state.windowSessionToken = incomingToken;
@@ -1322,8 +1322,8 @@
             if (Number.isInteger(data.reviewEntryIndex)) {
                 state.reviewEntryIndex = data.reviewEntryIndex;
             }
-            // URL 上下文可能已在 INIT_SESSION 前把 stationary 模式设为套题回看；
-            // INIT 未携带该可选字段时不能把已有标记清零。
+            // URL context may already enable suite review for stationary mode before INIT_SESSION;
+            // do not clear the flag if INIT omits this optional field.
             state.suiteReviewMode = data.suiteReviewMode === true || state.suiteReviewMode === true;
             if (typeof data.autoAdvanceAfterSubmit === 'boolean') {
                 state.autoAdvanceAfterSubmit = data.autoAdvanceAfterSubmit;
@@ -1333,7 +1333,7 @@
             if (state.reviewViewMode === 'review') {
                 state.submitted = true;
                 setReadOnlyMode(data.readOnly !== false);
-                markState('握手成功，当前为回看态', '可使用顶部“上一题/下一题”切换篇章。');
+                markState('Handshake succeeded (Review Mode)', 'Use "Previous / Next" in the header to switch passages.');
             } else {
                 const normalizedPreviousExamId = previousExamId != null ? String(previousExamId).trim() : '';
                 const normalizedCurrentExamId = state.examId != null ? String(state.examId).trim() : '';
@@ -1342,7 +1342,7 @@
                     state.submitted = false;
                 }
                 setReadOnlyMode(state.submitted);
-                markState('握手成功，等待作答', '可点击“提交本篇成绩”模拟完成。');
+                markState('Handshake succeeded; ready for answers', 'Click "Submit Passage Score" to simulate completion.');
                 applyFallbackManualNavContext();
             }
         }
@@ -1382,19 +1382,19 @@
             state.finalizeOnNext = false;
             setReadOnlyMode(false);
             applyFallbackManualNavContext();
-            markState('成绩保存失败，可重新提交', '本篇答案仍保留，请再次点击“提交本篇成绩”。');
+            markState('Save failed; ready to retry', 'Your passage answers are preserved. Click "Submit Passage Score" to try again.');
             return;
         }
 
         if (type === 'SUITE_NAVIGATE') {
-            log('收到套题导航指令，准备跳转下一篇。', 'info');
+            log('Received suite navigation command; advancing to next passage.', 'info');
             const nextUrl = data.url || '';
             if (nextUrl) {
                 try {
                     teardownSuiteBackGuard();
                     window.location.href = nextUrl;
                 } catch (error) {
-                    log('跳转下一篇失败: ' + error, 'error');
+                    log('Failed to navigate to next passage: ' + error, 'error');
                 }
             }
         }
@@ -1404,7 +1404,7 @@
             state.simulationCtx = data;
             const idx = (data.currentIndex || 0) + 1;
             const total = data.total || 3;
-            markState(`模拟测试 ${idx}/${total}`, data.isLast ? '这是最后一篇，提交后将结算全部。' : '点击提交后自动进入下一篇。');
+            markState(`Mock Test ${idx}/${total}`, data.isLast ? 'This is the final passage; submitting will finalize the entire test.' : 'Click Submit to automatically proceed to the next passage.');
             return;
         }
     }
@@ -1412,7 +1412,7 @@
     dom.completeBtn.addEventListener('click', submitResults);
     dom.forceReadyBtn.addEventListener('click', () => {
         if (!state.sessionId) {
-            log('仍未获得 sessionId，将发送占位会话。', 'warn');
+            log('No sessionId received yet; sending placeholder session ready.', 'warn');
         }
         sendSessionReady();
     });
@@ -1423,10 +1423,10 @@
 
     parseParams();
     setReadOnlyMode(false);
-    log('占位页已初始化，等待父窗口发送 INIT_SESSION。');
+    log('Placeholder initialized; waiting for INIT_SESSION from parent window.');
     setTimeout(() => {
         if (!state.sessionId) {
-            log('仍未握手，尝试主动发送 SESSION_READY。', 'warn');
+            log('No handshake received yet; proactively sending SESSION_READY.', 'warn');
             sendSessionReady();
         }
     }, 1500);

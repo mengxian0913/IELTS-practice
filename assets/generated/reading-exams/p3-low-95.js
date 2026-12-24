@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-95",
   "meta": {
-    "title": "The strange world of sight 奇异的视觉世界",
+    "title": "The strange world of sight",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "184. P3 - The strange world of sight 奇异的视觉世界.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/184. P3 - The strange world of sight 奇异的视觉世界/",
-    "legacyFilename": "184. P3 - The strange world of sight 奇异的视觉世界.html",
+    "pdfFilename": "184. P3 - The strange world of sight.pdf",
+    "legacyPath": "",
+    "legacyFilename": "184. P3 - The strange world of sight.html",
     "questionIntroHtml": "",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q14": "J"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/184. P3 - The strange world of sight 奇异的视觉世界/184. P3 - The strange world of sight 奇异的视觉世界.html",
-    "pdf": "ReadingPractice/PDF/184. P3 - The strange world of sight 奇异的视觉世界.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/184. P3 - The strange world of sight/184. P3 - The strange world of sight.html",
+    "pdf": "ReadingPractice/PDF/184. P3 - The strange world of sight.pdf",
     "ieltsHtml": "IELTS/P3/The strange world of sight.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-006.strange-world-sight",

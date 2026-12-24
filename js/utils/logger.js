@@ -76,7 +76,7 @@
                     categories: { ...this.config.categories, ...(storedConfig.categories || {}) }
                 };
             } catch (error) {
-                this.nativeConsole.warn('[AppLogger] 无法读取日志配置:', error);
+                this.nativeConsole.warn('[AppLogger] Failed to read log config:', error);
             }
         }
 
@@ -91,7 +91,7 @@
                     categories: this.config.categories
                 })
             ).then(() => true).catch((error) => {
-                this.nativeConsole.warn('[AppLogger] 无法保存日志配置:', error);
+                this.nativeConsole.warn('[AppLogger] Failed to save log config:', error);
                 return false;
             });
         }

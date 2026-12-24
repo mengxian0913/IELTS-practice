@@ -19,7 +19,7 @@
   --onboarding-z-index-tooltip: 100007;
 }
 
-/* 遮罩层 - 完全透明，不拦截点击事件 */
+/* Overlay layer - completely transparent, does not intercept click events */
 .onboarding-overlay {
   position: fixed;
   inset: 0;
@@ -34,7 +34,7 @@
   opacity: 1;
 }
 
-/* 洞元素 - 使用 box-shadow 创建遮罩效果 */
+/* Cutout element - creates spotlight mask effect with box-shadow */
 .onboarding-hole {
   position: fixed;
   z-index: var(--onboarding-z-index-hole);
@@ -46,7 +46,7 @@
   transition: all 0.3s ease;
 }
 
-/* 高亮目标元素 - 提升层级使其可点击 */
+/* Highlighted target element - elevate stacking order so it remains clickable */
 .onboarding-highlight {
   position: relative !important;
   z-index: var(--onboarding-z-index-highlight) !important;
@@ -56,7 +56,7 @@
   pointer-events: auto !important;
 }
 
-/* 提示框 */
+/* Tooltip box */
 .onboarding-tooltip {
   position: absolute;
   z-index: calc(var(--onboarding-z-index) + 2);
@@ -90,7 +90,7 @@
   margin: 0 0 20px;
 }
 
-/* 进度指示器 */
+/* Progress indicator */
 .onboarding-tooltip__progress {
   display: flex;
   align-items: center;
@@ -118,7 +118,7 @@
   white-space: nowrap;
 }
 
-/* 按钮组 */
+/* Action button group */
 .onboarding-tooltip__actions {
   display: flex;
   justify-content: space-between;
@@ -162,7 +162,7 @@
   font-size: 0.85rem;
 }
 
-/* 箭头指示器 */
+/* Arrow indicator */
 .onboarding-tooltip__arrow {
   position: absolute;
   width: 12px;
@@ -195,7 +195,7 @@
   transform: translateY(-50%) rotate(45deg);
 }
 
-/* 欢迎横幅（步骤 1 特殊样式） */
+/* Welcome banner (Step 1 special styling) */
 .onboarding-welcome {
   text-align: center;
   padding: 40px 32px;
@@ -206,7 +206,7 @@
   margin-bottom: 16px;
 }
 
-/* 引导全程滚动锁：固定 body，并禁止 overscroll 回弹 */
+/* Scroll lock during onboarding: pin body and prevent overscroll bounce */
 html.onboarding-scroll-locked,
 html.onboarding-scroll-locked body,
 body.onboarding-scroll-locked {
@@ -222,7 +222,7 @@ body.onboarding-scroll-locked {
   right: 0 !important;
 }
 
-/* 响应式适配 */
+/* Responsive layout */
 @media (max-width: 768px) {
   .onboarding-tooltip {
     width: 95vw;
@@ -247,7 +247,7 @@ body.onboarding-scroll-locked {
   }
 }
 
-/* ===== 引导指针动画 ===== */
+/* ===== Onboarding pointer animations ===== */
 @keyframes onboarding-bounce-pointer {
 
   0%,
@@ -278,7 +278,7 @@ body.onboarding-scroll-locked {
   }
 }
 
-/* 在高亮元素下方叠加浮动手型 */
+/* Floating hand pointer below highlighted element */
 .onboarding-highlight {
   overflow: visible !important;
 }
@@ -295,7 +295,7 @@ body.onboarding-scroll-locked {
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
 }
 
-/* 扩散脉冲圈强调可点击性 */
+/* Expanding pulse ring to emphasize clickability */
 .onboarding-highlight::after {
   content: '';
   position: absolute;

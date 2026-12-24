@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-86",
   "meta": {
-    "title": "Urban Regeneration 柏林公园改造",
+    "title": "Urban Regeneration",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "176. P2 - Urban Regeneration 柏林公园改造.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/176. P2 - Urban Regeneration 柏林公园改造【次】/",
-    "legacyFilename": "176. P2 - Urban Regeneration 柏林公园改造.html",
+    "pdfFilename": "176. P2 - Urban Regeneration.pdf",
+    "legacyPath": "",
+    "legacyFilename": "176. P2 - Urban Regeneration.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -87,8 +87,8 @@
     "q13": "edges"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/176. P2 - Urban Regeneration 柏林公园改造【次】/176. P2 - Urban Regeneration 柏林公园改造.html",
-    "pdf": "ReadingPractice/PDF/176. P2 - Urban Regeneration 柏林公园改造.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/176. P2 - Urban Regeneration/176. P2 - Urban Regeneration.html",
+    "pdf": "ReadingPractice/PDF/176. P2 - Urban Regeneration.pdf",
     "ieltsHtml": "IELTS/P2/Urban Regeneration.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-037.urban-regeneration",

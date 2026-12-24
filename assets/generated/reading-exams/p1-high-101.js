@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-101",
   "meta": {
-    "title": "The Impact of the Potato 土豆的影响",
+    "title": "The Impact of the Potato",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "19. P1 - The Impact of the Potato 土豆的影响【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/19. P1 - The Impact of the Potato 土豆的影响【高】/",
-    "legacyFilename": "19. P1 - The Impact of the Potato 土豆的影响【高】.html",
+    "pdfFilename": "19. P1 - The Impact of the Potato.pdf",
+    "legacyPath": "",
+    "legacyFilename": "19. P1 - The Impact of the Potato.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -70,8 +70,8 @@
     "q13": "investment"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/19. P1 - The Impact of the Potato 土豆的影响【高】/19. P1 - The Impact of the Potato 土豆的影响【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/19. P1 - The Impact of the Potato 土豆的影响【高】/19. P1 - The Impact of the Potato 土豆的影响【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/19. P1 - The Impact of the Potato/19. P1 - The Impact of the Potato.html",
+    "pdf": "/2. (11.20)[192 ]/19. P1 - The Impact of the Potato/19. P1 - The Impact of the Potato.pdf",
     "ieltsHtml": "IELTS/P1/The Impact of the Potato.html"
   },
   "audit": {

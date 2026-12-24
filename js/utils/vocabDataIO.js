@@ -45,10 +45,10 @@
         if (!normalized) {
             return fallback;
         }
-        if (/(自设|自定|自訂|自建|自制|custom|user|personal|self)/.test(normalized)) {
+        if (/(custom|user|personal|self)/.test(normalized)) {
             return 'user';
         }
-        if (/(外部|其他|其它|共享|公共|他人|others|other|external|shared|community|third)/.test(normalized)) {
+        if (/(others|other|external|shared|community|third)/.test(normalized)) {
             return 'external';
         }
         return fallback;
@@ -232,7 +232,7 @@
         }
 
         if (inQuotes) {
-            throw new Error('CSV 包含未闭合的引号字段');
+            throw new Error('CSV contains an unclosed quoted field');
         }
         if (rowTouched || row.length || current.trim()) {
             pushRow();
@@ -301,17 +301,17 @@
                 && Array.isArray(payload.reviewQueue)
                 && !hasListId;
             if (legacyProgressEnvelope) {
-                throw new Error('不支持 v1 进度备份，请使用 v2 格式重新导出');
+                throw new Error('Legacy v1 progress backups are not supported; please re-export in v2 format');
             }
             if (explicitProgress && !hasV2ProgressEnvelope) {
-                throw new Error('进度备份缺少 v2 词表或配置数据');
+                throw new Error('Progress backup is missing v2 wordlist or configuration data');
             }
             const looksProgress = (explicitProgress || !declaredType) && hasV2ProgressEnvelope;
             const category = extractCategory(payload, metaCategory || (looksProgress ? 'user' : 'external'));
             if (looksProgress) {
                 const entries = payload.words.map(cloneProgressEntry);
                 if (entries.some((entry) => !entry)) {
-                    throw new Error('进度备份包含无效词汇数据');
+                    throw new Error('Progress backup contains invalid vocabulary entries');
                 }
                 return buildImportResult('progress', entries, {
                     format: 'json',
@@ -347,14 +347,14 @@
 
     async function readFileAsText(file) {
         if (!file) {
-            throw new Error('未提供文件');
+            throw new Error('No file provided');
         }
         if (typeof file.text === 'function') {
             return await file.text();
         }
         return await new Promise((resolve, reject) => {
             const reader = new FileReader();
-            reader.onerror = () => reject(reader.error || new Error('文件读取失败'));
+            reader.onerror = () => reject(reader.error || new Error('Failed to read file'));
             reader.onload = () => resolve(reader.result || '');
             reader.readAsText(file);
         });
@@ -362,7 +362,7 @@
 
     async function importWordList(file) {
         if (!(file instanceof Blob)) {
-            throw new Error('仅支持通过文件导入词表');
+            throw new Error('Wordlists can only be imported from a file');
         }
         const name = typeof file.name === 'string' ? file.name.toLowerCase() : '';
         const extension = name.split('.').pop();
@@ -375,24 +375,24 @@
             } else if (extension === 'json' || SUPPORTED_JSON_TYPES.has(mimeType)) {
                 result = parseJson(text);
             } else {
-                // 默认按 JSON 解析
+                // Default to JSON parsing
                 result = parseJson(text);
             }
         } catch (error) {
-            console.warn('[VocabDataIO] 词表解析失败:', error);
+            console.warn('[VocabDataIO] Failed to parse wordlist:', error);
             throw error;
         }
         const normalizedResult = Array.isArray(result)
             ? buildImportResult('wordlist', result)
             : result;
         if (!normalizedResult.entries.length) {
-            throw new Error('未在文件中发现有效词汇数据');
+            throw new Error('No valid vocabulary entries found in file');
         }
         return normalizedResult;
     }
 
     async function exportProgress(words) {
-        if (!window.AppData || !window.AppData.vocab) throw new Error('AppData.vocab 未加载');
+        if (!window.AppData || !window.AppData.vocab) throw new Error('AppData.vocab is not loaded');
         await window.AppData.ready;
         const config = await window.AppData.vocab.getConfig();
         const listId = config.activeListId || 'default';
@@ -405,7 +405,7 @@
             entries = listWords.map(cloneProgressEntry);
         }
         if (entries.some((entry) => !entry)) {
-            throw new Error('当前词表包含无效词汇数据');
+            throw new Error('Current wordlist contains invalid vocabulary entries');
         }
         const payload = {
             type: 'progress',

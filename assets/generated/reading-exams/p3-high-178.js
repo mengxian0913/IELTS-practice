@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-178",
   "meta": {
-    "title": "The benefits of learning an instrument 学乐器的好处",
+    "title": "The benefits of learning an instrument",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "86. P3 - The benefits of learning an instrument 学乐器的好处【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/86. P3 - The benefits of learning an instrument 学乐器的好处【高】/",
-    "legacyFilename": "86. P3 - The benefits of learning an instrument 学乐器的好处【高】.html",
+    "pdfFilename": "86. P3 - The benefits of learning an instrument.pdf",
+    "legacyPath": "",
+    "legacyFilename": "86. P3 - The benefits of learning an instrument.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -79,8 +79,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/86. P3 - The benefits of learning an instrument 学乐器的好处【高】/86. P3 - The benefits of learning an instrument 学乐器的好处【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/86. P3 - The benefits of learning an instrument 学乐器的好处【高】/86. P3 - The benefits of learning an instrument 学乐器的好处【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/86. P3 - The benefits of learning an instrument/86. P3 - The benefits of learning an instrument.html",
+    "pdf": "/2. (11.20)[192 ]/86. P3 - The benefits of learning an instrument/86. P3 - The benefits of learning an instrument.pdf",
     "ieltsHtml": "IELTS/P3/The benefits of learning an instrument.html"
   },
   "audit": {

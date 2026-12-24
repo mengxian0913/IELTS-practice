@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-51",
   "meta": {
-    "title": "The gender gap in New Zealand’s high school examination results 新西兰考试成绩的性别差异",
+    "title": "The gender gap in New Zealand’s high school examination results",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "144. P2 - The gender gap in New Zealand’s high school examination results 新西兰考试成绩的性别差异.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/144. P2 - The gender gap in New Zealand’s high school examination results 新西兰考试成绩的性别差异/",
-    "legacyFilename": "144. P2 - The gender gap in New Zealand’s high school examination results 新西兰考试成绩的性别差异.html",
+    "pdfFilename": "144. P2 - The gender gap in New Zealand’s high school examination results.pdf",
+    "legacyPath": "",
+    "legacyFilename": "144. P2 - The gender gap in New Zealand’s high school examination results.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -78,8 +78,8 @@
     "q13": "B"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/144. P2 - The gender gap in New Zealand’s high school examination results 新西兰考试成绩的性别差异/144. P2 - The gender gap in New Zealand’s high school examination results 新西兰考试成绩的性别差异.html",
-    "pdf": "ReadingPractice/PDF/144. P2 - The gender gap in New Zealand’s high school examination results 新西兰考试成绩的性别差异.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/144. P2 - The gender gap in New Zealand’s high school examination results/144. P2 - The gender gap in New Zealand’s high school examination results.html",
+    "pdf": "ReadingPractice/PDF/144. P2 - The gender gap in New Zealand’s high school examination results.pdf",
     "ieltsHtml": null
   },
   "audit": {

@@ -7,13 +7,13 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-54",
   "meta": {
-    "title": "Movement Underwater 水下运动",
+    "title": "Movement Underwater",
     "category": "P3",
     "frequency": "low",
     "frequencyMonth": "2026-11",
-    "pdfFilename": "147. P3 - Movement Underwater 水下运动.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/147. P3 - Movement Underwater 水下运动/",
-    "legacyFilename": "147. P3 - Movement Underwater 水下运动.html",
+    "pdfFilename": "147. P3 - Movement Underwater.pdf",
+    "legacyPath": "",
+    "legacyFilename": "147. P3 - Movement Underwater.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -99,8 +99,8 @@
     ]
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/147. P3 - Movement Underwater 水下运动/147. P3 - Movement Underwater 水下运动.html",
-    "pdf": "ReadingPractice/PDF/147. P3 - Movement Underwater 水下运动.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/147. P3 - Movement Underwater/147. P3 - Movement Underwater.html",
+    "pdf": "ReadingPractice/PDF/147. P3 - Movement Underwater.pdf",
     "ieltsHtml": "IELTS/P3/Movement Underwater.html"
   },
   "audit": {

@@ -79,7 +79,7 @@
             return false;
         }
         var lowered = normalized.toLowerCase();
-        if (lowered === 'n/a' || lowered === 'no answer' || lowered === '未作答' || lowered === '无' || lowered === 'none') {
+        if (lowered === 'n/a' || lowered === 'no answer' || lowered === 'none') {
             return false;
         }
         return true;

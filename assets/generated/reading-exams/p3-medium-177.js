@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-177",
   "meta": {
-    "title": "The Art of Deception 欺骗的艺术",
+    "title": "The Art of Deception",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "85. P3 - The Art of Deception 欺骗的艺术【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/85. P3 - The Art of Deception 欺骗的艺术【次】/",
-    "legacyFilename": "85. P3 - The Art of Deception 欺骗的艺术【次】.html",
+    "pdfFilename": "85. P3 - The Art of Deception.pdf",
+    "legacyPath": "",
+    "legacyFilename": "85. P3 - The Art of Deception.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "YES"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/85. P3 - The Art of Deception 欺骗的艺术【次】/85. P3 - The Art of Deception 欺骗的艺术【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/85. P3 - The Art of Deception 欺骗的艺术【次】/85. P3 - The Art of Deception 欺骗的艺术【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/85. P3 - The Art of Deception/85. P3 - The Art of Deception.html",
+    "pdf": "/2. (11.20)[192 ]/85. P3 - The Art of Deception/85. P3 - The Art of Deception.pdf",
     "ieltsHtml": "IELTS/P3/The Art of Deception.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-014.art-of-deception",

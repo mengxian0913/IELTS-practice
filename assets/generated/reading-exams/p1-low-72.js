@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-72",
   "meta": {
-    "title": "How to find your way out of a food desert 城市食物荒漠",
+    "title": "How to find your way out of a food desert",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "163. P1 - How to find your way out of a food desert 城市食物荒漠.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/163. P1 - How to find your way out of a food desert 城市食物荒漠/",
-    "legacyFilename": "163. P1 - How to find your way out of a food desert 城市食物荒漠.html",
+    "pdfFilename": "163. P1 - How to find your way out of a food desert.pdf",
+    "legacyPath": "",
+    "legacyFilename": "163. P1 - How to find your way out of a food desert.html",
     "questionIntroHtml": "<h3>Questions 1–6</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "TRUE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/163. P1 - How to find your way out of a food desert 城市食物荒漠/163. P1 - How to find your way out of a food desert 城市食物荒漠.html",
-    "pdf": "ReadingPractice/PDF/163. P1 - How to find your way out of a food desert 城市食物荒漠.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/163. P1 - How to find your way out of a food desert/163. P1 - How to find your way out of a food desert.html",
+    "pdf": "ReadingPractice/PDF/163. P1 - How to find your way out of a food desert.pdf",
     "ieltsHtml": "IELTS/P1/How to find your way out of a food desert.html",
     "passageRelease": {
       "passageId": "passage.b003.p1-042.food-desert",

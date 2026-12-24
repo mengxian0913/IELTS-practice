@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-213",
   "meta": {
-    "title": "Growing more for less 卫星农业",
+    "title": "Growing more for less",
     "category": "P2",
     "frequency": "medium",
     "frequencyMonth": "2026-12"

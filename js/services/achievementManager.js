@@ -100,29 +100,29 @@
                 // --- Practice Count Milestones ---
                 {
                     id: 'practice_bronze',
-                    title: '初出茅庐',
-                    description: '累计完成 10 次练习',
+                    title: 'Getting Started',
+                    description: 'Complete 10 practice sessions',
                     icon: '🥉',
                     tier: 1
                 },
                 {
                     id: 'practice_silver',
-                    title: '渐入佳境',
-                    description: '累计完成 50 次练习',
+                    title: 'Finding Your Stride',
+                    description: 'Complete 50 practice sessions',
                     icon: '🥈',
                     tier: 2
                 },
                 {
                     id: 'practice_gold',
-                    title: '百炼成钢',
-                    description: '累计完成 100 次练习',
+                    title: 'Seasoned Practitioner',
+                    description: 'Complete 100 practice sessions',
                     icon: '🥇',
                     tier: 3
                 },
                 {
                     id: 'practice_platinum',
-                    title: '千锤百炼',
-                    description: '累计完成 200 次练习',
+                    title: 'Practice Legend',
+                    description: 'Complete 200 practice sessions',
                     icon: '🏅',
                     tier: 3
                 },
@@ -130,29 +130,29 @@
                 // --- Streak Milestones ---
                 {
                     id: 'streak_bronze',
-                    title: '持之以恒',
-                    description: '连续学习 3 天',
+                    title: 'Steady Start',
+                    description: 'Study 3 days in a row',
                     icon: '🔥',
                     tier: 1
                 },
                 {
                     id: 'streak_silver',
-                    title: '习惯养成',
-                    description: '连续学习 7 天',
+                    title: 'Habit Builder',
+                    description: 'Study 7 days in a row',
                     icon: '🔥',
                     tier: 2
                 },
                 {
                     id: 'streak_gold',
-                    title: '意志如铁',
-                    description: '连续学习 30 天',
+                    title: 'Iron Will',
+                    description: 'Study 30 days in a row',
                     icon: '🔥',
                     tier: 3
                 },
                 {
                     id: 'streak_platinum',
-                    title: '长期主义',
-                    description: '连续学习 60 天',
+                    title: 'Long-Term Commitment',
+                    description: 'Study 60 days in a row',
                     icon: '🗓️',
                     tier: 3
                 },
@@ -160,29 +160,29 @@
                 // --- Category Mastery: Listening ---
                 {
                     id: 'listening_first',
-                    title: '开耳第一篇',
-                    description: '完成 1 篇听力练习',
+                    title: 'First Listen',
+                    description: 'Complete 1 listening practice',
                     icon: '🎧',
                     tier: 1
                 },
                 {
                     id: 'listening_bronze',
-                    title: '顺风耳 (铜)',
-                    description: '累计完成 10 篇听力练习',
+                    title: 'Sharp Ears (Bronze)',
+                    description: 'Complete 10 listening practices',
                     icon: '👂',
                     tier: 1
                 },
                 {
                     id: 'listening_silver',
-                    title: '顺风耳 (银)',
-                    description: '累计完成 50 篇听力练习',
+                    title: 'Sharp Ears (Silver)',
+                    description: 'Complete 50 listening practices',
                     icon: '👂',
                     tier: 2
                 },
                 {
                     id: 'listening_gold',
-                    title: '顺风耳 (金)',
-                    description: '累计完成 100 篇听力练习',
+                    title: 'Sharp Ears (Gold)',
+                    description: 'Complete 100 listening practices',
                     icon: '👂',
                     tier: 3
                 },
@@ -190,29 +190,29 @@
                 // --- Category Mastery: Reading ---
                 {
                     id: 'reading_first',
-                    title: '开卷第一篇',
-                    description: '完成 1 篇阅读练习',
+                    title: 'First Passage',
+                    description: 'Complete 1 reading practice',
                     icon: '📖',
                     tier: 1
                 },
                 {
                     id: 'reading_bronze',
-                    title: '火眼金睛 (铜)',
-                    description: '累计完成 10 篇阅读练习',
+                    title: 'Eagle Eye (Bronze)',
+                    description: 'Complete 10 reading practices',
                     icon: '👁️',
                     tier: 1
                 },
                 {
                     id: 'reading_silver',
-                    title: '火眼金睛 (银)',
-                    description: '累计完成 50 篇阅读练习',
+                    title: 'Eagle Eye (Silver)',
+                    description: 'Complete 50 reading practices',
                     icon: '👁️',
                     tier: 2
                 },
                 {
                     id: 'reading_gold',
-                    title: '火眼金睛 (金)',
-                    description: '累计完成 100 篇阅读练习',
+                    title: 'Eagle Eye (Gold)',
+                    description: 'Complete 100 reading practices',
                     icon: '👁️',
                     tier: 3
                 },
@@ -220,15 +220,15 @@
                 // --- Balanced Practice ---
                 {
                     id: 'balanced_foundation',
-                    title: '双线推进',
-                    description: '阅读与听力各完成 10 篇',
+                    title: 'Dual-Track Progress',
+                    description: 'Complete 10 reading and 10 listening practices',
                     icon: '⚖️',
                     tier: 2
                 },
                 {
                     id: 'balanced_advanced',
-                    title: '均衡进阶',
-                    description: '阅读与听力各完成 30 篇',
+                    title: 'Well-Rounded',
+                    description: 'Complete 30 reading and 30 listening practices',
                     icon: '🧭',
                     tier: 3
                 },
@@ -236,22 +236,22 @@
                 // --- Focus Time ---
                 {
                     id: 'time_focus_60',
-                    title: '专注一小时',
-                    description: '累计学习 60 分钟',
+                    title: 'Focused Hour',
+                    description: 'Study for 60 minutes total',
                     icon: '⏱️',
                     tier: 1
                 },
                 {
                     id: 'time_focus_300',
-                    title: '沉浸五小时',
-                    description: '累计学习 300 分钟',
+                    title: 'Deep Focus',
+                    description: 'Study for 300 minutes total',
                     icon: '⏳',
                     tier: 2
                 },
                 {
                     id: 'time_focus_1000',
-                    title: '深度备考',
-                    description: '累计学习 1000 分钟',
+                    title: 'Dedicated Prep',
+                    description: 'Study for 1,000 minutes total',
                     icon: '⌛',
                     tier: 3
                 },
@@ -259,43 +259,43 @@
                 // --- Accuracy Milestones ---
                 {
                     id: 'accuracy_stable',
-                    title: '稳中有进',
-                    description: '10 次练习后平均正确率 70%+',
+                    title: 'Steady Accuracy',
+                    description: 'Average 70%+ accuracy over 10+ sessions',
                     icon: '📈',
                     tier: 2
                 },
                 {
                     id: 'accuracy_elite',
-                    title: '高分稳定',
-                    description: '20 次练习后平均正确率 85%+',
+                    title: 'Consistent Excellence',
+                    description: 'Average 85%+ accuracy over 20+ sessions',
                     icon: '💎',
                     tier: 3
                 },
                 {
                     id: 'perfect_three',
-                    title: '三次满分',
-                    description: '累计 3 次练习获得满分',
+                    title: 'Hat Trick',
+                    description: 'Score 100% in 3 practice sessions',
                     icon: '🎯',
                     tier: 2
                 },
                 {
                     id: 'perfect_ten',
-                    title: '十全十美',
-                    description: '累计 10 次练习获得满分',
+                    title: 'Flawless Ten',
+                    description: 'Score 100% in 10 practice sessions',
                     icon: '🏆',
                     tier: 3
                 },
                 {
                     id: 'speed_three',
-                    title: '快速稳定',
-                    description: '3 次 5 分钟内完成高分练习',
+                    title: 'Quick & Steady',
+                    description: 'Complete 3 high-score sessions under 5 minutes',
                     icon: '⚡',
                     tier: 2
                 },
                 {
                     id: 'speed_ten',
-                    title: '闪电节奏',
-                    description: '10 次 5 分钟内完成高分练习',
+                    title: 'Lightning Pace',
+                    description: 'Complete 10 high-score sessions under 5 minutes',
                     icon: '🌩️',
                     tier: 3
                 },
@@ -303,22 +303,22 @@
                 // --- Special Achievements ---
                 {
                     id: 'first_step',
-                    title: '迈出第一步',
-                    description: '完成第一次练习',
+                    title: 'First Step',
+                    description: 'Complete your first practice session',
                     icon: '🌱',
                     tier: 1
                 },
                 {
                     id: 'accuracy_perfect',
-                    title: '神射手',
-                    description: '单次练习获得 100% 正确率',
+                    title: 'Sharpshooter',
+                    description: 'Achieve 100% accuracy in a single session',
                     icon: '🎯',
                     tier: 3
                 },
                 {
                     id: 'speed_demon',
-                    title: '唯快不破',
-                    description: '5分钟内完成高分练习',
+                    title: 'Speed Demon',
+                    description: 'Complete a high-score session in under 5 minutes',
                     icon: '⚡',
                     tier: 3
                 }
@@ -534,7 +534,7 @@
 
             if (window.showMessage) {
                 newAchievements.forEach(a => {
-                    const msg = `🏆 解锁成就：${a.title} - ${a.description}`;
+                    const msg = `🏆 Achievement Unlocked: ${a.title} - ${a.description}`;
                     window.showMessage(msg, 'success', 5000);
                 });
             }
@@ -584,7 +584,7 @@
                 <span class="achievement-icon">${a.icon}</span>
                 <div class="achievement-title">${a.title}</div>
                 <div class="achievement-desc">${a.description}</div>
-                ${a.isUnlocked ? `<div style="font-size:0.7em; margin-top:5px; color:#10b981; font-weight:bold;">已解锁</div>` : ''}
+                ${a.isUnlocked ? `<div style="font-size:0.7em; margin-top:5px; color:#10b981; font-weight:bold;">Unlocked</div>` : ''}
                 ${a.isUnlocked && a.unlockedAt ? `<div style="font-size:0.65em; color:#9ca3af; margin-top:2px;">${new Date(a.unlockedAt).toLocaleDateString()}</div>` : ''}
             </div>
         `).join('');

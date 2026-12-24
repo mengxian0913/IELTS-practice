@@ -56,7 +56,7 @@
         if (match) {
             return match[1].toUpperCase();
         }
-        // 处理 "Part 1", "Part 2" 等格式
+        // Handle formats such as "Part 1", "Part 2"
         const partMatch = trimmed.match(/^Part\s+([1-4])$/i);
         if (partMatch) {
             return 'P' + partMatch[1];
@@ -76,10 +76,10 @@
         if (lower === 'reading' || lower === 'listening') {
             return lower;
         }
-        if (lower.includes('阅读')) {
+        if (lower.includes('reading')) {
             return 'reading';
         }
-        if (lower.includes('听力')) {
+        if (lower.includes('listening')) {
             return 'listening';
         }
         return 'all';
@@ -153,7 +153,7 @@
                 if (!next.scrollPositions || typeof next.scrollPositions !== 'object') next.scrollPositions = {};
                 next.listAnchors = mergeBrowseAnchors({}, next.listAnchors);
                 browsePreferencesCache = next;
-            }).catch((error) => console.warn('[BrowsePreferences] 无法读取浏览偏好，使用默认值', error));
+            }).catch((error) => console.warn('[BrowsePreferences] Failed to read browse preferences; using defaults', error));
         }
         try {
             const next = Object.assign({}, getDefaultBrowsePreferences(), browsePreferencesCache || {});
@@ -163,7 +163,7 @@
             next.listAnchors = mergeBrowseAnchors({}, next.listAnchors);
             return next;
         } catch (error) {
-            console.warn('[BrowsePreferences] 无法读取浏览偏好，使用默认值', error);
+            console.warn('[BrowsePreferences] Failed to read browse preferences; using defaults', error);
             return getDefaultBrowsePreferences();
         }
     }
@@ -240,7 +240,7 @@
                 && browseAnchorPersistenceDebt.revision === request.anchorRevision) {
                 browseAnchorPersistenceDebt.status = 'failed';
             }
-            console.warn('[BrowsePreferences] AppData.preferences 不可用，偏好未保存');
+            console.warn('[BrowsePreferences] AppData.preferences unavailable; preferences not saved');
             return { preview, outcome: Promise.resolve(false) };
         }
 
@@ -266,7 +266,7 @@
                 && browseAnchorPersistenceDebt.revision === request.anchorRevision) {
                 browseAnchorPersistenceDebt.status = 'failed';
             }
-            console.warn('[BrowsePreferences] 保存浏览偏好失败，保留上次已提交值', error);
+            console.warn('[BrowsePreferences] Failed to save browse preferences; keeping last committed value', error);
             return false;
         }).finally(() => {
             removePendingBrowsePreferenceWrite(request);
@@ -659,7 +659,7 @@
         const isEnabled = !!enabled;
         trigger.classList.toggle('active', isEnabled);
         trigger.setAttribute('aria-pressed', isEnabled ? 'true' : 'false');
-        trigger.setAttribute('title', isEnabled ? '列表位置记录：已开启' : '列表位置记录：已关闭');
+        trigger.setAttribute('title', isEnabled ? 'Remember list position: On' : 'Remember list position: Off');
     }
 
     function setBrowseTitle(text) {
@@ -673,7 +673,7 @@
         const normalizedCategory = normalizeCategoryKey(category);
         const normalizedType = normalizeExamType(type);
         if (normalizedCategory === 'all' && normalizedType === 'all') {
-            return '题库浏览';
+            return 'Exam Library';
         }
 
         const parts = [];
@@ -681,9 +681,9 @@
             parts.push(normalizedCategory);
         }
         if (normalizedType !== 'all') {
-            parts.push(normalizedType === 'reading' ? '阅读' : '听力');
+            parts.push(normalizedType === 'reading' ? 'Reading' : 'Listening');
         }
-        parts.push('题库浏览');
+        parts.push('Exam Library');
         return parts.join(' ');
     }
 
@@ -719,14 +719,14 @@
             updateBrowsePreferenceIndicator(next.autoScrollEnabled);
             if (showMessage && typeof global.showMessage === 'function') {
                 const message = next.autoScrollEnabled
-                    ? '已开启列表位置记录，将自动恢复到上次答题的位置'
-                    : '已关闭列表位置记录';
+                    ? 'List position memory enabled. Your last practice position will be restored automatically.'
+                    : 'List position memory disabled.';
                 global.showMessage(message, 'info');
             }
             closePanel();
         };
 
-        // 兼容原始交互：📚 按钮直接作为开关入口
+        // Keep legacy interaction: clicking the button directly toggles the preference
         trigger.addEventListener('click', (event) => {
             event.preventDefault();
             applyAutoScrollPreference(!checkbox.checked, true);
@@ -920,7 +920,7 @@
                 && browseAnchorPersistenceDebt.revision === revision) {
                 browseAnchorPersistenceDebt.status = 'failed';
             }
-            console.warn('[BrowsePreferences] 浏览锚点持久化排队失败', error);
+            console.warn('[BrowsePreferences] Failed to queue browse anchor persistence', error);
         }
         return true;
     }

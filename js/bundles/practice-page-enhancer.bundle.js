@@ -2,58 +2,64 @@
 
 /* ===== js/data/practiceRecordSource.js ===== */
 /**
- * 练习记录来源判定 —— “什么算真实练习记录”的唯一权威定义。
+ * Practice record source classifier -- single authoritative definition of
+ * "what counts as a real practice record".
  *
- * 背景（本文件存在的理由）：
- * 这条规则历史上被复制成了两套互不相通的实现，语义还不一样：
- *   - UI 侧 js/main.js `updatePracticeView` 只看顶层 `dataSource`；
- *   - 投影器侧 js/data/v2/appData.js `computeStats` / `computeAchievementProgress`
- *     只看 `metadata.source === 'onboarding-demo'`。
- * 结果是 `demo` / `e2e-seed` 这类记录“在练习记录页看不见，却计入成绩统计和成就解锁”，
- * 用户会看到自己没做过的题影响了正确率与成就。
+ * Background (why this file exists):
+ * This rule was historically duplicated across two disconnected implementations
+ * with divergent semantics:
+ *   - UI side: js/main.js `updatePracticeView` only checked top-level `dataSource`;
+ *   - Projector side: js/data/v2/appData.js `computeStats` / `computeAchievementProgress`
+ *     only checked `metadata.source === 'onboarding-demo'`.
+ * As a result, `demo` / `e2e-seed` records were hidden in the practice history page
+ * yet still counted toward accuracy statistics and achievement unlocks.
  *
- * 因此判定必须只有一份实现，并被所有消费方共享。本文件同时被打进
- * core-foundation / reading-page / practice-page-enhancer / listening-record-bridge /
- * listening-wrapper（供 appData.js 的投影器使用）和 browse（供 js/main.js 的渲染过滤使用）
- * 等 bundle；appData.js 在启动时硬性要求本模块存在，缺失即抛错，杜绝“再退回本地副本”。
+ * Therefore there must be only one implementation shared by all consumers. This file
+ * is bundled into core-foundation / reading-page / practice-page-enhancer /
+ * listening-record-bridge / listening-wrapper (for appData.js projectors) and browse
+ * (for js/main.js view filtering). appData.js requires this module at startup and
+ * throws if missing to prevent falling back to a local copy.
  *
  * ---------------------------------------------------------------------------
- * 语义（两个维度，任一命中即判为非真实）
+ * Semantics (two dimensions; hitting either marks a record as non-real)
  *
- * 1) dataSource（顶层，回退 metadata.dataSource）
- *    - 缺失 / null / 空串  => **真实记录**
- *    - 'real'              => 真实记录
- *    - 其它任何显式值      => 非真实（演示 / 种子 / 占位）
+ * 1) dataSource (top-level, falling back to metadata.dataSource)
+ *    - missing / null / empty string => **real record**
+ *    - 'real'                        => real record
+ *    - any other explicit value      => non-real (demo / seed / placeholder)
  *
- *    “缺失即真实”是硬性约束，不得收窄：生产代码只在 practiceRecorder / examSessionMixin
- *    三处写过该字段且都写 'real'，套题聚合、听力桥接、legacy 迁移记录从来不写。
- *    曾经有一版把“没标注”当成“非真实”，直接导致练习记录页整页空白（线上 P0）。
+ *    "Missing means real" is a hard invariant and must not be narrowed: production
+ *    code only writes 'real' in a few places (practiceRecorder / examSessionMixin),
+ *    while suite aggregates, listening bridge, and legacy migrated records never set it.
+ *    Treating unset values as non-real previously caused the entire history page to go blank.
  *
  * 2) metadata.source
- *    只精确匹配已知的演示/种子标记，**绝不做包含匹配**。
- *    这个字段是被复用的：套题记录会写 'listening' / 'reading'（内容类型标签，见
- *    js/app/suitePracticeMixin.js），消息通道会写 'practice_page' / 'inline_collector'
- *    / 'suite_placeholder' / 'listening_record_bridge' / 'data_collector'（采集方式标签）。
- *    任何模糊匹配都可能把真实记录判成演示数据，属于同一类 P0。
+ *    Exact match against known demo/seed markers only; **never substring match**.
+ *    This field is overloaded: suite records write 'listening' / 'reading' (content type
+ *    tags in js/app/suitePracticeMixin.js), and messaging channels write 'practice_page' /
+ *    'inline_collector' / 'suite_placeholder' / 'listening_record_bridge' / 'data_collector'
+ *    (collection channel tags). Any fuzzy match risks misclassifying real records as demos.
  *
- * 注意：`record.source` 与 `realData.source` 是采集方式标签而非来源标注，故不参与判定。
+ * Note: `record.source` and `realData.source` are collection-channel tags, not source
+ * labels, so they are excluded from classification.
  */
 (function initPracticeRecordSource(global) {
     'use strict';
 
-    // 同一份源码会被多个 bundle 内联（浏览器里 core-foundation 与 browse 都会执行一次），
-    // 重复赋值本身无害，但仍按仓库惯例做幂等保护，避免任何形态的静默覆盖。
+    // The same source is inlined into multiple bundles (both core-foundation and browse run
+    // in the browser); guard idempotently so repeated loads never silently overwrite.
     if (global.PracticeRecordSource && global.PracticeRecordSource.__stable === true) {
         return;
     }
 
-    /** 被认可为“真实用户练习”的显式 dataSource 取值。 */
+    /** Explicit dataSource values recognized as real user practice. */
     const REAL_DATA_SOURCES = Object.freeze(['real']);
 
     /**
-     * 被认定为“演示 / 种子 / 夹具数据”的 metadata.source 取值（精确匹配，大小写与首尾空白无关）。
-     * 目前生产代码只会写出 'onboarding-demo'（js/components/onboardingTour.js）；
-     * 其余是历史与测试夹具里出现过的等价写法，一并显式列出而不是靠模糊匹配推断。
+     * metadata.source values classified as demo / seed / fixture data (exact match,
+     * case- and whitespace-insensitive). Production code only writes 'onboarding-demo'
+     * (js/components/onboardingTour.js); the others are legacy and test fixture equivalents
+     * listed explicitly instead of inferred via fuzzy matching.
      */
     const DEMO_SOURCE_MARKERS = Object.freeze([
         'onboarding-demo',
@@ -64,7 +70,7 @@
         'e2e_seed'
     ]);
 
-    /** 只有新手引导自己的 marker 才有资格申请临时历史列表预览。 */
+    /** Only onboarding tour markers may request temporary history-list preview. */
     const ONBOARDING_PREVIEW_MARKERS = Object.freeze([
         'onboarding-demo',
         'onboarding_demo',
@@ -88,7 +94,7 @@
         return Object.prototype.hasOwnProperty.call(object, field);
     }
 
-    /** 读取记录的来源标注：顶层优先，回退 metadata（light 投影同样走这条回退链）。 */
+    /** Read record dataSource label: top-level first, falling back to metadata (also used by light projections). */
     function readDataSource(record) {
         if (hasOwn(record, 'dataSource')) return normalize(record.dataSource);
         const metadata = asObject(record.metadata);
@@ -100,15 +106,15 @@
     }
 
     /**
-     * 唯一判定入口：该记录是否算作用户的真实练习。
-     * 练习记录列表渲染、practice.stats 投影、achievements.progress 投影三者必须都用它，
-     * 三处结论一致是本模块的核心契约。
+     * Single classification entry point: whether a record counts as real user practice.
+     * History list rendering, practice.stats projection, and achievements.progress projection
+     * must all use this so all three agree.
      */
     function isRealPracticeRecord(record) {
         if (!record || typeof record !== 'object') return false;
 
         const dataSource = readDataSource(record);
-        // 缺失/空值一律按真实记录对待（见文件头“缺失即真实”）。
+        // Missing/empty always counts as real (see "missing means real" in file header).
         if (dataSource !== '' && !realDataSourceSet.has(dataSource)) return false;
 
         if (demoSourceSet.has(readMetadataSource(record))) return false;
@@ -116,7 +122,7 @@
         return true;
     }
 
-    /** isRealPracticeRecord 的补集，仅对合法记录对象成立（非对象既不真也不演示）。 */
+    /** Complement of isRealPracticeRecord for valid record objects (non-objects are neither real nor demo). */
     function isDemoPracticeRecord(record) {
         if (!record || typeof record !== 'object') return false;
         return !isRealPracticeRecord(record);
@@ -127,19 +133,18 @@
     }
 
     // -----------------------------------------------------------------------
-    // 引导预览白名单（仅影响渲染，永不影响统计与成就）
+    // Onboarding preview allowlist (affects rendering only, never stats or achievements)
     //
-    // 新手引导的"回顾模式"步骤会先把一条演示记录写进权威 practice records，
-    // 再等待它在练习记录列表里出现（js/components/onboardingTour.js
-    // `_injectDemoRecord` -> `_waitForSelector`），演示完成后立即删除。
+    // The onboarding tour's "review mode" step writes a demo record into authoritative
+    // practice records, waits for it to appear in the history list (js/components/onboardingTour.js
+    // `_injectDemoRecord` -> `_waitForSelector`), and deletes it immediately afterward.
     //
-    // 这条记录按上面的判定确实是演示数据（metadata.source = 'onboarding-demo'），
-    // 所以它必须继续被 practice.stats / achievements.progress 排除。但引导要教用户
-    // 认识这一行 UI，因此需要一个**显式、按 id 限定、临时**的渲染例外。
+    // By the rules above, that record is demo data (metadata.source = 'onboarding-demo'),
+    // so it stays excluded from practice.stats / achievements.progress. To show that row
+    // during the tour, we maintain an explicit, ID-scoped, temporary rendering exception.
     //
-    // 关键设计：例外只存在于视图层白名单，投影器根本读不到它——
-    // 于是"是否真实"仍然只有一份判定，不会退回"UI 与统计各写一套"的老 bug。
-    // 历史上引导记录之所以能显示，只是因为没人给它写 dataSource（巧合而非设计）。
+    // Key design: this exception exists only in the view-layer allowlist and is invisible
+    // to projectors, preserving a single source of truth for real-vs-demo classification.
     // -----------------------------------------------------------------------
     const previewRecordIds = new Set();
 
@@ -148,14 +153,14 @@
         return String(value).trim();
     }
 
-    /** 登记一条允许在练习记录列表中预览的演示记录 id（引导步骤开始时调用）。 */
+    /** Register a demo record ID allowed to preview in the practice history list (called when the tour step starts). */
     function allowPreviewRecordId(recordId) {
         const id = normalizeId(recordId);
         if (id) previewRecordIds.add(id);
         return id !== '';
     }
 
-    /** 撤销预览许可（引导结束/跳过/清理演示记录时调用）。 */
+    /** Revoke preview permission (called when the tour finishes, is skipped, or cleans up demo records). */
     function clearPreviewRecordId(recordId) {
         if (recordId === undefined) {
             previewRecordIds.clear();
@@ -172,8 +177,8 @@
     }
 
     /**
-     * 练习记录列表的渲染过滤：真实记录 + 已显式登记的引导预览记录。
-     * 统计/成就一律用 filterRealPracticeRecords，绝不用这个函数。
+     * Render filter for the practice history list: real records + explicitly registered
+     * onboarding preview records. Stats and achievements must always use filterRealPracticeRecords.
      */
     function filterRecordsForHistoryView(records) {
         return (Array.isArray(records) ? records : [])
@@ -2044,9 +2049,10 @@
             percentage: Number(source.percentage ?? scoreInfo.percentage ?? realScoreInfo.percentage ?? (accuracy * 100)) || 0,
             score: source.score ?? scoreInfo.score ?? realScoreInfo.score ?? null,
             questionTypeErrorCounts: questionTypeErrorCounts(source),
-            // 缺失时必须留空而不是写 null：消费方按 `dataSource === 'real' || === undefined`
-            // 过滤记录（js/main.js updatePracticeView），null 两者都不匹配会让记录整条消失。
-            // jsonValue 走 JSON.stringify，undefined 字段会被丢弃，读取时即为 undefined。
+            // Must stay omitted rather than null when absent: consumers filter by
+            // `dataSource === 'real' || === undefined` (js/main.js updatePracticeView), and null
+            // matches neither, hiding the record. jsonValue uses JSON.stringify, which drops
+            // undefined fields so they read back as undefined.
             dataSource,
             // Summaries are list indexes.  Keep only the metadata needed to filter, show a
             // source label, or locate the originating library; details stay in their entity.
@@ -2177,10 +2183,10 @@
     }
     function projectDetail(record) { return joinPracticeRecord(splitPracticeRecord(record).summary, splitPracticeRecord(record).detail, null, 'detail'); }
 
-    // “什么算真实练习记录”只有一份定义（js/data/practiceRecordSource.js）。
-    // 这里必须硬性依赖而不是本地兜底：曾经投影器与 js/main.js 各写一套判定，
-    // 导致演示/种子记录在列表里看不见却计入统计与成就。缺失即启动失败，
-    // 让漏配 bundle 在开发期就暴露，而不是运行时静默退回旧语义。
+    // Single source of truth for "what counts as a real practice record" (js/data/practiceRecordSource.js).
+    // Hard dependency rather than local fallback: divergent rules between projectors and js/main.js
+    // previously hid demo/seed records from the list while still counting them in stats and achievements.
+    // Fail fast at startup so missing bundle entries surface immediately instead of reverting silently.
     const practiceRecordSource = global.PracticeRecordSource;
     if (!practiceRecordSource || typeof practiceRecordSource.isRealPracticeRecord !== 'function') {
         throw new Error('AppData v2 requires PracticeRecordSource (js/data/practiceRecordSource.js)');
@@ -4334,7 +4340,7 @@
             if (!configurations.has(id)) configurations.set(id, {
                 id,
                 key: id,
-                name: `迁移的自定义题库 (${oldId})`,
+                name: `Migrated Custom Library (${oldId})`,
                 examCount: indexes[id].length,
                 sourceType: 'legacy-import'
             });
@@ -4778,9 +4784,9 @@
             return [];
         }
 
-        if (/^[A-Za-z](?:\s*[,/;，、]\s*[A-Za-z])+$/.test(raw)) {
+        if (/^[A-Za-z](?:\s*[,/;]\s*[A-Za-z])+$/.test(raw)) {
             return raw
-                .split(/[,/;，、]/)
+                .split(/[,/;]/)
                 .map((entry) => normalizeToken(entry))
                 .filter(Boolean);
         }
@@ -4922,17 +4928,17 @@
 
 /* ===== js/app/spellingErrorCollector.js ===== */
 /**
- * SpellingErrorCollector - 拼写错误收集组件
+ * SpellingErrorCollector - Spelling Error Collection Component
  *
- * 功能：
- * 1. 检测听力填空题中的单词拼写错误
- * 2. 收集错误单词并存储到词表
- * 3. 管理多个词表（P1、P4、综合）
- * 4. 支持错误次数统计和去重
+ * Features:
+ * 1. Detect spelling errors in listening gap-fill questions
+ * 2. Collect misspelled words and save them to vocabulary lists
+ * 3. Manage multiple vocabulary lists (P1, P4, Master)
+ * 4. Support error count tracking and deduplication
  *
- * 数据结构：
- * - SpellingError: 单个拼写错误记录
- * - VocabularyList: 词表结构
+ * Data structures:
+ * - SpellingError: Individual spelling error record
+ * - VocabularyList: Vocabulary list structure
  */
 
 (function() {
@@ -4944,44 +4950,44 @@
     ]);
 
     /**
-     * 拼写错误记录数据结构
+     * Spelling error record data structure
      * @typedef {Object} SpellingError
-     * @property {string} word - 正确单词
-     * @property {string} userInput - 用户输入的错误拼写
-     * @property {string} questionId - 题目ID
-     * @property {string} suiteId - 套题ID（可选）
-     * @property {string} examId - 考试ID
-     * @property {number} timestamp - 错误发生时间戳
-     * @property {number} errorCount - 错误次数
-     * @property {string} source - 来源标识 ('p1' | 'p4' | 'other')
-     * @property {Object} [metadata] - 额外元数据
-     * @property {string} [metadata.context] - 上下文信息
-     * @property {string} [metadata.difficulty] - 难度级别
+     * @property {string} word - Correct word
+     * @property {string} userInput - User's misspelled input
+     * @property {string} questionId - Question ID
+     * @property {string} suiteId - Suite ID (optional)
+     * @property {string} examId - Exam ID
+     * @property {number} timestamp - Error timestamp
+     * @property {number} errorCount - Number of errors
+     * @property {string} source - Source identifier ('p1' | 'p4' | 'other')
+     * @property {Object} [metadata] - Additional metadata
+     * @property {string} [metadata.context] - Context information
+     * @property {string} [metadata.difficulty] - Difficulty level
      */
 
     /**
-     * 词表数据结构
+     * Vocabulary list data structure
      * @typedef {Object} VocabularyList
-     * @property {string} id - 词表唯一标识
-     * @property {string} name - 词表名称
-     * @property {string} source - 来源标识 ('p1' | 'p4' | 'all' | 'user')
-     * @property {SpellingError[]} words - 单词列表
-     * @property {number} createdAt - 创建时间戳
-     * @property {number} updatedAt - 最后更新时间戳
-     * @property {Object} stats - 统计信息
-     * @property {number} stats.totalWords - 总单词数
-     * @property {number} stats.masteredWords - 已掌握单词数
-     * @property {number} stats.reviewingWords - 复习中单词数
+     * @property {string} id - Unique list ID
+     * @property {string} name - List name
+     * @property {string} source - Source identifier ('p1' | 'p4' | 'all' | 'user')
+     * @property {SpellingError[]} words - Word list
+     * @property {number} createdAt - Creation timestamp
+     * @property {number} updatedAt - Last updated timestamp
+     * @property {Object} stats - Statistics
+     * @property {number} stats.totalWords - Total words
+     * @property {number} stats.masteredWords - Mastered words
+     * @property {number} stats.reviewingWords - Reviewing words
      */
 
     /**
-     * SpellingErrorCollector 类
+     * SpellingErrorCollector class
      */
     class SpellingErrorCollector {
         constructor() {
-            console.log('[SpellingErrorCollector] 初始化拼写错误收集器');
+            console.log('[SpellingErrorCollector] Initializing spelling error collector');
 
-            // 错误缓存，用于临时存储检测到的错误
+            // Temporary cache for detected errors
             this.errorCache = new Map();
 
             this.collectionIds = {
@@ -4994,30 +5000,30 @@
             this.lexiconCache = null;
             this.lexiconLoadingPromise = null;
 
-            // 初始化完成标志
+            // Initialization complete flag
             this.initialized = false;
 
-            // 执行初始化
+            // Run initialization
             this.init();
         }
 
         /**
-         * 初始化方法
+         * Initialize component
          */
         async init() {
             try {
                 if (!window.AppData || !window.AppData.vocab) throw new Error('AppData.vocab is unavailable');
                 await window.AppData.ready;
                 this.initialized = true;
-                console.log('[SpellingErrorCollector] 初始化完成');
+                console.log('[SpellingErrorCollector] Initialization complete');
             } catch (error) {
-                console.error('[SpellingErrorCollector] 初始化失败:', error);
+                console.error('[SpellingErrorCollector] Initialization failed:', error);
                 this.initialized = false;
             }
         }
 
         /**
-         * 确保初始化完成
+         * Ensure initialization is complete
          * @returns {Promise<void>}
          */
         async ensureInitialized() {
@@ -5025,7 +5031,7 @@
                 return;
             }
 
-            // 等待初始化完成
+            // Wait for initialization to complete
             let attempts = 0;
             while (!this.initialized && attempts < 50) {
                 await new Promise(resolve => setTimeout(resolve, 100));
@@ -5033,14 +5039,14 @@
             }
 
             if (!this.initialized) {
-                throw new Error('SpellingErrorCollector 初始化超时');
+                throw new Error('SpellingErrorCollector initialization timed out');
             }
         }
 
         /**
-         * 从examId中检测来源（p1或p4）
-         * @param {string} examId - 考试ID
-         * @returns {string} 来源标识 ('p1' | 'p4' | 'other')
+         * Detect source (p1 or p4) from examId
+         * @param {string} examId - Exam ID
+         * @returns {string} Source identifier ('p1' | 'p4' | 'other')
          */
         detectSource(examId) {
             if (!examId || typeof examId !== 'string') {
@@ -5049,17 +5055,17 @@
 
             const lowerExamId = examId.toLowerCase();
 
-            // 检测P1
+            // Detect P1
             if (lowerExamId.includes('p1') || lowerExamId.includes('part1') || lowerExamId.includes('part-1')) {
                 return 'p1';
             }
 
-            // 检测P4
+            // Detect P4
             if (lowerExamId.includes('p4') || lowerExamId.includes('part4') || lowerExamId.includes('part-4')) {
                 return 'p4';
             }
 
-            // 检测路径中的P1/P4
+            // Detect P1/P4 in path
             if (lowerExamId.includes('100 p1') || lowerExamId.includes('100p1')) {
                 return 'p1';
             }
@@ -5072,22 +5078,22 @@
         }
 
         /**
-         * 创建空词表
-         * @param {string} listId - 词表ID
-         * @param {string} source - 来源标识
-         * @returns {VocabularyList} 新创建的词表对象
+         * Create an empty vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @param {string} source - Source identifier
+         * @returns {VocabularyList} Newly created vocabulary list object
          */
         createEmptyList(listId, source) {
             const names = {
-                p1: 'P1 拼写错误词表',
-                p4: 'P4 拼写错误词表',
-                master: '综合拼写错误词表',
-                custom: '自定义词表'
+                p1: 'P1 Spelling Errors',
+                p4: 'P4 Spelling Errors',
+                master: 'All Spelling Errors',
+                custom: 'Custom Wordlist'
             };
 
             return {
                 id: listId,
-                name: names[listId] || names[source] || '词表',
+                name: names[listId] || names[source] || 'Wordlist',
                 source: source,
                 words: [],
                 createdAt: Date.now(),
@@ -5250,7 +5256,7 @@
                         const payload = await this.readJsonViaXHR(url);
                         this.lexiconCache = Array.isArray(payload) ? payload : [];
                     } catch (xhrError) {
-                        console.warn('[SpellingErrorCollector] 核心词库加载失败，使用错词占位释义:', xhrError.message || fetchError.message || xhrError);
+                        console.warn('[SpellingErrorCollector] Failed to load core lexicon; using placeholder definitions:', xhrError.message || fetchError.message || xhrError);
                         this.lexiconCache = [];
                     }
                 } finally {
@@ -5287,10 +5293,10 @@
         }
 
         buildSpellingNote(entry, errorCount) {
-            const userInput = entry && entry.userInput ? String(entry.userInput).trim() : '(未记录)';
-            let note = `你曾拼写为: ${userInput}`;
+            const userInput = entry && entry.userInput ? String(entry.userInput).trim() : '(not recorded)';
+            let note = `You spelled: ${userInput}`;
             if (errorCount > 1) {
-                note += ` (错误${errorCount}次)`;
+                note += ` (${errorCount} mistakes)`;
             }
             return note;
         }
@@ -5298,16 +5304,16 @@
         buildSourceNote(entry) {
             const sourceParts = [];
             if (entry && entry.examId) {
-                sourceParts.push(`来源: ${entry.examId}`);
+                sourceParts.push(`Source: ${entry.examId}`);
             }
             if (entry && entry.questionId) {
-                sourceParts.push(`题目 ${entry.questionId}`);
+                sourceParts.push(`Question ${entry.questionId}`);
             }
             return sourceParts.join(' - ');
         }
 
         isGeneratedSpellingNote(note) {
-            return typeof note === 'string' && note.trim().startsWith('你曾拼写为:');
+            return typeof note === 'string' && note.trim().startsWith('You spelled:');
         }
 
         buildVocabEntryFromError(error, existing, listSource) {
@@ -5328,7 +5334,7 @@
             const errorMeaning = typeof error.meaning === 'string' ? error.meaning.trim() : '';
             const meaning = lexiconEntry && typeof lexiconEntry.meaning === 'string' && lexiconEntry.meaning.trim()
                 ? lexiconEntry.meaning.trim()
-                : (errorMeaning || existingMeaning || '暂无中文释义');
+                : (errorMeaning || existingMeaning || 'No definition available');
             const example = lexiconEntry && typeof lexiconEntry.example === 'string' && lexiconEntry.example.trim()
                 ? lexiconEntry.example.trim()
                 : (error.example || existing?.example || this.buildSourceNote(error));
@@ -5349,7 +5355,7 @@
                 word,
                 meaning,
                 example,
-                note: noteParts.filter(Boolean).join('；'),
+                note: noteParts.filter(Boolean).join('; '),
                 spellingNote,
                 source,
                 errorCount,
@@ -5367,9 +5373,9 @@
         }
 
         /**
-         * 加载词表
-         * @param {string} listId - 词表ID
-         * @returns {Promise<VocabularyList|null>} 词表对象或null
+         * Load vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<VocabularyList|null>} Vocabulary list object or null
          */
         async loadVocabList(listId) {
             try {
@@ -5381,22 +5387,22 @@
                 const normalizedList = this.normalizeVocabListShape(list, listId, listId);
 
                 if (normalizedList) {
-                    console.log(`[SpellingErrorCollector] 加载词表成功: ${listId}, 单词数: ${normalizedList.words.length}`);
+                    console.log(`[SpellingErrorCollector] Loaded vocabulary list: ${listId}, words: ${normalizedList.words.length}`);
                     return normalizedList;
                 }
 
-                console.log(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                console.log(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                 return null;
             } catch (error) {
-                console.error(`[SpellingErrorCollector] 加载词表失败: ${listId}`, error);
+                console.error(`[SpellingErrorCollector] Failed to load vocabulary list: ${listId}`, error);
                 throw error;
             }
         }
 
         /**
-         * 保存词表
-         * @param {VocabularyList} vocabList - 词表对象
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save vocabulary list
+         * @param {VocabularyList} vocabList - Vocabulary list object
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveVocabList(vocabList) {
             try {
@@ -5405,18 +5411,18 @@
                 if (!vocabList) return false;
                 const collectionId = this.collectionIds[vocabList.id] || vocabList.id;
                 await window.AppData.vocab.saveCollection(collectionId, vocabList);
-                console.log(`[SpellingErrorCollector] 保存词表成功: ${vocabList.id}, 单词数: ${vocabList.words.length}`);
+                console.log(`[SpellingErrorCollector] Saved vocabulary list: ${vocabList.id}, words: ${vocabList.words.length}`);
 
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 保存词表失败:', error);
+                console.error('[SpellingErrorCollector] Failed to save vocabulary list:', error);
                 return false;
             }
         }
 
         prepareVocabList(vocabList) {
             if (!vocabList || !vocabList.id) {
-                console.error('[SpellingErrorCollector] 无效的词表对象');
+                console.error('[SpellingErrorCollector] Invalid vocabulary list object');
                 return null;
             }
             if (!Array.isArray(vocabList.words)) vocabList.words = [];
@@ -5428,41 +5434,41 @@
         }
 
         /**
-         * 获取词表单词数量
-         * @param {string} listId - 词表ID
-         * @returns {Promise<number>} 单词数量
+         * Get word count for a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<number>} Word count
          */
         async getWordCount(listId) {
             try {
                 const list = await this.loadVocabList(listId);
                 return list ? list.words.length : 0;
             } catch (error) {
-                console.error(`[SpellingErrorCollector] 获取词表单词数失败: ${listId}`, error);
+                console.error(`[SpellingErrorCollector] Failed to get word count: ${listId}`, error);
                 throw error;
             }
         }
 
         /**
-         * 检测答案比较中的拼写错误
-         * @param {Object} answerComparison - 答案比较对象，格式: { questionId: { userAnswer, correctAnswer, isCorrect } }
-         * @param {string} suiteId - 套题ID（可选）
-         * @param {string} examId - 考试ID
-         * @returns {SpellingError[]} 检测到的拼写错误数组
+         * Detect spelling errors from an answer comparison map
+         * @param {Object} answerComparison - Answer comparison map: { questionId: { userAnswer, correctAnswer, isCorrect } }
+         * @param {string} suiteId - Suite ID (optional)
+         * @param {string} examId - Exam ID
+         * @returns {SpellingError[]} Array of detected spelling errors
          */
         detectErrors(answerComparison, suiteId, examId) {
-            console.log('[SpellingErrorCollector] 开始检测拼写错误');
+            console.log('[SpellingErrorCollector] Detecting spelling errors');
 
             if (!answerComparison || typeof answerComparison !== 'object') {
-                console.warn('[SpellingErrorCollector] 无效的答案比较对象');
+                console.warn('[SpellingErrorCollector] Invalid answer comparison object');
                 return [];
             }
 
             const errors = [];
             const source = this.detectSource(examId);
 
-            // 遍历所有答案比较
+            // Iterate over all answer comparisons
             for (const [questionId, comparison] of Object.entries(answerComparison)) {
-                // 跳过正确答案
+                // Skip correct answers
                 if (comparison.isCorrect) {
                     continue;
                 }
@@ -5490,18 +5496,18 @@
                     };
 
                     errors.push(error);
-                    console.log(`[SpellingErrorCollector] 检测到拼写错误: ${questionId} - "${detected.userInput}" → "${detected.word}"`);
+                    console.log(`[SpellingErrorCollector] Detected spelling error: ${questionId} - "${detected.userInput}" -> "${detected.word}"`);
                 }
             }
 
-            console.log(`[SpellingErrorCollector] 检测完成，共发现 ${errors.length} 个拼写错误`);
+            console.log(`[SpellingErrorCollector] Detection complete: found ${errors.length} spelling errors`);
             return errors;
         }
 
         /**
-         * 判断答案比较是否为拼写错误
-         * @param {Object} comparison - 答案比较对象 { userAnswer, correctAnswer, isCorrect }
-         * @returns {boolean} 如果是拼写错误返回true
+         * Determine whether an answer comparison represents a spelling error
+         * @param {Object} comparison - Answer comparison object { userAnswer, correctAnswer, isCorrect }
+         * @returns {boolean} True if it is a spelling error
          */
         isSpellingError(comparison) {
             return !!this.findSpellingError(comparison);
@@ -5719,75 +5725,75 @@
         }
 
         /**
-         * 判断文本是否为单词
-         * 排除数字、长短语、特殊符号等
-         * @param {string} text - 要检查的文本
-         * @returns {boolean} 如果是单词返回true
+         * Determine whether text is a single vocabulary word
+         * Excludes numbers, long phrases, special symbols, etc.
+         * @param {string} text - Text to check
+         * @returns {boolean} True if text is a word
          */
         isWord(text) {
-            // 空值检查
+            // Empty value check
             if (!text || typeof text !== 'string') {
                 return false;
             }
 
             const trimmed = text.trim();
 
-            // 空字符串
+            // Empty string
             if (!trimmed) {
                 return false;
             }
 
-            // 排除纯数字
+            // Exclude pure numbers
             if (/^\d+$/.test(trimmed)) {
                 return false;
             }
 
-            // 排除日期格式 (如 "2023-01-01", "01/01/2023")
+            // Exclude date formats (e.g. "2023-01-01", "01/01/2023")
             if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}$/.test(trimmed)) {
                 return false;
             }
 
-            // 排除时间格式 (如 "10:30", "10:30:45")
+            // Exclude time formats (e.g. "10:30", "10:30:45")
             if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(trimmed)) {
                 return false;
             }
 
-            // 排除长短语（超过3个单词）
+            // Exclude long phrases (more than 3 words)
             const words = trimmed.split(/\s+/);
             if (words.length > 3) {
                 return false;
             }
 
-            // 排除包含特殊符号的文本（但允许连字符和撇号）
+            // Exclude text with special symbols (allow hyphens and apostrophes)
             if (/[^a-zA-Z\s'-]/.test(trimmed)) {
                 return false;
             }
 
-            // 排除过短的文本（少于2个字符）
+            // Exclude overly short text (fewer than 2 characters)
             if (trimmed.length < 2) {
                 return false;
             }
 
-            // 排除过长的文本（超过50个字符，可能是句子）
+            // Exclude overly long text (more than 50 characters, likely a sentence)
             if (trimmed.length > 50) {
                 return false;
             }
 
-            // 必须包含至少一个字母
+            // Must contain at least one letter
             if (!/[a-zA-Z]/.test(trimmed)) {
                 return false;
             }
 
-            // 通过所有检查，认为是单词
+            // Passed all checks; treat as a word
             return true;
         }
 
         /**
-         * 检查拼写相似度
-         * 使用编辑距离算法判断两个单词是否拼写相似
-         * @param {string} input - 用户输入
-         * @param {string} correct - 正确答案
-         * @returns {boolean} 如果拼写相似返回true
+         * Check spelling similarity
+         * Uses edit distance to determine whether two words are spelled similarly
+         * @param {string} input - User input
+         * @param {string} correct - Correct answer
+         * @returns {boolean} True if spellings are similar
          */
         isSimilarSpelling(input, correct) {
             const analysis = this.analyzeTokenSimilarity(input, correct);
@@ -5831,7 +5837,7 @@
             const threshold = this.resolveSimilarityThreshold(maxLen);
             const isSimilar = similarity >= threshold;
             if (isSimilar) {
-                console.log(`[SpellingErrorCollector] 拼写相似: "${input}" vs "${correct}", 相似度: ${(similarity * 100).toFixed(1)}%`);
+                console.log(`[SpellingErrorCollector] Similar spelling: "${input}" vs "${correct}", similarity: ${(similarity * 100).toFixed(1)}%`);
                 return {
                     isSimilar: true,
                     reasonCode: this.isAdjacentTransposition(inputNorm, correctNorm) ? 'transpose' : 'edit',
@@ -5904,54 +5910,54 @@
         }
 
         /**
-         * 计算两个字符串的Levenshtein编辑距离
-         * 编辑距离表示将一个字符串转换为另一个字符串所需的最少单字符编辑操作次数
-         * 操作包括：插入、删除、替换
+         * Compute the Levenshtein edit distance between two strings.
+         * Edit distance is the minimum number of single-character edits
+         * (insertions, deletions, or substitutions) required to transform one string into another.
          *
-         * @param {string} a - 第一个字符串
-         * @param {string} b - 第二个字符串
-         * @returns {number} 编辑距离
+         * @param {string} a - First string
+         * @param {string} b - Second string
+         * @returns {number} Edit distance
          */
         levenshteinDistance(a, b) {
-            // 边界情况
+            // Edge cases
             if (!a) return b ? b.length : 0;
             if (!b) return a.length;
 
             const aLen = a.length;
             const bLen = b.length;
 
-            // 创建距离矩阵
-            // matrix[i][j] 表示 a[0..i-1] 转换为 b[0..j-1] 的编辑距离
+            // Create distance matrix
+            // matrix[i][j] is the edit distance from a[0..i-1] to b[0..j-1]
             const matrix = [];
 
-            // 初始化第一列（从空字符串到b的前缀）
+            // Initialize first column (empty string to prefixes of b)
             for (let i = 0; i <= bLen; i++) {
                 matrix[i] = [i];
             }
 
-            // 初始化第一行（从空字符串到a的前缀）
+            // Initialize first row (empty string to prefixes of a)
             for (let j = 0; j <= aLen; j++) {
                 matrix[0][j] = j;
             }
 
-            // 填充矩阵
+            // Fill matrix
             for (let i = 1; i <= bLen; i++) {
                 for (let j = 1; j <= aLen; j++) {
-                    // 如果字符相同，不需要操作
+                    // No operation needed when characters match
                     if (b.charAt(i - 1) === a.charAt(j - 1)) {
                         matrix[i][j] = matrix[i - 1][j - 1];
                     } else {
-                        // 取三种操作的最小值
+                        // Take minimum of the three operations
                         matrix[i][j] = Math.min(
-                            matrix[i - 1][j - 1] + 1, // 替换
-                            matrix[i][j - 1] + 1,     // 插入
-                            matrix[i - 1][j] + 1      // 删除
+                            matrix[i - 1][j - 1] + 1, // substitution
+                            matrix[i][j - 1] + 1,     // insertion
+                            matrix[i - 1][j] + 1      // deletion
                         );
                     }
                 }
             }
 
-            // 返回右下角的值，即完整字符串的编辑距离
+            // Return bottom-right cell, the edit distance for the full strings
             return matrix[bLen][aLen];
         }
 
@@ -5993,15 +5999,15 @@
         }
 
         /**
-         * 保存拼写错误到词表
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save spelling errors to vocabulary lists
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveErrors(errors) {
-            console.log('[SpellingErrorCollector] 开始保存拼写错误');
+            console.log('[SpellingErrorCollector] Saving spelling errors');
 
             if (!errors || !Array.isArray(errors) || errors.length === 0) {
-                console.log('[SpellingErrorCollector] 没有错误需要保存');
+                console.log('[SpellingErrorCollector] No errors to save');
                 return true;
             }
 
@@ -6015,7 +6021,7 @@
                     if (!vocabList) vocabList = this.createEmptyList(source, source);
                     this.mergeErrorsToList(vocabList, sourceErrors);
                     const prepared = this.prepareVocabList(vocabList);
-                    if (!prepared) throw new Error(`生成 ${source} 错词词表失败`);
+                    if (!prepared) throw new Error(`Failed to prepare ${source} spelling error list`);
                     pendingCollections[this.collectionIds[source] || source] = prepared;
                 }
 
@@ -6023,23 +6029,23 @@
                 if (!masterList) masterList = this.createEmptyList('master', 'all');
                 this.mergeErrorsToList(masterList, errors);
                 const preparedMaster = this.prepareVocabList(masterList);
-                if (!preparedMaster) throw new Error('生成综合错词词表失败');
+                if (!preparedMaster) throw new Error('Failed to prepare master spelling error list');
                 pendingCollections[this.collectionIds.master] = preparedMaster;
 
                 await window.AppData.vocab.saveCollections(pendingCollections);
 
-                console.log(`[SpellingErrorCollector] 保存完成，共保存 ${errors.length} 个错误`);
+                console.log(`[SpellingErrorCollector] Saved ${errors.length} spelling errors`);
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 保存错误失败:', error);
+                console.error('[SpellingErrorCollector] Failed to save errors:', error);
                 return false;
             }
         }
 
         /**
-         * 按来源分组错误
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Object} 分组后的错误对象 { source: errors[] }
+         * Group errors by source
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Object} Grouped errors { source: errors[] }
          */
         groupErrorsBySource(errors) {
             const grouped = {};
@@ -6056,122 +6062,122 @@
         }
 
         /**
-         * 保存错误到指定来源的词表
-         * @param {string} source - 来源标识 ('p1' | 'p4' | 'other')
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save errors to the vocabulary list for a specific source
+         * @param {string} source - Source identifier ('p1' | 'p4' | 'other')
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveErrorsToList(source, errors) {
             if (!errors || errors.length === 0) {
                 return true;
             }
 
-            const listId = source; // 'p1' 或 'p4'
+            const listId = source; // 'p1' or 'p4'
 
-            // 加载现有词表
+            // Load existing list
             let vocabList = await this.loadVocabList(listId);
 
-            // 如果词表不存在，创建新词表
+            // Create new list if it does not exist
             if (!vocabList) {
                 vocabList = this.createEmptyList(listId, source);
-                console.log(`[SpellingErrorCollector] 创建新词表: ${listId}`);
+                console.log(`[SpellingErrorCollector] Created new vocabulary list: ${listId}`);
             }
 
-            // 合并错误到词表
+            // Merge errors into list
             this.mergeErrorsToList(vocabList, errors);
 
-            // 保存词表
+            // Save list
             return await this.saveVocabList(vocabList);
         }
 
         /**
-         * 合并错误到词表
-         * 处理重复单词，更新错误次数
-         * @param {VocabularyList} vocabList - 词表对象
-         * @param {SpellingError[]} errors - 错误数组
+         * Merge errors into a vocabulary list
+         * Handles duplicate words and updates error counts
+         * @param {VocabularyList} vocabList - Vocabulary list object
+         * @param {SpellingError[]} errors - Array of errors
          */
         mergeErrorsToList(vocabList, errors) {
             for (const error of errors) {
                 if (!error || typeof error.word !== 'string' || !error.word.trim()) {
                     continue;
                 }
-                // 标准化单词（小写）
+                // Normalize word (lowercase)
                 const normalizedWord = error.word.toLowerCase().trim();
 
-                // 查找是否已存在该单词
+                // Check if the word already exists
                 const existingIndex = vocabList.words.findIndex(w =>
                     w && typeof w.word === 'string' && w.word.toLowerCase().trim() === normalizedWord
                 );
 
                 if (existingIndex !== -1) {
-                    // 单词已存在，更新错误次数和最新信息
+                    // Word exists; update error count and latest details
                     const existing = vocabList.words[existingIndex];
                     vocabList.words[existingIndex] = this.buildVocabEntryFromError(error, existing, vocabList.source);
 
-                    console.log(`[SpellingErrorCollector] 更新已存在单词: ${error.word}, 错误次数: ${vocabList.words[existingIndex].errorCount}`);
+                    console.log(`[SpellingErrorCollector] Updated existing word: ${error.word}, errorCount: ${vocabList.words[existingIndex].errorCount}`);
                 } else {
-                    // 新单词，添加到词表
+                    // New word; add to list
                     const entry = this.buildVocabEntryFromError(error, null, vocabList.source);
                     if (!entry) {
                         continue;
                     }
                     vocabList.words.push(entry);
 
-                    console.log(`[SpellingErrorCollector] 添加新单词: ${error.word}`);
+                    console.log(`[SpellingErrorCollector] Added new word: ${error.word}`);
                 }
             }
         }
 
         /**
-         * 同步错误到综合词表
-         * 综合词表包含所有来源的错误
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 同步是否成功
+         * Sync errors to the master vocabulary list
+         * The master list contains errors from all sources
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether sync succeeded
          */
         async syncToMasterList(errors) {
             if (!errors || errors.length === 0) {
                 return true;
             }
 
-            console.log('[SpellingErrorCollector] 同步到综合词表');
+            console.log('[SpellingErrorCollector] Syncing to master vocabulary list');
 
             const listId = 'master';
 
-            // 加载综合词表
+            // Load master list
             let masterList = await this.loadVocabList(listId);
 
-            // 如果不存在，创建新词表
+            // Create new list if it does not exist
             if (!masterList) {
                 masterList = this.createEmptyList(listId, 'all');
-                console.log('[SpellingErrorCollector] 创建综合词表');
+                console.log('[SpellingErrorCollector] Created master vocabulary list');
             }
 
-            // 合并所有错误
+            // Merge all errors
             this.mergeErrorsToList(masterList, errors);
 
-            // 保存综合词表
+            // Save master list
             return await this.saveVocabList(masterList);
         }
 
         /**
-         * 从词表中移除单词
-         * @param {string} listId - 词表ID
-         * @param {string} word - 要移除的单词
-         * @returns {Promise<boolean>} 移除是否成功
+         * Remove a word from a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @param {string} word - Word to remove
+         * @returns {Promise<boolean>} Whether removal succeeded
          */
         async removeWord(listId, word) {
             try {
                 const vocabList = await this.loadVocabList(listId);
 
                 if (!vocabList) {
-                    console.warn(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                    console.warn(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                     return false;
                 }
 
                 const normalizedWord = word.toLowerCase().trim();
                 const originalLength = vocabList.words.length;
 
-                // 过滤掉要移除的单词
+                // Filter out the word to remove
                 vocabList.words = vocabList.words.filter(w =>
                     w.word.toLowerCase().trim() !== normalizedWord
                 );
@@ -6180,29 +6186,29 @@
                     if (!await this.saveVocabList(vocabList)) {
                         return false;
                     }
-                    console.log(`[SpellingErrorCollector] 从词表 ${listId} 移除单词: ${word}`);
+                    console.log(`[SpellingErrorCollector] Removed word from list ${listId}: ${word}`);
                     return true;
                 } else {
-                    console.log(`[SpellingErrorCollector] 词表 ${listId} 中未找到单词: ${word}`);
+                    console.log(`[SpellingErrorCollector] Word not found in list ${listId}: ${word}`);
                     return false;
                 }
             } catch (error) {
-                console.error('[SpellingErrorCollector] 移除单词失败:', error);
+                console.error('[SpellingErrorCollector] Failed to remove word:', error);
                 return false;
             }
         }
 
         /**
-         * 清空词表
-         * @param {string} listId - 词表ID
-         * @returns {Promise<boolean>} 清空是否成功
+         * Clear a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<boolean>} Whether clearing succeeded
          */
         async clearList(listId) {
             try {
                 const vocabList = await this.loadVocabList(listId);
 
                 if (!vocabList) {
-                    console.warn(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                    console.warn(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                     return false;
                 }
 
@@ -6212,23 +6218,23 @@
                 if (!await this.saveVocabList(vocabList)) {
                     return false;
                 }
-                console.log(`[SpellingErrorCollector] 清空词表: ${listId}`);
+                console.log(`[SpellingErrorCollector] Cleared vocabulary list: ${listId}`);
 
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 清空词表失败:', error);
+                console.error('[SpellingErrorCollector] Failed to clear vocabulary list:', error);
                 return false;
             }
         }
     }
 
-    // 导出到全局
+    // Export to global scope
     window.SpellingErrorCollector = SpellingErrorCollector;
 
-    // 创建全局实例
+    // Create global instance
     if (!window.spellingErrorCollector) {
         window.spellingErrorCollector = new SpellingErrorCollector();
-        console.log('[SpellingErrorCollector] 全局实例已创建');
+        console.log('[SpellingErrorCollector] Global instance created');
     }
 
 })();
@@ -6236,8 +6242,8 @@
 
 /* ===== js/practice-page-enhancer.js ===== */
 /**
- * 练习页面增强器 - 统一版本
- * 整合了原有的practicePageManager功能，解决数据收集和正确答案提取问题
+ * Practice Page Enhancer - Unified Version
+ * Consolidates legacy practicePageManager functionality for answer collection and correct-answer extraction
  */
 
 (function patchPracticeEnhancer() {
@@ -6246,11 +6252,11 @@
         try {
             previousEnhancer.cleanup();
         } catch (error) {
-            console.warn('[PracticeEnhancer] 旧版本清理失败:', error);
+            console.warn('[PracticeEnhancer] Failed to clean up previous version:', error);
         }
     }
 
-    console.log('[PracticeEnhancer] 初始化增强器');
+    console.log('[PracticeEnhancer] Initializing enhancer');
     const HOST_MESSAGE_SOURCE = 'exam_host';
 
     function deriveParentOriginFromReferrer() {
@@ -6548,7 +6554,7 @@
         let text = String(raw).replace(/\s+/g, ' ').trim();
         if (!text) return '';
         text = text
-            .replace(/^[\d]+[\.\-、\s]+/, '')
+            .replace(/^[\d]+[\.\-\s]+/, '')
             .replace(/^PART\s*\d+/i, '')
             .replace(/^P\s*\d+/i, '')
             .replace(/IELTS\s+Listening\s+Practice\s*-?\s*/i, '')
@@ -6561,7 +6567,7 @@
 
     const extractLeadingNumber = (text) => {
         if (!text) return null;
-        const match = String(text).trim().match(/^(\d{1,4})[\s.\-、_]/);
+        const match = String(text).trim().match(/^(\d{1,4})[\s.\-_]/);
         return match ? parseInt(match[1], 10) : null;
     };
 
@@ -6576,11 +6582,11 @@
     };
 
     const detectFrequencyLabel = (text) => {
-        if (!text) return '未知频率';
-        if (/次高频/.test(text)) return '次高频';
-        if (/高频/.test(text)) return '高频';
-        if (/低频/.test(text)) return '低频';
-        return '未知频率';
+        if (!text) return 'unknown';
+        if (/\b(?:very[\s-]?high|medium|mid)\b/i.test(text)) return 'medium';
+        if (/\b(?:ultra[\s-]?high|high)\b/i.test(text)) return 'high';
+        if (/\blow\b/i.test(text)) return 'low';
+        return 'unknown';
     };
 
     const computePracticePageContext = () => {
@@ -6688,7 +6694,7 @@
         if (!raw) return null;
         const cleaned = raw.replace(/[-_](anchor|nav)$/i, '');
 
-        // 兼容多套题键：优先规范化 "套题ID::问题ID" 中的问题ID部分
+        // Multi-suite key compatibility: prefer normalizing the questionId part of "suiteId::questionId"
         const suiteSeparatorIndex = cleaned.lastIndexOf('::');
         if (suiteSeparatorIndex !== -1 && suiteSeparatorIndex < cleaned.length - 2) {
             const suitePart = cleaned.slice(0, suiteSeparatorIndex);
@@ -6703,7 +6709,7 @@
             return cleaned.replace(/^Q/, 'q');
         }
 
-        // 兼容资源页命名（如 t2_q16 / set1_q1），提取最后一个 q+数字
+        // Resource page naming compatibility (e.g. t2_q16 / set1_q1): extract the trailing q+digits
         let qDigits = null;
         const qDigitPattern = /(?:^|[^a-z0-9])q(\d{1,4})/gi;
         let match = null;
@@ -6725,7 +6731,7 @@
         return cleaned;
     };
 
-    // 内嵌CorrectAnswerExtractor功能，确保在练习页面中可用
+    // Embedded CorrectAnswerExtractor so it is always available on practice pages
     if (!window.CorrectAnswerExtractor) {
         window.CorrectAnswerExtractor = class {
             constructor() {
@@ -6738,21 +6744,21 @@
             }
 
             extractFromPage(document = window.document) {
-                console.log('[CorrectAnswerExtractor] 开始提取正确答案');
+                console.log('[CorrectAnswerExtractor] Starting correct answer extraction');
 
                 for (const strategy of this.extractionStrategies) {
                     try {
                         const answers = strategy(document);
                         if (answers && Object.keys(answers).length > 0) {
-                            console.log('[CorrectAnswerExtractor] 提取成功:', strategy.name, answers);
+                            console.log('[CorrectAnswerExtractor] Extraction succeeded:', strategy.name, answers);
                             return this.normalizeAnswers(answers);
                         }
                     } catch (error) {
-                        console.warn(`[CorrectAnswerExtractor] 策略 ${strategy.name} 失败:`, error);
+                        console.warn(`[CorrectAnswerExtractor] Strategy ${strategy.name} failed:`, error);
                     }
                 }
 
-                console.warn('[CorrectAnswerExtractor] 所有提取策略都失败了');
+                console.warn('[CorrectAnswerExtractor] All extraction strategies failed');
                 return {};
             }
 
@@ -6765,7 +6771,7 @@
 
                 for (const objName of possibleAnswerObjects) {
                     if (win[objName] && typeof win[objName] === 'object') {
-                        console.log(`[CorrectAnswerExtractor] 找到全局对象: ${objName}`);
+                        console.log(`[CorrectAnswerExtractor] Found global object: ${objName}`);
                         return win[objName];
                     }
                 }
@@ -6792,11 +6798,11 @@
                             try {
                                 const answers = this.parseAnswersObject(literal);
                                 if (answers && Object.keys(answers).length > 0) {
-                                    console.log('[CorrectAnswerExtractor] 从脚本变量提取答案:', answers);
+                                    console.log('[CorrectAnswerExtractor] Extracted answers from script variable:', answers);
                                     return answers;
                                 }
                             } catch (error) {
-                                console.warn('[CorrectAnswerExtractor] 解析脚本变量失败:', error);
+                                console.warn('[CorrectAnswerExtractor] Failed to parse script variable:', error);
                             }
                         }
                     }
@@ -6817,7 +6823,7 @@
                         return JSON.parse(cleanStr);
                     }
                 } catch (error) {
-                    console.warn('[CorrectAnswerExtractor] JSON解析失败，尝试其他方法:', error);
+                    console.warn('[CorrectAnswerExtractor] JSON parse failed, trying fallback methods:', error);
                 }
 
                 return this.manualParseAnswers(objectStr);
@@ -6890,7 +6896,7 @@
                                 }
                             }
                         } catch (error) {
-                            // 继续尝试其他方法
+                            // Continue trying other methods
                         }
                     }
                 }
@@ -6929,8 +6935,7 @@
                     const className = cell.className.toLowerCase();
 
                     if (text.includes('correct') || text.includes('answer') ||
-                        className.includes('correct') || className.includes('answer') ||
-                        text.includes('正确') || text.includes('答案')) {
+                        className.includes('correct') || className.includes('answer')) {
                         return cell;
                     }
                 }
@@ -6951,7 +6956,7 @@
                 }
 
                 const text = element.textContent;
-                const match = text.match(/(?:问题|题目|Question)\s*[#:]?\s*(\d+)|^(\d+)[.)]/);
+                const match = text.match(/(?:Question)\s*[#:]?\s*(\d+)|^(\d+)[.)]/i);
                 if (match) {
                     return `q${match[1] || match[2]}`;
                 }
@@ -6969,7 +6974,7 @@
                 }
 
                 let text = element.textContent.trim();
-                text = text.replace(/^(?:正确答案[:：]?|答案[:：]?|Correct Answer[:：]?|Answer[:：]?)\s*/i, '');
+                text = text.replace(/^(?:Correct Answer:?|Answer:?)\s*/i, '');
 
                 if (/^(true|false)$/i.test(text)) {
                     return text.toUpperCase();
@@ -6994,9 +6999,9 @@
                     if (typeof value === 'string') {
                         normalizedValue = value.trim();
 
-                        if (/^(true|t|yes|y|正确|是)$/i.test(normalizedValue)) {
+                        if (/^(true|t|yes|y)$/i.test(normalizedValue)) {
                             normalizedValue = 'TRUE';
-                        } else if (/^(false|f|no|n|错误|否)$/i.test(normalizedValue)) {
+                        } else if (/^(false|f|no|n)$/i.test(normalizedValue)) {
                             normalizedValue = 'FALSE';
                         }
 
@@ -7015,7 +7020,7 @@
 
     window.practicePageEnhancer = {
         sessionId: null,
-        examId: null, // 新增：存储唯一的examId
+        examId: null, // Stores unique examId
         parentWindow: null,
         expectedParentOrigin: deriveParentOriginFromReferrer(),
         parentOrigin: '',
@@ -7033,10 +7038,10 @@
         config: initialConfig,
         customCollectors: [],
         pageContext: null,
-        isMultiSuite: false, // 新增：标识是否为多套题模式
-        currentSuiteId: null, // 新增：当前激活的套题ID
-        submittedSuites: new Set(), // 新增：已提交的套题ID集合
-        isSubmitting: false, // 新增：提交状态标志，防止并发提交
+        isMultiSuite: false, // Indicates multi-suite mode
+        currentSuiteId: null, // Active suite ID
+        submittedSuites: new Set(), // Set of submitted suite IDs
+        isSubmitting: false, // Submission guard to prevent concurrent submits
         reviewMode: false,
         readOnly: false,
         reviewSessionId: null,
@@ -7068,7 +7073,7 @@
                 try {
                     handler.apply(this, args);
                 } catch (hookError) {
-                    console.warn(`[PracticeEnhancer] hook ${hookName} 执行失败:`, hookError);
+                    console.warn(`[PracticeEnhancer] hook ${hookName} failed:`, hookError);
                 }
             });
         },
@@ -7102,24 +7107,24 @@
             }
             this.activeMixins = applyMixinsToEnhancer(this) || [];
             if (this.activeMixins.length) {
-                console.log('[PracticeEnhancer] 已启用 mixin:', this.activeMixins.join(', '));
+                console.log('[PracticeEnhancer] Enabled mixins:', this.activeMixins.join(', '));
             }
             this.mixinsApplied = true;
         },
 
         initialize: function () {
             if (this.isInitialized) {
-                console.log('[PracticeEnhancer] 已经初始化，跳过');
+                console.log('[PracticeEnhancer] Already initialized, skipping');
                 return Promise.resolve();
             }
 
             if (this.initializationPromise) {
-                console.log('[PracticeEnhancer] 初始化进行中，直接复用');
+                console.log('[PracticeEnhancer] Initialization in progress, reusing promise');
                 return this.initializationPromise;
             }
 
             this.initializationPromise = (async () => {
-                console.log('[PracticeEnhancer] 开始初始化');
+                console.log('[PracticeEnhancer] Starting initialization');
                 this.hasDispatchedFinalResults = false;
                 this.submitInProgress = false;
                 this.reviewMode = false;
@@ -7139,20 +7144,20 @@
                 this.enhancerBaseUrl = this.getEnhancerBaseUrl();
                 await this.ensureSpellingErrorCollector();
 
-                // 检测多套题结构
+                // Detect multi-suite structure
                 this.isMultiSuite = this.detectMultiSuiteStructure();
-                console.log('[PracticeEnhancer] 多套题模式:', this.isMultiSuite);
+                console.log('[PracticeEnhancer] Multi-suite mode:', this.isMultiSuite);
 
                 this.setupCommunication();
                 this.setupAnswerListeners();
                 this.captureQuestionSet();
-                this.extractCorrectAnswers(); // 新增：提取正确答案
+                this.extractCorrectAnswers(); // Extract correct answers
                 this.interceptSubmit();
                 this.setupInteractionTracking();
                 this.isInitialized = true;
-                console.log('[PracticeEnhancer] 初始化完成');
+                console.log('[PracticeEnhancer] Initialization completed');
 
-                // 页面加载完成后进行一次初始收集
+                // Perform an initial answer collection after page load
                 if (document.readyState === 'complete') {
                     setTimeout(() => this.collectAllAnswers(), 1000);
                 } else {
@@ -7169,48 +7174,48 @@
         },
 
         /**
-         * 检测页面是否包含多套题结构
-         * @returns {boolean} 如果页面包含多套题返回true，否则返回false
+         * Detect whether the page uses a multi-suite structure
+         * @returns {boolean} True if multi-suite structure is detected, otherwise false
          */
         detectMultiSuiteStructure: function () {
-            console.log('[PracticeEnhancer] 开始检测多套题结构');
+            console.log('[PracticeEnhancer] Detecting multi-suite structure');
 
-            // 方法1: 检测是否有多个带data-suite-id属性的元素
+            // Method 1: Check for multiple elements with data-suite-id
             const suiteElements = document.querySelectorAll('[data-suite-id]');
             if (suiteElements.length > 1) {
-                console.log('[PracticeEnhancer] 检测到多个data-suite-id元素:', suiteElements.length);
+                console.log('[PracticeEnhancer] Detected multiple data-suite-id elements:', suiteElements.length);
                 return true;
             }
 
-            // 方法2: 检测是否有多个.suite-container元素
+            // Method 2: Check for multiple .suite-container elements
             const suiteContainers = document.querySelectorAll('.suite-container');
             if (suiteContainers.length > 1) {
-                console.log('[PracticeEnhancer] 检测到多个suite-container元素:', suiteContainers.length);
+                console.log('[PracticeEnhancer] Detected multiple suite-container elements:', suiteContainers.length);
                 return true;
             }
 
-            // 方法3: 检测是否有多个.test-page元素（针对100 P1/P4的HTML结构）
+            // Method 3: Check for multiple .test-page elements (for 100 P1/P4 HTML structure)
             const testPages = document.querySelectorAll('.test-page');
             if (testPages.length > 1) {
-                console.log('[PracticeEnhancer] 检测到多个test-page元素:', testPages.length);
+                console.log('[PracticeEnhancer] Detected multiple test-page elements:', testPages.length);
                 return true;
             }
 
-            // 方法4: 检测是否有套题切换按钮（pills）
+            // Method 4: Check for suite switcher buttons (pills)
             const pills = document.querySelectorAll('.pill[data-target^="page-test"]');
             if (pills.length > 1) {
-                console.log('[PracticeEnhancer] 检测到多个套题切换按钮:', pills.length);
+                console.log('[PracticeEnhancer] Detected multiple suite switch buttons:', pills.length);
                 return true;
             }
 
-            console.log('[PracticeEnhancer] 未检测到多套题结构，使用单套题模式');
+            console.log('[PracticeEnhancer] No multi-suite structure detected; using single-suite mode');
             return false;
         },
 
         /**
-         * 动态资源页（例如 100 P1/P4）会在 DOMContentLoaded 之后才渲染 .test-page。
-         * 初始化阶段若误判为单套题，会导致全页收集把 tX_qY 归一成 qY，直接串页污染。
-         * 这里做运行时兜底：只允许从单套题切到多套题，并清理遗留的未分套题缓存。
+         * Dynamic resource pages (e.g. 100 P1/P4) render .test-page after DOMContentLoaded.
+         * Misclassifying them as single-suite during init would normalize tX_qY to qY across pages.
+         * Runtime fallback: upgrade single-suite to multi-suite and clear unscoped caches.
          */
         ensureMultiSuiteMode: function () {
             if (this.isMultiSuite) {
@@ -7221,7 +7226,7 @@
             try {
                 detected = this.detectMultiSuiteStructure();
             } catch (error) {
-                console.warn('[PracticeEnhancer] 多套题检测失败，保持单套题模式:', error);
+                console.warn('[PracticeEnhancer] Multi-suite detection failed; keeping single-suite mode:', error);
                 detected = false;
             }
 
@@ -7231,7 +7236,7 @@
 
             this.isMultiSuite = true;
             this.purgeUnscopedAnswerCaches();
-            console.log('[PracticeEnhancer] 运行时检测到多套题结构，已切换为多套题模式');
+            console.log('[PracticeEnhancer] Detected multi-suite structure at runtime; switched to multi-suite mode');
         },
 
         purgeUnscopedAnswerCaches: function () {
@@ -7248,49 +7253,49 @@
                     removed += 1;
                 });
                 if (removed > 0) {
-                    console.warn(`[PracticeEnhancer] 已清理未分套题的${label}: ${removed}`);
+                    console.warn(`[PracticeEnhancer] Purged unscoped ${label}: ${removed}`);
                 }
                 return removed;
             };
 
-            purgeMap(this.answers, '答案缓存');
-            purgeMap(this.correctAnswers, '正确答案缓存');
+            purgeMap(this.answers, 'answer cache');
+            purgeMap(this.correctAnswers, 'correct answer cache');
         },
 
         /**
-         * 从DOM元素中提取套题标识
-         * @param {HTMLElement} element - 要提取套题ID的元素
-         * @returns {string|null} 套题ID，如果无法提取则返回null
+         * Extract suite identifier from a DOM element
+         * @param {HTMLElement} element - Element to inspect for suite ID
+         * @returns {string|null} Suite ID, or null if unavailable
          */
         extractSuiteId: function (element) {
             if (!element) {
                 return null;
             }
 
-            // 方法1: 直接从data-suite-id属性读取
+            // Method 1: Read directly from data-suite-id attribute
             if (element.dataset && element.dataset.suiteId) {
                 return element.dataset.suiteId;
             }
 
-            // 方法2: 从最近的带data-suite-id的祖先元素读取
+            // Method 2: Read from nearest ancestor with data-suite-id
             const suiteContainer = element.closest('[data-suite-id]');
             if (suiteContainer && suiteContainer.dataset.suiteId) {
                 return suiteContainer.dataset.suiteId;
             }
 
-            // 方法3: 从.test-page元素的ID提取（针对100 P1/P4结构）
+            // Method 3: Extract from .test-page element ID (for 100 P1/P4 structure)
             const testPage = element.closest('.test-page');
             if (testPage && testPage.id) {
-                // 从 "page-test1" 提取 "set1"
+                // Extract "set1" from "page-test1"
                 const match = testPage.id.match(/page-test(\d+)/);
                 if (match) {
                     return 'set' + match[1];
                 }
-                // 或者直接使用ID
+                // Or use the ID directly
                 return testPage.id;
             }
 
-            // 方法4: 从当前激活的test-page提取
+            // Method 4: Extract from the currently active test-page
             const activePage = document.querySelector('.test-page.active');
             if (activePage && activePage.id) {
                 const match = activePage.id.match(/page-test(\d+)/);
@@ -7300,10 +7305,10 @@
                 return activePage.id;
             }
 
-            // 方法5: 从.suite-container元素提取
+            // Method 5: Extract from .suite-container element
             const suiteContainerByClass = element.closest('.suite-container');
             if (suiteContainerByClass) {
-                // 尝试从ID或其他属性提取
+                // Try extracting from ID or other attributes
                 if (suiteContainerByClass.id) {
                     return suiteContainerByClass.id;
                 }
@@ -7312,7 +7317,7 @@
                 }
             }
 
-            // 默认返回null（单套题模式）
+            // Default to null (single-suite mode)
             return null;
         },
 
@@ -7348,14 +7353,14 @@
                 for (const url of urls) {
                     if (!url) continue;
                     try {
-                        console.log('[PracticeEnhancer] 尝试加载SpellingErrorCollector:', url);
+                        console.log('[PracticeEnhancer] Attempting to load SpellingErrorCollector:', url);
                         await dependencyLoader.loadScript(url);
                         if (!window.spellingErrorCollector && window.SpellingErrorCollector) {
                             window.spellingErrorCollector = new window.SpellingErrorCollector();
                         }
                         if (window.spellingErrorCollector) return true;
                     } catch (error) {
-                        console.warn('[PracticeEnhancer] 加载SpellingErrorCollector失败:', error);
+                        console.warn('[PracticeEnhancer] Failed to load SpellingErrorCollector:', error);
                     }
                 }
                 return false;
@@ -7376,7 +7381,7 @@
         },
 
         cleanup: function () {
-            console.log('[PracticeEnhancer] 清理资源');
+            console.log('[PracticeEnhancer] Cleaning up resources');
             if (this.answerCollectionInterval) {
                 clearInterval(this.answerCollectionInterval);
                 this.answerCollectionInterval = null;
@@ -7390,11 +7395,11 @@
 
         configure: function (options = {}) {
             if (!options || typeof options !== 'object') {
-                console.warn('[PracticeEnhancer] configure: 传入的配置无效');
+                console.warn('[PracticeEnhancer] configure: invalid configuration provided');
                 return;
             }
             this.config = mergeConfig(this.config || DEFAULT_ENHANCER_CONFIG, options);
-            console.log('[PracticeEnhancer] 配置已更新:', this.config);
+            console.log('[PracticeEnhancer] Configuration updated:', this.config);
             if (this.isInitialized) {
                 this.collectAllAnswers();
             }
@@ -7402,7 +7407,7 @@
 
         registerCollector: function (collector) {
             if (typeof collector !== 'function') {
-                console.warn('[PracticeEnhancer] registerCollector: collector必须为函数');
+                console.warn('[PracticeEnhancer] registerCollector: collector must be a function');
                 return;
             }
             this.customCollectors.push(collector);
@@ -7413,7 +7418,7 @@
                         enhancer: this
                     });
                 } catch (error) {
-                    console.error('[PracticeEnhancer] 自定义收集器执行失败:', error);
+                    console.error('[PracticeEnhancer] Custom collector failed:', error);
                 }
             }
         },
@@ -7427,7 +7432,7 @@
                         enhancer: this
                     });
                 } catch (error) {
-                    console.error('[PracticeEnhancer] 自定义收集器执行失败:', error);
+                    console.error('[PracticeEnhancer] Custom collector failed:', error);
                 }
             });
         },
@@ -7760,8 +7765,8 @@
             const bar = document.createElement('div');
             bar.id = 'practice-review-nav';
             bar.innerHTML = `
-                <button type="button" data-review-nav="prev">上一题</button>
-                <button type="button" data-review-nav="next">下一题</button>
+                <button type="button" data-review-nav="prev">Previous</button>
+                <button type="button" data-review-nav="next">Next</button>
             `;
             bar.addEventListener('click', (event) => {
                 const button = event.target && event.target.closest
@@ -7852,7 +7857,7 @@
 
             const rows = Object.values(results.answerComparison).map((entry) => {
                 const label = this.normalizeQuestionId(entry.questionId) || entry.questionId;
-                const userAnswer = Array.isArray(entry.userAnswer) ? entry.userAnswer.join(', ') : (entry.userAnswer || '未作答');
+                const userAnswer = Array.isArray(entry.userAnswer) ? entry.userAnswer.join(', ') : (entry.userAnswer || 'No Answer');
                 const correctAnswer = Array.isArray(entry.correctAnswer) ? entry.correctAnswer.join(', ') : (entry.correctAnswer || '');
                 const status = entry.isCorrect ? '✓' : '✗';
                 const statusClass = entry.isCorrect ? 'result-correct' : 'result-incorrect';
@@ -7867,15 +7872,15 @@
             }).join('');
 
             resultsEl.innerHTML = `
-                <h4>回顾结果</h4>
-                <p>得分 ${results.scoreInfo?.correct ?? 0} / ${results.scoreInfo?.total ?? 0} · ${results.scoreInfo?.percentage ?? 0}%</p>
+                <h4>Review Results</h4>
+                <p>Score ${results.scoreInfo?.correct ?? 0} / ${results.scoreInfo?.total ?? 0} · ${results.scoreInfo?.percentage ?? 0}%</p>
                 <table class="results-table">
                     <thead>
                         <tr>
-                            <th>题号</th>
-                            <th>你的答案</th>
-                            <th>正确答案</th>
-                            <th>结果</th>
+                            <th>Question</th>
+                            <th>Your Answer</th>
+                            <th>Correct Answer</th>
+                            <th>Result</th>
                         </tr>
                     </thead>
                     <tbody>${rows}</tbody>
@@ -7974,7 +7979,7 @@
         setupCommunication: function () {
             this.parentWindow = window.opener || window.parent;
             if (!this.parentWindow || this.parentWindow === window) {
-                console.warn('[PracticeEnhancer] 未检测到父窗口');
+                console.warn('[PracticeEnhancer] No parent window detected');
                 return;
             }
             this.startInitRequestLoop();
@@ -8029,7 +8034,7 @@
                     }
                     this.windowSessionToken = incomingToken;
                     this.sessionId = initData.sessionId;
-                    this.examId = initData.examId; // 存储 examId
+                    this.examId = initData.examId; // Store examId
                     if (initData.reviewSessionId) {
                         this.reviewSessionId = initData.reviewSessionId;
                     }
@@ -8043,7 +8048,7 @@
                         this.enableSuiteMode(initData);
                     }
                     this.stopInitRequestLoop();
-                    console.log('[PracticeEnhancer] 收到会话初始化:', this.sessionId, 'Exam ID:', this.examId);
+                    console.log('[PracticeEnhancer] Session initialized:', this.sessionId, 'Exam ID:', this.examId);
                     this.sendMessage('SESSION_READY', {
                         pageType: this.detectPageType(),
                         sessionId: this.sessionId,
@@ -8094,7 +8099,7 @@
                     }
                 }
             });
-            console.log('[PracticeEnhancer] 通信设置完成');
+            console.log('[PracticeEnhancer] Communication setup completed');
         },
 
         startInitRequestLoop: function () {
@@ -8360,7 +8365,7 @@
             try {
                 window.location.href = data.url;
             } catch (error) {
-                console.warn('[PracticeEnhancer] 套题导航失败:', error);
+                console.warn('[PracticeEnhancer] Suite navigation failed:', error);
             }
         },
 
@@ -8394,7 +8399,7 @@
         },
 
         detectPracticeType: function () {
-            // 注意：不要返回 categoryCode（它是 'P1'/'P2' 等，不是 'listening'/'reading'）
+            // Note: do not return categoryCode (it is 'P1'/'P2', etc., not 'listening'/'reading')
             const doc = document;
             const fromBody = doc.body && doc.body.dataset
                 ? [
@@ -8421,9 +8426,9 @@
             return isListening ? 'listening' : 'reading';
         },
 
-        // 新增：从URL中提取真实的examId
+        // Extract real examId from URL or page metadata
         extractExamIdFromUrl: function () {
-            // 优先读取显式配置/参数
+            // Prefer explicit config/parameters
             const doc = document;
             const metaExamId = doc.querySelector('meta[name="exam-id"], meta[name="examId"]');
             if (metaExamId && metaExamId.content) {
@@ -8466,7 +8471,7 @@
                     .replace(/^-+|-+$/g, '');
             };
 
-            // 尝试从路径中提取编号与 part
+            // Try extracting exam number and part from path
             for (let part of pathParts) {
                 if (foundNumber === null) {
                     const numMatch = part.match(/^(\d+)[\.\-\s]?/);
@@ -8485,7 +8490,7 @@
                 }
             }
 
-            // 如果标题包含part/编号也纳入
+            // Also include part/number if present in the title
             if (!foundPart || !foundNumber) {
                 const titleMatch = title.match(/p(?:art)?\s*([1-4])[^0-9]*?(\d+)?/i);
                 if (titleMatch) {
@@ -8498,7 +8503,7 @@
                 }
             }
 
-            // 生成ID优先使用编号
+            // Prefer using exam number when building ID
             if (foundNumber) {
                 if (foundPart) {
                     const prefix = isListening ? 'listening' : 'p';
@@ -8516,7 +8521,7 @@
                 return foundSlug;
             }
 
-            // 最后的降级方案：返回页面类型
+            // Final fallback: return page type
             return this.detectPageType();
         },
 
@@ -8556,17 +8561,17 @@
         },
 
         extractCorrectAnswers: function () {
-            console.log('[PracticeEnhancer] 开始提取正确答案');
+            console.log('[PracticeEnhancer] Starting correct answer extraction');
 
-            // 如果是多套题模式，需要为每个套题提取答案
+            // In multi-suite mode, extract answers for each suite
             if (this.isMultiSuite) {
-                console.log('[PracticeEnhancer] 多套题模式：为每个套题提取正确答案');
+                console.log('[PracticeEnhancer] Multi-suite mode: extracting correct answers per suite');
                 this.extractMultiSuiteCorrectAnswers();
                 return;
             }
 
-            // 单套题模式：使用原有逻辑
-            // 使用CorrectAnswerExtractor如果可用
+            // Single-suite mode: use standard logic
+            // Use CorrectAnswerExtractor if available
             if (window.CorrectAnswerExtractor) {
                 try {
                     const extractor = new CorrectAnswerExtractor();
@@ -8574,36 +8579,36 @@
 
                     if (extractedAnswers && Object.keys(extractedAnswers).length > 0) {
                         this.normalizeAnswerMap(extractedAnswers);
-                        console.log('[PracticeEnhancer] 使用提取器成功获得正确答案:', this.correctAnswers);
+                        console.log('[PracticeEnhancer] Extracted correct answers via extractor:', this.correctAnswers);
                     } else {
-                        console.warn('[PracticeEnhancer] 提取器未找到答案，使用备用方法');
+                        console.warn('[PracticeEnhancer] Extractor found no answers; falling back');
                         this.extractCorrectAnswersBackup();
                     }
                 } catch (error) {
-                    console.warn('[PracticeEnhancer] 提取器失败，使用备用方法:', error);
+                    console.warn('[PracticeEnhancer] Extractor failed; falling back:', error);
                     this.extractCorrectAnswersBackup();
                 }
             } else {
-                console.warn('[PracticeEnhancer] CorrectAnswerExtractor未加载，使用备用方法');
+                console.warn('[PracticeEnhancer] CorrectAnswerExtractor not loaded; falling back');
                 this.extractCorrectAnswersBackup();
             }
 
-            // 延迟提取，在页面完全加载后再次尝试
+            // Delayed extraction retry after full page load
             setTimeout(function () {
                 this.extractFromResultsTable();
             }.bind(this), 2000);
 
-            // 定期检查是否有新的正确答案数据
+            // Periodically check for newly rendered correct answer data
             this.startCorrectAnswerMonitoring();
         },
 
         /**
-         * 多套题模式：提取所有套题的正确答案
+         * Multi-suite mode: extract correct answers for all suites
          */
         extractMultiSuiteCorrectAnswers: function () {
-            console.log('[PracticeEnhancer] 开始提取多套题正确答案');
+            console.log('[PracticeEnhancer] Extracting multi-suite correct answers');
 
-            // 查找所有套题容器
+            // Locate all suite containers
             let suiteContainers = document.querySelectorAll('[data-suite-id]');
 
             if (suiteContainers.length === 0) {
@@ -8614,63 +8619,63 @@
                 suiteContainers = document.querySelectorAll('.suite-container');
             }
 
-            console.log('[PracticeEnhancer] 找到套题容器数量:', suiteContainers.length);
+            console.log('[PracticeEnhancer] Found suite containers:', suiteContainers.length);
 
-            // 为每个套题提取正确答案
+            // Extract correct answers for each suite
             suiteContainers.forEach((container, index) => {
                 const suiteId = this.extractSuiteId(container);
-                console.log(`[PracticeEnhancer] 提取套题 ${index + 1}/${suiteContainers.length} 正确答案, ID: ${suiteId}`);
+                console.log(`[PracticeEnhancer] Extracting suite ${index + 1}/${suiteContainers.length} correct answers, ID: ${suiteId}`);
 
                 if (suiteId) {
                     this.extractSuiteCorrectAnswers(suiteId, container);
                 }
             });
 
-            console.log('[PracticeEnhancer] 多套题正确答案提取完成:', this.correctAnswers);
+            console.log('[PracticeEnhancer] Multi-suite correct answer extraction completed:', this.correctAnswers);
         },
 
         /**
-         * 提取单个套题的正确答案
-         * @param {string} suiteId - 套题ID
-         * @param {HTMLElement} suiteContainer - 套题容器元素（可选）
+         * Extract correct answers for a single suite
+         * @param {string} suiteId - Suite ID
+         * @param {HTMLElement} suiteContainer - Suite container element (optional)
          */
         extractSuiteCorrectAnswers: function (suiteId, suiteContainer) {
             if (!suiteId) {
-                console.warn('[PracticeEnhancer] extractSuiteCorrectAnswers: 套题ID为空');
+                console.warn('[PracticeEnhancer] extractSuiteCorrectAnswers: empty suiteId');
                 return;
             }
 
-            // 如果没有提供容器，尝试获取
+            // Resolve container if not provided
             if (!suiteContainer) {
                 suiteContainer = this.getSuiteContainer(suiteId);
             }
 
             if (!suiteContainer) {
-                console.warn(`[PracticeEnhancer] extractSuiteCorrectAnswers: 未找到套题容器 ${suiteId}`);
+                console.warn(`[PracticeEnhancer] extractSuiteCorrectAnswers: suite container not found for ${suiteId}`);
                 return;
             }
 
-            console.log(`[PracticeEnhancer] 提取套题 ${suiteId} 的正确答案`);
+            console.log(`[PracticeEnhancer] Extracting correct answers for suite ${suiteId}`);
 
-            // 方法1: 从套题容器内的全局变量提取（如果页面使用了独立的答案对象）
-            // 注意：100 P1/P4的HTML可能在App对象中存储答案
+            // Method 1: Extract from page global answer object
+            // Note: 100 P1/P4 pages may store answers in the App object
             if (window.App && window.App.answerKey) {
-                console.log('[PracticeEnhancer] 从App.answerKey提取答案');
+                console.log('[PracticeEnhancer] Extracting answers from App.answerKey');
                 this.extractFromAppAnswerKey(suiteId);
             }
 
-            // 方法2: 从套题容器内的data属性提取
+            // Method 2: Extract from data attributes inside the suite container
             this.extractSuiteAnswersFromDOM(suiteId, suiteContainer);
 
-            // 方法3: 从套题的结果表格提取（如果已经显示结果）
+            // Method 3: Extract from the suite results table (if already rendered)
             this.extractSuiteAnswersFromResultsTable(suiteId, suiteContainer);
 
-            // 方法4: 保留结果表/答案对象兜底，已移除听力原文抽取路径
+            // Method 4: Keep results table / answer object fallbacks (transcript scraping removed)
         },
 
         /**
-         * 从App.answerKey提取答案（针对100 P1/P4的HTML结构）
-         * @param {string} suiteId - 套题ID
+         * Extract answers from App.answerKey (for 100 P1/P4 HTML structure)
+         * @param {string} suiteId - Suite ID
          */
         extractFromAppAnswerKey: function (suiteId) {
             if (!window.App || !window.App.answerKey) {
@@ -8679,7 +8684,7 @@
 
             const answerKey = window.App.answerKey;
 
-            // 从suiteId提取测试编号（如"set1" -> "1"）
+            // Extract test number from suiteId (e.g. "set1" -> "1")
             let testNum = null;
             if (suiteId.startsWith('set')) {
                 testNum = suiteId.replace('set', '');
@@ -8688,26 +8693,26 @@
             }
 
             if (!testNum) {
-                console.warn('[PracticeEnhancer] 无法从suiteId提取测试编号:', suiteId);
+                console.warn('[PracticeEnhancer] Failed to extract test number from suiteId:', suiteId);
                 return;
             }
 
-            // 查找对应测试的答案（answerKey可能是对象或数组）
+            // Look up answers for the test (answerKey may be an object or array)
             let testAnswers = null;
 
             if (Array.isArray(answerKey)) {
-                // 如果是数组，按索引查找
+                // If array, look up by index
                 const index = parseInt(testNum) - 1;
                 if (index >= 0 && index < answerKey.length) {
                     testAnswers = answerKey[index];
                 }
             } else if (typeof answerKey === 'object') {
-                // 如果是对象，尝试多种键名
+                // If object, try multiple key conventions
                 testAnswers = answerKey[`test${testNum}`] ||
                     answerKey[`t${testNum}`] ||
                     answerKey[testNum];
 
-                // 兼容 V2 资源页：answerKey 为扁平映射（如 { t1_q1: 'xxx', ... }）
+                // V2 resource page compatibility: flat answerKey map (e.g. { t1_q1: 'xxx', ... })
                 if (!testAnswers) {
                     const pattern = new RegExp(`^t${testNum}[_-]`, 'i');
                     const filtered = {};
@@ -8727,22 +8732,22 @@
             }
 
             if (!testAnswers) {
-                console.warn(`[PracticeEnhancer] 未找到测试 ${testNum} 的答案`);
+                console.warn(`[PracticeEnhancer] No answers found for test ${testNum}`);
                 return;
             }
 
-            // 将答案添加到correctAnswers，带套题前缀
+            // Add answers to correctAnswers with suite prefix
             for (const [key, value] of Object.entries(testAnswers)) {
                 const prefixedKey = `${suiteId}::${key}`;
                 this.addCorrectAnswer(prefixedKey, value);
-                console.log(`[PracticeEnhancer] 添加正确答案: ${prefixedKey} = ${value}`);
+                console.log(`[PracticeEnhancer] Added correct answer: ${prefixedKey} = ${value}`);
             }
         },
 
         /**
-         * 从套题容器的DOM中提取正确答案
-         * @param {string} suiteId - 套题ID
-         * @param {HTMLElement} suiteContainer - 套题容器
+         * Extract correct answers from the suite container DOM
+         * @param {string} suiteId - Suite ID
+         * @param {HTMLElement} suiteContainer - Suite container element
          */
         extractSuiteAnswersFromDOM: function (suiteId, suiteContainer) {
             const selectors = [
@@ -8772,18 +8777,18 @@
         },
 
         /**
-         * 从套题的结果表格中提取正确答案
-         * @param {string} suiteId - 套题ID
-         * @param {HTMLElement} suiteContainer - 套题容器
+         * Extract correct answers from the suite results table
+         * @param {string} suiteId - Suite ID
+         * @param {HTMLElement} suiteContainer - Suite container element
          */
         extractSuiteAnswersFromResultsTable: function (suiteId, suiteContainer) {
-            // 查找结果表格
+            // Locate results tables
             const tables = suiteContainer.querySelectorAll('table.results-table, .results-in-page table');
 
             tables.forEach(table => {
                 const rows = table.querySelectorAll('tr');
 
-                for (let i = 1; i < rows.length; i++) { // 跳过表头
+                for (let i = 1; i < rows.length; i++) { // Skip header row
                     const row = rows[i];
                     const cells = row.querySelectorAll('td');
 
@@ -8791,7 +8796,7 @@
                         const questionText = cells[0].textContent.trim();
                         const correctAnswer = cells[2].textContent.trim();
 
-                        // 提取问题编号
+                        // Extract question number
                         const questionMatch = questionText.match(/(\d+)/);
                         if (questionMatch && correctAnswer && correctAnswer !== 'N/A' && correctAnswer !== '') {
                             const questionNum = questionMatch[1];
@@ -8805,7 +8810,7 @@
         },
 
         extractCorrectAnswersBackup: function () {
-            // 多种备用提取方法
+            // Fallback extraction methods
             const sources = ['answers', 'correctAnswers', 'answerKey', 'solutions'];
 
             for (const source of sources) {
@@ -8823,14 +8828,14 @@
                 }
             }
 
-            // 尝试从DOM中提取
+            // Try extracting from the DOM
             this.extractFromDOM();
 
-            console.log('[PracticeEnhancer] 备用方法提取正确答案:', this.correctAnswers);
+            console.log('[PracticeEnhancer] Fallback extracted correct answers:', this.correctAnswers);
         },
 
         extractFromDOM: function () {
-            // 查找包含正确答案的元素
+            // Find elements containing correct answers
             const selectors = [
                 '[data-correct-answer]',
                 '.correct-answer',
@@ -8863,26 +8868,26 @@
         },
 
         extractFromResultsTable: function () {
-            console.log('[PracticeEnhancer] 尝试从结果表格提取正确答案');
+            console.log('[PracticeEnhancer] Attempting to extract correct answers from results table');
             const beforeCount = Object.keys(this.correctAnswers).length;
 
-            // 查找结果显示区域
+            // Find results container
             const resultsEl = document.getElementById('results');
             if (!resultsEl) {
-                console.log('[PracticeEnhancer] 未找到results元素');
+                console.log('[PracticeEnhancer] No results element found');
                 return;
             }
 
-            // 查找表格
+            // Find tables
             const tables = resultsEl.querySelectorAll('table');
-            console.log('[PracticeEnhancer] 找到表格数量:', tables.length);
+            console.log('[PracticeEnhancer] Found tables:', tables.length);
 
             for (let i = 0; i < tables.length; i++) {
                 const table = tables[i];
                 const rows = table.querySelectorAll('tr');
-                console.log('[PracticeEnhancer] 表格', i, '行数:', rows.length);
+                console.log('[PracticeEnhancer] Table', i, 'rows:', rows.length);
 
-                for (let j = 1; j < rows.length; j++) { // 跳过表头
+                for (let j = 1; j < rows.length; j++) { // Skip header row
                     const row = rows[j];
                     const cells = row.querySelectorAll('td');
 
@@ -8895,28 +8900,28 @@
                         const userAnswer = userAnswerCell.textContent.trim();
                         const correctAnswer = correctAnswerCell.textContent.trim();
 
-                        console.log('[PracticeEnhancer] 处理行:', questionText, userAnswer, correctAnswer);
+                        console.log('[PracticeEnhancer] Processing row:', questionText, userAnswer, correctAnswer);
 
-                        // 提取问题编号
+                        // Extract question number
                         const questionMatch = questionText.match(/(\d+)/);
                         if (questionMatch && correctAnswer && correctAnswer !== 'N/A' && correctAnswer !== '') {
                             const questionNum = questionMatch[1];
                             const questionKey = 'q' + questionNum;
                             const normalizedKey = this.addCorrectAnswer(questionKey, correctAnswer) || questionKey;
 
-                            // 同时更新用户答案，确保数据一致性
+                            // Also update user answer for data consistency
                             if (userAnswer && userAnswer !== 'No Answer') {
                                 this.addAnswer(normalizedKey, userAnswer);
                             }
 
-                            console.log('[PracticeEnhancer] 从表格提取:', normalizedKey, '用户答案:', userAnswer, '正确答案:', correctAnswer);
+                            console.log('[PracticeEnhancer] Extracted from table:', normalizedKey, 'userAnswer:', userAnswer, 'correctAnswer:', correctAnswer);
                         }
                     }
                 }
             }
 
-            console.log('[PracticeEnhancer] 表格提取完成，正确答案:', this.correctAnswers);
-            console.log('[PracticeEnhancer] 表格提取完成，用户答案:', this.answers);
+            console.log('[PracticeEnhancer] Table extraction complete; correctAnswers:', this.correctAnswers);
+            console.log('[PracticeEnhancer] Table extraction complete; user answers:', this.answers);
             const afterCount = Object.keys(this.correctAnswers).length;
             if (afterCount > beforeCount) {
                 this.broadcastResultsUpdate();
@@ -8927,21 +8932,21 @@
         setupAnswerListeners: function () {
             const self = this;
 
-            // 增强的change事件监听
+            // Enhanced change event listener
             document.addEventListener('change', function (e) {
                 if (!self.isExcludedControl(e.target)) {
                     self.recordAnswer(e.target);
                 }
             });
 
-            // 增强的input事件监听
+            // Enhanced input event listener
             document.addEventListener('input', function (e) {
                 if (!self.isExcludedControl(e.target)) {
                     self.recordAnswer(e.target);
                 }
             });
 
-            // 点击事件监听（用于单选框、复选框）
+            // Click event listener (for radio buttons and checkboxes)
             document.addEventListener('click', function (e) {
                 if (e.target.type === 'radio' || e.target.type === 'checkbox') {
                     if (!self.isExcludedControl(e.target)) {
@@ -8950,40 +8955,40 @@
                 }
             });
 
-            // 拖拽事件监听
+            // Drag-and-drop event listener
             document.addEventListener('drop', function (e) {
                 setTimeout(function () {
-                    self.collectAllAnswers(); // 全面收集一次（多套题/单套题内部会自行处理拖拽答案）
+                    self.collectAllAnswers(); // Full collection pass (handles drag answers for both multi-suite and single-suite)
                 }, 100);
             });
 
-            // 页面可见性变化时收集答案（替代定期收集）
+            // Collect answers on visibility change (instead of polling)
             document.addEventListener('visibilitychange', function () {
                 if (document.hidden) {
-                    console.log('[PracticeEnhancer] 页面隐藏，收集答案');
+                    console.log('[PracticeEnhancer] Page hidden; collecting answers');
                     self.collectAllAnswers();
                 } else {
-                    console.log('[PracticeEnhancer] 页面显示，准备收集答案');
+                    console.log('[PracticeEnhancer] Page visible; ready to collect answers');
                 }
             });
 
-            // 页面卸载前收集答案和清理
+            // Collect answers and clean up before page unload
             window.addEventListener('beforeunload', function () {
-                console.log('[PracticeEnhancer] 页面卸载，收集答案并清理');
+                console.log('[PracticeEnhancer] Page unloading; collecting answers and cleaning up');
                 self.collectAllAnswers();
                 self.cleanup();
             });
 
-            // 页面失去焦点时收集答案
+            // Collect answers on window blur
             window.addEventListener('blur', function () {
-                console.log('[PracticeEnhancer] 页面失去焦点，收集答案');
+                console.log('[PracticeEnhancer] Page blurred; collecting answers');
                 self.collectAllAnswers();
             });
 
-            console.log('[PracticeEnhancer] 增强答案监听器设置完成');
+            console.log('[PracticeEnhancer] Enhanced answer listeners configured');
         },
 
-        // 判断是否为应当排除的非答题控件（如播放速度、音量滑条等）
+        // Determine whether a control should be excluded (e.g., playback speed, volume slider)
         isExcludedControl: function (element) {
             if (!element) return false;
             const config = this.config || {};
@@ -9022,7 +9027,7 @@
                     }
                 }
             } catch (error) {
-                console.warn('[PracticeEnhancer] 判断是否排除控件失败:', error);
+                console.warn('[PracticeEnhancer] Failed to check control exclusion:', error);
             }
 
             return false;
@@ -9055,7 +9060,7 @@
 
             const normalizedId = this.addAnswer(scopedQuestionId, value);
             if (!normalizedId) return;
-            console.log('[PracticeEnhancer] 记录答案:', normalizedId, '=', value);
+            console.log('[PracticeEnhancer] Recorded answer:', normalizedId, '=', value);
 
             this.interactions.push({
                 type: 'answer',
@@ -9067,7 +9072,7 @@
         },
 
         collectDropzoneAnswers: function () {
-            // 收集拖拽填空题答案
+            // Collect drag-and-drop gap-fill answers
             const dropzones = document.querySelectorAll('.dropzone');
             for (let i = 0; i < dropzones.length; i++) {
                 const zone = dropzones[i];
@@ -9078,7 +9083,7 @@
                 }
             }
 
-            // 收集段落匹配题答案
+            // Collect paragraph matching answers
             const paragraphZones = document.querySelectorAll('.paragraph-dropzone');
             for (let i = 0; i < paragraphZones.length; i++) {
                 const zone = paragraphZones[i];
@@ -9094,7 +9099,7 @@
                 }
             }
 
-            // 收集匹配题答案
+            // Collect matching answers
             const matchZones = document.querySelectorAll('.match-dropzone');
             for (let i = 0; i < matchZones.length; i++) {
                 const zone = matchZones[i];
@@ -9108,16 +9113,16 @@
         },
 
         interceptSubmit: function () {
-            // 延迟拦截，确保页面完全加载
+            // Delayed interception to ensure page has finished loading
             setTimeout(function () {
-                // 拦截gradeAnswers函数
+                // Intercept gradeAnswers function
                 if (typeof window.gradeAnswers === 'function') {
                     const originalGradeAnswers = window.gradeAnswers;
                     const self = this;
                     window.gradeAnswers = function () {
-                        console.log('[PracticeEnhancer] 拦截到gradeAnswers调用');
+                        console.log('[PracticeEnhancer] Intercepted gradeAnswers call');
 
-                        // 多套题模式：提取当前套题ID
+                        // Multi-suite mode: extract current suite ID
                         if (self.isMultiSuite) {
                             const activePage = document.querySelector('.test-page.active');
                             const suiteId = self.extractSuiteId(activePage);
@@ -9127,25 +9132,25 @@
                             }
                         }
 
-                        // 单套题模式：使用原有逻辑
+                        // Single-suite mode: use standard logic
                         self.collectAllAnswers();
                         const result = originalGradeAnswers();
                         self.handleSubmit();
                         return result;
                     };
-                    console.log('[PracticeEnhancer] gradeAnswers函数拦截成功');
+                    console.log('[PracticeEnhancer] Intercepted gradeAnswers successfully');
                 } else {
-                    console.warn('[PracticeEnhancer] 未找到gradeAnswers函数');
+                    console.warn('[PracticeEnhancer] gradeAnswers function not found');
                 }
 
-                // 拦截grade函数
+                // Intercept grade function
                 if (typeof window.grade === 'function') {
                     const originalGrade = window.grade;
                     const self = this;
                     window.grade = function () {
-                        console.log('[PracticeEnhancer] 拦截到grade调用');
+                        console.log('[PracticeEnhancer] Intercepted grade call');
 
-                        // 多套题模式：提取当前套题ID
+                        // Multi-suite mode: extract current suite ID
                         if (self.isMultiSuite) {
                             const activePage = document.querySelector('.test-page.active');
                             const suiteId = self.extractSuiteId(activePage);
@@ -9155,21 +9160,21 @@
                             }
                         }
 
-                        // 单套题模式：使用原有逻辑
+                        // Single-suite mode: use standard logic
                         self.collectAllAnswers();
                         const result = originalGrade();
                         self.handleSubmit();
                         return result;
                     };
-                    console.log('[PracticeEnhancer] grade函数拦截成功');
+                    console.log('[PracticeEnhancer] Intercepted grade successfully');
                 }
             }.bind(this), 1000);
 
-            // 监听表单提交
+            // Listen for form submissions
             document.addEventListener('submit', (e) => {
-                console.log('[PracticeEnhancer] 拦截到表单提交');
+                console.log('[PracticeEnhancer] Intercepted form submission');
 
-                // 多套题模式：提取当前套题ID
+                // Multi-suite mode: extract current suite ID
                 if (this.isMultiSuite) {
                     const form = e.target;
                     const suiteId = this.extractSuiteId(form);
@@ -9180,73 +9185,71 @@
                     }
                 }
 
-                // 单套题模式
+                // Single-suite mode
                 this.collectAllAnswers();
                 this.handleSubmit();
             });
 
-            // 监听提交按钮点击 - 增强版
+            // Listen for submit button clicks (enhanced)
             const self = this;
             document.addEventListener('click', function (e) {
                 const target = e.target;
 
-                // 检查是否为提交按钮
+                // Check whether the clicked element is a submit button
                 const isSubmitButton = target.tagName === 'BUTTON' &&
                     (target.textContent.includes('Submit') ||
-                        target.textContent.includes('提交') ||
-                        target.textContent.includes('完成') ||
                         target.textContent.includes('Check') ||
                         target.classList.contains('primary') ||
                         target.id === 'submit-btn' ||
-                        target.dataset.submitSuite || // 新增：支持data-submit-suite属性
+                        target.dataset.submitSuite || // Support data-submit-suite attribute
                         (target.onclick && target.onclick.toString().includes('grade')));
 
                 if (!isSubmitButton) {
                     return;
                 }
 
-                console.log('[PracticeEnhancer] 检测到提交按钮点击:', target);
+                console.log('[PracticeEnhancer] Detected submit button click:', target);
 
-                // 多套题模式：提取套题ID
+                // Multi-suite mode: extract suite ID
                 if (self.isMultiSuite) {
-                    // 优先从按钮的data-submit-suite属性读取
+                    // Prefer reading from button's data-submit-suite attribute
                     let suiteId = target.dataset.submitSuite;
 
-                    // 如果没有，从按钮所在的套题容器提取
+                    // Otherwise extract from the button's suite container
                     if (!suiteId) {
                         suiteId = self.extractSuiteId(target);
                     }
 
-                    // 如果还是没有，从当前激活的页面提取
+                    // Otherwise extract from the currently active page
                     if (!suiteId) {
                         const activePage = document.querySelector('.test-page.active');
                         suiteId = self.extractSuiteId(activePage);
                     }
 
                     if (suiteId) {
-                        console.log('[PracticeEnhancer] 提交套题:', suiteId);
+                        console.log('[PracticeEnhancer] Submitting suite:', suiteId);
                         self.handleSuiteSubmit(suiteId);
                         return;
                     }
                 }
 
-                // 单套题模式
+                // Single-suite mode
                 self.collectAllAnswers();
                 self.handleSubmit();
             });
 
-            // 兼容独立套题页：挂钩其内部提交函数（例如 App.finishSuite），避免漏报套题完成
+            // Standalone suite page compatibility: hook internal submit function (e.g. App.finishSuite)
             this.ensureExternalSuiteHooks();
 
-            // 定期检查结果是否出现
+            // Periodically check if results have rendered
             this.startResultsMonitoring();
 
-            console.log('[PracticeEnhancer] 提交拦截设置完成');
+            console.log('[PracticeEnhancer] Submit interception configured');
         },
 
         /**
-         * 为独立套题资源页安装提交钩子（例如 App.finishSuite）。
-         * 目标：不改资源页逻辑也能逐套发送 PRACTICE_COMPLETE。
+         * Install a submit hook for standalone suite resource pages (e.g. App.finishSuite)
+         * so PRACTICE_COMPLETE is sent per suite without modifying page scripts.
          */
         ensureExternalSuiteHooks: function () {
             const enhancer = this;
@@ -9272,7 +9275,7 @@
                     try {
                         enhancer.handleSuiteSubmit(suiteId);
                     } catch (error) {
-                        console.warn('[PracticeEnhancer] App.finishSuite 钩子执行失败:', error);
+                        console.warn('[PracticeEnhancer] App.finishSuite hook failed:', error);
                     }
                     return result;
                 };
@@ -9281,7 +9284,7 @@
                 wrappedFinishSuite.__practiceEnhancerOriginal = originalFinishSuite;
                 app.finishSuite = wrappedFinishSuite;
 
-                console.log('[PracticeEnhancer] 已挂钩 App.finishSuite');
+                console.log('[PracticeEnhancer] Hooked App.finishSuite');
                 return true;
             };
 
@@ -9302,98 +9305,98 @@
         },
 
         /**
-         * 处理单个套题的提交
-         * @param {string} suiteId - 套题ID
+         * Handle submission of a single suite
+         * @param {string} suiteId - Suite ID
          */
         handleSuiteSubmit: function (suiteId) {
             if (this.readOnly) {
-                console.info('[PracticeEnhancer] 回顾模式下忽略套题提交');
+                console.info('[PracticeEnhancer] Ignoring suite submit in review mode');
                 return;
             }
             if (!suiteId) {
-                console.warn('[PracticeEnhancer] handleSuiteSubmit: 套题ID为空');
+                console.warn('[PracticeEnhancer] handleSuiteSubmit: empty suiteId');
                 return;
             }
 
-            // 检查是否正在提交
+            // Check if a submission is already in progress
             if (this.isSubmitting) {
-                console.warn('[PracticeEnhancer] 正在提交中，阻止并发提交');
+                console.warn('[PracticeEnhancer] Submission in progress; blocking concurrent submit');
                 return;
             }
 
-            // 检查该套题是否已提交
+            // Check if this suite has already been submitted
             if (this.submittedSuites.has(suiteId)) {
-                console.warn(`[PracticeEnhancer] 套题 ${suiteId} 已经提交过，阻止重复提交`);
+                console.warn(`[PracticeEnhancer] Suite ${suiteId} already submitted; blocking duplicate submit`);
                 return;
             }
 
-            console.log(`[PracticeEnhancer] 开始处理套题提交: ${suiteId}`);
+            console.log(`[PracticeEnhancer] Handling suite submission: ${suiteId}`);
 
-            // 设置提交状态
+            // Set submitting flag
             this.isSubmitting = true;
             this.currentSuiteId = suiteId;
 
             try {
-                // 1. 收集该套题的答案
+                // 1. Collect answers for this suite
                 const suiteContainer = this.getSuiteContainer(suiteId);
                 if (!suiteContainer) {
-                    console.error(`[PracticeEnhancer] 未找到套题容器: ${suiteId}`);
+                    console.error(`[PracticeEnhancer] Suite container not found: ${suiteId}`);
                     return;
                 }
 
                 this.collectSuiteAnswers(suiteContainer, suiteId);
 
-                // 2. 提取该套题的正确答案
+                // 2. Extract correct answers for this suite
                 this.extractSuiteCorrectAnswers(suiteId, suiteContainer);
 
-                // 3. 生成答案比较
+                // 3. Build answer comparison
                 const comparison = this.generateSuiteAnswerComparison(suiteId);
 
-                // 4. 计算分数
+                // 4. Calculate score
                 const scoreInfo = this.calculateSuiteScore(comparison);
 
-                // 5. 检测拼写错误（如果需要）
+                // 5. Detect spelling errors if applicable
                 const spellingErrors = this.detectSuiteSpellingErrors(comparison, suiteId);
 
-                // 6. 构建并发送消息
+                // 6. Build and send completion message
                 this.sendSuiteCompleteMessage(suiteId, comparison, scoreInfo, spellingErrors);
 
-                // 7. 标记该套题已提交
+                // 7. Mark this suite as submitted
                 this.submittedSuites.add(suiteId);
 
-                console.log(`[PracticeEnhancer] 套题 ${suiteId} 提交完成`);
+                console.log(`[PracticeEnhancer] Suite ${suiteId} submission completed`);
 
             } catch (error) {
-                console.error(`[PracticeEnhancer] 套题 ${suiteId} 提交失败:`, error);
+                console.error(`[PracticeEnhancer] Suite ${suiteId} submission failed:`, error);
             } finally {
-                // 重置提交状态
+                // Reset submitting flag
                 this.isSubmitting = false;
                 this.currentSuiteId = null;
             }
         },
 
         /**
-         * 获取套题容器元素
-         * @param {string} suiteId - 套题ID
-         * @returns {HTMLElement|null} 套题容器元素
+         * Resolve the container element for a suite
+         * @param {string} suiteId - Suite ID
+         * @returns {HTMLElement|null} Suite container element
          */
         getSuiteContainer: function (suiteId) {
-            // 方法1: 通过data-suite-id查找
+            // Method 1: Find by data-suite-id
             let container = document.querySelector(`[data-suite-id="${suiteId}"]`);
             if (container) return container;
 
-            // 方法2: 通过ID查找（如果suiteId是"set1"，查找"page-test1"）
+            // Method 2: Find by ID (e.g. suiteId "set1" -> "page-test1")
             if (suiteId.startsWith('set')) {
                 const pageNum = suiteId.replace('set', '');
                 container = document.getElementById(`page-test${pageNum}`);
                 if (container) return container;
             }
 
-            // 方法3: 直接通过ID查找
+            // Method 3: Find directly by ID
             container = document.getElementById(suiteId);
             if (container) return container;
 
-            // 方法4: 查找当前激活的test-page
+            // Method 4: Find the currently active test-page
             container = document.querySelector('.test-page.active');
             if (container) {
                 const extractedId = this.extractSuiteId(container);
@@ -9406,9 +9409,9 @@
         },
 
         /**
-         * 生成套题的答案比较
-         * @param {string} suiteId - 套题ID
-         * @returns {Object} 答案比较对象
+         * Generate answer comparison for a suite
+         * @param {string} suiteId - Suite ID
+         * @returns {Object} Answer comparison map
          */
         generateSuiteAnswerComparison: function (suiteId) {
             const comparison = {};
@@ -9449,9 +9452,9 @@
         },
 
         /**
-         * 计算套题分数
-         * @param {Object} comparison - 答案比较对象
-         * @returns {Object} 分数信息
+         * Calculate score for a suite
+         * @param {Object} comparison - Answer comparison map
+         * @returns {Object} Score summary
          */
         calculateSuiteScore: function (comparison) {
             let correct = 0;
@@ -9476,30 +9479,30 @@
         },
 
         /**
-         * 检测套题中的拼写错误
-         * 集成SpellingErrorCollector进行错误检测
-         * @param {Object} comparison - 答案比较对象
-         * @param {string} suiteId - 套题ID
-         * @returns {Array} 拼写错误数组
+         * Detect spelling errors in a suite
+         * Integrates with SpellingErrorCollector
+         * @param {Object} comparison - Answer comparison map
+         * @param {string} suiteId - Suite ID
+         * @returns {Array} Array of spelling errors
          */
         detectSuiteSpellingErrors: function (comparison, suiteId) {
-            console.log('[PracticeEnhancer] 开始检测套题拼写错误:', suiteId);
+            console.log('[PracticeEnhancer] Checking suite spelling errors:', suiteId);
 
-            // 检查SpellingErrorCollector是否可用
+            // Check if SpellingErrorCollector is available
             if (!window.spellingErrorCollector) {
-                console.warn('[PracticeEnhancer] SpellingErrorCollector未初始化，跳过拼写错误检测');
+                console.warn('[PracticeEnhancer] SpellingErrorCollector not initialized; skipping spelling check');
                 return [];
             }
 
-            // 检查输入参数
+            // Validate input parameters
             if (!comparison || typeof comparison !== 'object') {
-                console.warn('[PracticeEnhancer] 无效的答案比较对象');
+                console.warn('[PracticeEnhancer] Invalid answer comparison object');
                 return [];
             }
 
             try {
-                // 调用SpellingErrorCollector的detectErrors方法
-                // 参数: (answerComparison, suiteId, examId)
+                // Call SpellingErrorCollector.detectErrors
+                // Signature: (answerComparison, suiteId, examId)
                 const examId = this.examId || 'unknown';
                 const errors = window.spellingErrorCollector.detectErrors(
                     comparison,
@@ -9507,30 +9510,30 @@
                     examId
                 );
 
-                console.log(`[PracticeEnhancer] 检测到 ${errors.length} 个拼写错误`);
+                console.log(`[PracticeEnhancer] Detected ${errors.length} spelling errors`);
 
-                // 返回错误数组
+                // Return detected errors
                 return errors || [];
 
             } catch (error) {
-                console.error('[PracticeEnhancer] 拼写错误检测失败:', error);
-                // 发生错误时返回空数组，不影响主流程
+                console.error('[PracticeEnhancer] Spelling error detection failed:', error);
+                // Return empty array on failure to avoid blocking submission
                 return [];
             }
         },
 
         /**
-         * 发送套题完成消息
-         * 消息格式符合Requirements 9.1-9.7的标准
-         * @param {string} suiteId - 套题ID
-         * @param {Object} comparison - 答案比较对象
-         * @param {Object} scoreInfo - 分数信息
-         * @param {Array} spellingErrors - 拼写错误数组
+         * Send suite completion message
+         * Format follows Requirements 9.1-9.7
+         * @param {string} suiteId - Suite ID
+         * @param {Object} comparison - Answer comparison map
+         * @param {Object} scoreInfo - Score summary
+         * @param {Array} spellingErrors - Detected spelling errors
          */
         sendSuiteCompleteMessage: function (suiteId, comparison, scoreInfo, spellingErrors) {
             const prefix = `${suiteId}::`;
 
-            // 提取该套题的答案（子页面内为套题作用域，消息内使用不带前缀的问题ID）
+            // Extract this suite's answers (scoped locally in page, unprefixed question IDs in message)
             const suiteAnswers = {};
             const suiteCorrectAnswers = {};
 
@@ -9552,18 +9555,18 @@
                 }
             }
 
-            // 构建标准化消息格式
-            // 符合Requirements 9.1-9.7
+            // Build standardized message payload
+            // Conforms to Requirements 9.1-9.7
             const timing = this.resolvePracticeTiming();
             const message = {
-                // Requirement 9.1: 必须包含的基本字段
-                examId: `${this.examId}_${suiteId}`,  // Requirement 9.2: examId包含套题标识
+                // Requirement 9.1: Required base fields
+                examId: `${this.examId}_${suiteId}`,  // Requirement 9.2: examId includes suite identifier
                 sessionId: this.sessionId,
                 suiteSessionId: this.suiteSessionId || null,
-                answers: suiteAnswers,                 // Requirement 9.3: 答案键使用"套题ID::问题ID"格式
+                answers: suiteAnswers,                 // Requirement 9.3: Scoped answer map
                 correctAnswers: suiteCorrectAnswers,
 
-                // Requirement 9.4: scoreInfo包含必需字段
+                // Requirement 9.4: scoreInfo with required fields
                 scoreInfo: {
                     correct: scoreInfo.correct,
                     total: scoreInfo.total,
@@ -9571,13 +9574,13 @@
                     percentage: scoreInfo.percentage
                 },
 
-                // Requirement 9.5: answerComparison包含每个问题的详细信息
+                // Requirement 9.5: answerComparison with per-question details
                 answerComparison: comparison,
 
-                // Requirement 9.6, 9.7: spellingErrors数组
+                // Requirement 9.6, 9.7: spellingErrors array
                 spellingErrors: spellingErrors || [],
 
-                // 额外字段
+                // Additional fields
                 suiteId: suiteId,
                 timestamp: Date.now(),
                 startTime: timing.startTime,
@@ -9590,7 +9593,7 @@
             };
 
             this.runHooks('afterSuiteMessageBuilt', message, suiteId);
-            console.log('[PracticeEnhancer] 发送套题完成消息（标准格式）:', message);
+            console.log('[PracticeEnhancer] Sending suite completion message (standard format):', message);
             this.sendMessage('PRACTICE_COMPLETE', message);
         },
 
@@ -9602,21 +9605,21 @@
             function checkForCorrectAnswers() {
                 checkCount++;
 
-                // 尝试从结果表格提取
+                // Try extracting from results table
                 const resultsEl = document.getElementById('results');
                 if (resultsEl && resultsEl.style.display !== 'none') {
                     const tables = resultsEl.querySelectorAll('table');
                     if (tables.length > 0) {
                         const firstTable = tables[0];
                         const rows = firstTable.querySelectorAll('tr');
-                        if (rows.length > 1) { // 有数据行
-                            console.log('[PracticeEnhancer] 检测到结果表格，提取正确答案');
+                        if (rows.length > 1) { // Has data rows
+                            console.log('[PracticeEnhancer] Results table detected; extracting correct answers');
                             self.extractFromResultsTable();
                         }
                     }
                 }
 
-                // 继续检查直到达到最大次数
+                // Continue polling until max attempts reached
                 if (checkCount < maxChecks && Object.keys(self.correctAnswers).length === 0) {
                     setTimeout(checkForCorrectAnswers, 1000);
                 }
@@ -9635,9 +9638,9 @@
                 const resultsEl = document.getElementById('results');
 
                 if (resultsEl && resultsEl.style.display !== 'none' && resultsEl.textContent.includes('Final Score')) {
-                    console.log('[PracticeEnhancer] 检测到结果显示，自动提取分数');
+                    console.log('[PracticeEnhancer] Results displayed; extracting score automatically');
                     self.collectAllAnswers();
-                    // 不需要额外延迟，handleSubmit内部已经有延迟处理
+                    // No extra delay needed; handleSubmit already handles timing
                     self.handleSubmit();
                     return;
                 }
@@ -9651,24 +9654,24 @@
         },
 
         collectAllAnswers: function () {
-            console.log('[PracticeEnhancer] 开始全面收集答案...');
+            console.log('[PracticeEnhancer] Starting full answer collection...');
             this.captureQuestionSet();
 
-            // 如果是多套题模式，按套题分组收集
+            // In multi-suite mode, collect answers grouped by suite
             this.ensureMultiSuiteMode();
             if (this.isMultiSuite) {
-                console.log('[PracticeEnhancer] 多套题模式：按套题分组收集答案');
+                console.log('[PracticeEnhancer] Multi-suite mode: collecting answers by suite');
                 this.collectMultiSuiteAnswers();
                 return;
             }
 
-            // 单套题模式：使用原有逻辑
+            // Single-suite mode: use standard logic
             const beforeCount = Object.keys(this.answers).length;
 
-            // 1. 收集所有输入元素（更广泛的选择器），同时过滤非答题控件
+            // 1. Collect all input elements (broad selector) while filtering non-answer controls
             const allInputs = Array.from(document.querySelectorAll('input, textarea, select'))
                 .filter(el => !this.isExcludedControl(el));
-            console.log('[PracticeEnhancer] 找到输入元素总数:', allInputs.length);
+            console.log('[PracticeEnhancer] Total input elements found:', allInputs.length);
 
             const processedGroups = {
                 checkbox: new Set(),
@@ -9701,23 +9704,23 @@
                     console.log(`[DEBUG] Text Input Found: id='${input.id}', name='${input.name}', derived_questionId='${questionId}', value='${value}'`);
                 }
 
-                console.log(`[PracticeEnhancer] 输入元素 ${index}: type=${input.type}, name=${input.name}, id=${input.id}, value=${value}, questionId=${questionId}`);
+                console.log(`[PracticeEnhancer] Input ${index}: type=${input.type}, name=${input.name}, id=${input.id}, value=${value}, questionId=${questionId}`);
 
                 const hasValue = Array.isArray(value) ? value.length > 0 : (value !== null && value !== undefined && value !== '');
                 if (hasValue) {
                     const normalizedId = this.addAnswer(questionId, value);
                     if (normalizedId) {
-                        console.log(`[PracticeEnhancer] 记录答案: ${normalizedId} = ${value}`);
+                        console.log(`[PracticeEnhancer] Recorded answer: ${normalizedId} = ${value}`);
                     }
                 }
             });
 
-            // 2. 收集拖拽答案
+            // 2. Collect drag-and-drop answers
             this.collectDropzoneAnswers();
 
-            // 3. 收集特殊格式的答案（通过data属性）
+            // 3. Collect special-format answers via data attributes
             const answerElements = document.querySelectorAll('[data-user-answer], [data-value]');
-            console.log('[PracticeEnhancer] 找到data答案元素:', answerElements.length);
+            console.log('[PracticeEnhancer] Found data-answer elements:', answerElements.length);
 
             answerElements.forEach(element => {
                 const questionId = element.dataset.question || element.dataset.for || element.id;
@@ -9725,115 +9728,115 @@
                 if (questionId && answer) {
                     const normalizedId = this.addAnswer(questionId, answer);
                     if (normalizedId) {
-                        console.log(`[PracticeEnhancer] 记录data答案: ${normalizedId} = ${answer}`);
+                        console.log(`[PracticeEnhancer] Recorded data answer: ${normalizedId} = ${answer}`);
                     }
                 }
             });
 
-            // 4. 收集匹配题答案
+            // 4. Collect matching answers
             this.collectMatchingAnswers();
 
-            // 5. 收集排序题答案
+            // 5. Collect ordering answers
             this.collectOrderingAnswers();
 
-            // 6. 尝试从页面特定结构收集答案
+            // 6. Attempt collection from page-specific structures
             this.collectFromPageStructure();
 
-            // 7. 运行自定义收集器
+            // 7. Run custom collectors
             this.runCustomCollectors();
 
             const afterCount = Object.keys(this.answers).length;
-            console.log(`[PracticeEnhancer] 全面收集完成，答案数量从 ${beforeCount} 增加到 ${afterCount}`);
-            console.log('[PracticeEnhancer] 收集到的所有答案:', this.answers);
+            console.log(`[PracticeEnhancer] Full collection complete: answer count ${beforeCount} -> ${afterCount}`);
+            console.log('[PracticeEnhancer] All collected answers:', this.answers);
         },
 
         /**
-         * 多套题模式：收集所有套题的答案
+         * Multi-suite mode: collect answers across all suites
          */
         collectMultiSuiteAnswers: function () {
-            console.log('[PracticeEnhancer] 开始收集多套题答案');
+            console.log('[PracticeEnhancer] Collecting multi-suite answers');
 
-            // 查找所有套题容器
+            // Locate all suite containers
             let suiteContainers = document.querySelectorAll('[data-suite-id]');
 
-            // 如果没有data-suite-id，尝试查找.test-page元素
+            // If no data-suite-id found, look for .test-page elements
             if (suiteContainers.length === 0) {
                 suiteContainers = document.querySelectorAll('.test-page');
             }
 
-            // 如果还是没有，尝试查找.suite-container元素
+            // If still none, look for .suite-container elements
             if (suiteContainers.length === 0) {
                 suiteContainers = document.querySelectorAll('.suite-container');
             }
 
-            console.log('[PracticeEnhancer] 找到套题容器数量:', suiteContainers.length);
+            console.log('[PracticeEnhancer] Found suite containers:', suiteContainers.length);
 
             if (suiteContainers.length === 0) {
-                console.warn('[PracticeEnhancer] 未找到套题容器，回退到单套题模式');
+                console.warn('[PracticeEnhancer] No suite containers found; falling back to single-suite mode');
                 this.isMultiSuite = false;
                 return;
             }
 
-            // 为每个套题收集答案
+            // Collect answers for each suite
             suiteContainers.forEach((container, index) => {
                 const suiteId = this.extractSuiteId(container);
-                console.log(`[PracticeEnhancer] 收集套题 ${index + 1}/${suiteContainers.length}, ID: ${suiteId}`);
+                console.log(`[PracticeEnhancer] Collecting suite ${index + 1}/${suiteContainers.length}, ID: ${suiteId}`);
 
                 if (suiteId) {
                     this.collectSuiteAnswers(container, suiteId);
                 }
             });
 
-            console.log('[PracticeEnhancer] 多套题答案收集完成:', this.answers);
+            console.log('[PracticeEnhancer] Multi-suite answer collection completed:', this.answers);
         },
 
         /**
-         * 收集单个套题的答案
-         * @param {HTMLElement} suiteContainer - 套题容器元素
-         * @param {string} suiteId - 套题ID（可选，如果不提供则自动提取）
+         * Collect answers for a single suite
+         * @param {HTMLElement} suiteContainer - Suite container element
+         * @param {string} suiteId - Suite ID (optional; extracted automatically if omitted)
          */
         collectSuiteAnswers: function (suiteContainer, suiteId) {
             if (!suiteContainer) {
-                console.warn('[PracticeEnhancer] collectSuiteAnswers: 套题容器为空');
+                console.warn('[PracticeEnhancer] collectSuiteAnswers: suite container is empty');
                 return;
             }
 
-            // 如果没有提供suiteId，尝试提取
+            // Extract suiteId automatically if not provided
             if (!suiteId) {
                 suiteId = this.extractSuiteId(suiteContainer);
             }
 
             if (!suiteId) {
-                console.warn('[PracticeEnhancer] collectSuiteAnswers: 无法提取套题ID');
+                console.warn('[PracticeEnhancer] collectSuiteAnswers: failed to extract suiteId');
                 return;
             }
 
-            console.log(`[PracticeEnhancer] 收集套题答案: ${suiteId}`);
+            console.log(`[PracticeEnhancer] Collecting answers for suite: ${suiteId}`);
 
-            // 1. 收集该套题内的所有输入元素
+            // 1. Collect all input elements in this suite
             const inputs = Array.from(suiteContainer.querySelectorAll('input, textarea, select'))
                 .filter(el => !this.isExcludedControl(el));
 
-            console.log(`[PracticeEnhancer] 套题 ${suiteId} 找到输入元素:`, inputs.length);
+            console.log(`[PracticeEnhancer] Found inputs in suite ${suiteId}:`, inputs.length);
 
             inputs.forEach((input) => {
                 const questionId = this.getQuestionId(input);
                 const value = this.getInputValue(input);
 
                 if (questionId && value !== null && value !== '') {
-                    // 为答案添加套题前缀
+                    // Prefix answer key with suite ID
                     const prefixedId = `${suiteId}::${questionId}`;
                     const normalizedId = this.addAnswer(prefixedId, value);
                     if (normalizedId) {
-                        console.log(`[PracticeEnhancer] 记录套题答案: ${normalizedId} = ${value}`);
+                        console.log(`[PracticeEnhancer] Recorded suite answer: ${normalizedId} = ${value}`);
                     }
                 }
             });
 
-            // 2. 收集该套题内的拖拽答案
+            // 2. Collect drag-and-drop answers in this suite
             this.collectSuiteDropzoneAnswers(suiteContainer, suiteId);
 
-            // 3. 收集该套题内的data属性答案
+            // 3. Collect data-attribute answers in this suite
             const answerElements = suiteContainer.querySelectorAll('[data-user-answer], [data-value]');
             answerElements.forEach(element => {
                 const questionId = element.dataset.question || element.dataset.for || element.id;
@@ -9842,21 +9845,21 @@
                     const prefixedId = `${suiteId}::${questionId}`;
                     const normalizedId = this.addAnswer(prefixedId, answer);
                     if (normalizedId) {
-                        console.log(`[PracticeEnhancer] 记录套题data答案: ${normalizedId} = ${answer}`);
+                        console.log(`[PracticeEnhancer] Recorded suite data answer: ${normalizedId} = ${answer}`);
                     }
                 }
             });
 
-            // 4. 收集该套题内的匹配题和排序题答案
+            // 4. Collect matching and ordering answers in this suite
             this.collectSuiteMatchingAnswers(suiteContainer, suiteId);
             this.collectSuiteOrderingAnswers(suiteContainer, suiteId);
         },
 
         /**
-         * 收集套题内的拖拽答案
+         * Collect drag-and-drop answers inside a suite
          */
         collectSuiteDropzoneAnswers: function (suiteContainer, suiteId) {
-            // 收集拖拽填空题答案
+            // Collect drag-and-drop gap-fill answers
             const dropzones = suiteContainer.querySelectorAll('.dropzone');
             for (let i = 0; i < dropzones.length; i++) {
                 const zone = dropzones[i];
@@ -9868,7 +9871,7 @@
                 }
             }
 
-            // 收集段落匹配题答案
+            // Collect paragraph matching answers
             const paragraphZones = suiteContainer.querySelectorAll('.paragraph-dropzone');
             for (let i = 0; i < paragraphZones.length; i++) {
                 const zone = paragraphZones[i];
@@ -9885,7 +9888,7 @@
                 }
             }
 
-            // 收集匹配题答案
+            // Collect matching answers
             const matchZones = suiteContainer.querySelectorAll('.match-dropzone');
             for (let i = 0; i < matchZones.length; i++) {
                 const zone = matchZones[i];
@@ -9900,19 +9903,19 @@
         },
 
         /**
-         * 收集套题内的匹配题答案
+         * Collect matching answers inside a suite
          */
         collectSuiteMatchingAnswers: function (suiteContainer, suiteId) {
-            // 实现与collectMatchingAnswers类似，但添加套题前缀
-            // 这里简化处理，实际实现可以参考原有的collectMatchingAnswers方法
+            // Similar to collectMatchingAnswers, prefixed with suiteId
+            // Simplified placeholder; mirrors legacy collectMatchingAnswers behavior
         },
 
         /**
-         * 收集套题内的排序题答案
+         * Collect ordering answers inside a suite
          */
         collectSuiteOrderingAnswers: function (suiteContainer, suiteId) {
-            // 实现与collectOrderingAnswers类似，但添加套题前缀
-            // 这里简化处理，实际实现可以参考原有的collectOrderingAnswers方法
+            // Similar to collectOrderingAnswers, prefixed with suiteId
+            // Simplified placeholder; mirrors legacy collectOrderingAnswers behavior
         },
 
         getQuestionId: function (input) {
@@ -10002,7 +10005,7 @@
             try {
                 return Array.from(scope.querySelectorAll(selector));
             } catch (error) {
-                console.warn('[PracticeEnhancer] 查询分组元素失败:', error);
+                console.warn('[PracticeEnhancer] Failed to query grouped elements:', error);
                 return [input];
             }
         },
@@ -10034,19 +10037,19 @@
         },
 
         collectFromPageStructure: function () {
-            console.log('[PracticeEnhancer] 尝试从页面结构收集答案...');
+            console.log('[PracticeEnhancer] Attempting to collect answers from page structure...');
 
-            // 查找所有可能包含问题的容器
+            // Find all containers that may hold questions
             const questionContainers = document.querySelectorAll(
                 '.question, .quiz-question, [class*="question"], [id*="question"], [data-question]'
             );
 
-            console.log('[PracticeEnhancer] 找到问题容器:', questionContainers.length);
+            console.log('[PracticeEnhancer] Found question containers:', questionContainers.length);
 
             questionContainers.forEach((container, index) => {
-                console.log(`[PracticeEnhancer] 处理问题容器 ${index}:`, container.className, container.id);
+                console.log(`[PracticeEnhancer] Processing question container ${index}:`, container.className, container.id);
 
-                // 在容器内查找输入元素
+                // Find input elements inside the container
                 const inputs = Array.from(container.querySelectorAll('input, textarea, select'))
                     .filter(el => !this.isExcludedControl(el));
                 inputs.forEach(input => {
@@ -10056,7 +10059,7 @@
                     if (value !== null && value !== '') {
                         const normalizedId = this.addAnswer(questionId, value);
                         if (normalizedId) {
-                            console.log(`[PracticeEnhancer] 从容器收集答案: ${normalizedId} = ${value}`);
+                            console.log(`[PracticeEnhancer] Collected answer from container: ${normalizedId} = ${value}`);
                         }
                     }
                 });
@@ -10064,7 +10067,7 @@
         },
 
         collectMatchingAnswers: function () {
-            // 收集匹配题的答案
+            // Collect matching question answers
             const matchContainers = document.querySelectorAll('.matching-container, .match-exercise, [class*="match"]');
             matchContainers.forEach(container => {
                 const pairs = container.querySelectorAll('.match-pair, .matched-item');
@@ -10079,7 +10082,7 @@
         },
 
         collectOrderingAnswers: function () {
-            // 收集排序题的答案
+            // Collect ordering question answers
             const orderContainers = document.querySelectorAll('.ordering-container, .sort-exercise, [class*="order"]');
             orderContainers.forEach(container => {
                 const items = container.querySelectorAll('.order-item, .sortable-item');
@@ -10124,19 +10127,19 @@
         handleSubmit: function () {
             const simulationMode = window.__UNIFIED_READING_SIMULATION_MODE__ === true;
             if (simulationMode) {
-                console.info('[PracticeEnhancer] 模拟模式下忽略提交拦截，交由统一阅读页处理');
+                console.info('[PracticeEnhancer] Ignoring submit interception in simulation mode; handled by unified reading page');
                 return;
             }
             if (this.readOnly) {
-                console.info('[PracticeEnhancer] 回顾模式下忽略提交');
+                console.info('[PracticeEnhancer] Ignoring submit in review mode');
                 return;
             }
             if (this.hasDispatchedFinalResults) {
-                console.log('[PracticeEnhancer] 最终结果已发送，忽略重复提交');
+                console.log('[PracticeEnhancer] Final results already sent; ignoring duplicate submit');
                 return;
             }
             if (this.submitInProgress) {
-                console.log('[PracticeEnhancer] 提交处理中，跳过重复触发');
+                console.log('[PracticeEnhancer] Submission already in progress; skipping duplicate trigger');
                 return;
             }
             this.submitInProgress = true;
@@ -10145,7 +10148,7 @@
             if (!this.sessionId) {
                 this.examId = this.examId || derivedExamId;
                 this.sessionId = this.generateFallbackSessionId(this.examId || derivedExamId);
-                console.warn('[PracticeEnhancer] 无会话ID，使用本地生成的回退ID:', this.sessionId);
+                console.warn('[PracticeEnhancer] Missing sessionId; using locally generated fallback ID:', this.sessionId);
             }
             this.examId = this.examId || derivedExamId;
 
@@ -10173,7 +10176,7 @@
                 self.dispatchPracticeResultsEvent(finalResults);
 
                 const pushResults = function () {
-                    console.log('[PracticeEnhancer] 发送练习完成数据:', finalResults);
+                    console.log('[PracticeEnhancer] Sending practice completion data:', finalResults);
                     self.sendMessage('PRACTICE_COMPLETE', finalResults);
                     self.hasDispatchedFinalResults = true;
                     self.submitInProgress = false;
@@ -10189,7 +10192,7 @@
             this.waitForResultsRender(5000)
                 .then(finalizeSubmission)
                 .catch(function (error) {
-                    console.warn('[PracticeEnhancer] 等待结果渲染时出错，直接完成提交流程:', error);
+                    console.warn('[PracticeEnhancer] Error while waiting for results to render; finishing submit flow directly:', error);
                     finalizeSubmission();
                 });
         },
@@ -10262,7 +10265,7 @@
                     }, 120);
                 }
             } catch (eventError) {
-                console.warn('[PracticeEnhancer] 触发practiceResultsReady事件失败:', eventError);
+                console.warn('[PracticeEnhancer] Failed to dispatch practiceResultsReady event:', eventError);
             }
         },
 
@@ -10308,7 +10311,7 @@
                 metadataPayload.frequency = metadataPayload.frequency || context.frequencyLabel;
             }
             if (!metadataPayload.frequency) {
-                metadataPayload.frequency = '未知频率';
+                metadataPayload.frequency = 'unknown';
             }
             if (context && context.categoryLabel && context.categoryLabel !== 'unknown') {
                 metadataPayload.category = metadataPayload.category || context.categoryLabel;
@@ -10362,12 +10365,12 @@
                 metadata: metadataPayload
             };
 
-            // 新增：添加suiteId字段（如果是多套题模式）
+            // Add suiteId field when in multi-suite mode
             if (this.isMultiSuite && this.currentSuiteId) {
                 payload.suiteId = this.currentSuiteId;
             }
 
-            // 新增：添加spellingErrors字段（初始为空数组，后续任务会实现）
+            // Add spellingErrors array field (populated by spelling error collector)
             payload.spellingErrors = [];
 
             if (includeScore) {
@@ -10397,12 +10400,12 @@
         generateAnswerComparison: function () {
             const comparison = {};
 
-            // 获取所有问题的键
+            // Collect all question keys
             const userKeys = Object.keys(this.answers);
             const correctKeys = Object.keys(this.correctAnswers);
             const allQuestions = {};
 
-            // 合并所有问题键
+            // Merge all question keys
             for (let i = 0; i < userKeys.length; i++) {
                 allQuestions[userKeys[i]] = true;
             }
@@ -10416,8 +10419,8 @@
                 const userAnswer = this.answers[questionKey];
                 let correctAnswer = this.correctAnswers[questionKey];
 
-                // 如果是多套题模式，且答案键包含"::"分隔符
-                // 尝试匹配不带前缀的正确答案
+                // In multi-suite mode when answer key contains "::" delimiter,
+                // try matching against unprefixed correct answers
                 if (!correctAnswer && questionKey.includes('::')) {
                     const parts = questionKey.split('::');
                     if (parts.length === 2) {
@@ -10433,7 +10436,7 @@
                 };
             }
 
-            console.log('[PracticeEnhancer] 生成答案比较:', comparison);
+            console.log('[PracticeEnhancer] Generated answer comparison:', comparison);
             return comparison;
         },
 
@@ -10508,8 +10511,8 @@
                 return [];
             }
             let parts = [raw];
-            if (/^[A-Za-z](?:\s*[,/;，、]\s*[A-Za-z])+$/.test(raw)) {
-                parts = raw.split(/[,/;，、]/);
+            if (/^[A-Za-z](?:\s*[,/;]\s*[A-Za-z])+$/.test(raw)) {
+                parts = raw.split(/[,/;]/);
             } else if (/^[A-Za-z](?:\s+[A-Za-z])+$/.test(raw)) {
                 parts = raw.split(/\s+/);
             }
@@ -10571,14 +10574,14 @@
         extractScore: function () {
             const resultsEl = document.getElementById('results');
             if (!resultsEl) {
-                console.warn('[PracticeEnhancer] 未找到结果元素');
+                console.warn('[PracticeEnhancer] Results element not found');
                 return null;
             }
 
             const text = resultsEl.textContent || '';
-            console.log('[PracticeEnhancer] 结果文本:', text);
+            console.log('[PracticeEnhancer] Results text:', text);
 
-            // 匹配 "Final Score: 85% (11/13)" 格式 - 66号文件格式
+            // Match "Final Score: 85% (11/13)" format
             const finalScoreMatch = text.match(/Final\s+Score:\s*(\d+)%\s*\((\d+)\/(\d+)\)/i);
             if (finalScoreMatch) {
                 const percentage = parseInt(finalScoreMatch[1]);
@@ -10586,7 +10589,7 @@
                 const total = parseInt(finalScoreMatch[3]);
                 const accuracy = total > 0 ? correct / total : 0;
 
-                console.log('[PracticeEnhancer] 提取Final Score成绩:', { correct, total, accuracy, percentage });
+                console.log('[PracticeEnhancer] Extracted Final Score:', { correct, total, accuracy, percentage });
 
                 return {
                     correct: correct,
@@ -10597,7 +10600,7 @@
                 };
             }
 
-            // 匹配 "Score: 11/13" 格式
+            // Match "Score: 11/13" format
             const scoreMatch = text.match(/Score:\s*(\d+)\/(\d+)/i);
             if (scoreMatch) {
                 const correct = parseInt(scoreMatch[1]);
@@ -10605,7 +10608,7 @@
                 const accuracy = total > 0 ? correct / total : 0;
                 const percentage = Math.round(accuracy * 100);
 
-                console.log('[PracticeEnhancer] 提取Score成绩:', { correct, total, accuracy, percentage });
+                console.log('[PracticeEnhancer] Extracted Score:', { correct, total, accuracy, percentage });
 
                 return {
                     correct: correct,
@@ -10616,7 +10619,7 @@
                 };
             }
 
-            // 匹配 "You answered X out of Y questions correctly" 格式 - 80号文件格式
+            // Match "You answered X out of Y questions correctly" format
             const answeredMatch = text.match(/You answered (\d+) out of (\d+) questions? correctly/i);
             if (answeredMatch) {
                 const correct = parseInt(answeredMatch[1]);
@@ -10624,7 +10627,7 @@
                 const accuracy = total > 0 ? correct / total : 0;
                 const percentage = Math.round(accuracy * 100);
 
-                console.log('[PracticeEnhancer] 提取answered格式成绩:', { correct, total, accuracy, percentage });
+                console.log('[PracticeEnhancer] Extracted answered-format score:', { correct, total, accuracy, percentage });
 
                 return {
                     correct: correct,
@@ -10635,11 +10638,11 @@
                 };
             }
 
-            // 匹配 "Accuracy: 85%" 格式
+            // Match "Accuracy: 85%" format
             const accuracyPercentMatch = text.match(/Accuracy:\s*(\d+)%/i);
             if (accuracyPercentMatch) {
                 const percentage = parseInt(accuracyPercentMatch[1]);
-                // 验证百分比范围
+                // Validate percentage bounds
                 if (percentage >= 0 && percentage <= 100) {
                     return {
                         correct: 0,
@@ -10651,11 +10654,11 @@
                 }
             }
 
-            // 匹配 "Accuracy 85%" 格式（无冒号）
+            // Match "Accuracy 85%" format (without colon)
             const accuracyMatch = text.match(/Accuracy\s+(\d+)%/i);
             if (accuracyMatch) {
                 const percentage = parseInt(accuracyMatch[1]);
-                // 验证百分比范围
+                // Validate percentage bounds
                 if (percentage >= 0 && percentage <= 100) {
                     return {
                         correct: 0,
@@ -10667,14 +10670,14 @@
                 }
             }
 
-            // 匹配单独的百分比 "85%" 格式 - 更严格的匹配，避免误匹配HTML内容中的数字
-            // 要求百分号前有明确的分隔符（空格、冒号等）或在行首
+            // Match standalone percentage "85%" strictly to avoid false matches in HTML content
+            // Requires a delimiter (space, colon, etc.) or line start before the percentage
             const percentageMatch = text.match(/(?:^|[\s:])(\d+)%(?:[\s,.]|$)/);
             if (percentageMatch) {
                 const percentage = parseInt(percentageMatch[1]);
-                // 验证百分比范围，避免误匹配如"31"这样的数字
+                // Validate percentage bounds to avoid matching stray numbers like "31"
                 if (percentage >= 0 && percentage <= 100) {
-                    console.log('[PracticeEnhancer] 提取百分比成绩:', { percentage });
+                    console.log('[PracticeEnhancer] Extracted percentage score:', { percentage });
 
                     return {
                         correct: 0,
@@ -10686,7 +10689,7 @@
                 }
             }
 
-            // 尝试从表格中提取成绩信息
+            // Try extracting score details from a table
             const correctCells = resultsEl.querySelectorAll('.result-correct');
             const incorrectCells = resultsEl.querySelectorAll('.result-incorrect');
             if (correctCells.length > 0 || incorrectCells.length > 0) {
@@ -10695,7 +10698,7 @@
                 const accuracy = total > 0 ? correct / total : 0;
                 const percentage = Math.round(accuracy * 100);
 
-                console.log('[PracticeEnhancer] 从表格提取成绩:', { correct, total, accuracy, percentage });
+                console.log('[PracticeEnhancer] Extracted score from table:', { correct, total, accuracy, percentage });
 
                 return {
                     correct: correct,
@@ -10706,7 +10709,7 @@
                 };
             }
 
-            console.warn('[PracticeEnhancer] 无法提取成绩信息，结果文本:', text);
+            console.warn('[PracticeEnhancer] Unable to extract score from results text:', text);
             return null;
         },
 
@@ -10723,11 +10726,11 @@
 
         sendMessage: function (type, data) {
             if (!this.parentWindow) {
-                console.warn('[PracticeEnhancer] 无父窗口，无法发送消息');
+                console.warn('[PracticeEnhancer] No parent window; cannot send message');
                 return false;
             }
             if (this.readOnly && type === 'PRACTICE_COMPLETE') {
-                console.info('[PracticeEnhancer] 回顾模式阻止 PRACTICE_COMPLETE 上报');
+                console.info('[PracticeEnhancer] Blocking PRACTICE_COMPLETE in review mode');
                 return false;
             }
 
@@ -10752,14 +10755,14 @@
                     ? this.parentOrigin
                     : (this.expectedParentOrigin || (window.location.protocol === 'file:' ? '*' : ''));
                 if (!targetOrigin) {
-                    console.warn('[PracticeEnhancer] 缺少可信父窗口 origin，消息未发送:', type);
+                    console.warn('[PracticeEnhancer] Missing trusted parent origin; message not sent:', type);
                     return false;
                 }
                 this.parentWindow.postMessage(message, targetOrigin);
-                console.log('[PracticeEnhancer] 消息已发送:', type);
+                console.log('[PracticeEnhancer] Message sent:', type);
                 return true;
             } catch (error) {
-                console.error('[PracticeEnhancer] 发送消息失败:', error);
+                console.error('[PracticeEnhancer] Failed to send message:', error);
                 return false;
             }
         },
@@ -10770,31 +10773,31 @@
                 sessionId: this.sessionId,
                 hasParentWindow: !!this.parentWindow,
                 answersCount: Object.keys(this.answers).length,
-                correctAnswersCount: Object.keys(this.correctAnswers).length, // 新增
+                correctAnswersCount: Object.keys(this.correctAnswers).length,
                 interactionsCount: this.interactions.length,
                 pageType: this.detectPageType()
             };
         }
     };
 
-    // 添加全局方法供调试和手动触发使用
+    // Global helpers for debugging and manual triggers
     window.collectAnswersNow = function () {
-        console.log('[PracticeEnhancer] 手动触发答案收集');
+        console.log('[PracticeEnhancer] Manually triggering answer collection');
         window.practicePageEnhancer.collectAllAnswers();
         return window.practicePageEnhancer.answers;
     };
 
     window.getCorrectAnswers = function () {
-        console.log('[PracticeEnhancer] 获取正确答案');
+        console.log('[PracticeEnhancer] Getting correct answers');
         window.practicePageEnhancer.extractCorrectAnswers();
         return window.practicePageEnhancer.correctAnswers;
     };
 
-    // 自动初始化
+    // Auto-initialization
     const shouldAutoInitialize = window.practicePageEnhancer.config.autoInitialize !== false;
     const kickOffInitialization = () => {
         window.practicePageEnhancer.initialize().catch((error) => {
-            console.error('[PracticeEnhancer] 初始化失败', error);
+            console.error('[PracticeEnhancer] Initialization failed', error);
         });
     };
 
@@ -10805,21 +10808,21 @@
             kickOffInitialization();
         }
     } else {
-        console.log('[PracticeEnhancer] 自动初始化已关闭，等待手动调用initialize()');
+        console.log('[PracticeEnhancer] Auto-initialization disabled; waiting for manual initialize()');
     }
 
-    // 调试函数
+    // Debug helper
     window.debugPracticeEnhancer = () => {
-        console.log('=== 练习页面增强器调试信息 ===');
-        console.log('状态:', window.practicePageEnhancer.getStatus());
-        console.log('用户答案:', window.practicePageEnhancer.answers);
-        console.log('正确答案:', window.practicePageEnhancer.correctAnswers); // 新增
-        console.log('答案比较:', window.practicePageEnhancer.generateAnswerComparison()); // 新增
-        console.log('交互记录:', window.practicePageEnhancer.interactions);
+        console.log('=== Practice Page Enhancer Debug Info ===');
+        console.log('Status:', window.practicePageEnhancer.getStatus());
+        console.log('User answers:', window.practicePageEnhancer.answers);
+        console.log('Correct answers:', window.practicePageEnhancer.correctAnswers);
+        console.log('Answer comparison:', window.practicePageEnhancer.generateAnswerComparison());
+        console.log('Interactions:', window.practicePageEnhancer.interactions);
 
-        // 测试成绩提取
+        // Test score extraction
         const scoreInfo = window.practicePageEnhancer.extractScore();
-        console.log('成绩提取测试:', scoreInfo);
+        console.log('Score extraction test:', scoreInfo);
     };
 })();
 

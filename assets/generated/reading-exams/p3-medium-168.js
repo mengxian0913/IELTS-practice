@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-168",
   "meta": {
-    "title": "Marketing and the information age 信息时代营销",
+    "title": "Marketing and the information age",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "77. P3 - Marketing and the information age 信息时代营销【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/77. P3 - Marketing and the information age 信息时代营销【次】/",
-    "legacyFilename": "77. P3 - Marketing and the information age 信息时代营销【次】.html",
+    "pdfFilename": "77. P3 - Marketing and the information age.pdf",
+    "legacyPath": "",
+    "legacyFilename": "77. P3 - Marketing and the information age.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,8 +81,8 @@
     "q14": "analysis unit"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/77. P3 - Marketing and the information age 信息时代营销【次】/77. P3 - Marketing and the information age 信息时代营销【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/77. P3 - Marketing and the information age 信息时代营销【次】/77. P3 - Marketing and the information age 信息时代营销【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/77. P3 - Marketing and the information age/77. P3 - Marketing and the information age.html",
+    "pdf": "/2. (11.20)[192 ]/77. P3 - Marketing and the information age/77. P3 - Marketing and the information age.pdf",
     "ieltsHtml": "IELTS/P3/Marketing and the information age.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-045.marketing-information-age",

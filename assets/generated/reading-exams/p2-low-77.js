@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-77",
   "meta": {
-    "title": "Mammoth Kill 猛犸象的灭绝",
+    "title": "Mammoth Kill",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "168. P2 - Mammoth Kill 猛犸象的灭绝.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/168. P2 - Mammoth Kill 猛犸象的灭绝/",
-    "legacyFilename": "168. P2 - Mammoth Kill 猛犸象的灭绝.html",
+    "pdfFilename": "168. P2 - Mammoth Kill.pdf",
+    "legacyPath": "",
+    "legacyFilename": "168. P2 - Mammoth Kill.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -72,8 +72,8 @@
     "q13": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/168. P2 - Mammoth Kill 猛犸象的灭绝/168. P2 - Mammoth Kill 猛犸象的灭绝.html",
-    "pdf": "ReadingPractice/PDF/168. P2 - Mammoth Kill 猛犸象的灭绝.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/168. P2 - Mammoth Kill/168. P2 - Mammoth Kill.html",
+    "pdf": "ReadingPractice/PDF/168. P2 - Mammoth Kill.pdf",
     "ieltsHtml": "IELTS/P2/Mammoth Kill.html",
     "passageRelease": {
       "passageId": "passage.b008.p2-023.mammoth-kill",

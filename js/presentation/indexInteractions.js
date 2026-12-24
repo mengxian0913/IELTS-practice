@@ -23,7 +23,7 @@
         browsePrefetchPromise = loader().catch(function swallow(error) {
             browsePrefetched = false;
             browsePrefetchPromise = null;
-            console.warn('[IndexInteractions] 预加载 browse-view 失败:', error);
+            console.warn('[IndexInteractions] Failed to prefetch browse-view:', error);
         });
         return browsePrefetchPromise;
     }
@@ -39,7 +39,7 @@
         morePrefetchPromise = loader().catch(function swallow(error) {
             morePrefetched = false;
             morePrefetchPromise = null;
-            console.warn('[IndexInteractions] 预加载 more-tools 失败:', error);
+            console.warn('[IndexInteractions] Failed to prefetch more-tools:', error);
         });
         return morePrefetchPromise;
     }
@@ -55,7 +55,7 @@ function ensureSettings() {
         settingsPrefetchPromise = loader().catch(function swallow(error) {
             settingsPrefetched = false;
             settingsPrefetchPromise = null;
-            console.warn('[IndexInteractions] 预加载 settings 失败:', error);
+            console.warn('[IndexInteractions] Failed to prefetch settings:', error);
         });
         return settingsPrefetchPromise;
     }
@@ -65,14 +65,14 @@ function ensureSettings() {
         var listeningExams = Array.isArray(list) ? list.filter(function (exam) { return exam && exam.type === 'listening'; }) : [];
         if (!listeningExams.length) {
             if (typeof global.showMessage === 'function') {
-                global.showMessage('听力题库尚未加载', 'error');
+                global.showMessage('Listening library is not loaded yet', 'error');
             }
             return;
         }
 
         var selected = listeningExams[Math.floor(Math.random() * listeningExams.length)];
         if (typeof global.showMessage === 'function') {
-            global.showMessage('听力随机冲刺: ' + selected.title, 'info');
+            global.showMessage('Random Listening Sprint: ' + selected.title, 'info');
         }
 
         if (typeof global.openExamWithFallback === 'function') {
@@ -84,7 +84,7 @@ function ensureSettings() {
         var list = await global.resolveActiveLibraryIndex();
         if (!Array.isArray(list) || !list.length) {
             if (typeof global.showMessage === 'function') {
-                global.showMessage('题库尚未加载', 'error');
+                global.showMessage('Exam library is not loaded yet', 'error');
             }
             return;
         }
@@ -94,7 +94,7 @@ function ensureSettings() {
         var selected = pool[Math.floor(Math.random() * pool.length)];
 
         if (typeof global.showMessage === 'function') {
-            global.showMessage('即刻开局: ' + selected.title, 'info');
+            global.showMessage('Quick Start: ' + selected.title, 'info');
         }
 
         if (typeof global.openExamWithFallback === 'function') {
@@ -146,7 +146,7 @@ function ensureSettings() {
                 if (typeof global.loadLibrary === 'function') {
                     global.loadLibrary();
                 } else if (typeof global.showMessage === 'function') {
-                    global.showMessage('题库加载模块未就绪', 'error');
+                    global.showMessage('Library loader module is not ready', 'error');
                 }
                 break;
             case 'vocab-spark':
@@ -210,7 +210,7 @@ function ensureSettings() {
                     }
                 };
 
-                notify('info', '正在强制刷新题库...');
+                notify('info', 'Force refreshing exam library...');
 
                 if (typeof global.loadLibrary === 'function') {
                     try {
@@ -219,23 +219,23 @@ function ensureSettings() {
                         if (result && typeof result.then === 'function') {
                             result.then(function () {
                                 if (global.__forceLibraryRefreshInProgress) {
-                                    notify('success', '题库刷新完成');
+                                    notify('success', 'Exam library refreshed');
                                     global.__forceLibraryRefreshInProgress = false;
                                 }
                             }).catch(function (error) {
-                                notify('error', '题库刷新失败: ' + (error && error.message || error));
+                                notify('error', 'Failed to refresh exam library: ' + (error && error.message || error));
                                 global.__forceLibraryRefreshInProgress = false;
                             });
                         } else {
                             setTimeout(function () {
                                 if (global.__forceLibraryRefreshInProgress) {
-                                    notify('success', '题库刷新完成');
+                                    notify('success', 'Exam library refreshed');
                                     global.__forceLibraryRefreshInProgress = false;
                                 }
                             }, 800);
                         }
                     } catch (error) {
-                        notify('error', '题库刷新失败: ' + (error && error.message || error));
+                        notify('error', 'Failed to refresh exam library: ' + (error && error.message || error));
                         global.__forceLibraryRefreshInProgress = false;
                     }
                 }
@@ -307,7 +307,7 @@ function ensureSettings() {
         var collapsed = !practiceView.classList.contains('is-practice-summary-collapsed');
         practiceView.classList.toggle('is-practice-summary-collapsed', collapsed);
         button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-        button.setAttribute('aria-label', collapsed ? '展开练习统计卡片' : '折叠练习统计卡片');
+        button.setAttribute('aria-label', collapsed ? 'Expand practice stats card' : 'Collapse practice stats card');
         region.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
         region.inert = collapsed;
         if (collapsed && region.contains(global.document.activeElement)) {
@@ -474,17 +474,17 @@ function ensureSettings() {
 
         var indicator = state.indicator;
         
-        // 如果需要瞬间完成（例如窗口 Resize），则临时关闭过渡动画
+        // Disable transition temporarily when immediate positioning is needed (e.g., window resize)
         var shouldReduceMotion = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (immediate || shouldReduceMotion) {
             indicator.style.transition = 'none';
         } else {
-            indicator.style.transition = ''; // 恢复 CSS 文件中定义的弹簧过渡动画
+            indicator.style.transition = ''; // Restore spring transition defined in CSS
         }
 
         applyHeroNavIndicatorRect(indicator, targetRect);
         
-        // 强制浏览器重排以便 none 立即生效后再恢复
+        // Force reflow so transition: none takes effect before restoring
         if (immediate || shouldReduceMotion) {
             void indicator.offsetWidth;
             indicator.style.transition = '';
@@ -584,7 +584,7 @@ function ensureSettings() {
         if (global.__segmentedControlsInitialized) return;
         
         function syncIndicator(control) {
-            // indicator 可能在 innerHTML='' 后被销毁，必须每次检查重建
+            // The indicator may be destroyed after innerHTML=''; check and recreate each time
             var indicator = control.querySelector('.shui-segmented-indicator');
             if (!indicator) {
                 indicator = document.createElement('div');
@@ -609,7 +609,7 @@ function ensureSettings() {
             }
         }
 
-        // 点击任何 segmented btn 时立即同步
+        // Sync immediately when clicking any segmented button
         document.addEventListener('click', function(e) {
             if (e.target && e.target.closest && e.target.closest('.shui-segmented-btn')) {
                 setTimeout(syncAll, 10);
@@ -617,23 +617,23 @@ function ensureSettings() {
             }
         });
 
-        // 监听 DOM 变更：browseController 重建按钮时 childList 会变更
+        // Observe DOM changes: childList updates when browseController rebuilds buttons
         var observer = new MutationObserver(function(mutations) {
             var needsSync = false;
             for (var i = 0; i < mutations.length; i++) {
                 var mutation = mutations[i];
                 var target = mutation.target;
-                // childList 变更直接在 segmented-control 容器上
+                // childList mutation directly on segmented-control container
                 if (mutation.type === 'childList' && target.classList && target.classList.contains('shui-segmented-control')) {
                     needsSync = true;
                     break;
                 }
-                // class 属性变更在 segmented-btn 上（active 切换）
+                // class attribute mutation on segmented-btn (active toggle)
                 if (mutation.type === 'attributes' && target.classList && target.classList.contains('shui-segmented-btn')) {
                     needsSync = true;
                     break;
                 }
-                // 向上查找（safety net）
+                // Walk upward as a safety net
                 if (target.closest && target.closest('.shui-segmented-control')) {
                     needsSync = true;
                     break;
@@ -647,11 +647,11 @@ function ensureSettings() {
         observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
         global.addEventListener('resize', syncAll);
         
-        // 视图切换时重新同步（view 从 display:none 变为可见后 offsetLeft 才有效）
+        // Resync on view switch (offsetLeft becomes valid once display:none is removed)
         document.addEventListener('click', function(e) {
             var navBtn = e.target && e.target.closest && e.target.closest('.hero-nav__btn');
             if (navBtn) {
-                // 视图切换动画完成后同步
+                // Sync after view transition completes
                 setTimeout(syncAll, 50);
                 setTimeout(syncAll, 200);
                 setTimeout(syncAll, 500);

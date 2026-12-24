@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-143",
   "meta": {
-    "title": "The impact of invasive species 入侵物种的影响",
+    "title": "The impact of invasive species",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "54. P2 - The impact of invasive species 入侵物种的影响.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/54. P2 - The impact of invasive species 入侵物种的影响/",
-    "legacyFilename": "54. P2 - The impact of invasive species 入侵物种的影响.html",
+    "pdfFilename": "54. P2 - The impact of invasive species.pdf",
+    "legacyPath": "",
+    "legacyFilename": "54. P2 - The impact of invasive species.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -86,8 +86,8 @@
     "q13": "waste"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/54. P2 - The impact of invasive species 入侵物种的影响/54. P2 - The impact of invasive species 入侵物种的影响.html",
-    "pdf": "ReadingPractice/PDF/54. P2 - The impact of invasive species 入侵物种的影响.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/54. P2 - The impact of invasive species/54. P2 - The impact of invasive species.html",
+    "pdf": "ReadingPractice/PDF/54. P2 - The impact of invasive species.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b005.p2-051.invasive-species",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-45",
   "meta": {
-    "title": "Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions 部落睡眠研究",
+    "title": "Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions 部落睡眠研究.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions 部落睡眠研究/",
-    "legacyFilename": "139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions 部落睡眠研究.html",
+    "pdfFilename": "139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions.pdf",
+    "legacyPath": "",
+    "legacyFilename": "139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "hearts"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions 部落睡眠研究/139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions 部落睡眠研究.html",
-    "pdf": "ReadingPractice/PDF/139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions 部落睡眠研究.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions/139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions.html",
+    "pdf": "ReadingPractice/PDF/139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions.pdf",
     "ieltsHtml": "IELTS/P1/Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions.html",
     "passageRelease": {
       "passageId": "passage.b008.p1-011.sleep-study",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-25",
   "meta": {
-    "title": "Will Eating Less Make You Live Longer 节食与长寿",
+    "title": "Will Eating Less Make You Live Longer",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "120. P2 - Will Eating Less Make You Live Longer 节食与长寿【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/120. P2 - Will Eating Less Make You Live Longer 节食与长寿【高】/",
-    "legacyFilename": "120. P2 - Will Eating Less Make You Live Longer 节食与长寿【高】.html",
+    "pdfFilename": "120. P2 - Will Eating Less Make You Live Longer.pdf",
+    "legacyPath": "",
+    "legacyFilename": "120. P2 - Will Eating Less Make You Live Longer.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "conflict"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/120. P2 - Will Eating Less Make You Live Longer 节食与长寿【高】/120. P2 - Will Eating Less Make You Live Longer 节食与长寿【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/120. P2 - Will Eating Less Make You Live Longer 节食与长寿【高】/120. P2 - Will Eating Less Make You Live Longer 节食与长寿【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/120. P2 - Will Eating Less Make You Live Longer/120. P2 - Will Eating Less Make You Live Longer.html",
+    "pdf": "/2. (11.20)[192 ]/120. P2 - Will Eating Less Make You Live Longer/120. P2 - Will Eating Less Make You Live Longer.pdf",
     "ieltsHtml": "IELTS/P2/Will Eating Less Make You Live Longer.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-004.eating-less",

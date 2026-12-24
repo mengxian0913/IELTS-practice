@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-141",
   "meta": {
-    "title": "The fascinating world of attine ants 切叶蚁",
+    "title": "The fascinating world of attine ants",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "52. P2 - The fascinating world of attine ants 切叶蚁【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/52. P2 - The fascinating world of attine ants 切叶蚁【高】/",
-    "legacyFilename": "52. P2 - The fascinating world of attine ants 切叶蚁【高】.html",
+    "pdfFilename": "52. P2 - The fascinating world of attine ants.pdf",
+    "legacyPath": "",
+    "legacyFilename": "52. P2 - The fascinating world of attine ants.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -78,8 +78,8 @@
     "q13": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/52. P2 - The fascinating world of attine ants 切叶蚁【高】/52. P2 - The fascinating world of attine ants 切叶蚁【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/52. P2 - The fascinating world of attine ants 切叶蚁【高】/52. P2 - The fascinating world of attine ants 切叶蚁【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/52. P2 - The fascinating world of attine ants/52. P2 - The fascinating world of attine ants.html",
+    "pdf": "/2. (11.20)[192 ]/52. P2 - The fascinating world of attine ants/52. P2 - The fascinating world of attine ants.pdf",
     "ieltsHtml": "IELTS/P2/The fascinating world of attine ants.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-009.attine-ants",

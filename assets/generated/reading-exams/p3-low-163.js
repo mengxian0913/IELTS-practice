@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-163",
   "meta": {
-    "title": "Keeping the Fun in Funfairs 游乐场设计科学",
+    "title": "Keeping the Fun in Funfairs",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "72. P3 - Keeping the Fun in Funfairs 游乐场设计科学.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/72. P3 - Keeping the Fun in Funfairs 游乐场设计科学/",
-    "legacyFilename": "72. P3 - Keeping the Fun in Funfairs 游乐场设计科学.html",
+    "pdfFilename": "72. P3 - Keeping the Fun in Funfairs.pdf",
+    "legacyPath": "",
+    "legacyFilename": "72. P3 - Keeping the Fun in Funfairs.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -80,8 +80,8 @@
     "q14": "YES"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/72. P3 - Keeping the Fun in Funfairs 游乐场设计科学/72. P3 - Keeping the Fun in Funfairs 游乐场设计科学.html",
-    "pdf": "ReadingPractice/PDF/72. P3 - Keeping the Fun in Funfairs 游乐场设计科学.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/72. P3 - Keeping the Fun in Funfairs/72. P3 - Keeping the Fun in Funfairs.html",
+    "pdf": "ReadingPractice/PDF/72. P3 - Keeping the Fun in Funfairs.pdf",
     "ieltsHtml": null
   },
   "audit": {

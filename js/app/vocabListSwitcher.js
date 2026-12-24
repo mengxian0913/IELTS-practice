@@ -1,11 +1,11 @@
 /**
- * VocabListSwitcher - 词表切换器组件
+ * VocabListSwitcher - Vocabulary List Switcher Component
  * 
- * 功能：
- * - 在单词背诵界面右上角显示词表切换菜单
- * - 支持切换不同来源的词表（P1、P4、综合、自定义）
- * - 显示每个词表的单词数量
- * - 保存用户的词表选择偏好
+ * Features:
+ * - Displays a vocabulary list switcher menu in the top-right corner of the vocabulary view
+ * - Supports switching between different vocabulary lists (P1, P4, Comprehensive, Custom)
+ * - Displays word counts for each vocabulary list
+ * - Saves the user's vocabulary list preference
  */
 (function(window) {
     'use strict';
@@ -20,19 +20,19 @@
             this.container = null;
             this.dropdownVisible = false;
             this.currentListId = null;
-            this.previousListId = null; // 用于错误回退
+            this.previousListId = null; // Used for error rollback
             this.switchRequestId = 0;
             this.switchTail = Promise.resolve();
             
-            // 绑定事件处理器
+            // Bind event handlers
             this.handleMenuButtonClick = this.handleMenuButtonClick.bind(this);
             this.handleListOptionClick = this.handleListOptionClick.bind(this);
             this.handleDocumentClick = this.handleDocumentClick.bind(this);
         }
 
         /**
-         * 渲染词表切换器到指定容器
-         * @param {HTMLElement} container - 容器元素
+         * Render the vocabulary list switcher into the target container
+         * @param {HTMLElement} container - Container element
          */
         render(container) {
             if (!container || !(container instanceof HTMLElement)) {
@@ -42,14 +42,14 @@
 
             this.container = container;
             
-            // 获取当前激活的词表 ID
+            // Get the currently active list ID
             this.currentListId = this.vocabStore.getActiveListId();
             this.previousListId = this.currentListId;
 
-            // 创建切换器 HTML 结构
+            // Create switcher HTML structure
             const switcherHTML = `
                 <div class="vocab-list-switcher">
-                    <button class="switcher-btn" id="vocab-list-menu-btn" type="button" aria-label="切换词表">
+                    <button class="switcher-btn" id="vocab-list-menu-btn" type="button" aria-label="Switch vocabulary list">
                         <span class="current-list-icon"></span>
                         <span class="current-list-name"></span>
                         <span class="dropdown-icon">▼</span>
@@ -62,29 +62,29 @@
                 </div>
             `;
 
-            // 插入到容器
+            // Insert into container
             container.innerHTML = switcherHTML;
 
-            // 更新当前词表显示
+            // Update current list display
             this.updateCurrentListDisplay();
 
-            // 附加事件监听器
+            // Attach event listeners
             this.attachEventListeners();
 
-            // 初始化词表计数
+            // Initialize list word counts
             this.updateListCounts();
         }
 
         /**
-         * 渲染词表选项列表
-         * @returns {string} HTML 字符串
+         * Render the list of vocabulary options
+         * @returns {string} HTML string
          */
         renderListOptions() {
             const lists = this.vocabStore.VOCAB_LISTS;
             const availableLists = this.vocabStore.getAvailableLists();
             
             if (!availableLists || availableLists.length === 0) {
-                return '<div class="list-option-empty">暂无可用词表</div>';
+                return '<div class="list-option-empty">No vocabulary lists available</div>';
             }
 
             return availableLists.map(list => {
@@ -108,7 +108,7 @@
         }
 
         /**
-         * 更新当前词表的显示
+         * Update the display of the current vocabulary list
          */
         updateCurrentListDisplay() {
             if (!this.container) return;
@@ -133,8 +133,8 @@
         }
 
         /**
-         * 当词表由导入/恢复等外部流程切换时，同步组件内部状态与显示。
-         * @returns {boolean} 是否完成同步
+         * Sync internal state and display when the list is switched externally (e.g. import/restore).
+         * @returns {boolean} Whether sync succeeded
          */
         syncFromStore() {
             const activeListId = this.vocabStore.getActiveListId();
@@ -149,7 +149,7 @@
         }
 
         /**
-         * 附加事件监听器
+         * Attach event listeners
          */
         attachEventListeners() {
             if (!this.container) return;
@@ -159,18 +159,18 @@
                 menuBtn.addEventListener('click', this.handleMenuButtonClick);
             }
 
-            // 为词表选项附加点击事件（委托）
+            // Attach click event for list options (delegated)
             const dropdown = this.container.querySelector('#vocab-list-dropdown');
             if (dropdown) {
                 dropdown.addEventListener('click', this.handleListOptionClick);
             }
 
-            // 点击外部关闭下拉菜单
+            // Close dropdown when clicking outside
             document.addEventListener('click', this.handleDocumentClick);
         }
 
         /**
-         * 移除事件监听器
+         * Detach event listeners
          */
         detachEventListeners() {
             if (!this.container) return;
@@ -189,7 +189,7 @@
         }
 
         /**
-         * 处理菜单按钮点击
+         * Handle menu button click
          * @param {Event} event
          */
         handleMenuButtonClick(event) {
@@ -198,7 +198,7 @@
         }
 
         /**
-         * 处理词表选项点击
+         * Handle vocabulary list option click
          * @param {Event} event
          */
         handleListOptionClick(event) {
@@ -208,36 +208,36 @@
             const listId = listOption.dataset.listId;
             if (!listId) return;
 
-            // 如果点击的是当前激活的词表，只关闭下拉菜单
+            // If clicking the currently active list, just close the dropdown
             if (listId === this.currentListId) {
                 this.hideDropdown();
                 return;
             }
 
-            // 切换到新词表
+            // Switch to the new list
             this.switchList(listId);
         }
 
         /**
-         * 处理文档点击（关闭下拉菜单）
+         * Handle document click (close dropdown)
          * @param {Event} event
          */
         handleDocumentClick(event) {
             if (!this.container) return;
             
-            // 如果点击的是切换器内部元素，不关闭
+            // Do not close if clicking inside the switcher
             if (this.container.contains(event.target)) {
                 return;
             }
 
-            // 关闭下拉菜单
+            // Close dropdown
             if (this.dropdownVisible) {
                 this.hideDropdown();
             }
         }
 
         /**
-         * 切换下拉菜单显示/隐藏
+         * Toggle dropdown visibility
          */
         toggleDropdown() {
             if (this.dropdownVisible) {
@@ -248,7 +248,7 @@
         }
 
         /**
-         * 显示下拉菜单
+         * Show dropdown menu
          */
         showDropdown() {
             if (!this.container) return;
@@ -258,13 +258,13 @@
                 dropdown.style.display = 'block';
                 this.dropdownVisible = true;
 
-                // 更新词表计数
+                // Update list word counts
                 this.updateListCounts();
             }
         }
 
         /**
-         * 隐藏下拉菜单
+         * Hide dropdown menu
          */
         hideDropdown() {
             if (!this.container) return;
@@ -277,8 +277,8 @@
         }
 
         /**
-         * 切换词表
-         * @param {string} listId - 词表 ID
+         * Switch vocabulary list
+         * @param {string} listId - Vocabulary list ID
          */
         switchList(listId) {
             if (!listId || typeof listId !== 'string') {
@@ -308,10 +308,10 @@
             this.previousListId = previousListId;
 
             try {
-                // 显示加载状态
+                // Show loading state
                 this.showLoadingState(listId);
 
-                // 加载新词表
+                // Load the new vocabulary list
                 const list = await this.vocabStore.loadList(listId);
 
                 if (requestId !== this.switchRequestId) {
@@ -319,60 +319,60 @@
                 }
 
                 if (!list) {
-                    // 词表为空或加载失败
+                    // List is empty or failed to load
                     this.showEmptyListMessage(listId);
                     await this.rollbackToPreviousList(previousListId, requestId);
                     return false;
                 }
 
-                // 切换到新词表
+                // Switch to the new vocabulary list
                 const success = await this.vocabStore.setActiveList(list);
 
                 if (!success) {
                     throw new Error('Failed to set active list');
                 }
 
-                // 若激活过程中出现了更新的选择，让排队中的最新请求负责最终状态。
+                // If a newer selection arrived during activation, let the latest queued request own the final state.
                 if (requestId !== this.switchRequestId) {
                     return false;
                 }
 
-                // 更新当前词表 ID
+                // Update current list ID
                 this.currentListId = listId;
 
-                // 更新 UI 显示
+                // Update UI display
                 this.updateCurrentListDisplay();
                 this.refreshListOptions();
 
-                // 关闭下拉菜单
+                // Close dropdown menu
                 this.hideDropdown();
 
-                // 触发词表切换事件（供外部监听）
+                // Dispatch vocabulary list switch event for external listeners
                 this.dispatchSwitchEvent(listId, list);
 
-                console.log('[VocabListSwitcher] 切换词表成功:', listId);
+                console.log('[VocabListSwitcher] Switched vocabulary list:', listId);
                 return true;
 
             } catch (error) {
                 if (requestId !== this.switchRequestId) {
                     return false;
                 }
-                console.error('[VocabListSwitcher] 切换词表失败:', error);
+                console.error('[VocabListSwitcher] Failed to switch vocabulary list:', error);
                 
-                // 回退到上一个词表
+                // Roll back to the previous list
                 await this.rollbackToPreviousList(previousListId, requestId);
                 
-                // 显示错误提示
+                // Show error message
                 if (requestId === this.switchRequestId) {
-                    this.showErrorMessage('词表加载失败，请重试');
+                    this.showErrorMessage('Failed to load vocabulary list. Please try again.');
                 }
                 return false;
             }
         }
 
         /**
-         * 显示加载状态
-         * @param {string} listId - 词表 ID
+         * Show loading state
+         * @param {string} listId - Vocabulary list ID
          */
         showLoadingState(listId) {
             if (!this.container) return;
@@ -384,7 +384,7 @@
         }
 
         /**
-         * 刷新词表选项列表
+         * Refresh the list of vocabulary options
          */
         refreshListOptions() {
             if (!this.container) return;
@@ -394,12 +394,12 @@
                 dropdownContent.innerHTML = this.renderListOptions();
             }
 
-            // 更新词表计数
+            // Update list word counts
             this.updateListCounts();
         }
 
         /**
-         * 回退到上一个词表
+         * Roll back to the previous vocabulary list
          */
         async rollbackToPreviousList(previousListId = this.previousListId, requestId = this.switchRequestId) {
             if (!previousListId || requestId !== this.switchRequestId) return false;
@@ -417,15 +417,15 @@
                     return true;
                 }
             } catch (error) {
-                console.error('[VocabListSwitcher] 回退失败:', error);
+                console.error('[VocabListSwitcher] Rollback failed:', error);
             }
             return false;
         }
 
         /**
-         * 触发词表切换事件
-         * @param {string} listId - 词表 ID
-         * @param {Object} list - 词表数据
+         * Dispatch vocabulary list switch event
+         * @param {string} listId - Vocabulary list ID
+         * @param {Object} list - Vocabulary list data
          */
         dispatchSwitchEvent(listId, list) {
             if (!this.container) return;
@@ -443,7 +443,7 @@
         }
 
         /**
-         * 更新词表计数
+         * Update word counts for all vocabulary lists
          */
         async updateListCounts() {
             if (!this.container) return;
@@ -451,20 +451,20 @@
             const lists = this.vocabStore.VOCAB_LISTS;
             const listIds = Object.keys(lists);
 
-            // 并发获取所有词表的单词数量
+            // Fetch word counts for all lists concurrently
             const countPromises = listIds.map(async (listId) => {
                 try {
                     const count = await this.vocabStore.getListWordCount(listId);
                     return { listId, count };
                 } catch (error) {
-                    console.error(`[VocabListSwitcher] 获取词表计数失败: ${listId}`, error);
+                    console.error(`[VocabListSwitcher] Failed to get list word count: ${listId}`, error);
                     return { listId, count: 0 };
                 }
             });
 
             const results = await Promise.all(countPromises);
 
-            // 更新 UI 显示
+            // Update UI display
             results.forEach(({ listId, count }) => {
                 const countEl = this.container.querySelector(`.list-count[data-list-id="${listId}"] .count-loading`);
                 if (countEl) {
@@ -476,8 +476,8 @@
         }
 
         /**
-         * 显示空词表提示
-         * @param {string} listId - 词表 ID
+         * Show empty list notification
+         * @param {string} listId - Vocabulary list ID
          */
         showEmptyListMessage(listId) {
             const lists = this.vocabStore.VOCAB_LISTS;
@@ -485,34 +485,34 @@
             
             if (!list) return;
 
-            const message = `词表「${list.name}」暂无单词`;
+            const message = `Vocabulary list "${list.name}" has no words yet`;
             
-            // 显示提示消息
+            // Show toast notification
             this.showToast(message, 'info');
 
         }
 
         /**
-         * 显示错误提示
-         * @param {string} message - 错误消息
+         * Show error notification
+         * @param {string} message - Error message
          */
         showErrorMessage(message) {
             this.showToast(message, 'error');
         }
 
         /**
-         * 显示提示消息（Toast）
-         * @param {string} message - 消息内容
-         * @param {string} type - 消息类型 ('info' | 'error' | 'success')
+         * Show toast notification
+         * @param {string} message - Message content
+         * @param {string} type - Message type ('info' | 'error' | 'success')
          */
         showToast(message, type = 'info') {
-            // 检查是否存在全局 Toast 组件
+            // Check if global Toast component exists
             if (window.Toast && typeof window.Toast.show === 'function') {
                 window.Toast.show(message, type);
                 return;
             }
 
-            // 降级方案：使用简单的 DOM 提示
+            // Fallback: use a simple DOM toast
             const toast = document.createElement('div');
             toast.className = `vocab-switcher-toast toast-${type}`;
             toast.textContent = message;
@@ -534,7 +534,7 @@
 
             document.body.appendChild(toast);
 
-            // 3秒后自动移除
+            // Auto-remove after 3 seconds
             setTimeout(() => {
                 toast.style.animation = 'slideOutRight 0.3s ease-in';
                 setTimeout(() => {
@@ -546,7 +546,7 @@
         }
 
         /**
-         * 销毁组件
+         * Destroy component
          */
         destroy() {
             this.detachEventListeners();
@@ -557,7 +557,7 @@
         }
     }
 
-    // 导出到全局
+    // Export to global scope
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = VocabListSwitcher;
     } else {

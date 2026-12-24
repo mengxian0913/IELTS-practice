@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-44",
   "meta": {
-    "title": "Conformity 从众心理",
+    "title": "Conformity",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "138. P3 - Conformity 从众心理.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/138. P3 - Conformity 从众心理/",
-    "legacyFilename": "138. P3 - Conformity 从众心理.html",
+    "pdfFilename": "138. P3 - Conformity.pdf",
+    "legacyPath": "",
+    "legacyFilename": "138. P3 - Conformity.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -79,8 +79,8 @@
     "q14": "teenagers"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/138. P3 - Conformity 从众心理/138. P3 - Conformity 从众心理.html",
-    "pdf": "ReadingPractice/PDF/138. P3 - Conformity 从众心理.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/138. P3 - Conformity/138. P3 - Conformity.html",
+    "pdf": "ReadingPractice/PDF/138. P3 - Conformity.pdf",
     "ieltsHtml": "IELTS/P3/Conformity.html"
   },
   "audit": {

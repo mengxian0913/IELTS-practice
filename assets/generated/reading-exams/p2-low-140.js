@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-140",
   "meta": {
-    "title": "The dingo debate 澳洲野犬",
+    "title": "The dingo debate",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "51. P2 - The dingo debate 澳洲野犬.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/51. P2 - The dingo debate 澳洲野犬/",
-    "legacyFilename": "51. P2 - The dingo debate 澳洲野犬.html",
+    "pdfFilename": "51. P2 - The dingo debate.pdf",
+    "legacyPath": "",
+    "legacyFilename": "51. P2 - The dingo debate.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "overpopulation"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/51. P2 - The dingo debate 澳洲野犬/51. P2 - The dingo debate 澳洲野犬.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/51. P2 - The dingo debate 澳洲野犬/51. P2 - The dingo debate 澳洲野犬.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/51. P2 - The dingo debate/51. P2 - The dingo debate.html",
+    "pdf": "/2. (11.20)[192 ]/51. P2 - The dingo debate/51. P2 - The dingo debate.pdf",
     "ieltsHtml": "IELTS/P2/The dingo debate.html",
     "passageRelease": {
       "passageId": "passage.b008.p2-064.the-dingo-debate",

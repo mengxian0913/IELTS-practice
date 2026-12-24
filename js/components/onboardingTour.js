@@ -1,12 +1,12 @@
 /**
- * Onboarding Tour - 首次引导流程组件
- * 用于引导新用户了解系统各项功能
- * 兼容 file:// 协议
+ * Onboarding Tour - First-time user onboarding flow
+ * Guides new users through key features of the system
+ * Compatible with the file:// protocol
  *
- * 数据层约定（0.6.2-fix 之后）：
- * - 示例记录必须经 AppData.practice.completeAttempt，且具备 canonical examId
- * - 回放依赖 realData.answers（object map）+ correctAnswerMap
- * - 引导状态键使用 exam_system_ 前缀，并兼容迁移旧键
+ * Data layer conventions (post 0.6.2-fix):
+ * - Demo records must go through AppData.practice.completeAttempt with a canonical examId
+ * - Replay depends on realData.answers (object map) + correctAnswerMap
+ * - Onboarding state keys use the exam_system_ prefix with legacy key migration support
  */
 (function (global) {
   'use strict';
@@ -14,7 +14,7 @@
   const DEMO_RECORD_ID = 'demo-onboarding-record';
   const PREFERRED_DEMO_EXAM_ID = 'p1-high-01';
 
-  // 与 p1-high-01.js answerKey 保持一致，供完整回放 demo 使用
+  // Matches p1-high-01.js answerKey for the full replay demo
   const P1_HIGH_01_ANSWER_KEY = Object.freeze({
     q1: 'viii',
     q2: 'iv',
@@ -33,9 +33,9 @@
 
   const P1_HIGH_01_META = Object.freeze({
     examId: PREFERRED_DEMO_EXAM_ID,
-    examTitle: 'A Brief History of Tea 茶叶简史',
+    examTitle: 'A Brief History of Tea',
     category: 'P1',
-    frequency: '高频',
+    frequency: 'high',
     type: 'reading'
   });
 
@@ -46,124 +46,124 @@
   const REPLAY_TRIGGER_SELECTOR =
     '#practice-record-modal .record-summary-replay-trigger';
 
-  // 默认步骤配置
+  // Default step configuration
   const DEFAULT_STEPS = [
     {
       id: 'welcome',
       target: null,
-      title: '👋 欢迎使用 IELTS Atlas',
-      content: '这是一个专为雅思备考设计的练习系统，提供阅读练习、练习回顾、词汇背诵和数据备份等功能。让我们快速了解一下各项功能吧！',
+      title: '👋 Welcome to IELTS Atlas',
+      content: 'This practice system is built for IELTS preparation, offering reading practice, session replay, vocabulary study, and data backup. Let\'s take a quick tour of the main features!',
       position: 'center',
       showSkip: false,
       showPrev: false,
-      nextText: '开始探索',
+      nextText: 'Get Started',
       activateView: null
     },
     {
       id: 'navigation',
       target: '.main-nav',
-      title: '📍 导航栏',
-      content: '顶部导航栏包含 5 个主要功能区：总览、题库浏览、练习记录、更多工具和设置。点击即可切换不同功能。',
+      title: '📍 Navigation Bar',
+      content: 'The top navigation bar provides 5 main sections: Overview, Browse Library, Practice History, More Tools, and Settings. Click any tab to switch views.',
       position: 'bottom',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: null
     },
     {
       id: 'overview',
       target: '#overview-view',
-      title: '📊 学习总览',
-      content: '这里显示您的学习数据统计，包括分类卡片、练习进度和成绩趋势。帮助您全面了解学习情况。',
+      title: '📊 Study Overview',
+      content: 'View your study statistics here, including category cards, practice progress, and score trends to stay on top of your preparation.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'overview'
     },
     {
       id: 'browse',
       target: '#browse-view',
-      title: '📚 题库浏览',
-      content: '浏览所有可用题目，支持搜索、筛选和排序功能。点击题目即可开始练习或查看解析。',
+      title: '📚 Browse Library',
+      content: 'Explore all available exams with search, filter, and sort support. Click any exam to start practicing or review answers.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'browse'
     },
     {
       id: 'practice',
       target: '#practice-view',
-      title: '📝 练习记录',
-      content: '查看您的练习历史、成绩统计和学习时长，追踪学习进度和成长轨迹。',
+      title: '📝 Practice History',
+      content: 'Review your practice history, score statistics, and study time to track your progress and growth.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'practice'
     },
     {
       id: 'review-mode',
-      title: '📖 回顾模式',
-      content: '接下来我们将用一条示例练习记录，演示如何打开详情并进入回顾回放。',
+      title: '📖 Review Mode',
+      content: 'Next, we will use a sample practice record to demonstrate how to open details and launch review replay.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'practice',
       subSteps: [
         {
           id: 'inject-demo-record',
           action: 'injectDemoRecord',
-          title: '📝 示例记录已添加',
-          content: '我们已为您添加了一条可回放的示例练习记录，请点击“我知道了”继续。',
+          title: '📝 Sample Record Added',
+          content: 'We have added a replayable sample practice record for you. Click "Got It" to continue.',
           target: HISTORY_ITEM_SELECTOR,
           position: 'right',
-          nextText: '我知道了',
+          nextText: 'Got It',
           lockScroll: true,
           lockPointer: true
         },
         {
           id: 'click-history-item',
-          title: '👆 点击记录标题进入详情',
-          content: '点击下方这条示例记录的标题，可以打开练习记录详情页。',
+          title: '👆 Click Record Title for Details',
+          content: 'Click the title of the sample record below to open the practice record details modal.',
           target: HISTORY_TITLE_SELECTOR,
           position: 'right',
-          nextText: '下一步',
+          nextText: 'Next',
           lockScroll: true,
           waitForClick: true,
           hideNext: true
         },
         {
           id: 'modal-opened',
-          title: '📋 练习记录详情',
-          content: '这里是练习记录详情弹窗，您可以看到本次练习的成绩与元数据。',
+          title: '📋 Practice Record Details',
+          content: 'This is the practice record details modal, showing your score and metadata for this session.',
           target: '#practice-record-modal .modal-container',
           position: 'right',
-          nextText: '下一步',
+          nextText: 'Next',
           waitForElement: '#practice-record-modal',
           lockScroll: true,
           lockPointer: true
         },
         {
           id: 'click-review-mode',
-          title: '📖 进入回顾模式',
-          content: '点击标题上的回顾触发器，将打开该记录的回放窗口（需允许浏览器弹窗）。',
+          title: '📖 Enter Review Mode',
+          content: 'Click the replay trigger in the heading to open the replay window for this record (popups must be allowed).',
           target: REPLAY_TRIGGER_SELECTOR,
           position: 'bottom',
-          nextText: '下一步',
+          nextText: 'Next',
           waitForClick: true,
           hideNext: true,
           lockScroll: true
         },
         {
           id: 'review-mode-active',
-          title: '✅ 回顾模式已打开',
-          content: '示例回放窗口应已打开。您可在回放中查看答案对错；关闭练习窗口后点“继续”完成引导。',
+          title: '✅ Review Mode Opened',
+          content: 'The sample replay window should now be open. You can inspect correct and incorrect answers there; close the exam window and click "Continue" to finish.',
           target: null,
           position: 'center',
-          nextText: '继续',
+          nextText: 'Continue',
           lockScroll: true,
           lockPointer: false
         }
@@ -172,51 +172,51 @@
     {
       id: 'more',
       target: '#more-view',
-      title: '🛠️ 更多工具',
-      content: '访问全屏时钟、单词背诵和成就系统等辅助工具，全方位提升备考效率。',
+      title: '🛠️ More Tools',
+      content: 'Access helpful study tools such as fullscreen clock, vocabulary trainer, and achievements to boost your preparation.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'more'
     },
     {
       id: 'settings',
       target: '#settings-view',
-      title: '⚙️ 系统设置',
-      content: '管理主题切换、数据备份导入导出、题库配置等系统选项。个性化您的学习体验！',
+      title: '⚙️ System Settings',
+      content: 'Manage themes, data backup/export/import, library configurations, and other preferences to personalize your experience.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'settings'
     },
     {
       id: 'data-management',
-      title: '💾 数据迁移与管理',
-      content: '这里是数据安全的核心。可通过导出/导入 JSON，或使用本地磁盘备份在版本升级时搬家。',
+      title: '💾 Data Migration & Management',
+      content: 'Keep your data safe here. Export/import JSON files or use local disk backups when upgrading versions.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'settings',
       subSteps: [
         {
           id: 'data-mgmt-intro',
           target: '.data-management-panel',
-          title: '📂 数据管理面板',
-          content: '集中管理您的练习资产。升级或更换设备前，请务必先备份或导出。',
+          title: '📂 Data Management Panel',
+          content: 'Manage your practice data in one place. Always back up or export before upgrading or switching devices.',
           position: 'right',
-          nextText: '下一步',
+          nextText: 'Next',
           lockScroll: true
         },
         {
           id: 'export-data',
           target: '#export-data-btn',
-          title: '📤 导出数据',
-          content: '点击“导出数据”，系统会生成包含练习历史的 JSON 文件。请妥善保存，它是迁移到新版本的通行证。',
+          title: '📤 Export Data',
+          content: 'Click "Export Data" to download a JSON file with your practice history. Store it safely to migrate to newer versions.',
           position: 'top',
-          nextText: '下一步',
+          nextText: 'Next',
           lockScroll: true,
           disableHighlightPointer: true,
           offsetY: 10
@@ -224,10 +224,10 @@
         {
           id: 'import-data',
           target: '#import-data-btn',
-          title: '📥 导入数据',
-          content: '在新版本中点击“导入数据”并选择之前导出的 JSON 文件，即可找回练习历史。',
+          title: '📥 Import Data',
+          content: 'Click "Import Data" in a newer version and select your previously exported JSON file to restore your practice history.',
           position: 'top',
-          nextText: '下一步',
+          nextText: 'Next',
           lockScroll: true,
           disableHighlightPointer: true
         }
@@ -236,24 +236,24 @@
     {
       id: 'theme-switcher-guide',
       target: '#theme-switcher-btn-entry',
-      title: '🎨 主题切换',
-      content: '动态背景卡顿时可切换为静态主题，减轻设备负担。',
+      title: '🎨 Theme Switcher',
+      content: 'If animated backgrounds feel sluggish, switch to a static theme to reduce load on your device.',
       position: 'top',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'settings',
       disableHighlightPointer: true
     },
     {
       id: 'completion',
       target: null,
-      title: '🎉 恭喜完成！',
-      content: '您已了解系统的核心功能。现在开始您的雅思备考之旅吧！祝您取得理想的成绩。',
+      title: '🎉 All Set!',
+      content: 'You now know the core features of the system. Start your IELTS preparation journey now — best of luck achieving your target score!',
       position: 'center',
       showSkip: false,
       showPrev: true,
-      nextText: '开始练习',
+      nextText: 'Start Practicing',
       activateView: 'overview'
     }
   ];
@@ -276,7 +276,7 @@
     });
   }
 
-  // 状态管理器
+  // State manager
   class TourStateManager {
     constructor() {
       this._state = { completed: false, currentStep: 0, lastShown: null };
@@ -297,7 +297,7 @@
     _persist() {
       if (!global.AppData || !global.AppData.preferences) return;
       global.AppData.preferences.setOnboarding(this._state).catch((error) => {
-        console.warn('[Onboarding] 保存引导状态失败:', error);
+        console.warn('[Onboarding] Failed to save onboarding state:', error);
       });
     }
 
@@ -327,7 +327,7 @@
     }
   }
 
-  // 渲染器
+  // Renderer
   class TourRenderer {
     constructor() {
       this._overlay = null;
@@ -371,7 +371,7 @@
 
       this._highlightEl = el;
 
-      // 由 OnboardingTour 在锁滚前完成 scrollIntoView；此处仅测量与高亮
+      // OnboardingTour calls scrollIntoView before locking scroll; only measure and highlight here
       if (!options.skipScroll) {
         el.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
       }
@@ -511,10 +511,10 @@
         <h3 class="onboarding-tooltip__title">${step.title}</h3>
         <p class="onboarding-tooltip__content">${step.content}</p>
         <div class="onboarding-tooltip__actions">
-          ${step.showPrev ? '<button class="onboarding-tooltip__btn onboarding-tooltip__btn--secondary" data-action="prev">上一步</button>' : '<div></div>'}
+          ${step.showPrev ? '<button class="onboarding-tooltip__btn onboarding-tooltip__btn--secondary" data-action="prev">Previous</button>' : '<div></div>'}
           <div>
-            ${step.showSkip ? '<button class="onboarding-tooltip__btn onboarding-tooltip__btn--skip" data-action="skip">跳过</button>' : ''}
-            ${step.hideNext ? '' : `<button class="onboarding-tooltip__btn onboarding-tooltip__btn--primary" data-action="next">${step.nextText || '下一步'}</button>`}
+            ${step.showSkip ? '<button class="onboarding-tooltip__btn onboarding-tooltip__btn--skip" data-action="skip">Skip</button>' : ''}
+            ${step.hideNext ? '' : `<button class="onboarding-tooltip__btn onboarding-tooltip__btn--primary" data-action="next">${step.nextText || 'Next'}</button>`}
           </div>
         </div>
       `;
@@ -562,7 +562,7 @@
     }
   }
 
-  // 主类
+  // Main class
   class OnboardingTour {
     constructor(config = {}) {
       this._stateManager = new TourStateManager();
@@ -603,7 +603,7 @@
     start(fromBeginning = false) {
       if (this._isActive) return;
 
-      // 每次启动使用步骤副本，避免限级回放补丁污染默认配置
+      // Use a fresh copy of steps each start so limited-replay patches do not mutate default config
       this._steps = cloneSteps(this._baseSteps);
       this._currentStep = fromBeginning ? 0 : this._stateManager.getCurrentStep();
       this._lifecycleToken += 1;
@@ -615,7 +615,7 @@
       this._renderer.createOverlay();
       this._renderer.createTooltip();
 
-      // 全程滚动锁：启动即锁，仅在 stop 时解除，避免用户滚动导致高亮错位
+      // Full-tour scroll lock: lock on start, unlock on stop, preventing user scrolling from misaligning highlights
       this._lockScroll();
 
       this._boundKeyHandler = this._handleKeydown.bind(this);
@@ -689,8 +689,8 @@
     }
 
     /**
-     * 短暂解除 body fixed，以便 scrollIntoView 能把目标滚入视口，
-     * 随即按新滚动位置重新上锁。引导期间用户滚动仍被拦截。
+     * Temporarily release fixed body positioning so scrollIntoView can bring the target
+     * into view, then immediately re-lock at the new scroll position. User scrolling remains blocked.
      */
     _scrollTargetIntoView(el) {
       if (!el || typeof el.scrollIntoView !== 'function') return;
@@ -718,7 +718,7 @@
         } catch (__) {}
       }
 
-      // 无论是否曾锁定，引导激活期间都重新上锁到当前视口
+      // Always re-lock to the current viewport while the tour is active
       if (this._isActive) {
         this._lockScroll();
       }
@@ -739,7 +739,7 @@
 
       this._boundWheelBlock = (e) => {
         if (!this._isActive) return;
-        // 提示框内部也不允许带动页面/列表滚动
+        // Prevent wheel events inside tooltips from scrolling the page or lists
         e.preventDefault();
       };
       this._boundTouchBlock = (e) => {
@@ -754,7 +754,7 @@
           'ArrowUp', 'ArrowDown'
         ]);
         if (!scrollKeys.has(key)) return;
-        // 左右方向键留给引导翻步；上下/空格/Pg 禁止滚动
+        // Reserve Left/Right arrows for tour navigation; block vertical/space/page scroll keys
         e.preventDefault();
       };
 
@@ -901,7 +901,7 @@
         return;
       }
 
-      // 全程保持滚动锁；仅按步骤控制指针锁
+      // Keep scroll locked throughout the tour; control pointer lock per step
       this._lockScroll();
 
       if (step.lockPointer && !step.waitForClick) {
@@ -950,14 +950,14 @@
               return;
             }
             if (!result.replayable) {
-              // 已写入历史，但 exam 不在题库中：保留点击详情，跳过强制回放
+              // Written to history, but exam is not in library: keep detail click, skip forced replay
               this._patchReviewSubStepsForLimitedDemo(parentStep);
             }
             proceed();
           })
           .catch((err) => {
             if (!this._isDemoLifecycleCurrent(lifecycleToken)) return;
-            console.error('[Onboarding] 注入示例记录失败:', err);
+            console.error('[Onboarding] Failed to inject demo record:', err);
             this._lastDemoInjectResult = { ok: false, reason: 'exception', error: err };
             this._showInjectFailureSubStep(parentStep, this._lastDemoInjectResult);
           });
@@ -972,23 +972,23 @@
       parentStep.subSteps = parentStep.subSteps.map((step) => {
         if (step.id === 'inject-demo-record') {
           return Object.assign({}, step, {
-            content: '示例记录已写入练习历史。当前题库中未找到对应题目，详情可打开，完整回放需先加载阅读题库。'
+            content: 'Sample record added to practice history. The corresponding exam is not in the current library; details can be viewed, and full replay requires loading the reading library first.'
           });
         }
         if (step.id === 'click-review-mode') {
           return Object.assign({}, step, {
-            content: '可尝试点击回顾触发器。若提示题目不存在，请先在题库浏览中加载阅读题库后再体验完整回放。',
+            content: 'You can try clicking the replay trigger. If it reports the exam is missing, load the reading library in Browse Library to try full replay.',
             waitForClick: false,
             hideNext: false,
-            nextText: '跳过回放',
+            nextText: 'Skip Replay',
             lockPointer: true
           });
         }
         if (step.id === 'review-mode-active') {
           return Object.assign({}, step, {
-            title: 'ℹ️ 回放需完整题库',
-            content: '示例记录已保存。加载阅读题库后，可从练习记录详情再次进入回顾模式。',
-            nextText: '继续'
+            title: 'ℹ️ Full Library Required for Replay',
+            content: 'The sample record has been saved. After loading the reading library, you can enter Review Mode from Practice Record Details.',
+            nextText: 'Continue'
           });
         }
         return step;
@@ -996,7 +996,7 @@
     }
 
     _showInjectFailureSubStep(parentStep, result) {
-      // 失败提示仍保持滚动锁，避免页面漂移
+      // Keep scroll locked on failure prompt to prevent page shift
       this._lockScroll();
       this._unlockPointer();
       this._renderer.clearHighlight();
@@ -1005,11 +1005,11 @@
       const reason = result && result.reason ? String(result.reason) : 'unknown';
       const failureStep = {
         id: 'inject-demo-failed',
-        title: '示例记录未能写入',
-        content: `练习数据层暂不可用（${reason}）。您可跳过回顾演示，继续了解其他功能。`,
+        title: 'Unable to Save Sample Record',
+        content: `The practice data layer is currently unavailable (${reason}). You can skip the review walkthrough and explore other features.`,
         showSkip: true,
         showPrev: false,
-        nextText: '跳过回顾',
+        nextText: 'Skip Review',
         hideNext: false
       };
 
@@ -1046,7 +1046,7 @@
 
         this._renderer._tooltip?.classList.remove('is-visible');
 
-        // 全程滚动锁；步骤切换时重新确认锁定
+        // Maintain scroll lock across step transitions
         this._lockScroll();
 
         if (subStep.lockPointer) {
@@ -1065,11 +1065,11 @@
 
         if (subStep.waitForClick) {
           if (!targetEl) {
-            // 目标丢失时不卡死：显示下一步
+            // Avoid getting stuck if the target element is missing
             return;
           }
           this._waitForElementClick(targetEl, () => {
-            // 点击后不解锁滚动，保持高亮坐标系稳定
+            // Keep scroll locked after click so highlight coordinates stay stable
             this._unlockPointer();
             this._currentSubStep++;
             this._showSubStep(parentStep);
@@ -1181,7 +1181,7 @@
         };
       }
 
-      // 题库未加载：仍写入 preferred examId，便于用户稍后加载题库后回放
+      // Library not loaded: still write preferred examId so user can replay once loaded
       return {
         examId: preferredId,
         title: P1_HIGH_01_META.examTitle,
@@ -1195,7 +1195,7 @@
 
     _buildDemoUserAnswers(correctMap) {
       const userAnswers = cloneMap(correctMap);
-      // 故意答错若干题，便于回放中看到对错对比
+      // Intentionally mark a few answers incorrect to demonstrate right/wrong comparison in replay
       if (userAnswers.q3) userAnswers.q3 = 'ii';
       if (userAnswers.q7) userAnswers.q7 = 'i';
       if (userAnswers.q9) userAnswers.q9 = 'A';
@@ -1234,7 +1234,7 @@
       const percentage = Math.round(accuracy * 100);
       const markedQuestions = ['q3', 'q9'].filter((key) => Object.prototype.hasOwnProperty.call(correctMap, key));
       const examId = examContext.examId;
-      const title = `示例练习 - ${examContext.title || examId}`;
+      const title = `Sample Practice - ${examContext.title || examId}`;
       const scoreInfo = {
         correct: correctAnswers,
         total: totalQuestions,
@@ -1272,13 +1272,13 @@
           examId,
           examTitle: examContext.title || title,
           category: examContext.category || 'P1',
-          frequency: examContext.frequency || '高频',
+          frequency: examContext.frequency || 'high',
           type: examContext.type || 'reading',
           markedQuestions: cloneArray(markedQuestions),
           source: 'onboarding-demo'
         },
-        frequency: examContext.frequency || '高频',
-        // 顶层 map 会被 standardize 转为 answers[]；回放仍依赖 realData.answers
+        frequency: examContext.frequency || 'high',
+        // Top-level map is standardized into answers[]; replay still depends on realData.answers
         answers: cloneMap(userAnswers),
         correctAnswerMap: cloneMap(correctMap),
         answerComparison,
@@ -1379,16 +1379,17 @@
         }
         const demoRecordObj = this._buildDemoRecord(examContext);
 
-        // 演示记录带 metadata.source = 'onboarding-demo'，会被统一的来源判定
-        // （js/data/practiceRecordSource.js）排除在练习记录列表、成绩统计与成就之外。
-        // 引导需要用户看见这一行，所以显式为这一个 id 申请"视图层预览"许可：
-        // 只放行渲染，投影器读不到该白名单，统计与成就仍然不会被演示数据污染。
+        // Demo records carry metadata.source = 'onboarding-demo' and are excluded from the
+        // practice history list, score stats, and achievements by the unified source classifier
+        // (js/data/practiceRecordSource.js). Because onboarding needs the user to see this row,
+        // request an explicit view-layer preview allowance for this id only; projectors ignore the
+        // allowlist so stats and achievements remain unpolluted by demo data.
         this._allowDemoRecordPreview();
 
         try {
           await api.completeAttempt({ record: demoRecordObj });
         } catch (err) {
-          console.error('[Onboarding] 注入示例记录失败:', err);
+          console.error('[Onboarding] Failed to inject demo record:', err);
           this._clearDemoRecordPreview();
           return {
             ok: false,
@@ -1445,9 +1446,10 @@
     }
 
     /**
-     * 申请/撤销演示记录的"视图层预览"许可。
-     * 见 js/data/practiceRecordSource.js 的引导预览白名单说明：许可只影响练习记录列表渲染，
-     * practice.stats 与 achievements.progress 投影器永远按"演示数据"排除这条记录。
+     * Request or revoke view-layer preview permission for the demo record.
+     * See js/data/practiceRecordSource.js for the onboarding preview allowlist: permission
+     * only affects practice history list rendering; practice.stats and achievements.progress
+     * projectors always exclude this record as demo data.
      */
     _allowDemoRecordPreview() {
       const classifier = global.PracticeRecordSource;
@@ -1464,7 +1466,7 @@
     }
 
     async _cleanupDemoRecord(options = {}) {
-      // 先撤销预览许可再删除并重渲染：即使删除失败，这条演示记录也不会继续留在列表里。
+      // Revoke preview permission before deleting and re-rendering so the demo row never lingers even if deletion fails.
       this._clearDemoRecordPreview();
 
       if (this._demoCleanupPromise) return this._demoCleanupPromise;
@@ -1489,7 +1491,7 @@
             }));
           }
         } catch (err) {
-          console.warn('[Onboarding] 清理示例记录失败:', err);
+          console.warn('[Onboarding] Failed to clean up demo record:', err);
         }
       })();
       this._demoCleanupPromise = cleanupPromise;
@@ -1534,7 +1536,7 @@
         }
 
         if (Date.now() - startTime > maxWait) {
-          console.warn(`[Onboarding] 等待元素超时: ${selector}`);
+          console.warn(`[Onboarding] Timed out waiting for element: ${selector}`);
           if (this._inSubSteps) {
             this._currentSubStep++;
             const parentStep = this._steps[this._currentStep];

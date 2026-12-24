@@ -73,9 +73,9 @@
             return [];
         }
 
-        if (/^[A-Za-z](?:\s*[,/;，、]\s*[A-Za-z])+$/.test(raw)) {
+        if (/^[A-Za-z](?:\s*[,/;]\s*[A-Za-z])+$/.test(raw)) {
             return raw
-                .split(/[,/;，、]/)
+                .split(/[,/;]/)
                 .map((entry) => normalizeToken(entry))
                 .filter(Boolean);
         }

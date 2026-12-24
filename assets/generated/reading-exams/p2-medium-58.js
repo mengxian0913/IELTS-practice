@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-58",
   "meta": {
-    "title": "Insect Decision-Making 昆虫决策",
+    "title": "Insect Decision-Making",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "150. P2 - Insect Decision-Making 昆虫决策【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/150. P2 - Insect Decision-Making 昆虫决策【次】/",
-    "legacyFilename": "150. P2 - Insect Decision-Making 昆虫决策【次】.html",
+    "pdfFilename": "150. P2 - Insect Decision-Making.pdf",
+    "legacyPath": "",
+    "legacyFilename": "150. P2 - Insect Decision-Making.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q13": "leaders"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/150. P2 - Insect Decision-Making 昆虫决策【次】/150. P2 - Insect Decision-Making 昆虫决策【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/150. P2 - Insect Decision-Making 昆虫决策【次】/150. P2 - Insect Decision-Making 昆虫决策【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/150. P2 - Insect Decision-Making/150. P2 - Insect Decision-Making.html",
+    "pdf": "/2. (11.20)[192 ]/150. P2 - Insect Decision-Making/150. P2 - Insect Decision-Making.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b005.p2-053.insect-decision-making",

@@ -6,7 +6,7 @@
     const PATH_FALLBACK_ORDER = ['map', 'fallback', 'raw', 'relative-up', 'relative-design'];
     const RAW_DEFAULT_PATH_MAP = {
         reading: {
-            root: '睡着过项目组/2. 所有文章(11.20)[192篇]/',
+            root: 'ReadingPractice/',
             exceptions: {}
         },
         listening: {
@@ -192,7 +192,7 @@
             const index = await global.AppData.library.getIndex(key);
             return index.length ? derivePathMapFromIndex(index, DEFAULT_PATH_MAP) : clonePathMap(DEFAULT_PATH_MAP);
         } catch (error) {
-            console.warn('[ResourceCore] 读取路径映射失败:', error);
+            console.warn('[ResourceCore] Failed to load path map:', error);
         }
         return clonePathMap(DEFAULT_PATH_MAP);
     }
@@ -226,7 +226,7 @@
             const next = await loadPathMapForConfiguration(key);
             return setActivePathMap(next);
         } catch (error) {
-            console.warn('[ResourceCore] 刷新路径映射失败:', error);
+            console.warn('[ResourceCore] Failed to refresh path map:', error);
             return setActivePathMap(getPathMap());
         }
     }
@@ -616,7 +616,7 @@
                     return { url: entry.path, attempts };
                 }
             } catch (error) {
-                console.warn('[ResourceCore] 资源探测失败:', entry, error);
+                console.warn('[ResourceCore] Resource probe failed:', entry, error);
             }
         }
         return { url: '', attempts };

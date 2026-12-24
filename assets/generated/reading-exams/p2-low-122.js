@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-122",
   "meta": {
-    "title": "Biophilic Design 亲自然设计",
+    "title": "Biophilic Design",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "35. P2 - Biophilic Design 亲自然设计.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/35. P2 - Biophilic Design 亲自然设计/",
-    "legacyFilename": "35. P2 - Biophilic Design 亲自然设计.html",
+    "pdfFilename": "35. P2 - Biophilic Design.pdf",
+    "legacyPath": "",
+    "legacyFilename": "35. P2 - Biophilic Design.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -78,8 +78,8 @@
     "q13": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/35. P2 - Biophilic Design 亲自然设计/35. P2 - Biophilic Design 亲自然设计.html",
-    "pdf": "ReadingPractice/PDF/35. P2 - Biophilic Design 亲自然设计.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/35. P2 - Biophilic Design/35. P2 - Biophilic Design.html",
+    "pdf": "ReadingPractice/PDF/35. P2 - Biophilic Design.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b005.p2-040.biophilic-design",

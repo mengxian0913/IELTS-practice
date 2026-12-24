@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-131",
   "meta": {
-    "title": "Learning from the Romans 罗马混凝土",
+    "title": "Learning from the Romans",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "43. P2 - Learning from the Romans 罗马混凝土【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/43. P2 - Learning from the Romans 罗马混凝土【高】/",
-    "legacyFilename": "43. P2 - Learning from the Romans 罗马混凝土【高】.html",
+    "pdfFilename": "43. P2 - Learning from the Romans.pdf",
+    "legacyPath": "",
+    "legacyFilename": "43. P2 - Learning from the Romans.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -78,8 +78,8 @@
     "q13": "industry"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/43. P2 - Learning from the Romans 罗马混凝土【高】/43. P2 - Learning from the Romans 罗马混凝土【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/43. P2 - Learning from the Romans 罗马混凝土【高】/43. P2 - Learning from the Romans 罗马混凝土【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/43. P2 - Learning from the Romans/43. P2 - Learning from the Romans.html",
+    "pdf": "/2. (11.20)[192 ]/43. P2 - Learning from the Romans/43. P2 - Learning from the Romans.pdf",
     "ieltsHtml": "IELTS/P2/Learning from the Romans.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-007.learning-from-the-romans",

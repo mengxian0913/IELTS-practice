@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-190",
   "meta": {
-    "title": "The value of literary prizes 文学奖项的价值",
+    "title": "The value of literary prizes",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "97. P3 - The value of literary prizes 文学奖项的价值.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/97. P3 - The value of literary prizes 文学奖项的价值/",
-    "legacyFilename": "97. P3 - The value of literary prizes 文学奖项的价值.html",
+    "pdfFilename": "97. P3 - The value of literary prizes.pdf",
+    "legacyPath": "",
+    "legacyFilename": "97. P3 - The value of literary prizes.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -80,8 +80,8 @@
     "q14": "F"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/97. P3 - The value of literary prizes 文学奖项的价值/97. P3 - The value of literary prizes 文学奖项的价值.html",
-    "pdf": "ReadingPractice/PDF/97. P3 - The value of literary prizes 文学奖项的价值.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/97. P3 - The value of literary prizes/97. P3 - The value of literary prizes.html",
+    "pdf": "ReadingPractice/PDF/97. P3 - The value of literary prizes.pdf",
     "ieltsHtml": null
   },
   "audit": {

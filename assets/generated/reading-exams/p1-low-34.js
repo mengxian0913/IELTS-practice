@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-34",
   "meta": {
-    "title": "The Slow Food Organization 慢食运动组织",
+    "title": "The Slow Food Organization",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "129. P1 - The Slow Food Organization 慢食运动组织.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/129. P1 - The Slow Food Organization 慢食运动组织/",
-    "legacyFilename": "129. P1 - The Slow Food Organization 慢食运动组织.html",
+    "pdfFilename": "129. P1 - The Slow Food Organization.pdf",
+    "legacyPath": "",
+    "legacyFilename": "129. P1 - The Slow Food Organization.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -82,8 +82,8 @@
     "q13": "consumers"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/129. P1 - The Slow Food Organization 慢食运动组织/129. P1 - The Slow Food Organization 慢食运动组织.html",
-    "pdf": "ReadingPractice/PDF/129. P1 - The Slow Food Organization 慢食运动组织.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/129. P1 - The Slow Food Organization/129. P1 - The Slow Food Organization.html",
+    "pdf": "ReadingPractice/PDF/129. P1 - The Slow Food Organization.pdf",
     "ieltsHtml": "IELTS/P1/The Slow Food Organization.html",
     "passageRelease": {
       "passageId": "passage.b003.p1-040.slow-food-organization",

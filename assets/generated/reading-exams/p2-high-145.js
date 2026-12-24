@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-145",
   "meta": {
-    "title": "The return of monkey life 猴群回归",
+    "title": "The return of monkey life",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "56. P2 - The return of monkey life 猴群回归【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/56. P2 - The return of monkey life 猴群回归【高】/",
-    "legacyFilename": "56. P2 - The return of monkey life 猴群回归【高】.html",
+    "pdfFilename": "56. P2 - The return of monkey life.pdf",
+    "legacyPath": "",
+    "legacyFilename": "56. P2 - The return of monkey life.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -78,8 +78,8 @@
     "q13": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/56. P2 - The return of monkey life 猴群回归【高】/56. P2 - The return of monkey life 猴群回归【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/56. P2 - The return of monkey life 猴群回归【高】/56. P2 - The return of monkey life 猴群回归【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/56. P2 - The return of monkey life/56. P2 - The return of monkey life.html",
+    "pdf": "/2. (11.20)[192 ]/56. P2 - The return of monkey life/56. P2 - The return of monkey life.pdf",
     "ieltsHtml": "IELTS/P2/The return of monkey life.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-035.return-monkey-life",

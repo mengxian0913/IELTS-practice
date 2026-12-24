@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-189",
   "meta": {
-    "title": "The tuatara – past and future 新西兰蜥蜴",
+    "title": "The tuatara – past and future",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "96. P3 - The tuatara – past and future 新西兰蜥蜴【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/96. P3 - The tuatara – past and future 新西兰蜥蜴【高】/",
-    "legacyFilename": "96. P3 - The tuatara – past and future 新西兰蜥蜴【高】.html",
+    "pdfFilename": "96. P3 - The tuatara – past and future.pdf",
+    "legacyPath": "",
+    "legacyFilename": "96. P3 - The tuatara – past and future.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "extinction"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/96. P3 - The tuatara – past and future 新西兰蜥蜴【高】/96. P3 - The tuatara – past and future 新西兰蜥蜴【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/96. P3 - The tuatara – past and future 新西兰蜥蜴【高】/96. P3 - The tuatara – past and future 新西兰蜥蜴【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/96. P3 - The tuatara – past and future/96. P3 - The tuatara – past and future.html",
+    "pdf": "/2. (11.20)[192 ]/96. P3 - The tuatara – past and future/96. P3 - The tuatara – past and future.pdf",
     "ieltsHtml": "IELTS/P3/The tuatara – past and future.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-031.tuatara",

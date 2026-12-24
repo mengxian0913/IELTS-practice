@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-23",
   "meta": {
-    "title": "The Constant Evolution of the Humble Tomato 番茄的演化",
+    "title": "The Constant Evolution of the Humble Tomato",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "119. P2 - The Constant Evolution of the Humble Tomato 番茄的演化【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/119. P2 - The Constant Evolution of the Humble Tomato 番茄的演化【高】/",
-    "legacyFilename": "119. P2 - The Constant Evolution of the Humble Tomato 番茄的演化【高】.html",
+    "pdfFilename": "119. P2 - The Constant Evolution of the Humble Tomato.pdf",
+    "legacyPath": "",
+    "legacyFilename": "119. P2 - The Constant Evolution of the Humble Tomato.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q13": "infections"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/119. P2 - The Constant Evolution of the Humble Tomato 番茄的演化【高】/119. P2 - The Constant Evolution of the Humble Tomato 番茄的演化【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/119. P2 - The Constant Evolution of the Humble Tomato 番茄的演化【高】/119. P2 - The Constant Evolution of the Humble Tomato 番茄的演化【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/119. P2 - The Constant Evolution of the Humble Tomato/119. P2 - The Constant Evolution of the Humble Tomato.html",
+    "pdf": "/2. (11.20)[192 ]/119. P2 - The Constant Evolution of the Humble Tomato/119. P2 - The Constant Evolution of the Humble Tomato.pdf",
     "ieltsHtml": "IELTS/P2/The Constant Evolution of the Humble Tomato.html",
     "passageRelease": {
       "passageId": "passage.b007.p2-030.the-constant-evolution-of-the-humble-tomato",

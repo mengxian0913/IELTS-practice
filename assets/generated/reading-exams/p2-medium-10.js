@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-10",
   "meta": {
-    "title": "A study of western celebrity 西方名人",
+    "title": "A study of western celebrity",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "107. P2 - A study of western celebrity 西方名人【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/107. P2 - A study of western celebrity 西方名人【次】/",
-    "legacyFilename": "107. P2 - A study of western celebrity 西方名人【次】.html",
+    "pdfFilename": "107. P2 - A study of western celebrity.pdf",
+    "legacyPath": "",
+    "legacyFilename": "107. P2 - A study of western celebrity.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q13": "audience"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/107. P2 - A study of western celebrity 西方名人【次】/107. P2 - A study of western celebrity 西方名人【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/107. P2 - A study of western celebrity 西方名人【次】/107. P2 - A study of western celebrity 西方名人【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/107. P2 - A study of western celebrity/107. P2 - A study of western celebrity.html",
+    "pdf": "/2. (11.20)[192 ]/107. P2 - A study of western celebrity/107. P2 - A study of western celebrity.pdf",
     "ieltsHtml": "IELTS/P2/A study of western celebrity.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-017.western-celebrity",

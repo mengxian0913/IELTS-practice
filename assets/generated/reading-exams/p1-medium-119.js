@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-119",
   "meta": {
-    "title": "Wood 新西兰木材产业",
+    "title": "Wood",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "32. P1 - Wood 新西兰木材产业.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/32. P1 - Wood 新西兰木材产业【次】/",
-    "legacyFilename": "32. P1 - Wood 新西兰木材产业【次】.html",
+    "pdfFilename": "32. P1 - Wood.pdf",
+    "legacyPath": "",
+    "legacyFilename": "32. P1 - Wood.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -75,8 +75,8 @@
     "q13": "wood substitutes"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/32. P1 - Wood 新西兰木材产业【次】/32. P1 - Wood 新西兰木材产业【次】.html",
-    "pdf": "ReadingPractice/PDF/32. P1 - Wood 新西兰木材产业.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/32. P1 - Wood/32. P1 - Wood.html",
+    "pdf": "ReadingPractice/PDF/32. P1 - Wood.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b003.p1-053.wood",

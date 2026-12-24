@@ -7,13 +7,13 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-13",
   "meta": {
-    "title": "Report on a university drama project 大学戏剧项目报告",
+    "title": "Report on a university drama project",
     "category": "P1",
     "frequency": "low",
     "frequencyMonth": "2026-11",
-    "pdfFilename": "11. P1 - Report on a university drama project 大学戏剧项目报告.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/11. P1 - Report on a university drama project 大学戏剧项目报告/",
-    "legacyFilename": "11. P1 - Report on a university drama project 大学戏剧项目报告.html",
+    "pdfFilename": "11. P1 - Report on a university drama project.pdf",
+    "legacyPath": "",
+    "legacyFilename": "11. P1 - Report on a university drama project.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -71,8 +71,8 @@
     "q13": "TRUE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/11. P1 - Report on a university drama project 大学戏剧项目报告/11. P1 - Report on a university drama project 大学戏剧项目报告.html",
-    "pdf": "ReadingPractice/PDF/11. P1 - Report on a university drama project 大学戏剧项目报告.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/11. P1 - Report on a university drama project/11. P1 - Report on a university drama project.html",
+    "pdf": "ReadingPractice/PDF/11. P1 - Report on a university drama project.pdf",
     "ieltsHtml": "IELTS/P1/Report on a university drama project.html"
   },
   "audit": {

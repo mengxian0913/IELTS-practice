@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-91",
   "meta": {
-    "title": "Australia’s camouflaged creatures 澳洲伪装生物",
+    "title": "Australia’s camouflaged creatures",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "180. P2 - Australia’s camouflaged creatures 澳洲伪装生物.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/180. P2 - Australia’s camouflaged creatures 澳洲伪装生物【高】/",
-    "legacyFilename": "180. P2 - Australia’s camouflaged creatures 澳洲伪装生物.html",
+    "pdfFilename": "180. P2 - Australia’s camouflaged creatures.pdf",
+    "legacyPath": "",
+    "legacyFilename": "180. P2 - Australia’s camouflaged creatures.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "prey"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/180. P2 - Australia’s camouflaged creatures 澳洲伪装生物【高】/180. P2 - Australia’s camouflaged creatures 澳洲伪装生物.html",
-    "pdf": "ReadingPractice/PDF/180. P2 - Australia’s camouflaged creatures 澳洲伪装生物.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/180. P2 - Australia’s camouflaged creatures/180. P2 - Australia’s camouflaged creatures.html",
+    "pdf": "ReadingPractice/PDF/180. P2 - Australia’s camouflaged creatures.pdf",
     "ieltsHtml": "IELTS/P2/Australia's camouflaged creatures.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-028.camouflaged-creatures",

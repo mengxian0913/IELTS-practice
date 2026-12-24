@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-43",
   "meta": {
-    "title": "What is social history 社会史",
+    "title": "What is social history",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "137. P3 - What is social history 社会史.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/137. P3 - What is social history 社会史/",
-    "legacyFilename": "137. P3 - What is social history 社会史.html",
+    "pdfFilename": "137. P3 - What is social history.pdf",
+    "legacyPath": "",
+    "legacyFilename": "137. P3 - What is social history.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,8 +81,8 @@
     "q14": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/137. P3 - What is social history 社会史/137. P3 - What is social history 社会史.html",
-    "pdf": "ReadingPractice/PDF/137. P3 - What is social history 社会史.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/137. P3 - What is social history/137. P3 - What is social history.html",
+    "pdf": "ReadingPractice/PDF/137. P3 - What is social history.pdf",
     "ieltsHtml": "IELTS/P3/What is social history.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-039.social-history",

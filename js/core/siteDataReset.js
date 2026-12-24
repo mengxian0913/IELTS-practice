@@ -35,9 +35,9 @@
             catch (error) { reject(error); return; }
 
             request.onsuccess = () => resolve({ name, deleted: true });
-            request.onerror = () => reject(request.error || new Error(`删除数据库失败：${name}`));
+            request.onerror = () => reject(request.error || new Error(`Failed to delete database: ${name}`));
             request.onblocked = () => notify(
-                `数据库 ${name} 正被其他 IELTS Atlas 标签页占用。请关闭其他标签页，清理会自动继续。`,
+                `Database ${name} is in use by another IELTS Atlas tab. Please close other tabs and the reset will continue automatically.`,
                 'warning'
             );
         });
@@ -51,7 +51,7 @@
         if (!service) {
             return {
                 service: null,
-                error: new Error('外部备份服务不可用，无法建立跨标签安全锁')
+                error: new Error('External backup service is unavailable; cannot acquire cross-tab reset lock')
             };
         }
 
@@ -67,7 +67,7 @@
             if (typeof implementation !== 'function') {
                 return {
                     service: null,
-                    error: new Error(`外部备份服务缺少全量清理接口：${method}`)
+                    error: new Error(`External backup service is missing full-reset method: ${method}`)
                 };
             }
         }
@@ -106,7 +106,7 @@
             if (isExplicitFailure(result)) {
                 return [{
                     stage: 'rollback-full-reset-preparation',
-                    error: resultError(result, '外部备份清理准备回滚失败')
+                    error: resultError(result, 'Failed to roll back external backup reset preparation')
                 }];
             }
         } catch (error) {
@@ -124,7 +124,7 @@
                     errors.push({
                         stage: 'clear-web-storage',
                         storage: name,
-                        error: new Error(`无法清理 ${name}：Storage 接口不可用`)
+                        error: new Error(`Cannot clear ${name}: Storage API is unavailable`)
                     });
                     continue;
                 }
@@ -151,7 +151,7 @@
             const rollbackErrors = await rollbackFullResetPreparation(service);
             const result = externalBackupFailure(
                 error,
-                '外部备份未能安全落盘，本次清理已取消。'
+                'External backup could not be safely flushed to disk. Reset cancelled.'
             );
             if (rollbackErrors.length) result.errors = rollbackErrors;
             return result;
@@ -160,8 +160,8 @@
         if (!isSuccessfulPreparation(preparation)) {
             const rollbackErrors = await rollbackFullResetPreparation(service);
             const result = externalBackupFailure(
-                resultError(preparation, '外部备份未能在清理前完成写盘'),
-                '外部备份未能安全落盘，本次清理已取消。'
+                resultError(preparation, 'External backup did not finish writing before reset'),
+                'External backup could not be safely flushed to disk. Reset cancelled.'
             );
             if (rollbackErrors.length) result.errors = rollbackErrors;
             return result;
@@ -193,7 +193,7 @@
                         database: DATABASE_NAMES[index],
                         skipped: true,
                         error: deletion.error || new Error(
-                            `IndexedDB 删除已跳过：${DATABASE_NAMES[index]}`
+                            `IndexedDB deletion skipped: ${DATABASE_NAMES[index]}`
                         )
                     });
                     return;
@@ -202,7 +202,7 @@
                     errors.push({
                         stage: 'delete-database',
                         database: DATABASE_NAMES[index],
-                        error: new Error(`IndexedDB 未确认删除：${DATABASE_NAMES[index]}`)
+                        error: new Error(`IndexedDB deletion unconfirmed: ${DATABASE_NAMES[index]}`)
                     });
                 }
             });
@@ -216,8 +216,8 @@
         if (errors.length) {
             const rollbackErrors = await rollbackFullResetPreparation(service);
             notify(
-                '本地数据仅部分清除（数据库删除失败或被跳过，或 web storage 清理失败），'
-                + '请关闭其他标签页后重试。',
+                'Local data was only partially cleared (database deletion failed or skipped, or web storage could not be cleared). '
+                + 'Please close other tabs and try again.',
                 'error'
             );
             return {
@@ -234,11 +234,11 @@
         try {
             const commitResult = await service.commitFullResetPreparation();
             if (isExplicitFailure(commitResult)) {
-                throw resultError(commitResult, '外部备份清理准备提交失败');
+                throw resultError(commitResult, 'Failed to commit external backup reset preparation');
             }
         } catch (error) {
             const rollbackErrors = await rollbackFullResetPreparation(service);
-            notify('外部备份清理提交失败，本次清理需要重试。', 'error');
+            notify('Failed to finalize external backup reset. Please retry.', 'error');
             return {
                 success: false,
                 reason: 'partial_reset',
@@ -265,7 +265,7 @@
             if (!serviceInfo.service) {
                 return externalBackupFailure(
                     serviceInfo.error,
-                    '外部备份服务或跨标签安全锁不可用，本次清理已取消。'
+                    'External backup service or cross-tab lock is unavailable. Reset cancelled.'
                 );
             }
 
@@ -279,14 +279,14 @@
             } catch (error) {
                 return externalBackupFailure(
                     error,
-                    '外部备份跨标签安全锁不可用，本次清理已取消。'
+                    'External backup cross-tab lock is unavailable. Reset cancelled.'
                 );
             }
 
             if (!callbackEntered || typeof result === 'undefined') {
                 return externalBackupFailure(
-                    new Error('外部备份服务未能提供跨标签安全锁'),
-                    '外部备份跨标签安全锁不可用，本次清理已取消。'
+                    new Error('External backup service could not provide cross-tab reset lock'),
+                    'External backup cross-tab lock is unavailable. Reset cancelled.'
                 );
             }
 
@@ -306,21 +306,21 @@
         if (!confirmed) {
             try {
                 confirmed = global.confirm(
-                    '确定要清除全部浏览器本地数据并返回首次启动状态吗？\n\n'
-                    + '练习记录、题库、词汇、设置、应用内备份和本地文件夹绑定都会清除；'
-                    + '外部文件夹中的 JSON 备份不会删除。'
+                    'Are you sure you want to clear all browser-local data and return to first-launch state?\n\n'
+                    + 'Practice records, exam libraries, vocabulary, settings, in-app backups, and local folder links will be cleared. '
+                    + 'JSON backup files in your external folder will not be deleted.'
                 );
             } catch (_) { confirmed = false; }
         }
         if (!confirmed) return { success: false, reason: 'cancelled', terminal: false };
 
-        notify('正在清除全部本地数据...', 'info');
+        notify('Clearing all local data...', 'info');
         try { return await perform(options); }
         catch (error) {
             if (global.console && typeof global.console.error === 'function') {
                 global.console.error('[SiteDataReset] full reset failed:', error);
             }
-            notify(`清除失败：${error && error.message ? error.message : '浏览器存储不可用'}`, 'error');
+            notify(`Reset failed: ${error && error.message ? error.message : 'Browser storage unavailable'}`, 'error');
             return { success: false, reason: 'reset_failed', terminal: false, error };
         }
     }

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-57",
   "meta": {
-    "title": "The Blockbuster Phenomenon 博物馆爆款现象",
+    "title": "The Blockbuster Phenomenon",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "15. P1 - The Blockbuster Phenomenon 博物馆爆款现象【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/15. P1 - The Blockbuster Phenomenon 博物馆爆款现象【次】/",
-    "legacyFilename": "15. P1 - The Blockbuster Phenomenon 博物馆爆款现象【次】.html",
+    "pdfFilename": "15. P1 - The Blockbuster Phenomenon.pdf",
+    "legacyPath": "",
+    "legacyFilename": "15. P1 - The Blockbuster Phenomenon.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -85,8 +85,8 @@
     ]
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/15. P1 - The Blockbuster Phenomenon 博物馆爆款现象【次】/15. P1 - The Blockbuster Phenomenon 博物馆爆款现象【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/15. P1 - The Blockbuster Phenomenon 博物馆爆款现象【次】/15. P1 - The Blockbuster Phenomenon 博物馆爆款现象【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/15. P1 - The Blockbuster Phenomenon/15. P1 - The Blockbuster Phenomenon.html",
+    "pdf": "/2. (11.20)[192 ]/15. P1 - The Blockbuster Phenomenon/15. P1 - The Blockbuster Phenomenon.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b008.p1-031.blockbuster-phenomenon",

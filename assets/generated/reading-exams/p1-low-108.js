@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-108",
   "meta": {
-    "title": "The nature of Yawning 打哈欠的本质",
+    "title": "The nature of Yawning",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "22. P1 - The nature of Yawning 打哈欠的本质.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/22. P1 - The nature of Yawning 打哈欠的本质/",
-    "legacyFilename": "22. P1 - The nature of Yawning 打哈欠的本质.html",
+    "pdfFilename": "22. P1 - The nature of Yawning.pdf",
+    "legacyPath": "",
+    "legacyFilename": "22. P1 - The nature of Yawning.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -77,8 +77,8 @@
     "q13": "alert"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/22. P1 - The nature of Yawning 打哈欠的本质/22. P1 - The nature of Yawning 打哈欠的本质.html",
-    "pdf": "ReadingPractice/PDF/22. P1 - The nature of Yawning 打哈欠的本质.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/22. P1 - The nature of Yawning/22. P1 - The nature of Yawning.html",
+    "pdf": "ReadingPractice/PDF/22. P1 - The nature of Yawning.pdf",
     "ieltsHtml": null
   },
   "audit": {

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-231",
   "meta": {
-    "title": "The History of the Pencil 铅笔的历史（流程图版）",
+    "title": "The History of the Pencil",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "231. P1 - The History of the Pencil 铅笔的历史（流程图版）.pdf",
+    "pdfFilename": "231. P1 - The History of the Pencil.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "231. P1 - The History of the Pencil 铅笔的历史（流程图版）.pdf",
+    "legacyFilename": "231. P1 - The History of the Pencil.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,7 +80,7 @@
   },
   "sourceRefs": {
     "shuiHtml": null,
-    "pdf": "ReadingPractice/PDF/231. P1 - The History of the Pencil 铅笔的历史（流程图版）.pdf",
+    "pdf": "ReadingPractice/PDF/231. P1 - The History of the Pencil.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b002.pencil.flow-chart",

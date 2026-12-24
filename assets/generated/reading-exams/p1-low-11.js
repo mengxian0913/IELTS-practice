@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-11",
   "meta": {
-    "title": "Bovids 牛科动物",
+    "title": "Bovids",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "108. P1 - Bovids 牛科动物.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/108. P1 - Bovids 牛科动物/",
-    "legacyFilename": "108. P1 - Bovids 牛科动物.html",
+    "pdfFilename": "108. P1 - Bovids.pdf",
+    "legacyPath": "",
+    "legacyFilename": "108. P1 - Bovids.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -78,8 +78,8 @@
     "q13": "pronghorn"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/108. P1 - Bovids 牛科动物/108. P1 - Bovids 牛科动物.html",
-    "pdf": "ReadingPractice/PDF/108. P1 - Bovids 牛科动物.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/108. P1 - Bovids/108. P1 - Bovids.html",
+    "pdf": "ReadingPractice/PDF/108. P1 - Bovids.pdf",
     "ieltsHtml": null
   },
   "audit": {

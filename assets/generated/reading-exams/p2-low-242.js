@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-242",
   "meta": {
-    "title": "Walking and shoes in eighteenth-century London 伦敦鞋子的发展史",
+    "title": "Walking and shoes in eighteenth-century London",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "242. P2 - Walking and shoes in eighteenth-century London 伦敦鞋子的发展史.pdf",
+    "pdfFilename": "242. P2 - Walking and shoes in eighteenth-century London.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "242. P2 - Walking and shoes in eighteenth-century London 伦敦鞋子的发展史.pdf",
+    "legacyFilename": "242. P2 - Walking and shoes in eighteenth-century London.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,7 +79,7 @@
     "q13": "pavements"
   },
   "sourceRefs": {
-    "pdf": "ReadingPractice/PDF/242. P2 - Walking and shoes in eighteenth-century London 伦敦鞋子的发展史.pdf",
+    "pdf": "ReadingPractice/PDF/242. P2 - Walking and shoes in eighteenth-century London.pdf",
     "passageRelease": {
       "passageId": "passage.b004.p2-001.walking-and-shoes",
       "month": "2026-12",

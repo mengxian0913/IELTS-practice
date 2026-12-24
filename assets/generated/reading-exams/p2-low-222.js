@@ -2,7 +2,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-222",
   "meta": {
-    "title": "Ideal Homes 理想居所",
+    "title": "Ideal Homes",
     "category": "P2",
     "frequency": "low"
   },

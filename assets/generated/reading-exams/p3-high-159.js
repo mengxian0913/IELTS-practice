@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-159",
   "meta": {
-    "title": "Grimm’s Fairy Tales 格林童话",
+    "title": "Grimm’s Fairy Tales",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "69. P3 - Grimm’s Fairy Tales 格林童话【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/69. P3 - Grimm’s Fairy Tales 格林童话【高】/",
-    "legacyFilename": "69. P3 - Grimm’s Fairy Tales 格林童话【高】.html",
+    "pdfFilename": "69. P3 - Grimm’s Fairy Tales.pdf",
+    "legacyPath": "",
+    "legacyFilename": "69. P3 - Grimm’s Fairy Tales.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -82,8 +82,8 @@
     "q14": "B"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/69. P3 - Grimm’s Fairy Tales 格林童话【高】/69. P3 - Grimm’s Fairy Tales 格林童话【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/69. P3 - Grimm’s Fairy Tales 格林童话【高】/69. P3 - Grimm’s Fairy Tales 格林童话【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/69. P3 - Grimm’s Fairy Tales/69. P3 - Grimm’s Fairy Tales.html",
+    "pdf": "/2. (11.20)[192 ]/69. P3 - Grimm’s Fairy Tales/69. P3 - Grimm’s Fairy Tales.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.owner.20261005.adjudication.f34",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-01",
   "meta": {
-    "title": "A Brief History of Tea 茶叶简史",
+    "title": "A Brief History of Tea",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "1. P1 - A Brief History of Tea 茶叶简史【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/1. P1 - A Brief History of Tea 茶叶简史【高】/",
-    "legacyFilename": "1. P1 - A Brief History of Tea 茶叶简史【高】.html",
+    "pdfFilename": "1. P1 - A Brief History of Tea.pdf",
+    "legacyPath": "",
+    "legacyFilename": "1. P1 - A Brief History of Tea.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -73,8 +73,8 @@
     "q13": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/1. P1 - A Brief History of Tea 茶叶简史【高】/1. P1 - A Brief History of Tea 茶叶简史【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/1. P1 - A Brief History of Tea 茶叶简史【高】/1. P1 - A Brief History of Tea 茶叶简史【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/1. P1 - A Brief History of Tea/1. P1 - A Brief History of Tea.html",
+    "pdf": "/2. (11.20)[192 ]/1. P1 - A Brief History of Tea/1. P1 - A Brief History of Tea.pdf",
     "ieltsHtml": "IELTS/P1/A Brief History of Tea.html",
     "passageRelease": {
       "passageId": "passage.b011.new-005.a-brief-history-of-tea",

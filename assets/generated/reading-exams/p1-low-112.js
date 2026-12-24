@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-112",
   "meta": {
-    "title": "The Tuatara of New Zealand 新西兰蜥蜴",
+    "title": "The Tuatara of New Zealand",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "26. P1 - The Tuatara of New Zealand 新西兰蜥蜴.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/26. P1 - The Tuatara of New Zealand 新西兰蜥蜴/",
-    "legacyFilename": "26. P1 - The Tuatara of New Zealand 新西兰蜥蜴.html",
+    "pdfFilename": "26. P1 - The Tuatara of New Zealand.pdf",
+    "legacyPath": "",
+    "legacyFilename": "26. P1 - The Tuatara of New Zealand.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "2500"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/26. P1 - The Tuatara of New Zealand 新西兰蜥蜴/26. P1 - The Tuatara of New Zealand 新西兰蜥蜴.html",
-    "pdf": "ReadingPractice/PDF/26. P1 - The Tuatara of New Zealand 新西兰蜥蜴.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/26. P1 - The Tuatara of New Zealand/26. P1 - The Tuatara of New Zealand.html",
+    "pdf": "ReadingPractice/PDF/26. P1 - The Tuatara of New Zealand.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b008.p1-065.tuatara-new-zealand",

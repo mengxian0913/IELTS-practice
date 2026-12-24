@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-160",
   "meta": {
-    "title": "Chili peppers 辣椒的历史",
+    "title": "Chili peppers",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "7. P1 - Chili peppers 辣椒的历史.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/7. P1 - Chili peppers 辣椒的历史/",
-    "legacyFilename": "7. P1 - Chili peppers 辣椒的历史.html",
+    "pdfFilename": "7. P1 - Chili peppers.pdf",
+    "legacyPath": "",
+    "legacyFilename": "7. P1 - Chili peppers.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -70,8 +70,8 @@
     "q13": "evolution"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/7. P1 - Chili peppers 辣椒的历史/7. P1 - Chili peppers 辣椒的历史.html",
-    "pdf": "ReadingPractice/PDF/7. P1 - Chili peppers 辣椒的历史.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/7. P1 - Chili peppers/7. P1 - Chili peppers.html",
+    "pdf": "ReadingPractice/PDF/7. P1 - Chili peppers.pdf",
     "ieltsHtml": null
   },
   "audit": {

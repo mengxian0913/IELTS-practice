@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-166",
   "meta": {
-    "title": "Life on Mars_ 火星地球化改造",
+    "title": "Life on Mars_",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "75. P3 - Life on Mars_ 火星地球化改造.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/75. P3 - Life on Mars_ 火星地球化改造/",
-    "legacyFilename": "75. P3 - Life on Mars_ 火星地球化改造.html",
+    "pdfFilename": "75. P3 - Life on Mars_.pdf",
+    "legacyPath": "",
+    "legacyFilename": "75. P3 - Life on Mars_.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -82,8 +82,8 @@
     "q14": "NOT GIVEN"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/75. P3 - Life on Mars_ 火星地球化改造/75. P3 - Life on Mars_ 火星地球化改造.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/75. P3 - Life on Mars_ 火星地球化改造/75. P3 - Life on Mars_ 火星地球化改造.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/75. P3 - Life on Mars_/75. P3 - Life on Mars_.html",
+    "pdf": "/2. (11.20)[192 ]/75. P3 - Life on Mars_/75. P3 - Life on Mars_.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.owner.20261005.adjudication.n097",

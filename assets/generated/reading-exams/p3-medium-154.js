@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-154",
   "meta": {
-    "title": "Decisions, Decisions 决策之间",
+    "title": "Decisions, Decisions",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "64. P3 - Decisions, Decisions 决策之间【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/64. P3 - Decisions, Decisions 决策之间【次】/",
-    "legacyFilename": "64. P3 - Decisions, Decisions 决策之间【次】.html",
+    "pdfFilename": "64. P3 - Decisions, Decisions.pdf",
+    "legacyPath": "",
+    "legacyFilename": "64. P3 - Decisions, Decisions.html",
     "questionIntroHtml": "<h3>Questions 27–40</h3>"
   },
   "passage": {
@@ -79,8 +79,8 @@
     "q14": "YES"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/64. P3 - Decisions, Decisions 决策之间【次】/64. P3 - Decisions, Decisions 决策之间【次】.html",
-    "pdf": "ReadingPractice/PDF/64. P3 - Decisions, Decisions 决策之间.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/64. P3 - Decisions, Decisions/64. P3 - Decisions, Decisions.html",
+    "pdf": "ReadingPractice/PDF/64. P3 - Decisions, Decisions.pdf",
     "ieltsHtml": null
   },
   "audit": {

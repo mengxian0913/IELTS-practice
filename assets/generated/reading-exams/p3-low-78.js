@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-78",
   "meta": {
-    "title": "The Costs of Brand Loyalty 品牌忠诚的代价",
+    "title": "The Costs of Brand Loyalty",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "169. P3 - The Costs of Brand Loyalty 品牌忠诚的代价.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/169. P3 - The Costs of Brand Loyalty 品牌忠诚的代价/",
-    "legacyFilename": "169. P3 - The Costs of Brand Loyalty 品牌忠诚的代价.html",
+    "pdfFilename": "169. P3 - The Costs of Brand Loyalty.pdf",
+    "legacyPath": "",
+    "legacyFilename": "169. P3 - The Costs of Brand Loyalty.html",
     "questionIntroHtml": "",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/169. P3 - The Costs of Brand Loyalty 品牌忠诚的代价/169. P3 - The Costs of Brand Loyalty 品牌忠诚的代价.html",
-    "pdf": "ReadingPractice/PDF/169. P3 - The Costs of Brand Loyalty 品牌忠诚的代价.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/169. P3 - The Costs of Brand Loyalty/169. P3 - The Costs of Brand Loyalty.html",
+    "pdf": "ReadingPractice/PDF/169. P3 - The Costs of Brand Loyalty.pdf",
     "ieltsHtml": "IELTS/P3/The Costs of Brand Loyalty.html",
     "passageRelease": {
       "passageId": "passage.b007.p3-049.the-costs-of-brand-loyalty",

@@ -7,13 +7,13 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-31",
   "meta": {
-    "title": "Dolls through the ages 玩偶的变迁史",
+    "title": "Dolls through the ages",
     "category": "P1",
     "frequency": "low",
     "frequencyMonth": "2026-11",
-    "pdfFilename": "126. P1 - Dolls through the ages 玩偶的变迁史【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/126. P1 - Dolls through the ages 玩偶的变迁史【高】/",
-    "legacyFilename": "126. P1 - Dolls through the ages 玩偶的变迁史【高】.html",
+    "pdfFilename": "126. P1 - Dolls through the ages.pdf",
+    "legacyPath": "",
+    "legacyFilename": "126. P1 - Dolls through the ages.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -71,8 +71,8 @@
     "q13": "NOT GIVEN"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/126. P1 - Dolls through the ages 玩偶的变迁史【高】/126. P1 - Dolls through the ages 玩偶的变迁史【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/126. P1 - Dolls through the ages 玩偶的变迁史【高】/126. P1 - Dolls through the ages 玩偶的变迁史【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/126. P1 - Dolls through the ages/126. P1 - Dolls through the ages.html",
+    "pdf": "/2. (11.20)[192 ]/126. P1 - Dolls through the ages/126. P1 - Dolls through the ages.pdf",
     "ieltsHtml": "IELTS/P1/Dolls through the ages.html"
   },
   "audit": {

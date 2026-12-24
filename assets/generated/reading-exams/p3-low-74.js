@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-74",
   "meta": {
-    "title": "The Placebo Effect5 安慰剂效应",
+    "title": "The Placebo Effect5",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "165. P3 - The Placebo Effect5 安慰剂效应.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/165. P3 - The Placebo Effect5 安慰剂效应/",
-    "legacyFilename": "165. P3 - The Placebo Effect5 安慰剂效应.html",
+    "pdfFilename": "165. P3 - The Placebo Effect5.pdf",
+    "legacyPath": "",
+    "legacyFilename": "165. P3 - The Placebo Effect5.html",
     "questionIntroHtml": ""
   },
   "passage": {
@@ -78,8 +78,8 @@
     "q14": "YES"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/165. P3 - The Placebo Effect5 安慰剂效应/165. P3 - The Placebo Effect5 安慰剂效应.html",
-    "pdf": "ReadingPractice/PDF/165. P3 - The Placebo Effect5 安慰剂效应.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/165. P3 - The Placebo Effect5/165. P3 - The Placebo Effect5.html",
+    "pdf": "ReadingPractice/PDF/165. P3 - The Placebo Effect5.pdf",
     "ieltsHtml": null
   },
   "audit": {

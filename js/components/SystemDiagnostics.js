@@ -1,20 +1,20 @@
 /**
- * 系统诊断和修复工具
- * 合并了索引验证、通信测试、通信恢复和错误修复功能
+ * System Diagnostics and Repair Utility
+ * Combines index validation, communication testing, connection recovery, and error fixing
  */
 class SystemDiagnostics {
     constructor() {
-        // 索引验证相关
+        // Index validation state
         this.validationResults = [];
         this.totalChecked = 0;
         this.successCount = 0;
         this.failureCount = 0;
 
-        // 通信测试相关
+        // Communication testing state
         this.testResults = [];
         this.activeTests = new Map();
 
-        // 通信恢复相关
+        // Communication recovery state
         this.activeConnections = new Map();
         this.failedConnections = new Set();
         this.recoveryAttempts = new Map();
@@ -22,23 +22,23 @@ class SystemDiagnostics {
         this.heartbeatInterval = 5000;
         this.recoveryStrategies = new Map();
 
-        // 错误修复相关
+        // Error repair state
         this.fixStrategies = new Map();
         this.fixHistory = [];
         this.brokenExams = [];
 
-        // 初始化
+        // Initialize
         this.registerDefaultStrategies();
         this.registerRecoveryStrategies();
         this.startHeartbeat();
 
-        console.log('[SystemDiagnostics] 系统诊断工具已初始化');
+        console.log('[SystemDiagnostics] System diagnostics utility initialized');
     }
 
-    // ==================== 索引验证功能 ====================
+    // ==================== Index Validation ====================
 
     /**
-     * 验证单个题目文件
+     * Validate a single exam file
      */
     async validateExamFile(exam) {
         const fullPath = exam.path + exam.filename;
@@ -53,7 +53,7 @@ class SystemDiagnostics {
                     title: exam.title,
                     path: fullPath,
                     status: 'success',
-                    message: '文件存在且可访问'
+                    message: 'File exists and is accessible'
                 };
             } else {
                 this.failureCount++;
@@ -62,7 +62,7 @@ class SystemDiagnostics {
                     title: exam.title,
                     path: fullPath,
                     status: 'error',
-                    message: `HTTP ${response.status}: 文件不存在或无法访问`
+                    message: `HTTP ${response.status}: File not found or inaccessible`
                 };
             }
         } catch (error) {
@@ -72,16 +72,16 @@ class SystemDiagnostics {
                 title: exam.title,
                 path: fullPath,
                 status: 'error',
-                message: `网络错误: ${error.message}`
+                message: `Network error: ${error.message}`
             };
         }
     }
 
     /**
-     * 验证所有题目
+     * Validate all exams
      */
     async validateAllExams(examIndex) {
-        console.log('[SystemDiagnostics] 开始验证题目索引...');
+        console.log('[SystemDiagnostics] Starting exam index validation...');
         this.validationResults = [];
         this.totalChecked = 0;
         this.successCount = 0;
@@ -94,13 +94,13 @@ class SystemDiagnostics {
 
         this.validationResults = await Promise.all(promises);
         const report = this.generateValidationReport();
-        console.log('[SystemDiagnostics] 验证完成:', report);
+        console.log('[SystemDiagnostics] Validation complete:', report);
 
         return report;
     }
 
     /**
-     * 生成验证报告
+     * Generate validation report
      */
     generateValidationReport() {
         const failedExams = this.validationResults.filter(result => result.status === 'error');
@@ -117,10 +117,10 @@ class SystemDiagnostics {
         };
     }
 
-    // ==================== 通信测试功能 ====================
+    // ==================== Communication Testing ====================
 
     /**
-     * 测试单个题目的通信功能
+     * Test communication for a single exam
      */
     async testExamCommunication(examId, timeout = 10000, examIndex = null) {
         const index = Array.isArray(examIndex)
@@ -131,17 +131,17 @@ class SystemDiagnostics {
             return {
                 examId,
                 success: false,
-                error: '题目不存在于索引中',
+                error: 'Exam not found in index',
                 timestamp: Date.now()
             };
         }
 
-        console.log(`[SystemDiagnostics] 开始测试题目通信: ${exam.title}`);
+        console.log(`[SystemDiagnostics] Starting communication test for exam: ${exam.title}`);
 
         try {
             const fullPath = exam.path + exam.filename;
 
-            // 打开题目页面
+            // Open exam page
             const examWindow = window.open(fullPath, `comm_test_${examId}`,
                 'width=1000,height=700,scrollbars=yes,resizable=yes');
 
@@ -150,26 +150,26 @@ class SystemDiagnostics {
                     examId,
                     examTitle: exam.title,
                     success: false,
-                    error: '无法打开题目窗口，请检查弹窗设置',
+                    error: 'Unable to open exam window; please check popup settings',
                     timestamp: Date.now()
                 };
             }
 
-            // 等待页面加载
+            // Wait for page to load
             await this.sleep(3000);
 
-            // 检查窗口是否仍然打开
+            // Check if window is still open
             if (examWindow.closed) {
                 return {
                     examId,
                     examTitle: exam.title,
                     success: false,
-                    error: '题目窗口意外关闭',
+                    error: 'Exam window closed unexpectedly',
                     timestamp: Date.now()
                 };
             }
 
-            // 发送测试消息
+            // Send test message
             const testMessage = {
                 type: 'COMMUNICATION_TEST',
                 data: {
@@ -184,7 +184,7 @@ class SystemDiagnostics {
                 window.location.protocol === 'file:' ? '*' : window.location.origin
             );
 
-            // 等待响应
+            // Wait for response
             const result = await new Promise((resolve) => {
                 const timeoutId = setTimeout(() => {
                     cleanup();
@@ -192,7 +192,7 @@ class SystemDiagnostics {
                         examId,
                         examTitle: exam.title,
                         success: false,
-                        error: '通信测试超时',
+                        error: 'Communication test timed out',
                         timestamp: Date.now()
                     });
                 }, timeout);
@@ -238,10 +238,10 @@ class SystemDiagnostics {
     }
 
     /**
-     * 批量测试通信功能
+     * Batch test communication
      */
     async testMultipleExams(examIds, concurrency = 3, examIndex = null) {
-        console.log(`[SystemDiagnostics] 开始批量测试 ${examIds.length} 个题目的通信功能`);
+        console.log(`[SystemDiagnostics] Starting batch communication test for ${examIds.length} exams`);
 
         const index = Array.isArray(examIndex)
             ? examIndex
@@ -266,14 +266,14 @@ class SystemDiagnostics {
             timestamp: Date.now()
         };
 
-        console.log('[SystemDiagnostics] 批量通信测试完成:', report.summary);
+        console.log('[SystemDiagnostics] Batch communication test complete:', report.summary);
         return report;
     }
 
-    // ==================== 通信恢复功能 ====================
+    // ==================== Communication Recovery ====================
 
     /**
-     * 注册恢复策略
+     * Register recovery strategies
      */
     registerRecoveryStrategies() {
         this.recoveryStrategies.set('connection_lost', this.recoverConnectionLost.bind(this));
@@ -283,7 +283,7 @@ class SystemDiagnostics {
     }
 
     /**
-     * 启动心跳检测
+     * Start heartbeat checks
      */
     startHeartbeat() {
         setInterval(() => {
@@ -292,7 +292,7 @@ class SystemDiagnostics {
     }
 
     /**
-     * 检查连接状态
+     * Check active connection statuses
      */
     checkConnections() {
         this.activeConnections.forEach((connection, examId) => {
@@ -300,7 +300,7 @@ class SystemDiagnostics {
                 if (connection.window && connection.window.closed) {
                     this.handleConnectionLost(examId, 'window_closed');
                 } else {
-                    // 发送心跳消息
+                    // Send heartbeat message
                     connection.window.postMessage({
                         type: 'HEARTBEAT',
                         timestamp: Date.now()
@@ -313,10 +313,10 @@ class SystemDiagnostics {
     }
 
     /**
-     * 处理连接丢失
+     * Handle lost connection
      */
     handleConnectionLost(examId, reason) {
-        console.warn(`[SystemDiagnostics] 连接丢失: ${examId}, 原因: ${reason}`);
+        console.warn(`[SystemDiagnostics] Connection lost: ${examId}, reason: ${reason}`);
 
         this.failedConnections.add(examId);
         const connection = this.activeConnections.get(examId);
@@ -324,18 +324,18 @@ class SystemDiagnostics {
             this.activeConnections.delete(examId);
         }
 
-        // 尝试恢复
+        // Attempt recovery
         this.attemptRecovery(examId, reason);
     }
 
     /**
-     * 尝试恢复连接
+     * Attempt to recover connection
      */
     async attemptRecovery(examId, reason) {
         const attempts = this.recoveryAttempts.get(examId) || 0;
 
         if (attempts >= this.maxRecoveryAttempts) {
-            console.error(`[SystemDiagnostics] 恢复失败，已达到最大尝试次数: ${examId}`);
+            console.error(`[SystemDiagnostics] Recovery failed; max attempts reached: ${examId}`);
             return;
         }
 
@@ -345,73 +345,73 @@ class SystemDiagnostics {
         if (strategy) {
             await strategy(examId);
         } else {
-            console.warn(`[SystemDiagnostics] 未找到恢复策略: ${reason}`);
+            console.warn(`[SystemDiagnostics] No recovery strategy found: ${reason}`);
         }
     }
 
     /**
-     * 恢复策略：连接丢失
+     * Recovery strategy: connection lost
      */
     async recoverConnectionLost(examId) {
-        console.log(`[SystemDiagnostics] 尝试恢复连接: ${examId}`);
-        // 重新建立连接的逻辑
+        console.log(`[SystemDiagnostics] Attempting to recover connection: ${examId}`);
+        // Logic to re-establish connection
     }
 
     /**
-     * 恢复策略：消息超时
+     * Recovery strategy: message timeout
      */
     async recoverMessageTimeout(examId) {
-        console.log(`[SystemDiagnostics] 恢复消息超时: ${examId}`);
-        // 重新发送消息的逻辑
+        console.log(`[SystemDiagnostics] Recovering from message timeout: ${examId}`);
+        // Logic to resend message
     }
 
     /**
-     * 恢复策略：窗口关闭
+     * Recovery strategy: window closed
      */
     async recoverWindowClosed(examId) {
-        console.log(`[SystemDiagnostics] 恢复关闭窗口: ${examId}`);
-        // 重新打开窗口的逻辑
+        console.log(`[SystemDiagnostics] Recovering from closed window: ${examId}`);
+        // Logic to reopen window
     }
 
     /**
-     * 恢复策略：权限拒绝
+     * Recovery strategy: permission denied
      */
     async recoverPermissionDenied(examId) {
-        console.log(`[SystemDiagnostics] 恢复权限拒绝: ${examId}`);
-        // 请求权限或使用替代方案
+        console.log(`[SystemDiagnostics] Recovering from permission denied: ${examId}`);
+        // Request permission or use an alternative approach
     }
 
-    // ==================== 错误修复功能 ====================
+    // ==================== Error Repair ====================
 
     /**
-     * 注册修复策略
+     * Register default fix strategies
      */
     registerDefaultStrategies() {
-        // 索引验证修复策略
+        // Index validation fix strategies
         this.registerFixStrategy('file_not_found', this.fixFileNotFound.bind(this));
         this.registerFixStrategy('path_format_error', this.fixPathFormat.bind(this));
         this.registerFixStrategy('filename_mismatch', this.fixFilenameMismatch.bind(this));
         this.registerFixStrategy('missing_field', this.fixMissingField.bind(this));
 
-        // 通信错误修复策略
+        // Communication error fix strategies
         this.registerFixStrategy('connection_lost', this.fixConnectionLost.bind(this));
         this.registerFixStrategy('message_timeout', this.fixMessageTimeout.bind(this));
         this.registerFixStrategy('window_blocked', this.fixWindowBlocked.bind(this));
     }
 
     /**
-     * 注册修复策略
+     * Register a fix strategy
      */
     registerFixStrategy(errorType, strategy) {
         this.fixStrategies.set(errorType, strategy);
     }
 
     /**
-     * 修复文件不存在错误
+     * Fix file-not-found error
      */
     async fixFileNotFound(exam) {
-        console.log(`[SystemDiagnostics] 修复文件不存在: ${exam.title}`);
-        // 实现文件路径修复逻辑
+        console.log(`[SystemDiagnostics] Fixing missing file: ${exam.title}`);
+        // Implement file path repair logic
         return {
             examId: exam.id,
             fixed: true,
@@ -421,11 +421,11 @@ class SystemDiagnostics {
     }
 
     /**
-     * 修复路径格式错误
+     * Fix path format error
      */
     async fixPathFormat(exam) {
-        console.log(`[SystemDiagnostics] 修复路径格式: ${exam.title}`);
-        // 实现路径格式修复逻辑
+        console.log(`[SystemDiagnostics] Fixing path format: ${exam.title}`);
+        // Implement path format repair logic
         return {
             examId: exam.id,
             fixed: true,
@@ -434,11 +434,11 @@ class SystemDiagnostics {
     }
 
     /**
-     * 修复文件名不匹配
+     * Fix filename mismatch
      */
     async fixFilenameMismatch(exam) {
-        console.log(`[SystemDiagnostics] 修复文件名不匹配: ${exam.title}`);
-        // 实现文件名修复逻辑
+        console.log(`[SystemDiagnostics] Fixing filename mismatch: ${exam.title}`);
+        // Implement filename repair logic
         return {
             examId: exam.id,
             fixed: true,
@@ -447,11 +447,11 @@ class SystemDiagnostics {
     }
 
     /**
-     * 修复缺失字段
+     * Fix missing field
      */
     async fixMissingField(exam, field) {
-        console.log(`[SystemDiagnostics] 修复缺失字段: ${exam.title}, 字段: ${field}`);
-        // 实现字段补充逻辑
+        console.log(`[SystemDiagnostics] Fixing missing field: ${exam.title}, field: ${field}`);
+        // Implement missing field backfill logic
         return {
             examId: exam.id,
             fixed: true,
@@ -461,27 +461,27 @@ class SystemDiagnostics {
     }
 
     /**
-     * 修复连接丢失
+     * Fix lost connection
      */
     async fixConnectionLost(examId) {
-        console.log(`[SystemDiagnostics] 修复连接丢失: ${examId}`);
+        console.log(`[SystemDiagnostics] Fixing lost connection: ${examId}`);
         return await this.recoverConnectionLost(examId);
     }
 
     /**
-     * 修复消息超时
+     * Fix message timeout
      */
     async fixMessageTimeout(examId) {
-        console.log(`[SystemDiagnostics] 修复消息超时: ${examId}`);
+        console.log(`[SystemDiagnostics] Fixing message timeout: ${examId}`);
         return await this.recoverMessageTimeout(examId);
     }
 
     /**
-     * 修复窗口被阻止
+     * Fix blocked window
      */
     async fixWindowBlocked(examId) {
-        console.log(`[SystemDiagnostics] 修复窗口被阻止: ${examId}`);
-        // 实现替代方案
+        console.log(`[SystemDiagnostics] Fixing blocked window: ${examId}`);
+        // Implement fallback strategy
         return {
             examId: examId,
             fixed: true,
@@ -490,10 +490,10 @@ class SystemDiagnostics {
     }
 
     /**
-     * 自动修复检测到的问题
+     * Automatically repair detected issues
      */
     async autoFixIssues(issues) {
-        console.log(`[SystemDiagnostics] 开始自动修复 ${issues.length} 个问题`);
+        console.log(`[SystemDiagnostics] Starting auto-fix for ${issues.length} issues`);
 
         const results = [];
         for (const issue of issues) {
@@ -503,7 +503,7 @@ class SystemDiagnostics {
                     const result = await strategy(issue.exam, issue.details);
                     results.push(result);
                 } catch (error) {
-                    console.error(`[SystemDiagnostics] 修复失败:`, error);
+                    console.error(`[SystemDiagnostics] Fix failed:`, error);
                     results.push({
                         examId: issue.exam.id,
                         fixed: false,
@@ -511,26 +511,26 @@ class SystemDiagnostics {
                     });
                 }
             } else {
-                console.warn(`[SystemDiagnostics] 未找到修复策略: ${issue.type}`);
+                console.warn(`[SystemDiagnostics] No fix strategy found: ${issue.type}`);
                 results.push({
                     examId: issue.exam.id,
                     fixed: false,
-                    error: `未找到修复策略: ${issue.type}`
+                    error: `No fix strategy found: ${issue.type}`
                 });
             }
         }
 
-        console.log(`[SystemDiagnostics] 修复完成，成功: ${results.filter(r => r.fixed).length}/${results.length}`);
+        console.log(`[SystemDiagnostics] Auto-fix complete, succeeded: ${results.filter(r => r.fixed).length}/${results.length}`);
         return results;
     }
 
-    // ==================== 综合诊断功能 ====================
+    // ==================== Full Diagnostics ====================
 
     /**
-     * 执行完整的系统诊断
+     * Run full system diagnostics
      */
     async fullSystemDiagnostics() {
-        console.log('[SystemDiagnostics] 开始完整系统诊断...');
+        console.log('[SystemDiagnostics] Starting full system diagnostics...');
 
         const examIndex = await window.resolveActiveLibraryIndex();
         const diagnosticReport = {
@@ -541,35 +541,35 @@ class SystemDiagnostics {
             recommendations: []
         };
 
-        // 1. 索引验证
+        // 1. Index validation
         if (examIndex.length > 0) {
             try {
                 diagnosticReport.indexValidation = await this.validateAllExams(examIndex);
 
-                // 如果有失败的题目，进行通信测试
+                // If any exams failed, run communication tests
                 if (diagnosticReport.indexValidation.failedExams.length > 0) {
                     const failedExamIds = diagnosticReport.indexValidation.failedExams.map(exam => exam.id);
-                    diagnosticReport.communicationTest = await this.testMultipleExams(failedExamIds.slice(0, 5), 3, examIndex); // 限制测试数量
+                    diagnosticReport.communicationTest = await this.testMultipleExams(failedExamIds.slice(0, 5), 3, examIndex); // Limit test count
                 }
             } catch (error) {
-                console.error('[SystemDiagnostics] 索引验证失败:', error);
+                console.error('[SystemDiagnostics] Index validation failed:', error);
                 diagnosticReport.issues.push({
                     type: 'validation_error',
-                    message: `索引验证失败: ${error.message}`
+                    message: `Index validation failed: ${error.message}`
                 });
             }
         }
 
-        // 2. 生成问题分析和建议
+        // 2. Analyze issues and generate recommendations
         diagnosticReport.issues = this.analyzeIssues(diagnosticReport);
         diagnosticReport.recommendations = this.generateRecommendations(diagnosticReport);
 
-        console.log('[SystemDiagnostics] 系统诊断完成');
+        console.log('[SystemDiagnostics] System diagnostics complete');
         return diagnosticReport;
     }
 
     /**
-     * 分析问题
+     * Analyze detected issues
      */
     analyzeIssues(report) {
         const issues = [];
@@ -580,12 +580,12 @@ class SystemDiagnostics {
                 if (summary.successRate < 50) {
                     issues.push({
                         type: 'critical',
-                        message: `超过50%的题目文件无法访问，成功率仅${summary.successRate}%`
+                        message: `Over 50% of exam files are inaccessible (success rate: ${summary.successRate}%)`
                     });
                 } else if (summary.successRate < 80) {
                     issues.push({
                         type: 'warning',
-                        message: `部分题目文件无法访问，成功率为${summary.successRate}%`
+                        message: `Some exam files are inaccessible (success rate: ${summary.successRate}%)`
                     });
                 }
             }
@@ -596,7 +596,7 @@ class SystemDiagnostics {
             if (summary.failed > 0) {
                 issues.push({
                     type: 'communication_error',
-                    message: `${summary.failed}个题目通信测试失败`
+                    message: `${summary.failed} exam(s) failed the communication test`
                 });
             }
         }
@@ -605,7 +605,7 @@ class SystemDiagnostics {
     }
 
     /**
-     * 生成建议
+     * Generate recommendations
      */
     generateRecommendations(report) {
         const recommendations = [];
@@ -613,14 +613,14 @@ class SystemDiagnostics {
         if (report.indexValidation && report.indexValidation.failedExams.length > 0) {
             recommendations.push({
                 type: 'file_check',
-                message: '检查题目文件路径和文件是否存在',
+                message: 'Verify exam file paths and confirm the files exist',
                 action: 'verify_file_paths'
             });
 
             if (report.communicationTest && report.communicationTest.summary.failed > 0) {
                 recommendations.push({
                     type: 'communication_config',
-                    message: '检查浏览器弹窗设置和跨窗口通信配置',
+                    message: 'Check browser popup settings and cross-window communication configuration',
                     action: 'check_browser_settings'
                 });
             }
@@ -629,37 +629,37 @@ class SystemDiagnostics {
         return recommendations;
     }
 
-    // ==================== 工具方法 ====================
+    // ==================== Utilities ====================
 
     /**
-     * 延迟函数
+     * Delay helper
      */
     sleep(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
 
     /**
-     * 生成诊断报告HTML
+     * Generate diagnostic report HTML
      */
     generateReportHTML(report) {
         return `
             <div class="system-diagnostics-report">
-                <h3>系统诊断报告</h3>
-                <p><strong>诊断时间:</strong> ${new Date(report.timestamp).toLocaleString()}</p>
+                <h3>System Diagnostics Report</h3>
+                <p><strong>Run Time:</strong> ${new Date(report.timestamp).toLocaleString()}</p>
 
                 ${report.indexValidation ? `
                 <div class="validation-results">
-                    <h4>索引验证结果</h4>
-                    <p>总计: ${report.indexValidation.summary.total} |
-                       成功: ${report.indexValidation.summary.success} |
-                       失败: ${report.indexValidation.summary.failed} |
-                       成功率: ${report.indexValidation.summary.successRate}%</p>
+                    <h4>Index Validation Results</h4>
+                    <p>Total: ${report.indexValidation.summary.total} |
+                       Passed: ${report.indexValidation.summary.success} |
+                       Failed: ${report.indexValidation.summary.failed} |
+                       Success Rate: ${report.indexValidation.summary.successRate}%</p>
                 </div>
                 ` : ''}
 
                 ${report.issues.length > 0 ? `
                 <div class="issues">
-                    <h4>发现的问题</h4>
+                    <h4>Detected Issues</h4>
                     <ul>
                         ${report.issues.map(issue => `<li class="issue-${issue.type}">${issue.message}</li>`).join('')}
                     </ul>
@@ -668,7 +668,7 @@ class SystemDiagnostics {
 
                 ${report.recommendations.length > 0 ? `
                 <div class="recommendations">
-                    <h4>建议</h4>
+                    <h4>Recommendations</h4>
                     <ul>
                         ${report.recommendations.map(rec => `<li>${rec.message}</li>`).join('')}
                     </ul>
@@ -679,17 +679,17 @@ class SystemDiagnostics {
     }
 
     /**
-     * 销毁诊断工具
+     * Destroy diagnostics utility
      */
     destroy() {
-        // 清理活动连接
+        // Close active connections
         this.activeConnections.forEach((connection) => {
             if (connection.window && !connection.window.closed) {
                 connection.window.close();
             }
         });
 
-        // 清理数据
+        // Clear state
         this.activeConnections.clear();
         this.failedConnections.clear();
         this.recoveryAttempts.clear();
@@ -697,9 +697,9 @@ class SystemDiagnostics {
         this.validationResults = [];
         this.fixHistory = [];
 
-        console.log('[SystemDiagnostics] 系统诊断工具已销毁');
+        console.log('[SystemDiagnostics] System diagnostics utility destroyed');
     }
 }
 
-// 导出到全局
+// Export to global scope
 window.SystemDiagnostics = SystemDiagnostics;

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-36",
   "meta": {
-    "title": "Tasmania’s Museum of Old and New Art 塔斯马尼亚古今艺术博物馆 MONA",
+    "title": "Tasmania’s Museum of Old and New Art MONA",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "130. P3 - Tasmania’s Museum of Old and New Art 塔斯马尼亚古今艺术博物馆 MONA.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/130. P3 - Tasmania’s Museum of Old and New Art 塔斯马尼亚古今艺术博物馆 MONA/",
-    "legacyFilename": "130. P3 - Tasmania’s Museum of Old and New Art 塔斯马尼亚古今艺术博物馆 MONA.html",
+    "pdfFilename": "130. P3 - Tasmania’s Museum of Old and New Art MONA.pdf",
+    "legacyPath": "",
+    "legacyFilename": "130. P3 - Tasmania’s Museum of Old and New Art MONA.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/130. P3 - Tasmania’s Museum of Old and New Art 塔斯马尼亚古今艺术博物馆 MONA/130. P3 - Tasmania’s Museum of Old and New Art 塔斯马尼亚古今艺术博物馆 MONA.html",
-    "pdf": "ReadingPractice/PDF/130. P3 - Tasmania’s Museum of Old and New Art 塔斯马尼亚古今艺术博物馆 MONA.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/130. P3 - Tasmania’s Museum of Old and New Art MONA/130. P3 - Tasmania’s Museum of Old and New Art MONA.html",
+    "pdf": "ReadingPractice/PDF/130. P3 - Tasmania’s Museum of Old and New Art MONA.pdf",
     "ieltsHtml": "IELTS/P3/Tasmania’s Museum of Old and New Art.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-007.mona",

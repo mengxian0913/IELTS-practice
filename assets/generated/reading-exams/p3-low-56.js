@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-56",
   "meta": {
-    "title": "Learning to be bilingual 双语学习",
+    "title": "Learning to be bilingual",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "149. P3 - Learning to be bilingual 双语学习.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/149. P3 - Learning to be bilingual 双语学习/",
-    "legacyFilename": "149. P3 - Learning to be bilingual 双语学习.html",
+    "pdfFilename": "149. P3 - Learning to be bilingual.pdf",
+    "legacyPath": "",
+    "legacyFilename": "149. P3 - Learning to be bilingual.html",
     "questionIntroHtml": ""
   },
   "passage": {
@@ -78,8 +78,8 @@
     "q14": "NOT GIVEN"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/149. P3 - Learning to be bilingual 双语学习/149. P3 - Learning to be bilingual 双语学习.html",
-    "pdf": "ReadingPractice/PDF/149. P3 - Learning to be bilingual 双语学习.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/149. P3 - Learning to be bilingual/149. P3 - Learning to be bilingual.html",
+    "pdf": "ReadingPractice/PDF/149. P3 - Learning to be bilingual.pdf",
     "ieltsHtml": null
   },
   "audit": {

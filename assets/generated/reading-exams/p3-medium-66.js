@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-66",
   "meta": {
-    "title": "Mercator - The Map Maker 地理制图师",
+    "title": "Mercator - The Map Maker",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "158. P3 - Mercator - The Map Maker 地理制图师【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/158. P3 - Mercator - The Map Maker 地理制图师【次】/",
-    "legacyFilename": "158. P3 - Mercator - The Map Maker 地理制图师【次】.html",
+    "pdfFilename": "158. P3 - Mercator - The Map Maker.pdf",
+    "legacyPath": "",
+    "legacyFilename": "158. P3 - Mercator - The Map Maker.html",
     "questionIntroHtml": "<h3>Questions 27–34</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -73,8 +73,8 @@
     "q14": "North America"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/158. P3 - Mercator - The Map Maker 地理制图师【次】/158. P3 - Mercator - The Map Maker 地理制图师【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/158. P3 - Mercator - The Map Maker 地理制图师【次】/158. P3 - Mercator - The Map Maker 地理制图师【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/158. P3 - Mercator - The Map Maker/158. P3 - Mercator - The Map Maker.html",
+    "pdf": "/2. (11.20)[192 ]/158. P3 - Mercator - The Map Maker/158. P3 - Mercator - The Map Maker.pdf",
     "ieltsHtml": "IELTS/P3/Mercator - The Map Maker.html",
     "passageRelease": {
       "passageId": "passage.mercator-the-map-maker",

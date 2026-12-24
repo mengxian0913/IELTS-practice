@@ -151,11 +151,11 @@
 
     function inferFrequency(path) {
         const text = String(path || '').toLowerCase();
-        if (/超高频|ultra|very\s*high/.test(text)) return '超高频';
-        if (/次高频/.test(text)) return '次高频';
-        if (/高频|high/.test(text)) return '高频';
-        if (/中频|medium|mid/.test(text)) return '中频';
-        if (/低频|low/.test(text)) return '低频';
+        if (/ultra|very\s*high/.test(text)) return 'ultra-high';
+        if (/secondary[\s_-]*high/.test(text)) return 'very-high';
+        if (/high/.test(text)) return 'high';
+        if (/medium|mid/.test(text)) return 'medium';
+        if (/low/.test(text)) return 'low';
         return '';
     }
 

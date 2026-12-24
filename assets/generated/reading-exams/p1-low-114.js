@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-114",
   "meta": {
-    "title": "Triumph of the City 城市的胜利",
+    "title": "Triumph of the City",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "28. P1 - Triumph of the City 城市的胜利.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/28. P1 - Triumph of the City 城市的胜利/",
-    "legacyFilename": "28. P1 - Triumph of the City 城市的胜利.html",
+    "pdfFilename": "28. P1 - Triumph of the City.pdf",
+    "legacyPath": "",
+    "legacyFilename": "28. P1 - Triumph of the City.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "TRUE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/28. P1 - Triumph of the City 城市的胜利/28. P1 - Triumph of the City 城市的胜利.html",
-    "pdf": "ReadingPractice/PDF/28. P1 - Triumph of the City 城市的胜利.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/28. P1 - Triumph of the City/28. P1 - Triumph of the City.html",
+    "pdf": "ReadingPractice/PDF/28. P1 - Triumph of the City.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b007.p1-052.triumph-of-the-city",

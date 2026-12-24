@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-118",
   "meta": {
-    "title": "William Gilbert and Magnetism 电磁学之父",
+    "title": "William Gilbert and Magnetism",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "31. P1 - William Gilbert and Magnetism 电磁学之父【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/31. P1 - William Gilbert and Magnetism 电磁学之父【高】/",
-    "legacyFilename": "31. P1 - William Gilbert and Magnetism 电磁学之父【高】.html",
+    "pdfFilename": "31. P1 - William Gilbert and Magnetism.pdf",
+    "legacyPath": "",
+    "legacyFilename": "31. P1 - William Gilbert and Magnetism.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q13": "E"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/31. P1 - William Gilbert and Magnetism 电磁学之父【高】/31. P1 - William Gilbert and Magnetism 电磁学之父【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/31. P1 - William Gilbert and Magnetism 电磁学之父【高】/31. P1 - William Gilbert and Magnetism 电磁学之父【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/31. P1 - William Gilbert and Magnetism/31. P1 - William Gilbert and Magnetism.html",
+    "pdf": "/2. (11.20)[192 ]/31. P1 - William Gilbert and Magnetism/31. P1 - William Gilbert and Magnetism.pdf",
     "ieltsHtml": "IELTS/P1/William Gilbert and Magnetism.html",
     "passageRelease": {
       "passageId": "passage.owner.20261005.adjudication.n066",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-130",
   "meta": {
-    "title": "Investment in shares versus investment in other assets 回报数据分析",
+    "title": "Investment in shares versus investment in other assets",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "42. P2 - Investment in shares versus investment in other assets 回报数据分析【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/42. P2 - Investment in shares versus investment in other assets 回报数据分析【高】/",
-    "legacyFilename": "42. P2 - Investment in shares versus investment in other assets 回报数据分析【高】.html",
+    "pdfFilename": "42. P2 - Investment in shares versus investment in other assets.pdf",
+    "legacyPath": "",
+    "legacyFilename": "42. P2 - Investment in shares versus investment in other assets.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q13": "paper"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/42. P2 - Investment in shares versus investment in other assets 回报数据分析【高】/42. P2 - Investment in shares versus investment in other assets 回报数据分析【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/42. P2 - Investment in shares versus investment in other assets 回报数据分析【高】/42. P2 - Investment in shares versus investment in other assets 回报数据分析【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/42. P2 - Investment in shares versus investment in other assets/42. P2 - Investment in shares versus investment in other assets.html",
+    "pdf": "/2. (11.20)[192 ]/42. P2 - Investment in shares versus investment in other assets/42. P2 - Investment in shares versus investment in other assets.pdf",
     "ieltsHtml": "IELTS/P2/Investment in shares versus investment in other assets.html",
     "passageRelease": {
       "passageId": "passage.b008.p2-063.investment-shares-versus-other-assets",

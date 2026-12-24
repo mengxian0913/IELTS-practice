@@ -8,7 +8,7 @@ class PDFHandler {
         this.supportedFormats = ['.pdf'];
         this.openWindows = new Map(); // Track opened PDF windows
 
-        // 全局引用，供事件委托使用
+        // Global reference for event delegation
         window.pdfHandler = this;
 
         console.log('[PDFHandler] PDF Handler initialized');

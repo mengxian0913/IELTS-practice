@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-233",
   "meta": {
-    "title": "Why don’t we sleep 失眠的原因",
+    "title": "Why don’t we sleep",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "233. P2 - Why don’t we sleep 失眠的原因.pdf",
+    "pdfFilename": "233. P2 - Why don’t we sleep.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "233. P2 - Why don’t we sleep 失眠的原因.pdf",
+    "legacyFilename": "233. P2 - Why don’t we sleep.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,7 +81,7 @@
   },
   "sourceRefs": {
     "shuiHtml": null,
-    "pdf": "ReadingPractice/PDF/233. P2 - Why don’t we sleep 失眠的原因.pdf",
+    "pdf": "ReadingPractice/PDF/233. P2 - Why don’t we sleep.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b009.p2-073.why-don-t-we-sleep",

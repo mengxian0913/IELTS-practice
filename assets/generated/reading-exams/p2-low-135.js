@@ -7,13 +7,13 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-135",
   "meta": {
-    "title": "Skyscraper Farming 摩天大楼种植",
+    "title": "Skyscraper Farming",
     "category": "P2",
     "frequency": "low",
     "frequencyMonth": "2026-11",
-    "pdfFilename": "47. P2 - Skyscraper Farming 摩天大楼种植.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/47. P2 - Skyscraper Farming 摩天大楼种植/",
-    "legacyFilename": "47. P2 - Skyscraper Farming 摩天大楼种植.html",
+    "pdfFilename": "47. P2 - Skyscraper Farming.pdf",
+    "legacyPath": "",
+    "legacyFilename": "47. P2 - Skyscraper Farming.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -79,8 +79,8 @@
     "q13": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/47. P2 - Skyscraper Farming 摩天大楼种植/47. P2 - Skyscraper Farming 摩天大楼种植.html",
-    "pdf": "ReadingPractice/PDF/47. P2 - Skyscraper Farming 摩天大楼种植.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/47. P2 - Skyscraper Farming/47. P2 - Skyscraper Farming.html",
+    "pdf": "ReadingPractice/PDF/47. P2 - Skyscraper Farming.pdf",
     "ieltsHtml": "IELTS/P2/Skyscraper Farming.html"
   },
   "audit": {

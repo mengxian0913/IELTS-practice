@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-209",
   "meta": {
-    "title": "Decision Fatigue 决策疲劳",
+    "title": "Decision Fatigue",
     "category": "P2",
     "frequency": "medium",
     "frequencyMonth": "2026-12"

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-161",
   "meta": {
-    "title": "Insect-inspired robots 昆虫机器人",
+    "title": "Insect-inspired robots",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "70. P3 - Insect-inspired robots 昆虫机器人【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/70. P3 - Insect-inspired robots 昆虫机器人【高】/",
-    "legacyFilename": "70. P3 - Insect-inspired robots 昆虫机器人【高】.html",
+    "pdfFilename": "70. P3 - Insect-inspired robots.pdf",
+    "legacyPath": "",
+    "legacyFilename": "70. P3 - Insect-inspired robots.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -90,8 +90,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/70. P3 - Insect-inspired robots 昆虫机器人【高】/70. P3 - Insect-inspired robots 昆虫机器人【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/70. P3 - Insect-inspired robots 昆虫机器人【高】/70. P3 - Insect-inspired robots 昆虫机器人【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/70. P3 - Insect-inspired robots/70. P3 - Insect-inspired robots.html",
+    "pdf": "/2. (11.20)[192 ]/70. P3 - Insect-inspired robots/70. P3 - Insect-inspired robots.pdf",
     "ieltsHtml": "IELTS/P3/Insect-inspired robots.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-044.insect-inspired-robots",

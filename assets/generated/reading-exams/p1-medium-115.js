@@ -10,9 +10,9 @@
     "title": "Tunnelling under the Thames",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "29. P1 - Tunnelling under the Thames 泰晤士河隧道【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/29. P1 - Tunnelling under the Thames 泰晤士河隧道【次】/",
-    "legacyFilename": "29. P1 - Tunnelling under the Thames 泰晤士河隧道【次】.html",
+    "pdfFilename": "29. P1 - Tunnelling under the Thames.pdf",
+    "legacyPath": "",
+    "legacyFilename": "29. P1 - Tunnelling under the Thames.html",
     "questionIntroHtml": "<h3>Questions 1–13</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "government"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/29. P1 - Tunnelling under the Thames 泰晤士河隧道【次】/29. P1 - Tunnelling under the Thames 泰晤士河隧道【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/29. P1 - Tunnelling under the Thames 泰晤士河隧道【次】/29. P1 - Tunnelling under the Thames 泰晤士河隧道【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/29. P1 - Tunnelling under the Thames/29. P1 - Tunnelling under the Thames.html",
+    "pdf": "/2. (11.20)[192 ]/29. P1 - Tunnelling under the Thames/29. P1 - Tunnelling under the Thames.pdf",
     "ieltsHtml": "IELTS/P1/Tunnelling under the Thames.html",
     "passageRelease": {
       "passageId": "passage.b002.p1-022.tunnelling-thames",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-61",
   "meta": {
-    "title": "Carnivorous plants 食虫植物",
+    "title": "Carnivorous plants",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "153. P1 - Carnivorous plants 食虫植物.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/153. P1 - Carnivorous plants 食虫植物/",
-    "legacyFilename": "153. P1 - Carnivorous plants 食虫植物.html",
+    "pdfFilename": "153. P1 - Carnivorous plants.pdf",
+    "legacyPath": "",
+    "legacyFilename": "153. P1 - Carnivorous plants.html",
     "questionIntroHtml": "<h3>Questions 1–5</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "FALSE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/153. P1 - Carnivorous plants 食虫植物/153. P1 - Carnivorous plants 食虫植物.html",
-    "pdf": "ReadingPractice/PDF/153. P1 - Carnivorous plants 食虫植物.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/153. P1 - Carnivorous plants/153. P1 - Carnivorous plants.html",
+    "pdf": "ReadingPractice/PDF/153. P1 - Carnivorous plants.pdf",
     "ieltsHtml": "IELTS/P1/Carnivorous plants.html",
     "passageRelease": {
       "passageId": "passage.b003.p1-041.carnivorous-plants",

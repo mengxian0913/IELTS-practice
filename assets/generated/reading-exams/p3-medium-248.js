@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-248",
   "meta": {
-    "title": "Marketing and Mind Control 营销心理学",
+    "title": "Marketing and Mind Control",
     "category": "P3",
     "frequency": "medium",
     "frequencyMonth": "2026-12",

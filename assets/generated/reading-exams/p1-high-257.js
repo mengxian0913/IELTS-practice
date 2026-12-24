@@ -7,8 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-257",
   "meta": {
-    "title": "The Sunlight Soap Story 阳光牌肥皂",
-    "titleZh": "阳光牌肥皂",
+    "title": "The Sunlight Soap Story",
     "category": "P1",
     "frequency": "high",
     "frequencyMonth": "2026-12",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-155",
   "meta": {
-    "title": "Does Class Size Matter? 课堂规模",
+    "title": "Does Class Size Matter?",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "65. P3 - Does class size matter 课堂规模.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/65. P3 - Does class size matter_ 课堂规模【次】/",
-    "legacyFilename": "65. P3 - Does class size matter_ 课堂规模【次】.html",
+    "pdfFilename": "65. P3 - Does class size matter.pdf",
+    "legacyPath": "",
+    "legacyFilename": "65. P3 - Does class size matter_.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -74,8 +74,8 @@
     "q14": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/65. P3 - Does class size matter_ 课堂规模【次】/65. P3 - Does class size matter_ 课堂规模【次】.html",
-    "pdf": "ReadingPractice/PDF/65. P3 - Does class size matter 课堂规模.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/65. P3 - Does class size matter_/65. P3 - Does class size matter_.html",
+    "pdf": "ReadingPractice/PDF/65. P3 - Does class size matter.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b006.p3-024.class-size",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-38",
   "meta": {
-    "title": "Research into the effects of different teaching styles 教学风格研究",
+    "title": "Research into the effects of different teaching styles",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "132. P3 - Research into the effects of different teaching styles 教学风格研究.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/132. P3 - Research into the effects of different teaching styles 教学风格研究/",
-    "legacyFilename": "132. P3 - Research into the effects of different teaching styles 教学风格研究.html",
+    "pdfFilename": "132. P3 - Research into the effects of different teaching styles.pdf",
+    "legacyPath": "",
+    "legacyFilename": "132. P3 - Research into the effects of different teaching styles.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,8 +81,8 @@
     "q14": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/132. P3 - Research into the effects of different teaching styles 教学风格研究/132. P3 - Research into the effects of different teaching styles 教学风格研究.html",
-    "pdf": "ReadingPractice/PDF/132. P3 - Research into the effects of different teaching styles 教学风格研究.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/132. P3 - Research into the effects of different teaching styles/132. P3 - Research into the effects of different teaching styles.html",
+    "pdf": "ReadingPractice/PDF/132. P3 - Research into the effects of different teaching styles.pdf",
     "ieltsHtml": "IELTS/P3/Research into the effects of different teaching styles.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-027.research-teaching-styles",

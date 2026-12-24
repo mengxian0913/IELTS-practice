@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-181",
   "meta": {
-    "title": "The Fruit Book 果实之书",
+    "title": "The Fruit Book",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "89. P3 - The Fruit Book 果实之书【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/89. P3 - The Fruit Book 果实之书【高】/",
-    "legacyFilename": "89. P3 - The Fruit Book 果实之书【高】.html",
+    "pdfFilename": "89. P3 - The Fruit Book.pdf",
+    "legacyPath": "",
+    "legacyFilename": "89. P3 - The Fruit Book.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -92,8 +92,8 @@
     ]
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/89. P3 - The Fruit Book 果实之书【高】/89. P3 - The Fruit Book 果实之书【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/89. P3 - The Fruit Book 果实之书【高】/89. P3 - The Fruit Book 果实之书【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/89. P3 - The Fruit Book/89. P3 - The Fruit Book.html",
+    "pdf": "/2. (11.20)[192 ]/89. P3 - The Fruit Book/89. P3 - The Fruit Book.pdf",
     "ieltsHtml": "IELTS/P3/The Fruit Book.html"
   },
   "audit": {

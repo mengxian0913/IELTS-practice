@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-246",
   "meta": {
-    "title": "Socotra Island 索科特拉岛",
+    "title": "Socotra Island",
     "category": "P1",
     "frequency": "low",
     "pdfFilename": "",

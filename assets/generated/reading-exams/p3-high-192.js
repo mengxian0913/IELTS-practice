@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-192",
   "meta": {
-    "title": "Voynich Manuscript 伏尼契手稿",
+    "title": "Voynich Manuscript",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "99. P3 - Voynich Manuscript 伏尼契手稿【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/99. P3 - Voynich Manuscript 伏尼契手稿【高】/",
-    "legacyFilename": "99. P3 - Voynich Manuscript 伏尼契手稿【高】.html",
+    "pdfFilename": "99. P3 - Voynich Manuscript.pdf",
+    "legacyPath": "",
+    "legacyFilename": "99. P3 - Voynich Manuscript.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -88,8 +88,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/99. P3 - Voynich Manuscript 伏尼契手稿【高】/99. P3 - Voynich Manuscript 伏尼契手稿【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/99. P3 - Voynich Manuscript 伏尼契手稿【高】/99. P3 - Voynich Manuscript 伏尼契手稿【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/99. P3 - Voynich Manuscript/99. P3 - Voynich Manuscript.html",
+    "pdf": "/2. (11.20)[192 ]/99. P3 - Voynich Manuscript/99. P3 - Voynich Manuscript.pdf",
     "ieltsHtml": "IELTS/P3/Voynich Manuscript.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-001.voynich-manuscript",

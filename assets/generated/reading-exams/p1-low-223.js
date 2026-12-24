@@ -2,7 +2,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-223",
   "meta": {
-    "title": "Effect and Cause 湖泊海啸研究",
+    "title": "Effect and Cause",
     "category": "P1",
     "frequency": "medium",
     "frequencyMonth": "2026-12"

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-104",
   "meta": {
-    "title": "1115纸笔Should we stop eating meat 是否应该吃素",
+    "title": "1115 Should we stop eating meat",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "192. 1115纸笔P2 - Should we stop eating meat 是否应该吃素.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/192. 1115纸笔P2 - Should we stop eating meat 是否应该吃素/",
-    "legacyFilename": "192. 1115纸笔P2 - Should we stop eating meat 是否应该吃素.html",
+    "pdfFilename": "192. 1115 P2 - Should we stop eating meat.pdf",
+    "legacyPath": "",
+    "legacyFilename": "192. 1115 P2 - Should we stop eating meat.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "B"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/192. 1115纸笔P2 - Should we stop eating meat 是否应该吃素/192. 1115纸笔P2 - Should we stop eating meat 是否应该吃素.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/192. 1115纸笔P2 - Should we stop eating meat 是否应该吃素/192. 1115纸笔P2 - Should we stop eating meat 是否应该吃素.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/192. 1115 P2 - Should we stop eating meat/192. 1115 P2 - Should we stop eating meat.html",
+    "pdf": "/2. (11.20)[192 ]/192. 1115 P2 - Should we stop eating meat/192. 1115 P2 - Should we stop eating meat.pdf",
     "ieltsHtml": "IELTS/P2/Should we stop eating meat.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-024.stop-eating-meat",

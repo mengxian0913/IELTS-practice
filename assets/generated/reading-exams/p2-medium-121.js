@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-121",
   "meta": {
-    "title": "A unique golden textile 蜘蛛丝",
+    "title": "A unique golden textile",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "34. P2 - A unique golden textile 蜘蛛丝【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/34. P2 - A unique golden textile 蜘蛛丝【次】/",
-    "legacyFilename": "34. P2 - A unique golden textile 蜘蛛丝【次】.html",
+    "pdfFilename": "34. P2 - A unique golden textile.pdf",
+    "legacyPath": "",
+    "legacyFilename": "34. P2 - A unique golden textile.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q13": "force"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/34. P2 - A unique golden textile 蜘蛛丝【次】/34. P2 - A unique golden textile 蜘蛛丝【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/34. P2 - A unique golden textile 蜘蛛丝【次】/34. P2 - A unique golden textile 蜘蛛丝【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/34. P2 - A unique golden textile/34. P2 - A unique golden textile.html",
+    "pdf": "/2. (11.20)[192 ]/34. P2 - A unique golden textile/34. P2 - A unique golden textile.pdf",
     "ieltsHtml": "IELTS/P2/A unique golden textile.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-002.golden-textile",

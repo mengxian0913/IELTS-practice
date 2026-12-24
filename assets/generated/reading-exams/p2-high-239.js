@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-239",
   "meta": {
-    "title": "Nanotechnology: the science of the very small 纳米科技",
+    "title": "Nanotechnology: the science of the very small",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "239. P2 - Nanotechnology the science of the very small 纳米科技.pdf",
+    "pdfFilename": "239. P2 - Nanotechnology the science of the very small.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "239. P2 - Nanotechnology the science of the very small 纳米科技.pdf",
+    "legacyFilename": "239. P2 - Nanotechnology the science of the very small.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -87,7 +87,7 @@
   },
   "sourceRefs": {
     "shuiHtml": null,
-    "pdf": "ReadingPractice/PDF/239. P2 - Nanotechnology the science of the very small 纳米科技.pdf",
+    "pdf": "ReadingPractice/PDF/239. P2 - Nanotechnology the science of the very small.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b005.p2-038.nanotechnology",

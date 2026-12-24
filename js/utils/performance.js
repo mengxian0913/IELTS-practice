@@ -1,36 +1,36 @@
 /**
- * 性能优化工具库 - Linus式实用主义
- * 整合所有性能相关的重复代码
+ * Performance Optimization Utilities
+ * Consolidates shared caching, throttling, render monitoring, and memory helpers
  */
 
 /**
- * 统一缓存系统
+ * Unified cache manager
  */
 class CacheManager {
     constructor(options = {}) {
         this.cache = new Map();
         this.maxSize = options.maxSize || 100;
-        this.defaultTTL = options.defaultTTL || 300000; // 5分钟
+        this.defaultTTL = options.defaultTTL || 300000; // 5 minutes
         this.timers = new Map();
         this.hitCount = 0;
         this.missCount = 0;
     }
 
     /**
-     * 设置缓存
-     * @param {string} key 键
-     * @param {any} value 值
-     * @param {number} ttl 过期时间(毫秒)
+     * Set a cache entry
+     * @param {string} key Cache key
+     * @param {any} value Cache value
+     * @param {number} ttl Time to live (ms)
      */
     set(key, value, ttl = this.defaultTTL) {
-        // 清理过期的定时器
+        // Clear any existing expiration timer
         if (this.timers.has(key)) {
             clearTimeout(this.timers.get(key));
         }
 
-        // 检查容量
+        // Check capacity
         if (this.cache.size >= this.maxSize && !this.cache.has(key)) {
-            // LRU: 删除最旧的条目
+            // LRU: evict oldest entry
             const firstKey = this.cache.keys().next().value;
             this.delete(firstKey);
         }
@@ -41,7 +41,7 @@ class CacheManager {
             ttl
         });
 
-        // 设置过期定时器
+        // Schedule expiration timer
         if (ttl > 0) {
             const timer = setTimeout(() => {
                 this.delete(key);
@@ -51,7 +51,7 @@ class CacheManager {
     }
 
     /**
-     * 获取缓存
+     * Get a cache entry
      */
     get(key) {
         const item = this.cache.get(key);
@@ -60,14 +60,14 @@ class CacheManager {
             return null;
         }
 
-        // 检查过期
+        // Check expiration
         if (item.ttl > 0 && Date.now() - item.timestamp > item.ttl) {
             this.delete(key);
             this.missCount++;
             return null;
         }
 
-        // LRU: 移到最后
+        // LRU: move to end
         this.cache.delete(key);
         this.cache.set(key, item);
         this.hitCount++;
@@ -76,7 +76,7 @@ class CacheManager {
     }
 
     /**
-     * 删除缓存
+     * Delete a cache entry
      */
     delete(key) {
         this.cache.delete(key);
@@ -87,7 +87,7 @@ class CacheManager {
     }
 
     /**
-     * 清空缓存
+     * Clear the cache
      */
     clear() {
         this.cache.clear();
@@ -98,7 +98,7 @@ class CacheManager {
     }
 
     /**
-     * 获取缓存统计
+     * Get cache statistics
      */
     getStats() {
         return {
@@ -110,12 +110,12 @@ class CacheManager {
     }
 
     /**
-     * 估算内存使用
+     * Estimate memory usage
      */
     estimateMemoryUsage() {
         let total = 0;
         for (const [key, item] of this.cache) {
-            total += key.length * 2; // 字符串大小估算
+            total += key.length * 2; // Estimated string size
             total += JSON.stringify(item.value).length * 2;
         }
         return total;
@@ -123,7 +123,7 @@ class CacheManager {
 }
 
 /**
- * 防抖和节流管理器
+ * Debounce and throttle manager
  */
 class ThrottleManager {
     constructor() {
@@ -133,7 +133,7 @@ class ThrottleManager {
     }
 
     /**
-     * 防抖函数
+     * Debounce helper
      */
     debounce(key, func, wait, immediate = false) {
         const existing = this.debounces.get(key);
@@ -156,12 +156,12 @@ class ThrottleManager {
     }
 
     /**
-     * 节流函数
+     * Throttle helper
      */
     throttle(key, func, limit) {
         const existing = this.throttles.get(key);
         if (existing) {
-            return existing; // 返回相同的包装函数
+            return existing; // Return the existing wrapped function
         }
 
         let inThrottle = false;
@@ -180,11 +180,11 @@ class ThrottleManager {
     }
 
     /**
-     * RAF节流
+     * RAF throttle
      */
     raf(key, func) {
         if (this.rafCallbacks.has(func)) {
-            return; // 已经在队列中
+            return; // Already queued
         }
 
         this.rafCallbacks.add(func);
@@ -198,7 +198,7 @@ class ThrottleManager {
     }
 
     /**
-     * 清理所有定时器
+     * Clean up all timers
      */
     cleanup() {
         for (const { timer } of this.debounces.values()) {
@@ -211,7 +211,7 @@ class ThrottleManager {
 }
 
 /**
- * 渲染性能监控
+ * Render performance monitor
  */
 class RenderMonitor {
     constructor() {
@@ -225,7 +225,7 @@ class RenderMonitor {
     }
 
     /**
-     * 开始监控渲染
+     * Start monitoring a render pass
      */
     startRender(name = 'unknown') {
         return {
@@ -235,7 +235,7 @@ class RenderMonitor {
     }
 
     /**
-     * 结束监控渲染
+     * End monitoring a render pass
      */
     endRender(renderContext) {
         const duration = performance.now() - renderContext.startTime;
@@ -251,19 +251,19 @@ class RenderMonitor {
                 timestamp: Date.now()
             });
 
-            // 只保留最近100个慢渲染
+            // Keep only the last 100 slow renders
             if (this.metrics.slowRenders.length > 100) {
                 this.metrics.slowRenders.shift();
             }
 
-            console.warn(`[RenderMonitor] 慢渲染检测: ${renderContext.name} 耗时 ${duration.toFixed(2)}ms`);
+            console.warn(`[RenderMonitor] Slow render detected: ${renderContext.name} took ${duration.toFixed(2)}ms`);
         }
 
         return duration;
     }
 
     /**
-     * 获取渲染统计
+     * Get render statistics
      */
     getStats() {
         const avgRenderTime = this.metrics.renderCount > 0
@@ -279,7 +279,7 @@ class RenderMonitor {
     }
 
     /**
-     * 清理统计数据
+     * Clear statistics
      */
     clear() {
         this.metrics = {
@@ -292,7 +292,7 @@ class RenderMonitor {
 }
 
 /**
- * 内存泄漏检测
+ * Memory leak detector
  */
 class MemoryLeakDetector {
     constructor() {
@@ -302,7 +302,7 @@ class MemoryLeakDetector {
     }
 
     /**
-     * 跟踪对象引用
+     * Track an object reference
      */
     track(key, object, description = '') {
         this.references.set(key, {
@@ -313,14 +313,14 @@ class MemoryLeakDetector {
     }
 
     /**
-     * 释放对象引用
+     * Release a tracked object reference
      */
     release(key) {
         this.references.delete(key);
     }
 
     /**
-     * 跟踪定时器
+     * Track a timer
      */
     trackTimer(timerId, description = '') {
         this.timers.add({
@@ -331,7 +331,7 @@ class MemoryLeakDetector {
     }
 
     /**
-     * 清理定时器
+     * Clear a tracked timer
      */
     clearTimer(timerId) {
         for (const timer of this.timers) {
@@ -345,16 +345,16 @@ class MemoryLeakDetector {
     }
 
     /**
-     * 检查潜在泄漏
+     * Check for potential leaks
      */
     detectLeaks() {
         const now = Date.now();
         const leaks = [];
 
-        // 检查长时间存活的对象引用
+        // Check long-lived object references
         for (const [key, ref] of this.references) {
             const age = now - ref.timestamp;
-            if (age > 300000) { // 5分钟
+            if (age > 300000) { // 5 minutes
                 leaks.push({
                     type: 'object',
                     key,
@@ -364,10 +364,10 @@ class MemoryLeakDetector {
             }
         }
 
-        // 检查长时间存活的定时器
+        // Check long-lived timers
         for (const timer of this.timers) {
             const age = now - timer.timestamp;
-            if (age > 60000) { // 1分钟
+            if (age > 60000) { // 1 minute
                 leaks.push({
                     type: 'timer',
                     id: timer.id,
@@ -381,22 +381,22 @@ class MemoryLeakDetector {
     }
 
     /**
-     * 清理所有跟踪的资源
+     * Clean up all tracked resources
      */
     cleanup() {
-        // 清理所有定时器
+        // Clear all timers
         for (const timer of this.timers) {
             clearTimeout(timer.id);
         }
         this.timers.clear();
 
-        // 清理所有引用
+        // Clear all references
         this.references.clear();
     }
 }
 
 /**
- * 全局性能工具实例
+ * Global performance utilities instance
  */
 const Performance = {
     cache: new CacheManager({ maxSize: 200, defaultTTL: 300000 }),
@@ -404,7 +404,7 @@ const Performance = {
     render: new RenderMonitor(),
     memory: new MemoryLeakDetector(),
 
-    // 便捷方法
+    // Convenience methods
     debounce: (key, func, wait, immediate) => Performance.throttle.debounce(key, func, wait, immediate),
     throttle: (key, func, limit) => Performance.throttle.throttle(key, func, limit),
     raf: (key, func) => Performance.throttle.raf(key, func),
@@ -416,7 +416,7 @@ const Performance = {
     release: (key) => Performance.memory.release(key),
     trackTimer: (timerId, description) => Performance.memory.trackTimer(timerId, description),
 
-    // 性能报告
+    // Performance report
     getReport() {
         return {
             cache: Performance.cache.getStats(),
@@ -430,7 +430,7 @@ const Performance = {
         };
     },
 
-    // 清理资源
+    // Clean up resources
     cleanup() {
         Performance.cache.clear();
         Performance.throttle.cleanup();
@@ -439,13 +439,13 @@ const Performance = {
     }
 };
 
-// 导出到全局 (避免覆盖浏览器原生Performance API)
+// Export globally (avoiding collision with browser native Performance API)
 window.AppPerformance = Performance;
 
-// 向后兼容别名
+// Backward compatibility aliases
 window.CacheManager = CacheManager;
 window.ThrottleManager = ThrottleManager;
 window.RenderMonitor = RenderMonitor;
 window.MemoryLeakDetector = MemoryLeakDetector;
 
-console.log('[AppPerformance] 性能工具库已加载，统一缓存、防抖节流、渲染监控和内存管理');
+console.log('[AppPerformance] Performance utilities loaded: unified caching, throttling, render monitoring, and memory tracking');

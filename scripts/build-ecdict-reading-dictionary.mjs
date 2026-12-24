@@ -123,7 +123,7 @@ function normalizeTranslation(value) {
         .map((line) => line.trim())
         .filter(Boolean)
         .slice(0, 4)
-        .join('；');
+        .join('; ');
 }
 
 function normalizeDefinition(value) {

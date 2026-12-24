@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-94",
   "meta": {
-    "title": "The importance of being playful 玩耍的重要性",
+    "title": "The importance of being playful",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "183. P2 - The importance of being playful 玩耍的重要性.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/183. P2 - The importance of being playful 玩耍的重要性/",
-    "legacyFilename": "183. P2 - The importance of being playful 玩耍的重要性.html",
+    "pdfFilename": "183. P2 - The importance of being playful.pdf",
+    "legacyPath": "",
+    "legacyFilename": "183. P2 - The importance of being playful.html",
     "questionIntroHtml": "<h3>Questions 14–18</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "ball"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/183. P2 - The importance of being playful 玩耍的重要性/183. P2 - The importance of being playful 玩耍的重要性.html",
-    "pdf": "ReadingPractice/PDF/183. P2 - The importance of being playful 玩耍的重要性.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/183. P2 - The importance of being playful/183. P2 - The importance of being playful.html",
+    "pdf": "ReadingPractice/PDF/183. P2 - The importance of being playful.pdf",
     "ieltsHtml": "IELTS/P2/The importance of being playful.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-048.importance-being-playful",

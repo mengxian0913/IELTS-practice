@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-105",
   "meta": {
-    "title": "A survivor’s story 新西兰猫头鹰",
+    "title": "A survivor’s story",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "2. P1 - A survivor’s story 新西兰猫头鹰【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/2. P1 - A survivor’s story 新西兰猫头鹰【高】/",
-    "legacyFilename": "2. P1 - A survivor’s story 新西兰猫头鹰【高】.html",
+    "pdfFilename": "2. P1 - A survivor’s story.pdf",
+    "legacyPath": "",
+    "legacyFilename": "2. P1 - A survivor’s story.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -72,8 +72,8 @@
     "q13": "poison"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/2. P1 - A survivor’s story 新西兰猫头鹰【高】/2. P1 - A survivor’s story 新西兰猫头鹰【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/2. P1 - A survivor’s story 新西兰猫头鹰【高】/2. P1 - A survivor’s story 新西兰猫头鹰【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/2. P1 - A survivor’s story/2. P1 - A survivor’s story.html",
+    "pdf": "/2. (11.20)[192 ]/2. P1 - A survivor’s story/2. P1 - A survivor’s story.pdf",
     "ieltsHtml": "IELTS/P1/A survivor’s story.html",
     "passageRelease": {
       "passageId": "passage.b002.p1-003.survivor-story",

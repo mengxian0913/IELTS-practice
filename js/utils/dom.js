@@ -1,11 +1,11 @@
 /**
- * DOM操作工具库
- * 统一事件委托、DOM创建和样式管理
+ * DOM Utility Library
+ * Unified event delegation, DOM creation, and style management
  */
 
 /**
- * 事件委托系统
- * 减少事件监听器数量，避免内存泄漏
+ * Event Delegation System
+ * Reduces the number of event listeners and helps avoid memory leaks
  */
 class DOMEvents {
     constructor() {
@@ -14,23 +14,23 @@ class DOMEvents {
     }
 
     setupGlobalDelegates() {
-        // DOM委托工具核心监听器 - 必须使用原生 addEventListener
-        // 这些是全局事件监听器，用于支持整个应用的事件委托系统
+        // Core listeners for DOM delegation - must use native addEventListener
+        // Global event listeners powering the application-wide delegation system
         document.addEventListener('click', (e) => {
             this.handleDelegatedEvent('click', e);
         });
 
-        // 全局变更事件委托
+        // Global change event delegation
         document.addEventListener('change', (e) => {
             this.handleDelegatedEvent('change', e);
         });
 
-        // 全局输入事件委托
+        // Global input event delegation
         document.addEventListener('input', (e) => {
             this.handleDelegatedEvent('input', e);
         });
 
-        // 全局鼠标事件委托
+        // Global mouse event delegation
         document.addEventListener('mouseenter', (e) => {
             this.handleDelegatedEvent('mouseenter', e);
         }, true);
@@ -48,16 +48,16 @@ class DOMEvents {
             const target = event.target.closest(selector);
             if (target) {
                 handler.call(target, event);
-                break; // 只执行第一个匹配的处理器
+                break; // Only invoke the first matching handler
             }
         }
     }
 
     /**
-     * 注册事件委托
-     * @param {string} eventType 事件类型
-     * @param {string} selector CSS选择器
-     * @param {function} handler 事件处理函数
+     * Register an event delegate
+     * @param {string} eventType Event type
+     * @param {string} selector CSS selector
+     * @param {function} handler Event handler function
      */
     delegate(eventType, selector, handler) {
         if (!this.delegates.has(eventType)) {
@@ -74,7 +74,7 @@ class DOMEvents {
     }
 
     /**
-     * 清理所有委托
+     * Clean up all delegates
      */
     cleanup() {
         this.delegates.clear();
@@ -82,7 +82,7 @@ class DOMEvents {
 }
 
 /**
- * 统一DOM创建和管理系统
+ * Unified DOM creation and management system
  */
 class DOMBuilder {
     constructor() {
@@ -90,26 +90,26 @@ class DOMBuilder {
     }
 
     /**
-     * 创建DOM元素的简洁方法
-     * @param {string} tag 标签名
-     * @param {object} attributes 属性对象
-     * @param {string|Node|Array} children 子元素
+     * Concise helper for creating DOM elements
+     * @param {string} tag Tag name
+     * @param {object} attributes Attributes object
+     * @param {string|Node|Array} children Child elements
      */
     create(tag, attributes = {}, children = []) {
         const element = document.createElement(tag);
 
-        // 兼容旧调用：传入 null/undefined/非对象属性时直接跳过属性设置
+        // Legacy call compatibility: skip attributes when null/undefined/non-object is passed
         const hasDOMNode = typeof Node !== 'undefined' && attributes instanceof Node;
         const isPlainObject = attributes && typeof attributes === 'object' && !Array.isArray(attributes) && !hasDOMNode;
         const normalizedAttributes = isPlainObject ? attributes : {};
 
-        // 如果第二个参数实际是子节点，进行回退处理
+        // Fall back if the second argument is actually child content
         const providedChildren = arguments.length >= 3;
         if (!isPlainObject && attributes != null && !providedChildren) {
             children = attributes;
         }
 
-        // 设置属性
+        // Apply attributes
         for (const [key, value] of Object.entries(normalizedAttributes)) {
             if (key === 'className') {
                 element.className = value;
@@ -124,7 +124,7 @@ class DOMBuilder {
             }
         }
 
-        // 添加子元素
+        // Append children
         this.appendChildren(element, children);
 
         return element;
@@ -145,9 +145,9 @@ class DOMBuilder {
     }
 
     /**
-     * 批量创建DocumentFragment
-     * @param {Array} items 元素数据数组
-     * @param {function} createElement 创建元素的函数
+     * Batch-create a DocumentFragment
+     * @param {Array} items Item data array
+     * @param {function} createElement Element factory function
      */
     createFragment(items, createElement) {
         const fragment = document.createDocumentFragment();
@@ -163,12 +163,12 @@ class DOMBuilder {
     }
 
     /**
-     * 替换innerHTML的安全方法
-     * @param {Element} container 容器元素
-     * @param {Array|function} content 内容
+     * Safe alternative to replacing innerHTML
+     * @param {Element} container Container element
+     * @param {Array|function} content Content to insert
      */
     replaceContent(container, content) {
-        // 清空容器
+        // Clear container
         while (container.firstChild) {
             container.removeChild(container.firstChild);
         }
@@ -185,18 +185,18 @@ class DOMBuilder {
         } else if (content instanceof Node) {
             container.appendChild(content);
         } else if (typeof content === 'string') {
-            // 只允许静态HTML，不是动态生成的
+            // Static HTML only; not for dynamically generated markup
             container.innerHTML = content;
         }
     }
 
     /**
-     * 智能列表更新
-     * @param {Element} container 容器
-     * @param {Array} newData 新数据
-     * @param {Array} oldData 旧数据
-     * @param {function} createElement 创建元素函数
-     * @param {function} updateElement 更新元素函数
+     * Smart list update
+     * @param {Element} container Container element
+     * @param {Array} newData New data array
+     * @param {Array} oldData Previous data array
+     * @param {function} createElement Element creation function
+     * @param {function} updateElement Element update function
      */
     updateList(container, newData, oldData = [], createElement, updateElement) {
         if (!newData || newData.length === 0) {
@@ -204,20 +204,20 @@ class DOMBuilder {
             return;
         }
 
-        // 简单实现：清空重建
-        // 复杂实现：可以添加diff算法进行增量更新
+        // Simple implementation: clear and rebuild
+        // Advanced option: incremental diffing can be added here
         if (newData.length > 50) {
-            // 大数据集：分批处理
+            // Large dataset: process in batches
             this.batchUpdate(container, newData, createElement);
         } else {
-            // 小数据集：直接重建
+            // Small dataset: rebuild directly
             const fragment = this.createFragment(newData, createElement);
             this.replaceContent(container, fragment);
         }
     }
 
     /**
-     * 分批更新大数据集
+     * Batch-update large datasets
      */
     batchUpdate(container, data, createElement, batchSize = 20) {
         this.replaceContent(container, []);
@@ -242,7 +242,7 @@ class DOMBuilder {
 }
 
 /**
- * 统一样式管理系统
+ * Unified style management system
  */
 class DOMStyles {
     constructor() {
@@ -250,9 +250,9 @@ class DOMStyles {
     }
 
     /**
-     * 设置样式的简洁方法
-     * @param {Element} element 元素
-     * @param {object} styles 样式对象
+     * Concise helper for applying inline styles
+     * @param {Element} element Target element
+     * @param {object} styles Style object
      */
     set(element, styles) {
         if (!element || !styles) return;
@@ -261,7 +261,7 @@ class DOMStyles {
     }
 
     /**
-     * 获取计算样式
+     * Get a computed style value
      */
     get(element, property) {
         if (!element) return null;
@@ -276,7 +276,7 @@ class DOMStyles {
     }
 
     /**
-     * 显示/隐藏元素
+     * Show/hide elements
      */
     show(element, display = 'block') {
         if (element) element.style.display = display;
@@ -292,7 +292,7 @@ class DOMStyles {
     }
 
     /**
-     * 批量样式操作
+     * Batch style operations
      */
     batch(operations) {
         requestAnimationFrame(() => {
@@ -304,14 +304,14 @@ class DOMStyles {
 }
 
 /**
- * 全局DOM工具实例
+ * Global DOM utility instance
  */
 const DOM = {
     events: new DOMEvents(),
     builder: new DOMBuilder(),
     styles: new DOMStyles(),
 
-    // 便捷方法
+    // Convenience methods
     create: (tag, attrs, children) => DOM.builder.create(tag, attrs, children),
     delegate: (event, selector, handler) => DOM.events.delegate(event, selector, handler),
     show: (element, display) => DOM.styles.show(element, display),
@@ -322,17 +322,17 @@ const DOM = {
         DOM.builder.updateList(container, newData, oldData, createElement, updateElement)
 };
 
-// 导出到全局
+// Export globally
 window.DOM = DOM;
 
-// 向后兼容别名
+// Backward compatibility aliases
 window.DOMBuilder = DOM.builder;
 window.DOMEvents = DOM.events;
 window.DOMStyles = DOM.styles;
 
-console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样式管理');
+console.log('[DOM] DOM utilities loaded: unified event delegation, DOM creation, and style management');
 
-// 聚合 DOMAdapter 回退实现，避免额外脚本文件
+// Bundled DOMAdapter fallback implementation to avoid an extra script file
 (function(global) {
     if (global.DOMAdapter || typeof document === 'undefined') {
         return;

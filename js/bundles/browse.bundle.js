@@ -16,10 +16,10 @@
             return '';
         }
         var normalized = String(value).toLowerCase();
-        if (normalized.indexOf('read') !== -1 || normalized.indexOf('阅读') !== -1) {
+        if (normalized.indexOf('read') !== -1) {
             return 'reading';
         }
-        if (normalized.indexOf('listen') !== -1 || normalized.indexOf('听力') !== -1) {
+        if (normalized.indexOf('listen') !== -1) {
             return 'listening';
         }
         return normalized;
@@ -43,9 +43,9 @@
         var rd = record.realData || {};
         var metadata = record.metadata || {};
 
-        // 优先取“练习发生时间”：date/completedAt/startTime/endTime 才代表用户真正做题的时刻。
-        // updatedAt/createdAt 是落库/迁移时间，每次重新保存都会被刷新为当下，会让历史记录全部塌缩到今天，
-        // 因此只在缺失练习时间字段时才作为兜底，避免污染热力图的按日聚合。
+        // Prefer the actual practice timestamp: date/completedAt/startTime/endTime reflect when the user practiced.
+        // updatedAt/createdAt represent storage/migration timestamps that refresh on re-save and would collapse history
+        // onto today, so only fall back to them when practice timestamps are absent to keep daily heatmap aggregation accurate.
         var practiceTimeCandidates = [
             record.date, record.completedAt, record.startTime, record.endTime, record.startedAt,
             rd.date, rd.completedAt, rd.startTime, rd.endTime,
@@ -56,8 +56,8 @@
             return maxTs;
         }
 
-        // 兜底：拿不到练习发生时间时，再回退到 record.timestamp / createdAt / updatedAt 等记账字段，
-        // 以便旧数据（仅含 timestamp）仍能参与聚合。
+        // Fallback: if no practice timestamp is available, fall back to bookkeeping fields like
+        // record.timestamp / createdAt / updatedAt so legacy records (with only timestamp) still aggregate.
         var fallbackCandidates = [
             record.timestamp, record.createdAt, record.updatedAt,
             rd.timestamp, rd.createdAt,
@@ -255,7 +255,7 @@
             if (examType) {
                 return examType === targetType;
             }
-            // 无法确定类型时保持展示，避免题库切换导致历史记录被过滤掉
+            // Keep visible when type cannot be determined so switching libraries does not hide history records
             return true;
         });
     }
@@ -319,10 +319,10 @@
 
     // --- Practice trend renderer ---
     var practiceTrendRanges = [
-        { key: 'recent10', label: '最近十次', mode: 'count', value: 10 },
-        { key: 'last7d', label: '最近七天', mode: 'days', value: 7 },
-        { key: 'last30d', label: '最近一月', mode: 'days', value: 30 },
-        { key: 'recent20', label: '最近20次', mode: 'count', value: 20 }
+        { key: 'recent10', label: 'Last 10', mode: 'count', value: 10 },
+        { key: 'last7d', label: 'Last 7 Days', mode: 'days', value: 7 },
+        { key: 'last30d', label: 'Last 30 Days', mode: 'days', value: 30 },
+        { key: 'recent20', label: 'Last 20', mode: 'count', value: 20 }
     ];
     var practiceTrendRangeByKey = practiceTrendRanges.reduce(function buildRangeMap(map, range) {
         map[range.key] = range;
@@ -386,7 +386,7 @@
         }
         card.classList.add('is-flipped');
         card.setAttribute('aria-pressed', 'true');
-        card.setAttribute('aria-label', '关闭练习趋势筛选范围');
+        card.setAttribute('aria-label', 'Close practice trend range filter');
     };
 
     PracticeTrendRenderer.prototype.flipToFront = function flipToFront() {
@@ -396,7 +396,7 @@
         }
         card.classList.remove('is-flipped');
         card.setAttribute('aria-pressed', 'false');
-        card.setAttribute('aria-label', '打开练习趋势筛选范围');
+        card.setAttribute('aria-label', 'Open practice trend range filter');
     };
 
     PracticeTrendRenderer.prototype.setRange = function setRange(rangeKey) {
@@ -612,20 +612,20 @@
     }
 
     var questionTypeNames = {
-        'heading-matching': '段落小标题',
-        'true-false-not-given': '判断题',
-        'yes-no-not-given': '观点判断',
-        'multiple-choice': '单/多选题',
-        'summary-completion': '摘要填空',
-        'sentence-completion': '句子填空',
-        'short-answer': '简答题',
-        'diagram-labelling': '图表标注',
-        'flow-chart': '流程图',
-        'table-completion': '表格填空',
-        'matching-information': '信息配对',
-        'matching-features': '特征匹配',
-        'matching-people-ideas': '人名观点配对',
-        other: '其他题型'
+        'heading-matching': 'Heading Matching',
+        'true-false-not-given': 'True / False / NG',
+        'yes-no-not-given': 'Yes / No / NG',
+        'multiple-choice': 'Multiple Choice',
+        'summary-completion': 'Summary Completion',
+        'sentence-completion': 'Sentence Completion',
+        'short-answer': 'Short Answer',
+        'diagram-labelling': 'Diagram Labelling',
+        'flow-chart': 'Flow Chart',
+        'table-completion': 'Table Completion',
+        'matching-information': 'Matching Information',
+        'matching-features': 'Matching Features',
+        'matching-people-ideas': 'Matching People / Ideas',
+        other: 'Other'
     };
 
     var readingQuestionTypeOrder = [
@@ -677,7 +677,7 @@
     };
 
     function formatQuestionTypeStr(type) {
-        return questionTypeNames[type] || type || '其他题型';
+        return questionTypeNames[type] || type || 'Other';
     }
 
     function normalizeQuestionTypeToken(value) {
@@ -1156,7 +1156,7 @@
         this.records = [];
         this.exams = [];
         this.examType = 'all';
-        // 优先沿用用户上次选中的组件；显式传入 defaultWidget 时只作为兜底。
+        // Prefer the widget last selected by the user; defaultWidget is only used as a fallback.
         this.activeWidget = loadPersistedPracticeWidget() || options.defaultWidget || 'heatmap';
         this.heatmapMonth = normalizePracticeHeatmapMonth(options.defaultHeatmapMonth || new Date());
         this.bound = false;
@@ -1183,8 +1183,8 @@
         var titleElem = document.getElementById('practice-custom-card-title');
         if (titleElem) {
             titleElem.textContent = this.activeWidget === 'radar'
-                ? '阅读错题雷达'
-                : (this.activeWidget === 'priority' ? '中高频余量' : '练习热力图');
+                ? 'Reading Error Radar'
+                : (this.activeWidget === 'priority' ? 'High/Medium Frequency' : 'Practice Heatmap');
         }
 
         var contents = card.querySelectorAll('.practice-custom-widget-content');
@@ -1240,7 +1240,7 @@
         body.className = 'practice-heatmap__body';
         var weekdays = document.createElement('div');
         weekdays.className = 'practice-heatmap__weekdays';
-        ['日', '一', '二', '三', '四', '五', '六'].forEach(function addWeekday(label) {
+        ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function addWeekday(label) {
             var weekday = document.createElement('span');
             weekday.className = 'practice-heatmap__weekday';
             weekday.textContent = label;
@@ -1250,7 +1250,7 @@
         var grid = document.createElement('div');
         grid.className = 'practice-heatmap__grid';
         grid.setAttribute('role', 'grid');
-        grid.setAttribute('aria-label', formatPracticeHeatmapMonthLabel(heatmapData.monthStart) + '练习热力图');
+        grid.setAttribute('aria-label', formatPracticeHeatmapMonthLabel(heatmapData.monthStart) + ' Practice Heatmap');
 
         heatmapData.cells.forEach(function appendCell(cell) {
             var button = document.createElement('button');
@@ -1261,7 +1261,7 @@
             button.dataset.date = cell.dateKey;
             button.dataset.count = String(cell.count);
             button.dataset.level = String(cell.level);
-            button.dataset.tooltip = cell.label + '，做题 ' + cell.count + ' 套';
+            button.dataset.tooltip = cell.label + ': ' + cell.count + (cell.count === 1 ? ' session' : ' sessions');
             button.setAttribute('aria-label', button.dataset.tooltip);
             button.setAttribute('title', button.dataset.tooltip);
             grid.appendChild(button);
@@ -1275,8 +1275,8 @@
         this._setText(
             'heatmapSummary',
             heatmapData.total > 0
-                ? formatPracticeHeatmapMonthLabel(heatmapData.monthStart) + ' 共做题 ' + heatmapData.total + ' 套，活跃 ' + heatmapData.activeDays + ' 天'
-                : formatPracticeHeatmapMonthLabel(heatmapData.monthStart) + ' 暂无练习记录'
+                ? formatPracticeHeatmapMonthLabel(heatmapData.monthStart) + ': ' + heatmapData.total + (heatmapData.total === 1 ? ' session' : ' sessions') + ', ' + heatmapData.activeDays + (heatmapData.activeDays === 1 ? ' active day' : ' active days')
+                : formatPracticeHeatmapMonthLabel(heatmapData.monthStart) + ': No practice records'
         );
     };
 
@@ -1298,8 +1298,8 @@
         this._setText(
             'radarSummary',
             hasData
-                ? '最近' + radarData.recordCount + '次阅读共 ' + radarData.totalErrors + ' 道错题'
-                : '最近10次阅读暂无可分类错题'
+                ? radarData.totalErrors + (radarData.totalErrors === 1 ? ' error' : ' errors') + ' across last ' + radarData.recordCount + ' reading ' + (radarData.recordCount === 1 ? 'session' : 'sessions')
+                : 'No categorized errors in last 10 reading sessions'
         );
 
         drawRadarChart(canvas, dataPoints);
@@ -1383,7 +1383,7 @@
                 return;
             }
 
-            // 对整卡任何其他区域的点击，阻止其冒泡以防父组件捕获，且不做翻转操作
+            // Stop propagation for clicks anywhere else on the card so parent handlers do not fire, without flipping
             event.stopPropagation();
         });
 
@@ -1591,8 +1591,8 @@
         return new Date(month.getFullYear(), month.getMonth() + offset, 1);
     }
 
-    // 练习洞察卡片选中的组件（热力图 / 中高频余量 / 阅读雷达）持久化，
-    // 刷新或重开页面后沿用用户上次的选中组件，而不是总回到默认的热力图。
+    // Persist the selected practice insight widget (heatmap / priority / radar)
+    // so reloading or reopening restores the user's last selection instead of always defaulting to heatmap.
     var SUPPORTED_PRACTICE_WIDGETS = ['heatmap', 'priority', 'radar'];
     var persistedPracticeWidget = null;
     if (window.AppData && window.AppData.preferences) {
@@ -1609,7 +1609,7 @@
         if (SUPPORTED_PRACTICE_WIDGETS.indexOf(widget) >= 0) {
             persistedPracticeWidget = widget;
             window.AppData.preferences.setPracticeWidget(widget).catch(function (error) {
-                console.warn('[PracticeWidget] 保存失败:', error);
+                console.warn('[PracticeWidget] Save failed:', error);
             });
         }
     }
@@ -1649,11 +1649,13 @@
     }
 
     function formatPracticeHeatmapMonthLabel(date) {
-        return date.getFullYear() + '年' + (date.getMonth() + 1) + '月';
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return months[date.getMonth()] + ' ' + date.getFullYear();
     }
 
     function formatPracticeHeatmapDateLabel(date) {
-        return (date.getMonth() + 1) + '月' + date.getDate() + '日';
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return months[date.getMonth()] + ' ' + date.getDate();
     }
 
     function calculatePriorityPracticeStats(records, exams, examType) {
@@ -1745,17 +1747,11 @@
             return '';
         }
         var compact = raw.replace(/[\s_-]+/g, '');
-        if (raw.indexOf('非高频') !== -1 || compact === 'low' || compact === 'nonhigh' || compact === 'unknown') {
+        if (compact === 'low' || compact === 'lowfrequency' || compact === 'nonhigh' || compact === 'unknown') {
             return '';
         }
-        if (raw.indexOf('次高频') !== -1 || raw.indexOf('中频') !== -1) {
+        if (compact === 'medium' || compact === 'mid' || compact === 'mediumfrequency' || compact === 'subhigh' || compact === 'subhighfrequency') {
             return 'medium';
-        }
-        if (compact === 'medium' || compact === 'mid' || compact === 'mediumfrequency') {
-            return 'medium';
-        }
-        if (raw.indexOf('高频') !== -1) {
-            return 'high';
         }
         if (compact === 'high' || compact === 'ultrahigh' || compact === 'veryhigh' || compact === 'highfrequency') {
             return 'high';
@@ -2158,12 +2154,12 @@
 
     historyRenderer.helpers.formatDurationShort = function (seconds) {
         var s = Math.max(0, Math.floor(Number(seconds) || 0));
-        if (s < 60) return s + '秒';
+        if (s < 60) return s + 's';
         var m = Math.floor(s / 60);
-        if (m < 60) return m + '分钟';
+        if (m < 60) return m + 'm';
         var h = Math.floor(m / 60);
         var mm = m % 60;
-        return h + '小时' + mm + '分钟';
+        return h + 'h ' + mm + 'm';
     };
 
     historyRenderer.helpers.getDurationColor = function (seconds) {
@@ -2333,7 +2329,7 @@
                 checked: isSelected ? 'checked' : null,
                 dataset: { recordId: recordId },
                 tabindex: bulkDeleteMode ? '0' : '-1',
-                'aria-label': '选择练习记录'
+                'aria-label': 'Select practice record'
             })
         ]);
         var checkboxNode = selection && selection.querySelector ? selection.querySelector('input[type="checkbox"]') : null;
@@ -2358,12 +2354,12 @@
                 className: 'practice-record-title',
                 dataset: { recordAction: 'details', recordId: recordId }
             }, [
-                createNode('strong', null, record && record.title ? record.title : '无标题')
+                createNode('strong', null, record && record.title ? record.title : 'Untitled')
             ]),
             createNode('div', { className: 'record-meta-line' }, [
-                createNode('small', { className: 'record-date' }, record && record.date ? new Date(record.date).toLocaleString() : '未知时间'),
+                createNode('small', { className: 'record-date' }, record && record.date ? new Date(record.date).toLocaleString() : 'Unknown time'),
                 createNode('small', { className: 'record-duration-value' }, [
-                    createNode('strong', null, '用时'),
+                    createNode('strong', null, 'Duration '),
                     createNode('strong', {
                         className: 'duration-time',
                         style: { color: helpers.getDurationColor(durationInSeconds) }
@@ -2385,7 +2381,7 @@
                 createNode('button', {
                     type: 'button',
                     className: 'delete-record-btn',
-                    title: '删除此记录',
+                    title: 'Delete this record',
                     dataset: { recordAction: 'delete', recordId: recordId }
                 }, '🗑️')
             ]);
@@ -2403,7 +2399,7 @@
         if (!container) return;
         replaceContent(container, createNode('div', { className: 'practice-history-empty' }, [
             createNode('div', { className: 'practice-history-empty-icon' }, '📂'),
-            createNode('p', { className: 'practice-history-empty-text' }, '暂无任何练习记录')
+            createNode('p', { className: 'practice-history-empty-text' }, 'No practice records yet')
         ]));
     };
 
@@ -2471,7 +2467,7 @@
             );
             var measuredHeight = measureMaxItemHeight(list);
             if (measuredHeight && measuredHeight > 0) {
-                scrollerOpts.itemHeight = measuredHeight + 8; // 留出安全空间避免文字溢出
+                scrollerOpts.itemHeight = measuredHeight + 8; // Reserve vertical padding to prevent text overflow
             }
             scrollerOpts.layoutCalculator = historyRenderer.helpers.createGridLayoutCalculator(scrollerOpts);
             var scrollerFactory = (global.performanceOptimizer && typeof global.performanceOptimizer.createVirtualScroller === 'function')
@@ -2573,7 +2569,7 @@
     };
 
     /**
-     * 渲染练习历史列表（简化版，不使用VirtualScroller以支持Grid布局）
+     * Render practice history list (simplified grid layout wrapper)
      */
     historyRenderer.renderWithState = function (container, records, options) {
         options = options || {};
@@ -2602,7 +2598,7 @@
     };
 
     /**
-     * 高阶封装：渲染练习历史视图并返回最新 scroller。
+     * High-level wrapper: render practice history view and return the latest scroller.
      */
     historyRenderer.renderView = function (params) {
         params = params || {};
@@ -2635,7 +2631,7 @@
             try {
                 scroller.destroy();
             } catch (error) {
-                console.warn('[PracticeHistoryRenderer] 销毁虚拟滚动器失败', error);
+                console.warn('[PracticeHistoryRenderer] Failed to destroy virtual scroller', error);
             }
         }
     };
@@ -2788,24 +2784,19 @@
             // Add frequency text for reading materials
             if (exam && exam.type === 'reading' && exam.frequency) {
                 var frequencyLabels = {
-                    'ultra-high': '超高频',
-                    'very-high': '次高频',
-                    'high': '高频',
-                    'medium': '中频',
-                    'mid': '中频',
-                    'low': '低频',
-                    'standard': '标准',
-                    '超高频': '超高频',
-                    '次高频': '次高频',
-                    '高频': '高频',
-                    '中频': '中频',
-                    '低频': '低频'
+                    'ultra-high': 'Ultra High',
+                    'very-high': 'Sub-High',
+                    'high': 'High',
+                    'medium': 'Medium',
+                    'mid': 'Medium',
+                    'low': 'Low',
+                    'standard': 'Standard'
                 };
                 var label = frequencyLabels[exam.frequency] || exam.frequency;
                 fallbackParts.push(label);
             }
             if (exam && exam.type === 'reading' && typeof exam.difficultyScore === 'number' && isFinite(exam.difficultyScore)) {
-                fallbackParts.push('难度 ' + exam.difficultyScore);
+                fallbackParts.push('Difficulty ' + exam.difficultyScore);
             }
 
             metaText = fallbackParts.join(' | ');
@@ -2819,7 +2810,7 @@
             info.appendChild(this._createElement('div', { className: 'suite-custom-selection-badge' }, currentCategory + ' Pending'));
         }
         if (isMemorizeSelecting) {
-            info.appendChild(this._createElement('div', { className: 'suite-custom-selection-badge' }, '背题模式'));
+            info.appendChild(this._createElement('div', { className: 'suite-custom-selection-badge' }, 'Memorize Mode'));
         }
 
         var actions = this._createElement('div', { className: 'exam-actions' });
@@ -2841,8 +2832,8 @@
                 className: 'btn btn-secondary exam-item-action-btn',
                 dataset: { action: 'pdf', examId: exam.id },
                 type: 'button',
-                title: '查看PDF版本'
-            }, '查看PDF');
+                title: 'View PDF version'
+            }, 'View PDF');
             if (isSelecting) {
                 pdfBtn.disabled = true;
                 pdfBtn.setAttribute('aria-disabled', 'true');
@@ -2855,8 +2846,8 @@
                 className: 'btn btn-info exam-item-action-btn',
                 dataset: { action: 'generate', examId: exam.id },
                 type: 'button',
-                title: '为此题目生成HTML版本'
-            }, '生成HTML');
+                title: 'Generate HTML version for this exam'
+            }, 'Generate HTML');
             if (isSelecting) {
                 generateBtn.disabled = true;
                 generateBtn.setAttribute('aria-disabled', 'true');
@@ -2874,14 +2865,14 @@
         var selectionMode = options && options.selectionMode ? String(options.selectionMode) : '';
         var config = {
             startAction: 'start',
-            startLabel: hasHtml ? '开始练习' : '查看PDF',
+            startLabel: hasHtml ? 'Start Practice' : 'View PDF',
             startClass: hasHtml ? 'btn exam-item-action-btn' : 'btn btn-secondary exam-item-action-btn',
             includePdfButton: true
         };
         if (selectionMode === 'reading-memorize') {
             config = {
                 startAction: 'reading-memorize-select',
-                startLabel: '选择背题',
+                startLabel: 'Select to Memorize',
                 startClass: 'btn exam-item-action-btn',
                 includePdfButton: false
             };
@@ -2892,7 +2883,7 @@
                 var override = options.configureStartButton(exam, config) || {};
                 config = Object.assign({}, config, override);
             } catch (error) {
-                console.warn('[LegacyExamListView] 自定义开始按钮配置失败', error);
+                console.warn('[LegacyExamListView] Custom start button configuration failed', error);
             }
         }
 
@@ -2917,7 +2908,7 @@
             try {
                 return !!options.canGenerate(exam);
             } catch (error) {
-                console.warn('[LegacyExamListView] canGenerate 回调执行失败', error);
+                console.warn('[LegacyExamListView] canGenerate callback failed', error);
                 return false;
             }
         }
@@ -2943,7 +2934,7 @@
             className: className,
             ariaHidden: 'true'
         });
-        dot.title = '最近正确率 ' + Math.round(percentage) + '%';
+        dot.title = 'Recent accuracy ' + Math.round(percentage) + '%';
         return dot;
     };
 
@@ -2960,16 +2951,16 @@
     LegacyExamListView.prototype._renderEmptyState = function _renderEmptyState(container, config) {
         var safeConfig = config || {};
         var icon = safeConfig.icon || '🔍';
-        var title = safeConfig.title || '未找到匹配的题目';
-        var description = safeConfig.description || '请调整筛选条件或搜索词后再试';
+        var title = safeConfig.title || 'No matching exams found';
+        var description = safeConfig.description || 'Try adjusting your filters or search query';
         var actions = Array.isArray(safeConfig.actions) ? safeConfig.actions.slice() : [];
 
         if (!actions.length && safeConfig.disableDefaultActions !== true) {
             actions.push({
                 action: 'load-library',
-                label: safeConfig.defaultActionLabel || '📂 加载题库',
+                label: safeConfig.defaultActionLabel || '📂 Load Library',
                 variant: 'primary',
-                ariaLabel: safeConfig.defaultActionAriaLabel || '加载题库'
+                ariaLabel: safeConfig.defaultActionAriaLabel || 'Load library'
             });
         }
 
@@ -2986,7 +2977,7 @@
             var actionContainer = this._createElement('div', {
                 className: 'exam-list-empty-actions',
                 role: 'group',
-                ariaLabel: safeConfig.actionGroupLabel || '题库操作'
+                ariaLabel: safeConfig.actionGroupLabel || 'Library actions'
             });
 
             for (var i = 0; i < actions.length; i += 1) {
@@ -3268,8 +3259,8 @@
     }
 
     /**
-     * 在 setPracticeRecords 时重建一次正确率索引。
-     * 不使用 version 计数器；生命周期绑定“写状态那一次”。
+     * Rebuild the accuracy index once on setPracticeRecords.
+     * No version counter is used; lifecycle is tied to that state write.
      */
     function resolveRecordExamId(record) {
         if (!record || typeof record !== 'object') {
@@ -3376,7 +3367,7 @@
         if (exam && exam.title && index.byTitle.has(String(exam.title))) {
             byTitle = index.byTitle.get(String(exam.title));
         }
-        // 同时有 examId / title 命中时取较新时间戳，避免旧 examId 遮蔽更新 title 匹配。
+        // When both examId and title match, prefer the newer timestamp so an older examId does not shadow a newer title match.
         var indexed = null;
         if (byId && byTitle) {
             indexed = (Number(byId.timestamp) || 0) >= (Number(byTitle.timestamp) || 0) ? byId : byTitle;
@@ -3591,11 +3582,11 @@
                     repeatHandled = false;
                 } else if (repeatResult && typeof repeatResult.then === 'function') {
                     Promise.resolve(repeatResult).catch(function handleRepeatFailure(repeatError) {
-                        console.warn('[LegacyNavigationController] onRepeatNavigate 执行失败', repeatError);
+                        console.warn('[LegacyNavigationController] onRepeatNavigate failed', repeatError);
                     });
                 }
             } catch (repeatError) {
-                console.warn('[LegacyNavigationController] onRepeatNavigate 执行失败', repeatError);
+                console.warn('[LegacyNavigationController] onRepeatNavigate failed', repeatError);
             }
             if (repeatHandled) {
                 if (this.options.syncOnNavigate !== false) {
@@ -3674,7 +3665,7 @@
         var panel = this._createElement('div', {
             className: this.classNames.panel,
             role: 'dialog',
-            ariaLabel: '题库配置列表'
+            ariaLabel: 'Library Configuration List'
         });
 
         panel.appendChild(this._renderHeader());
@@ -3693,14 +3684,14 @@
         var header = this._createElement('div', { className: this.classNames.header });
         header.appendChild(this._createElement('h3', {
             className: this.classNames.title
-        }, ['📚', this._createElement('span', null, ' 题库配置列表')]));
+        }, ['📚', this._createElement('span', null, ' Library Configuration List')]));
         return header;
     };
 
     LibraryConfigView.prototype._renderEmptyState = function _renderEmptyState(customMessage) {
         var message = typeof customMessage === 'string' && customMessage.trim().length
             ? customMessage
-            : '暂无题库配置记录';
+            : 'No library configurations found';
 
         return this._createElement('div', { className: this.classNames.empty }, [
             this._createElement('span', { className: this.classNames.emptyIcon, ariaHidden: 'true' }, '🗂️'),
@@ -3738,12 +3729,12 @@
         });
 
         var info = this._createElement('div', { className: this.classNames.info });
-        var titleChildren = [config.name || config.key || '未命名题库'];
+        var titleChildren = [config.name || config.key || 'Unnamed Library'];
         if (isDefault) {
-            titleChildren.push(this._createElement('span', { className: this.classNames.badge }, '默认'));
+            titleChildren.push(this._createElement('span', { className: this.classNames.badge }, 'Default'));
         }
         if (isActive) {
-            titleChildren.push(this._createElement('span', { className: this.classNames.badge }, '当前'));
+            titleChildren.push(this._createElement('span', { className: this.classNames.badge }, 'Current'));
         }
 
         info.appendChild(this._createElement('div', null, titleChildren));
@@ -3760,7 +3751,7 @@
                 configKey: config.key || '',
                 configActive: isActive ? '1' : '0'
             }
-        }, '切换');
+        }, 'Switch');
         if (typeof switchButton.addEventListener === 'function') {
             (function (button, key) {
                 button.addEventListener('click', function (event) {
@@ -3787,7 +3778,7 @@
                     configKey: config.key || '',
                     configActive: isActive ? '1' : '0'
                 }
-            }, '删除');
+            }, 'Delete');
             if (typeof deleteButton.addEventListener === 'function') {
                 (function (button, key) {
                     button.addEventListener('click', function (event) {
@@ -3817,7 +3808,7 @@
             className: 'btn btn-secondary ' + this.classNames.closeButton,
             type: 'button',
             dataset: { configAction: 'close' }
-        }, '关闭'));
+        }, 'Close'));
         return footer;
     };
 
@@ -3951,12 +3942,12 @@
 
     LibraryConfigView.prototype._formatTimestamp = function _formatTimestamp(timestamp) {
         if (!timestamp) {
-            return '未知时间';
+            return 'Unknown time';
         }
         try {
             return new Date(timestamp).toLocaleString();
         } catch (error) {
-            return '未知时间';
+            return 'Unknown time';
         }
     };
 
@@ -3964,16 +3955,16 @@
         config = config || {};
         var counts = config.counts && typeof config.counts === 'object' ? config.counts : {};
         var total = Number.isFinite(Number(config.examCount)) ? Number(config.examCount) : (Number(counts.total) || 0);
-        var parts = [this._formatTimestamp(config.timestamp), total + ' 个题目'];
+        var parts = [this._formatTimestamp(config.timestamp), total + (total === 1 ? ' exam' : ' exams')];
         if (Number.isFinite(Number(counts.reading)) || Number.isFinite(Number(counts.listening))) {
-            parts.push('阅读 ' + (Number(counts.reading) || 0));
-            parts.push('听力 ' + (Number(counts.listening) || 0));
+            parts.push('Reading ' + (Number(counts.reading) || 0));
+            parts.push('Listening ' + (Number(counts.listening) || 0));
         }
         var lastImport = config.lastImport && typeof config.lastImport === 'object' ? config.lastImport : null;
         if (lastImport && (lastImport.type || lastImport.mode)) {
-            var typeLabel = lastImport.type === 'reading' ? '阅读' : (lastImport.type === 'listening' ? '听力' : '题库');
-            var modeLabel = lastImport.mode === 'incremental' ? '增量' : (lastImport.mode === 'full' ? '全量' : '导入');
-            parts.push(typeLabel + modeLabel);
+            var typeLabel = lastImport.type === 'reading' ? 'Reading' : (lastImport.type === 'listening' ? 'Listening' : 'Library');
+            var modeLabel = lastImport.mode === 'incremental' ? 'Incremental' : (lastImport.mode === 'full' ? 'Full' : 'Import');
+            parts.push(typeLabel + ' ' + modeLabel);
         }
         return parts.join(' · ');
     };
@@ -3992,58 +3983,64 @@
 
 /* ===== js/data/practiceRecordSource.js ===== */
 /**
- * 练习记录来源判定 —— “什么算真实练习记录”的唯一权威定义。
+ * Practice record source classifier -- single authoritative definition of
+ * "what counts as a real practice record".
  *
- * 背景（本文件存在的理由）：
- * 这条规则历史上被复制成了两套互不相通的实现，语义还不一样：
- *   - UI 侧 js/main.js `updatePracticeView` 只看顶层 `dataSource`；
- *   - 投影器侧 js/data/v2/appData.js `computeStats` / `computeAchievementProgress`
- *     只看 `metadata.source === 'onboarding-demo'`。
- * 结果是 `demo` / `e2e-seed` 这类记录“在练习记录页看不见，却计入成绩统计和成就解锁”，
- * 用户会看到自己没做过的题影响了正确率与成就。
+ * Background (why this file exists):
+ * This rule was historically duplicated across two disconnected implementations
+ * with divergent semantics:
+ *   - UI side: js/main.js `updatePracticeView` only checked top-level `dataSource`;
+ *   - Projector side: js/data/v2/appData.js `computeStats` / `computeAchievementProgress`
+ *     only checked `metadata.source === 'onboarding-demo'`.
+ * As a result, `demo` / `e2e-seed` records were hidden in the practice history page
+ * yet still counted toward accuracy statistics and achievement unlocks.
  *
- * 因此判定必须只有一份实现，并被所有消费方共享。本文件同时被打进
- * core-foundation / reading-page / practice-page-enhancer / listening-record-bridge /
- * listening-wrapper（供 appData.js 的投影器使用）和 browse（供 js/main.js 的渲染过滤使用）
- * 等 bundle；appData.js 在启动时硬性要求本模块存在，缺失即抛错，杜绝“再退回本地副本”。
+ * Therefore there must be only one implementation shared by all consumers. This file
+ * is bundled into core-foundation / reading-page / practice-page-enhancer /
+ * listening-record-bridge / listening-wrapper (for appData.js projectors) and browse
+ * (for js/main.js view filtering). appData.js requires this module at startup and
+ * throws if missing to prevent falling back to a local copy.
  *
  * ---------------------------------------------------------------------------
- * 语义（两个维度，任一命中即判为非真实）
+ * Semantics (two dimensions; hitting either marks a record as non-real)
  *
- * 1) dataSource（顶层，回退 metadata.dataSource）
- *    - 缺失 / null / 空串  => **真实记录**
- *    - 'real'              => 真实记录
- *    - 其它任何显式值      => 非真实（演示 / 种子 / 占位）
+ * 1) dataSource (top-level, falling back to metadata.dataSource)
+ *    - missing / null / empty string => **real record**
+ *    - 'real'                        => real record
+ *    - any other explicit value      => non-real (demo / seed / placeholder)
  *
- *    “缺失即真实”是硬性约束，不得收窄：生产代码只在 practiceRecorder / examSessionMixin
- *    三处写过该字段且都写 'real'，套题聚合、听力桥接、legacy 迁移记录从来不写。
- *    曾经有一版把“没标注”当成“非真实”，直接导致练习记录页整页空白（线上 P0）。
+ *    "Missing means real" is a hard invariant and must not be narrowed: production
+ *    code only writes 'real' in a few places (practiceRecorder / examSessionMixin),
+ *    while suite aggregates, listening bridge, and legacy migrated records never set it.
+ *    Treating unset values as non-real previously caused the entire history page to go blank.
  *
  * 2) metadata.source
- *    只精确匹配已知的演示/种子标记，**绝不做包含匹配**。
- *    这个字段是被复用的：套题记录会写 'listening' / 'reading'（内容类型标签，见
- *    js/app/suitePracticeMixin.js），消息通道会写 'practice_page' / 'inline_collector'
- *    / 'suite_placeholder' / 'listening_record_bridge' / 'data_collector'（采集方式标签）。
- *    任何模糊匹配都可能把真实记录判成演示数据，属于同一类 P0。
+ *    Exact match against known demo/seed markers only; **never substring match**.
+ *    This field is overloaded: suite records write 'listening' / 'reading' (content type
+ *    tags in js/app/suitePracticeMixin.js), and messaging channels write 'practice_page' /
+ *    'inline_collector' / 'suite_placeholder' / 'listening_record_bridge' / 'data_collector'
+ *    (collection channel tags). Any fuzzy match risks misclassifying real records as demos.
  *
- * 注意：`record.source` 与 `realData.source` 是采集方式标签而非来源标注，故不参与判定。
+ * Note: `record.source` and `realData.source` are collection-channel tags, not source
+ * labels, so they are excluded from classification.
  */
 (function initPracticeRecordSource(global) {
     'use strict';
 
-    // 同一份源码会被多个 bundle 内联（浏览器里 core-foundation 与 browse 都会执行一次），
-    // 重复赋值本身无害，但仍按仓库惯例做幂等保护，避免任何形态的静默覆盖。
+    // The same source is inlined into multiple bundles (both core-foundation and browse run
+    // in the browser); guard idempotently so repeated loads never silently overwrite.
     if (global.PracticeRecordSource && global.PracticeRecordSource.__stable === true) {
         return;
     }
 
-    /** 被认可为“真实用户练习”的显式 dataSource 取值。 */
+    /** Explicit dataSource values recognized as real user practice. */
     const REAL_DATA_SOURCES = Object.freeze(['real']);
 
     /**
-     * 被认定为“演示 / 种子 / 夹具数据”的 metadata.source 取值（精确匹配，大小写与首尾空白无关）。
-     * 目前生产代码只会写出 'onboarding-demo'（js/components/onboardingTour.js）；
-     * 其余是历史与测试夹具里出现过的等价写法，一并显式列出而不是靠模糊匹配推断。
+     * metadata.source values classified as demo / seed / fixture data (exact match,
+     * case- and whitespace-insensitive). Production code only writes 'onboarding-demo'
+     * (js/components/onboardingTour.js); the others are legacy and test fixture equivalents
+     * listed explicitly instead of inferred via fuzzy matching.
      */
     const DEMO_SOURCE_MARKERS = Object.freeze([
         'onboarding-demo',
@@ -4054,7 +4051,7 @@
         'e2e_seed'
     ]);
 
-    /** 只有新手引导自己的 marker 才有资格申请临时历史列表预览。 */
+    /** Only onboarding tour markers may request temporary history-list preview. */
     const ONBOARDING_PREVIEW_MARKERS = Object.freeze([
         'onboarding-demo',
         'onboarding_demo',
@@ -4078,7 +4075,7 @@
         return Object.prototype.hasOwnProperty.call(object, field);
     }
 
-    /** 读取记录的来源标注：顶层优先，回退 metadata（light 投影同样走这条回退链）。 */
+    /** Read record dataSource label: top-level first, falling back to metadata (also used by light projections). */
     function readDataSource(record) {
         if (hasOwn(record, 'dataSource')) return normalize(record.dataSource);
         const metadata = asObject(record.metadata);
@@ -4090,15 +4087,15 @@
     }
 
     /**
-     * 唯一判定入口：该记录是否算作用户的真实练习。
-     * 练习记录列表渲染、practice.stats 投影、achievements.progress 投影三者必须都用它，
-     * 三处结论一致是本模块的核心契约。
+     * Single classification entry point: whether a record counts as real user practice.
+     * History list rendering, practice.stats projection, and achievements.progress projection
+     * must all use this so all three agree.
      */
     function isRealPracticeRecord(record) {
         if (!record || typeof record !== 'object') return false;
 
         const dataSource = readDataSource(record);
-        // 缺失/空值一律按真实记录对待（见文件头“缺失即真实”）。
+        // Missing/empty always counts as real (see "missing means real" in file header).
         if (dataSource !== '' && !realDataSourceSet.has(dataSource)) return false;
 
         if (demoSourceSet.has(readMetadataSource(record))) return false;
@@ -4106,7 +4103,7 @@
         return true;
     }
 
-    /** isRealPracticeRecord 的补集，仅对合法记录对象成立（非对象既不真也不演示）。 */
+    /** Complement of isRealPracticeRecord for valid record objects (non-objects are neither real nor demo). */
     function isDemoPracticeRecord(record) {
         if (!record || typeof record !== 'object') return false;
         return !isRealPracticeRecord(record);
@@ -4117,19 +4114,18 @@
     }
 
     // -----------------------------------------------------------------------
-    // 引导预览白名单（仅影响渲染，永不影响统计与成就）
+    // Onboarding preview allowlist (affects rendering only, never stats or achievements)
     //
-    // 新手引导的"回顾模式"步骤会先把一条演示记录写进权威 practice records，
-    // 再等待它在练习记录列表里出现（js/components/onboardingTour.js
-    // `_injectDemoRecord` -> `_waitForSelector`），演示完成后立即删除。
+    // The onboarding tour's "review mode" step writes a demo record into authoritative
+    // practice records, waits for it to appear in the history list (js/components/onboardingTour.js
+    // `_injectDemoRecord` -> `_waitForSelector`), and deletes it immediately afterward.
     //
-    // 这条记录按上面的判定确实是演示数据（metadata.source = 'onboarding-demo'），
-    // 所以它必须继续被 practice.stats / achievements.progress 排除。但引导要教用户
-    // 认识这一行 UI，因此需要一个**显式、按 id 限定、临时**的渲染例外。
+    // By the rules above, that record is demo data (metadata.source = 'onboarding-demo'),
+    // so it stays excluded from practice.stats / achievements.progress. To show that row
+    // during the tour, we maintain an explicit, ID-scoped, temporary rendering exception.
     //
-    // 关键设计：例外只存在于视图层白名单，投影器根本读不到它——
-    // 于是"是否真实"仍然只有一份判定，不会退回"UI 与统计各写一套"的老 bug。
-    // 历史上引导记录之所以能显示，只是因为没人给它写 dataSource（巧合而非设计）。
+    // Key design: this exception exists only in the view-layer allowlist and is invisible
+    // to projectors, preserving a single source of truth for real-vs-demo classification.
     // -----------------------------------------------------------------------
     const previewRecordIds = new Set();
 
@@ -4138,14 +4134,14 @@
         return String(value).trim();
     }
 
-    /** 登记一条允许在练习记录列表中预览的演示记录 id（引导步骤开始时调用）。 */
+    /** Register a demo record ID allowed to preview in the practice history list (called when the tour step starts). */
     function allowPreviewRecordId(recordId) {
         const id = normalizeId(recordId);
         if (id) previewRecordIds.add(id);
         return id !== '';
     }
 
-    /** 撤销预览许可（引导结束/跳过/清理演示记录时调用）。 */
+    /** Revoke preview permission (called when the tour finishes, is skipped, or cleans up demo records). */
     function clearPreviewRecordId(recordId) {
         if (recordId === undefined) {
             previewRecordIds.clear();
@@ -4162,8 +4158,8 @@
     }
 
     /**
-     * 练习记录列表的渲染过滤：真实记录 + 已显式登记的引导预览记录。
-     * 统计/成就一律用 filterRealPracticeRecords，绝不用这个函数。
+     * Render filter for the practice history list: real records + explicitly registered
+     * onboarding preview records. Stats and achievements must always use filterRealPracticeRecords.
      */
     function filterRecordsForHistoryView(records) {
         return (Array.isArray(records) ? records : [])
@@ -4196,28 +4192,23 @@
 (function (global) {
     'use strict';
 
-   // 配置与常量
+   // Configuration and constants
 
     const preferredFirstExamByCategory = {
-        'P1_reading': { id: 'p1-09', title: 'Listening to the Ocean 海洋探测' },
-        'P2_reading': { id: 'p2-high-12', title: 'The fascinating world of attine ants 切叶蚁' },
-        'P3_reading': { id: 'p3-high-11', title: 'The Fruit Book 果实之书' },
+        'P1_reading': { id: 'p1-09', title: 'Listening to the Ocean' },
+        'P2_reading': { id: 'p2-high-12', title: 'The fascinating world of attine ants' },
+        'P3_reading': { id: 'p3-high-11', title: 'The Fruit Book' },
         'P1_listening': { id: 'listening-p3-01', title: 'Julia and Bob’s science project is due' },
         'P3_listening': { id: 'listening-p3-02', title: 'Climate change and allergies' }
     };
 
     const FREQUENCY_SORT_RANK = {
         'ultra-high': 5,
-        '超高频': 5,
         'very-high': 2,
-        '次高频': 2,
         'high': 3,
-        '高频': 3,
         'medium': 2,
         'mid': 2,
-        '中频': 2,
-        'low': 1,
-        '低频': 1
+        'low': 1
     };
     const CUSTOM_SUITE_PANEL_MARGIN = 12;
     let customSuitePortalPosition = null;
@@ -4225,7 +4216,7 @@
     function normalizeExamSignature(value) {
         return String(value || '')
             .toLowerCase()
-            .replace(/[^\w\u4e00-\u9fa5]+/g, ' ')
+            .replace(/[^\w]+/g, ' ')
             .replace(/\s+/g, ' ')
             .trim();
     }
@@ -4285,16 +4276,16 @@
 
     function normalizeFrequencyBucket(exam) {
         const raw = String(exam && exam.frequency || '').trim().toLowerCase();
-        if (!raw || raw === 'unknown' || raw === '未知频率') {
+        if (!raw || raw === 'unknown') {
             return '';
         }
-        if (raw === 'low' || raw === '低频') {
+        if (raw === 'low') {
             return 'low';
         }
-        if (raw === 'medium' || raw === 'mid' || raw === '中频' || raw === 'very-high' || raw === '次高频') {
+        if (raw === 'medium' || raw === 'mid' || raw === 'very-high') {
             return 'medium';
         }
-        if (raw === 'high' || raw === '高频' || raw === 'ultra-high' || raw === '超高频') {
+        if (raw === 'high' || raw === 'ultra-high') {
             return 'high';
         }
         return '';
@@ -4371,7 +4362,7 @@
             global.setBrowseFilterState('all', 'all');
         }
         if (typeof global.setBrowseTitle === 'function') {
-            global.setBrowseTitle('题库列表');
+            global.setBrowseTitle('Exam Library');
         }
         return { activeCategory: 'all', activeExamType: 'all' };
     }
@@ -4440,17 +4431,12 @@
             return '';
         }
         const map = {
-            'ultra-high': '超高频',
-            'very-high': '次高频',
-            'high': '高频',
-            'medium': '中频',
-            'mid': '中频',
-            'low': '低频',
-            '超高频': '超高频',
-            '次高频': '次高频',
-            '高频': '高频',
-            '中频': '中频',
-            '低频': '低频'
+            'ultra-high': 'Ultra-High',
+            'very-high': 'High',
+            'high': 'High',
+            'medium': 'Medium',
+            'mid': 'Medium',
+            'low': 'Low'
         };
         return map[raw] || String(frequency);
     }
@@ -4460,7 +4446,7 @@
         if (!Number.isFinite(value)) {
             return '';
         }
-        return `难度 ${Number.isInteger(value) ? String(value) : String(value)}`;
+        return `Difficulty ${Number.isInteger(value) ? String(value) : String(value)}`;
     }
 
     global.formatFrequencyLabel = formatFrequencyLabel;
@@ -4605,7 +4591,7 @@
         const exam = findExamById(examId, list);
         if (!isReadingMemorizeExam(exam)) {
             if (typeof global.showMessage === 'function') {
-                global.showMessage('该题目无法使用统一阅读页背题，请选择有 HTML 数据的阅读题。', 'warning');
+                global.showMessage('This question cannot be opened in unified reading review mode. Please select a reading exam with HTML data.', 'warning');
             }
             return;
         }
@@ -4630,7 +4616,7 @@
             return;
         }
         if (typeof global.showMessage === 'function') {
-            global.showMessage('打开阅读背题失败，题目启动模块未就绪。', 'error');
+            global.showMessage('Failed to open reading review mode; exam launcher module is not ready.', 'error');
         }
     }
 
@@ -4813,8 +4799,8 @@
             }
             return {
                 category,
-                title: entry.title || '未命名题目',
-                frequency: entry.frequency || '未知频率'
+                title: entry.title || 'Untitled Exam',
+                frequency: formatFrequencyLabel(entry.frequency) || 'Unknown'
             };
         }).filter(Boolean);
 
@@ -4822,13 +4808,13 @@
             .filter((category) => !pickedByCategory[category])
             .map((category) => ({
                 category,
-                title: category === currentCategory ? '请选择当前题型' : '待选中',
-                frequency: '待选'
+                title: category === currentCategory ? 'Select a passage for this section' : 'Pending',
+                frequency: 'Pending'
             }));
 
         const rowMarkup = (row, includeDelete) => {
             const deleteMarkup = includeDelete
-                ? '<button type="button" class="suite-custom-selection__delete" data-action="suite-custom-delete" data-category="' + escapeHtml(row.category) + '" aria-label="删除 ' + escapeHtml(row.category) + '">删除</button>'
+                ? '<button type="button" class="suite-custom-selection__delete" data-action="suite-custom-delete" data-category="' + escapeHtml(row.category) + '" aria-label="Remove ' + escapeHtml(row.category) + '">Remove</button>'
                 : '';
             return [
                 '<div class="suite-custom-selection__row' + (includeDelete ? ' suite-custom-selection__row--selected' : ' suite-custom-selection__row--pending') + '">',
@@ -4844,14 +4830,14 @@
 
         const footerButtons = isReady
             ? [
-                '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--primary" data-action="suite-custom-confirm">确认开始</button>',
-                '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--secondary" data-action="suite-custom-cancel">取消</button>'
+                '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--primary" data-action="suite-custom-confirm">Confirm & Start</button>',
+                '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--secondary" data-action="suite-custom-cancel">Cancel</button>'
             ].join('')
-            : '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--secondary" data-action="suite-custom-cancel">取消</button>';
+            : '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--secondary" data-action="suite-custom-cancel">Cancel</button>';
 
         const selectedMarkup = selectedRows.length
             ? selectedRows.map((row) => rowMarkup(row, true)).join('')
-            : '<div class="suite-custom-selection__empty">尚未选择题目</div>';
+            : '<div class="suite-custom-selection__empty">No questions selected yet</div>';
         const pendingMarkup = pendingRows.length
             ? pendingRows.map((row) => rowMarkup(row, false)).join('')
             : '';
@@ -4861,19 +4847,19 @@
             '<section class="suite-custom-selection__panel' + (isReady ? ' suite-custom-selection__panel--ready' : ' suite-custom-selection__panel--dock') + '" aria-live="polite">',
             '<header class="suite-custom-selection__header">',
             '<div>',
-            '<p class="suite-custom-selection__eyebrow">套题自选</p>',
-            '<h3 class="suite-custom-selection__title-main">' + (isReady ? '确认开始或取消' : '继续选择下一题型') + '</h3>',
+            '<p class="suite-custom-selection__eyebrow">Custom Suite</p>',
+            '<h3 class="suite-custom-selection__title-main">' + (isReady ? 'Confirm Start or Cancel' : 'Select Next Section') + '</h3>',
             '</div>',
             '<div class="suite-custom-selection__progress">' + selectedCount + ' / ' + categories.length + '</div>',
             '</header>',
             '<div class="suite-custom-selection__body">',
             '<div class="suite-custom-selection__group">',
-            '<div class="suite-custom-selection__group-title">已选</div>',
+            '<div class="suite-custom-selection__group-title">Selected</div>',
             selectedMarkup,
             '</div>',
             '<div class="suite-custom-selection__group">',
-            '<div class="suite-custom-selection__group-title">待选</div>',
-            pendingMarkup || '<div class="suite-custom-selection__empty">暂无待选项</div>',
+            '<div class="suite-custom-selection__group-title">Remaining</div>',
+            pendingMarkup || '<div class="suite-custom-selection__empty">None remaining</div>',
             '</div>',
             '</div>',
             '<footer class="suite-custom-selection__footer">',
@@ -4999,10 +4985,10 @@
         return true;
     }
 
-   // 核心功能：加载与渲染
+   // Core features: loading and rendering
 
     /**
-     * 加载并渲染题库列表
+     * Load and render the exam library list
      */
     function loadExamList(examIndex = [], options = {}) {
         console.log('[ExamActions] loadExamList called');
@@ -5011,7 +4997,7 @@
             try {
                 global.setupBrowseControls();
             } catch (error) {
-                console.warn('[ExamActions] 浏览控件绑定失败:', error);
+                console.warn('[ExamActions] Failed to bind browse controls:', error);
             }
         }
 
@@ -5020,7 +5006,7 @@
             global.syncReadingMemorizeBrowseModeUI();
         }
 
-        // 1. 频率模式委托给 BrowseController
+        // 1. Delegate frequency mode to BrowseController
         if (!memorizeSelectionActive && global.__browseFilterMode && global.__browseFilterMode !== 'default' && global.browseController) {
             try {
                 if (!global.browseController.buttonContainer) {
@@ -5043,14 +5029,14 @@
                     );
                 }
             } catch (error) {
-                console.warn('[Browse] 频率模式刷新失败，回退到默认逻辑:', error);
+                console.warn('[Browse] Frequency mode refresh failed; falling back to default logic:', error);
             }
         }
 
-        // 2. 使用控制器边界传入的本次题库快照。
+        // 2. Use the exam index snapshot passed across the controller boundary.
         const examIndexSnapshot = Array.isArray(examIndex) ? examIndex : [];
 
-        // 3. 获取筛选条件
+        // 3. Get filter criteria
         let activeCategory = 'all';
         let activeExamType = 'all';
 
@@ -5058,7 +5044,7 @@
             activeCategory = global.browseController.getCurrentCategory();
             activeExamType = global.browseController.getCurrentExamType();
         } else {
-            // 降级支持
+            // Fallback support
             activeCategory = typeof global.getCurrentCategory === 'function' ? global.getCurrentCategory() : 'all';
             activeExamType = typeof global.getCurrentExamType === 'function' ? global.getCurrentExamType() : 'all';
         }
@@ -5080,8 +5066,8 @@
             }
         }
 
-        // 4. 执行筛选
-        // 仅在频率模式下使用 basePath 过滤
+        // 4. Execute filtering
+        // Only use basePath filtering in frequency mode
         const isFrequencyMode = global.__browseFilterMode && global.__browseFilterMode !== 'default';
         const basePathFilter = isFrequencyMode && (typeof global.__browsePath === 'string' && global.__browsePath.trim())
             ? global.__browsePath.trim()
@@ -5099,7 +5085,7 @@
         if (memorizeSelectionActive) {
             examsToShow = filterReadingMemorizeExams(examsToShow);
             if (typeof global.setBrowseTitle === 'function') {
-                global.setBrowseTitle('阅读背题选题');
+                global.setBrowseTitle('Reading Review Selection');
             }
         }
         const customSuiteDraft = getCustomSuiteDraft();
@@ -5107,7 +5093,7 @@
             ? 'reading-memorize'
             : (isCustomSuiteSelectionActive() ? 'custom-suite' : '');
 
-        // 6. 先证明 DOM commit，再发布对应的筛选状态。
+        // 6. Prove DOM commit first before publishing the corresponding filtered state.
         const displayed = displayExams(examsToShow, {
             selectionMode,
             customSuiteDraft,
@@ -5123,7 +5109,7 @@
         }
         refreshCustomSuiteSelectionPortal();
 
-        // 7. 触发渲染后钩子
+        // 7. Trigger post-render hook
         if (typeof global.handlePostExamListRender === 'function') {
             global.handlePostExamListRender(examsToShow, { category: activeCategory, type: activeExamType });
         }
@@ -5196,7 +5182,7 @@
                 });
             }
         } catch (error) {
-            console.warn('[ExamActions] 同步题库频率筛选 UI 失败:', error);
+            console.warn('[ExamActions] Failed to sync browse frequency filter UI:', error);
         }
         return activeFilter;
     }
@@ -5207,7 +5193,7 @@
             global.__browsePath = null;
             setBrowseFrequencyFilter('all');
         } catch (error) {
-            console.warn('[ExamActions] 重置题库功能状态失败:', error);
+            console.warn('[ExamActions] Failed to reset browse functional state:', error);
             return false;
         }
 
@@ -5217,7 +5203,7 @@
                 controller.currentMode = 'default';
                 controller.activeFilter = 'all';
             } catch (error) {
-                console.warn('[ExamActions] 重置题库控制器状态失败:', error);
+                console.warn('[ExamActions] Failed to reset browse controller state:', error);
             }
         }
 
@@ -5227,11 +5213,11 @@
             } else if (controller && typeof controller.setBrowseFilterState === 'function') {
                 controller.setBrowseFilterState('all', 'all');
             } else {
-                console.warn('[ExamActions] 缺少题库分类状态适配器');
+                console.warn('[ExamActions] Missing browse category state adapter');
                 return false;
             }
         } catch (error) {
-            console.warn('[ExamActions] 重置题库分类状态失败:', error);
+            console.warn('[ExamActions] Failed to reset browse category state:', error);
             return false;
         }
         return true;
@@ -5285,12 +5271,12 @@
         const manager = global.browseStateManager;
         if (manager && manager.ready && typeof manager.ready.then === 'function') {
             pending.push(Promise.resolve(manager.ready).catch((error) => {
-                console.warn('[ExamActions] 等待浏览状态恢复失败:', error);
+                console.warn('[ExamActions] Failed waiting for browse state recovery:', error);
             }));
         }
         if (typeof global.setupBrowseControls === 'function') {
             pending.push(Promise.resolve().then(() => global.setupBrowseControls({ isCurrent })).catch((error) => {
-                console.warn('[ExamActions] 初始化浏览筛选控件失败:', error);
+                console.warn('[ExamActions] Failed to initialize browse filter controls:', error);
             }));
         }
         if (pending.length > 0) {
@@ -5314,7 +5300,7 @@
             });
             return true;
         } catch (error) {
-            console.warn('[ExamActions] 持久化浏览频率重置失败:', error);
+            console.warn('[ExamActions] Failed to persist browse frequency reset:', error);
             return false;
         }
     }
@@ -5359,7 +5345,7 @@
         const pending = [persistBrowseFrequencyReset()];
         if (typeof global.flushBrowsePreferenceWrites === 'function') {
             pending.push(Promise.resolve().then(() => global.flushBrowsePreferenceWrites()).catch((error) => {
-                console.warn('[ExamActions] 等待浏览筛选偏好写入失败:', error);
+                console.warn('[ExamActions] Failed waiting for browse filter preference writes:', error);
             }));
         }
         return Promise.all(pending);
@@ -5376,7 +5362,7 @@
         }
 
         if (typeof global.setBrowseTitle === 'function') {
-            global.setBrowseTitle('题库列表');
+            global.setBrowseTitle('Exam Library');
         }
         return filterResetSucceeded;
     }
@@ -5391,7 +5377,7 @@
         try {
             return new global.BrowseStateManager();
         } catch (error) {
-            console.warn('[ExamActions] 初始化题库状态管理器失败:', error);
+            console.warn('[ExamActions] Failed to initialize browse state manager:', error);
             return null;
         }
     }
@@ -5460,7 +5446,7 @@
                 !!(manager && typeof manager.persistState === 'function')
             );
         } catch (error) {
-            console.warn('[ExamActions] 激活前重置题库状态失败:', error);
+            console.warn('[ExamActions] Pre-activation browse state reset failed:', error);
             return false;
         }
     }
@@ -5506,8 +5492,9 @@
     }
 
     /**
-     * 重置浏览视图。先等待浏览状态恢复，再解析活动题库快照并一次性更新
-     * UI/状态，避免恢复期间的题库切换被较早快照覆盖。
+     * Reset the browse view. Wait for browse state recovery first, then resolve
+     * the active library snapshot and update UI/state in a single pass so a
+     * library switch during recovery is never overwritten by an older snapshot.
      */
     async function performBrowseViewResetToAll(resetIntent) {
         try {
@@ -5556,7 +5543,7 @@
                 ? await Promise.resolve().then(() => resolver.call(global)).then((resolved) => (
                     Array.isArray(resolved) ? resolved : null
                 )).catch((error) => {
-                    console.warn('[ExamActions] 重置浏览视图时无法预取活动题库:', error);
+                    console.warn('[ExamActions] Unable to prefetch active library during browse reset:', error);
                     return null;
                 })
                 : null;
@@ -5580,7 +5567,7 @@
                 let result;
                 let persistenceComplete = false;
                 while (true) {
-                    // 空索引也交由适配器自行解析；绝不把 [] 当作重置结果渲染。
+                    // Delegate empty index resolution to the adapter as well; never render [] as a reset result.
                     const indexOverride = Array.isArray(examIndex) && examIndex.length > 0
                         ? examIndex
                         : null;
@@ -5630,7 +5617,7 @@
                     return result;
                 }
             } catch (error) {
-                console.warn('[ExamActions] 重置浏览视图加载失败:', error);
+                console.warn('[ExamActions] Browse view reset load failed:', error);
                 await persistencePromise;
                 return false;
             }
@@ -5665,7 +5652,7 @@
             return false;
         }
         closeBrowseResetIntent(resetIntent, resetIndexSnapshotVersion);
-        console.warn('[ExamActions] 全局题库加载适配器不可用，已跳过空数组渲染');
+        console.warn('[ExamActions] Global exam loader adapter unavailable; skipped empty array render');
         return false;
         } finally {
             if (typeof global.__endBrowseResetIntent === 'function') {
@@ -5703,7 +5690,7 @@
             functionalResetRecoverySucceeded = result !== false;
             return result;
         } catch (error) {
-            console.warn('[ExamActions] 重置浏览视图失败:', error);
+            console.warn('[ExamActions] Browse view reset failed:', error);
             return false;
         } finally {
             if (functionalResetRecovery
@@ -5721,7 +5708,7 @@
     }
 
     /**
-     * 渲染题库列表 DOM
+     * Render exam list DOM
      */
     function displayExams(exams, options = {}) {
         const effectiveOptions = Object.assign({}, options || {});
@@ -5731,11 +5718,11 @@
         const renderExams = effectiveOptions.selectionMode === 'reading-memorize'
             ? filterReadingMemorizeExams(exams)
             : exams;
-        // 1. 尝试使用 BrowseController 管理的 examListViewInstance
+        // 1. Try using examListViewInstance managed by BrowseController
         let view = null;
         if (global.browseController && typeof global.browseController.getExamListView === 'function') {
             view = global.browseController.getExamListView();
-            // 确保 LegacyExamListView 能被创建（初始值为 null）
+            // Ensure LegacyExamListView can be instantiated (initially null)
             if (!view && typeof global.browseController.ensureExamListView === 'function') {
                 view = global.browseController.ensureExamListView();
             }
@@ -5765,7 +5752,7 @@
             return true;
         }
 
-        // 2. 降级：直接 DOM 操作 (从 main.js 迁移)
+        // 2. Fallback: direct DOM manipulation (migrated from main.js)
         const container = document.getElementById('exam-list-container');
         if (!container) {
             return false;
@@ -5775,7 +5762,7 @@
             container.removeChild(container.firstChild);
         }
 
-        // 清除 loading 指示器
+        // Clear loading indicator
         const loadingEl = document.querySelector('#browse-view .loading');
         if (loadingEl) {
             loadingEl.style.display = 'none';
@@ -5808,7 +5795,7 @@
     }
 
     /**
-     * 渲染空状态
+     * Render empty state
      */
     function renderEmptyState(container) {
         const empty = document.createElement('div');
@@ -5822,11 +5809,11 @@
 
         const text = document.createElement('p');
         text.className = 'exam-list-empty-text';
-        text.textContent = '未找到匹配的题目';
+        text.textContent = 'No matching questions found';
 
         const hint = document.createElement('p');
         hint.className = 'exam-list-empty-hint';
-        hint.textContent = '请调整筛选条件或搜索词后再试';
+        hint.textContent = 'Try adjusting your filters or search terms';
 
         empty.appendChild(icon);
         empty.appendChild(text);
@@ -5835,7 +5822,7 @@
     }
 
     /**
-     * 创建单个题库卡片
+     * Create a single exam library card
      */
     function createExamCard(exam, options = {}) {
         const selectionMode = options.selectionMode || (isCustomSuiteSelectionActive() ? 'custom-suite' : '');
@@ -5883,13 +5870,13 @@
         if (isSelecting && currentCategory) {
             const selectBadge = document.createElement('div');
             selectBadge.className = 'suite-custom-selection-badge';
-            selectBadge.textContent = `${currentCategory} 待选`;
+            selectBadge.textContent = `${currentCategory} Select`;
             info.appendChild(selectBadge);
         }
         if (isMemorizeSelecting) {
             const selectBadge = document.createElement('div');
             selectBadge.className = 'suite-custom-selection-badge';
-            selectBadge.textContent = '背题模式';
+            selectBadge.textContent = 'Review Mode';
             info.appendChild(selectBadge);
         }
 
@@ -5904,7 +5891,7 @@
             if (exam.id) {
                 selectBtn.dataset.examId = exam.id;
             }
-            selectBtn.textContent = '选择背题';
+            selectBtn.textContent = 'Review';
             actions.appendChild(selectBtn);
             item.appendChild(info);
             item.appendChild(actions);
@@ -5918,7 +5905,7 @@
         if (exam.id) {
             startBtn.dataset.examId = exam.id;
         }
-        startBtn.textContent = '开始练习';
+        startBtn.textContent = 'Start Practice';
         if (isSelecting) {
             startBtn.disabled = true;
             startBtn.setAttribute('aria-disabled', 'true');
@@ -5945,7 +5932,7 @@
     }
 
     // ============================================================================
-    // 事件处理与工具
+    // Event Handling and Utilities
     // ============================================================================
 
     var examActionHandlersConfigured = false;
@@ -6087,7 +6074,7 @@
         }
 
         examActionHandlersConfigured = true;
-        try { console.log('[ExamActions] 考试操作按钮事件委托已设置'); } catch (_) { }
+        try { console.log('[ExamActions] Exam action button event delegation configured'); } catch (_) { }
     }
     function ensureBrowseGroupReady() {
         if (typeof global.ensureBrowseGroup === 'function') {
@@ -6110,9 +6097,9 @@
             var a = document.createElement('a'); a.href = url; a.download = 'ielts-atlas-practice-v2.json';
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            try { global.showMessage && global.showMessage('导出完成', 'success'); } catch (_) { }
+            try { global.showMessage && global.showMessage('Export complete', 'success'); } catch (_) { }
         } catch (e) {
-            try { global.showMessage && global.showMessage('导出失败: ' + (e && e.message || e), 'error'); } catch (_) { }
+            try { global.showMessage && global.showMessage('Export failed: ' + (e && e.message || e), 'error'); } catch (_) { }
             console.error('[Export] failed', e);
         }
     }
@@ -6126,13 +6113,13 @@
             anchor.href = url;
             anchor.download = 'ielts-atlas-backup-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
             document.body.appendChild(anchor); anchor.click(); document.body.removeChild(anchor); URL.revokeObjectURL(url);
-            try { await global.AppData.backups.recordExport({ type: 'full-v2', checksum: snapshot.checksum }); } catch (historyError) { console.warn('[ExamActions] 导出历史记录失败:', historyError); }
-            try { global.showMessage && global.showMessage('数据导出成功', 'success'); } catch (_) { }
+            try { await global.AppData.backups.recordExport({ type: 'full-v2', checksum: snapshot.checksum }); } catch (historyError) { console.warn('[ExamActions] Failed to record export history:', historyError); }
+            try { global.showMessage && global.showMessage('Data exported successfully', 'success'); } catch (_) { }
             return snapshot;
         } catch (error) {
-            console.error('[ExamActions] 数据导出失败:', error);
+            console.error('[ExamActions] Data export failed:', error);
             if (typeof global.showMessage === 'function') {
-                global.showMessage('数据导出失败: ' + (error && error.message || error), 'error');
+                global.showMessage('Data export failed: ' + (error && error.message || error), 'error');
             }
             return;
         }
@@ -6155,7 +6142,7 @@
     }
 
     // ============================================================================
-    // 导出到全局
+    // Export to Global Scope
     // ============================================================================
 
     global.ExamFilterService = Object.assign({}, global.ExamFilterService || {}, {
@@ -6200,8 +6187,8 @@
         isReadingMemorizeExam
     };
 
-    // 全局 loadExamList 由 main.js 的适配器持有（无参时自解析题库索引）；
-    // 此处仅通过 global.ExamActions.loadExamList 暴露，避免覆盖后无参调用拿到空数组。
+    // Global loadExamList is owned by main.js's adapter (resolves the active exam index when called with no args);
+    // expose only via global.ExamActions.loadExamList here to avoid overriding it with an empty-array default.
     global.resetBrowseViewToAll = resetBrowseViewToAll;
     global.displayExams = displayExams;
     global.setupExamActionHandlers = setupExamActionHandlers;
@@ -6209,24 +6196,24 @@
     global.exportPracticeData = exportPracticeData;
     global.launchReadingMemorizeExam = launchReadingMemorizeExam;
 
-    console.log('[ExamActions] 模块已加载 (Phase 2)');
+    console.log('[ExamActions] Module loaded (Phase 2)');
 
 })(typeof window !== 'undefined' ? window : this);
 
 
 /* ===== js/app/spellingErrorCollector.js ===== */
 /**
- * SpellingErrorCollector - 拼写错误收集组件
+ * SpellingErrorCollector - Spelling Error Collection Component
  *
- * 功能：
- * 1. 检测听力填空题中的单词拼写错误
- * 2. 收集错误单词并存储到词表
- * 3. 管理多个词表（P1、P4、综合）
- * 4. 支持错误次数统计和去重
+ * Features:
+ * 1. Detect spelling errors in listening gap-fill questions
+ * 2. Collect misspelled words and save them to vocabulary lists
+ * 3. Manage multiple vocabulary lists (P1, P4, Master)
+ * 4. Support error count tracking and deduplication
  *
- * 数据结构：
- * - SpellingError: 单个拼写错误记录
- * - VocabularyList: 词表结构
+ * Data structures:
+ * - SpellingError: Individual spelling error record
+ * - VocabularyList: Vocabulary list structure
  */
 
 (function() {
@@ -6238,44 +6225,44 @@
     ]);
 
     /**
-     * 拼写错误记录数据结构
+     * Spelling error record data structure
      * @typedef {Object} SpellingError
-     * @property {string} word - 正确单词
-     * @property {string} userInput - 用户输入的错误拼写
-     * @property {string} questionId - 题目ID
-     * @property {string} suiteId - 套题ID（可选）
-     * @property {string} examId - 考试ID
-     * @property {number} timestamp - 错误发生时间戳
-     * @property {number} errorCount - 错误次数
-     * @property {string} source - 来源标识 ('p1' | 'p4' | 'other')
-     * @property {Object} [metadata] - 额外元数据
-     * @property {string} [metadata.context] - 上下文信息
-     * @property {string} [metadata.difficulty] - 难度级别
+     * @property {string} word - Correct word
+     * @property {string} userInput - User's misspelled input
+     * @property {string} questionId - Question ID
+     * @property {string} suiteId - Suite ID (optional)
+     * @property {string} examId - Exam ID
+     * @property {number} timestamp - Error timestamp
+     * @property {number} errorCount - Number of errors
+     * @property {string} source - Source identifier ('p1' | 'p4' | 'other')
+     * @property {Object} [metadata] - Additional metadata
+     * @property {string} [metadata.context] - Context information
+     * @property {string} [metadata.difficulty] - Difficulty level
      */
 
     /**
-     * 词表数据结构
+     * Vocabulary list data structure
      * @typedef {Object} VocabularyList
-     * @property {string} id - 词表唯一标识
-     * @property {string} name - 词表名称
-     * @property {string} source - 来源标识 ('p1' | 'p4' | 'all' | 'user')
-     * @property {SpellingError[]} words - 单词列表
-     * @property {number} createdAt - 创建时间戳
-     * @property {number} updatedAt - 最后更新时间戳
-     * @property {Object} stats - 统计信息
-     * @property {number} stats.totalWords - 总单词数
-     * @property {number} stats.masteredWords - 已掌握单词数
-     * @property {number} stats.reviewingWords - 复习中单词数
+     * @property {string} id - Unique list ID
+     * @property {string} name - List name
+     * @property {string} source - Source identifier ('p1' | 'p4' | 'all' | 'user')
+     * @property {SpellingError[]} words - Word list
+     * @property {number} createdAt - Creation timestamp
+     * @property {number} updatedAt - Last updated timestamp
+     * @property {Object} stats - Statistics
+     * @property {number} stats.totalWords - Total words
+     * @property {number} stats.masteredWords - Mastered words
+     * @property {number} stats.reviewingWords - Reviewing words
      */
 
     /**
-     * SpellingErrorCollector 类
+     * SpellingErrorCollector class
      */
     class SpellingErrorCollector {
         constructor() {
-            console.log('[SpellingErrorCollector] 初始化拼写错误收集器');
+            console.log('[SpellingErrorCollector] Initializing spelling error collector');
 
-            // 错误缓存，用于临时存储检测到的错误
+            // Temporary cache for detected errors
             this.errorCache = new Map();
 
             this.collectionIds = {
@@ -6288,30 +6275,30 @@
             this.lexiconCache = null;
             this.lexiconLoadingPromise = null;
 
-            // 初始化完成标志
+            // Initialization complete flag
             this.initialized = false;
 
-            // 执行初始化
+            // Run initialization
             this.init();
         }
 
         /**
-         * 初始化方法
+         * Initialize component
          */
         async init() {
             try {
                 if (!window.AppData || !window.AppData.vocab) throw new Error('AppData.vocab is unavailable');
                 await window.AppData.ready;
                 this.initialized = true;
-                console.log('[SpellingErrorCollector] 初始化完成');
+                console.log('[SpellingErrorCollector] Initialization complete');
             } catch (error) {
-                console.error('[SpellingErrorCollector] 初始化失败:', error);
+                console.error('[SpellingErrorCollector] Initialization failed:', error);
                 this.initialized = false;
             }
         }
 
         /**
-         * 确保初始化完成
+         * Ensure initialization is complete
          * @returns {Promise<void>}
          */
         async ensureInitialized() {
@@ -6319,7 +6306,7 @@
                 return;
             }
 
-            // 等待初始化完成
+            // Wait for initialization to complete
             let attempts = 0;
             while (!this.initialized && attempts < 50) {
                 await new Promise(resolve => setTimeout(resolve, 100));
@@ -6327,14 +6314,14 @@
             }
 
             if (!this.initialized) {
-                throw new Error('SpellingErrorCollector 初始化超时');
+                throw new Error('SpellingErrorCollector initialization timed out');
             }
         }
 
         /**
-         * 从examId中检测来源（p1或p4）
-         * @param {string} examId - 考试ID
-         * @returns {string} 来源标识 ('p1' | 'p4' | 'other')
+         * Detect source (p1 or p4) from examId
+         * @param {string} examId - Exam ID
+         * @returns {string} Source identifier ('p1' | 'p4' | 'other')
          */
         detectSource(examId) {
             if (!examId || typeof examId !== 'string') {
@@ -6343,17 +6330,17 @@
 
             const lowerExamId = examId.toLowerCase();
 
-            // 检测P1
+            // Detect P1
             if (lowerExamId.includes('p1') || lowerExamId.includes('part1') || lowerExamId.includes('part-1')) {
                 return 'p1';
             }
 
-            // 检测P4
+            // Detect P4
             if (lowerExamId.includes('p4') || lowerExamId.includes('part4') || lowerExamId.includes('part-4')) {
                 return 'p4';
             }
 
-            // 检测路径中的P1/P4
+            // Detect P1/P4 in path
             if (lowerExamId.includes('100 p1') || lowerExamId.includes('100p1')) {
                 return 'p1';
             }
@@ -6366,22 +6353,22 @@
         }
 
         /**
-         * 创建空词表
-         * @param {string} listId - 词表ID
-         * @param {string} source - 来源标识
-         * @returns {VocabularyList} 新创建的词表对象
+         * Create an empty vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @param {string} source - Source identifier
+         * @returns {VocabularyList} Newly created vocabulary list object
          */
         createEmptyList(listId, source) {
             const names = {
-                p1: 'P1 拼写错误词表',
-                p4: 'P4 拼写错误词表',
-                master: '综合拼写错误词表',
-                custom: '自定义词表'
+                p1: 'P1 Spelling Errors',
+                p4: 'P4 Spelling Errors',
+                master: 'All Spelling Errors',
+                custom: 'Custom Wordlist'
             };
 
             return {
                 id: listId,
-                name: names[listId] || names[source] || '词表',
+                name: names[listId] || names[source] || 'Wordlist',
                 source: source,
                 words: [],
                 createdAt: Date.now(),
@@ -6544,7 +6531,7 @@
                         const payload = await this.readJsonViaXHR(url);
                         this.lexiconCache = Array.isArray(payload) ? payload : [];
                     } catch (xhrError) {
-                        console.warn('[SpellingErrorCollector] 核心词库加载失败，使用错词占位释义:', xhrError.message || fetchError.message || xhrError);
+                        console.warn('[SpellingErrorCollector] Failed to load core lexicon; using placeholder definitions:', xhrError.message || fetchError.message || xhrError);
                         this.lexiconCache = [];
                     }
                 } finally {
@@ -6581,10 +6568,10 @@
         }
 
         buildSpellingNote(entry, errorCount) {
-            const userInput = entry && entry.userInput ? String(entry.userInput).trim() : '(未记录)';
-            let note = `你曾拼写为: ${userInput}`;
+            const userInput = entry && entry.userInput ? String(entry.userInput).trim() : '(not recorded)';
+            let note = `You spelled: ${userInput}`;
             if (errorCount > 1) {
-                note += ` (错误${errorCount}次)`;
+                note += ` (${errorCount} mistakes)`;
             }
             return note;
         }
@@ -6592,16 +6579,16 @@
         buildSourceNote(entry) {
             const sourceParts = [];
             if (entry && entry.examId) {
-                sourceParts.push(`来源: ${entry.examId}`);
+                sourceParts.push(`Source: ${entry.examId}`);
             }
             if (entry && entry.questionId) {
-                sourceParts.push(`题目 ${entry.questionId}`);
+                sourceParts.push(`Question ${entry.questionId}`);
             }
             return sourceParts.join(' - ');
         }
 
         isGeneratedSpellingNote(note) {
-            return typeof note === 'string' && note.trim().startsWith('你曾拼写为:');
+            return typeof note === 'string' && note.trim().startsWith('You spelled:');
         }
 
         buildVocabEntryFromError(error, existing, listSource) {
@@ -6622,7 +6609,7 @@
             const errorMeaning = typeof error.meaning === 'string' ? error.meaning.trim() : '';
             const meaning = lexiconEntry && typeof lexiconEntry.meaning === 'string' && lexiconEntry.meaning.trim()
                 ? lexiconEntry.meaning.trim()
-                : (errorMeaning || existingMeaning || '暂无中文释义');
+                : (errorMeaning || existingMeaning || 'No definition available');
             const example = lexiconEntry && typeof lexiconEntry.example === 'string' && lexiconEntry.example.trim()
                 ? lexiconEntry.example.trim()
                 : (error.example || existing?.example || this.buildSourceNote(error));
@@ -6643,7 +6630,7 @@
                 word,
                 meaning,
                 example,
-                note: noteParts.filter(Boolean).join('；'),
+                note: noteParts.filter(Boolean).join('; '),
                 spellingNote,
                 source,
                 errorCount,
@@ -6661,9 +6648,9 @@
         }
 
         /**
-         * 加载词表
-         * @param {string} listId - 词表ID
-         * @returns {Promise<VocabularyList|null>} 词表对象或null
+         * Load vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<VocabularyList|null>} Vocabulary list object or null
          */
         async loadVocabList(listId) {
             try {
@@ -6675,22 +6662,22 @@
                 const normalizedList = this.normalizeVocabListShape(list, listId, listId);
 
                 if (normalizedList) {
-                    console.log(`[SpellingErrorCollector] 加载词表成功: ${listId}, 单词数: ${normalizedList.words.length}`);
+                    console.log(`[SpellingErrorCollector] Loaded vocabulary list: ${listId}, words: ${normalizedList.words.length}`);
                     return normalizedList;
                 }
 
-                console.log(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                console.log(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                 return null;
             } catch (error) {
-                console.error(`[SpellingErrorCollector] 加载词表失败: ${listId}`, error);
+                console.error(`[SpellingErrorCollector] Failed to load vocabulary list: ${listId}`, error);
                 throw error;
             }
         }
 
         /**
-         * 保存词表
-         * @param {VocabularyList} vocabList - 词表对象
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save vocabulary list
+         * @param {VocabularyList} vocabList - Vocabulary list object
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveVocabList(vocabList) {
             try {
@@ -6699,18 +6686,18 @@
                 if (!vocabList) return false;
                 const collectionId = this.collectionIds[vocabList.id] || vocabList.id;
                 await window.AppData.vocab.saveCollection(collectionId, vocabList);
-                console.log(`[SpellingErrorCollector] 保存词表成功: ${vocabList.id}, 单词数: ${vocabList.words.length}`);
+                console.log(`[SpellingErrorCollector] Saved vocabulary list: ${vocabList.id}, words: ${vocabList.words.length}`);
 
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 保存词表失败:', error);
+                console.error('[SpellingErrorCollector] Failed to save vocabulary list:', error);
                 return false;
             }
         }
 
         prepareVocabList(vocabList) {
             if (!vocabList || !vocabList.id) {
-                console.error('[SpellingErrorCollector] 无效的词表对象');
+                console.error('[SpellingErrorCollector] Invalid vocabulary list object');
                 return null;
             }
             if (!Array.isArray(vocabList.words)) vocabList.words = [];
@@ -6722,41 +6709,41 @@
         }
 
         /**
-         * 获取词表单词数量
-         * @param {string} listId - 词表ID
-         * @returns {Promise<number>} 单词数量
+         * Get word count for a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<number>} Word count
          */
         async getWordCount(listId) {
             try {
                 const list = await this.loadVocabList(listId);
                 return list ? list.words.length : 0;
             } catch (error) {
-                console.error(`[SpellingErrorCollector] 获取词表单词数失败: ${listId}`, error);
+                console.error(`[SpellingErrorCollector] Failed to get word count: ${listId}`, error);
                 throw error;
             }
         }
 
         /**
-         * 检测答案比较中的拼写错误
-         * @param {Object} answerComparison - 答案比较对象，格式: { questionId: { userAnswer, correctAnswer, isCorrect } }
-         * @param {string} suiteId - 套题ID（可选）
-         * @param {string} examId - 考试ID
-         * @returns {SpellingError[]} 检测到的拼写错误数组
+         * Detect spelling errors from an answer comparison map
+         * @param {Object} answerComparison - Answer comparison map: { questionId: { userAnswer, correctAnswer, isCorrect } }
+         * @param {string} suiteId - Suite ID (optional)
+         * @param {string} examId - Exam ID
+         * @returns {SpellingError[]} Array of detected spelling errors
          */
         detectErrors(answerComparison, suiteId, examId) {
-            console.log('[SpellingErrorCollector] 开始检测拼写错误');
+            console.log('[SpellingErrorCollector] Detecting spelling errors');
 
             if (!answerComparison || typeof answerComparison !== 'object') {
-                console.warn('[SpellingErrorCollector] 无效的答案比较对象');
+                console.warn('[SpellingErrorCollector] Invalid answer comparison object');
                 return [];
             }
 
             const errors = [];
             const source = this.detectSource(examId);
 
-            // 遍历所有答案比较
+            // Iterate over all answer comparisons
             for (const [questionId, comparison] of Object.entries(answerComparison)) {
-                // 跳过正确答案
+                // Skip correct answers
                 if (comparison.isCorrect) {
                     continue;
                 }
@@ -6784,18 +6771,18 @@
                     };
 
                     errors.push(error);
-                    console.log(`[SpellingErrorCollector] 检测到拼写错误: ${questionId} - "${detected.userInput}" → "${detected.word}"`);
+                    console.log(`[SpellingErrorCollector] Detected spelling error: ${questionId} - "${detected.userInput}" -> "${detected.word}"`);
                 }
             }
 
-            console.log(`[SpellingErrorCollector] 检测完成，共发现 ${errors.length} 个拼写错误`);
+            console.log(`[SpellingErrorCollector] Detection complete: found ${errors.length} spelling errors`);
             return errors;
         }
 
         /**
-         * 判断答案比较是否为拼写错误
-         * @param {Object} comparison - 答案比较对象 { userAnswer, correctAnswer, isCorrect }
-         * @returns {boolean} 如果是拼写错误返回true
+         * Determine whether an answer comparison represents a spelling error
+         * @param {Object} comparison - Answer comparison object { userAnswer, correctAnswer, isCorrect }
+         * @returns {boolean} True if it is a spelling error
          */
         isSpellingError(comparison) {
             return !!this.findSpellingError(comparison);
@@ -7013,75 +7000,75 @@
         }
 
         /**
-         * 判断文本是否为单词
-         * 排除数字、长短语、特殊符号等
-         * @param {string} text - 要检查的文本
-         * @returns {boolean} 如果是单词返回true
+         * Determine whether text is a single vocabulary word
+         * Excludes numbers, long phrases, special symbols, etc.
+         * @param {string} text - Text to check
+         * @returns {boolean} True if text is a word
          */
         isWord(text) {
-            // 空值检查
+            // Empty value check
             if (!text || typeof text !== 'string') {
                 return false;
             }
 
             const trimmed = text.trim();
 
-            // 空字符串
+            // Empty string
             if (!trimmed) {
                 return false;
             }
 
-            // 排除纯数字
+            // Exclude pure numbers
             if (/^\d+$/.test(trimmed)) {
                 return false;
             }
 
-            // 排除日期格式 (如 "2023-01-01", "01/01/2023")
+            // Exclude date formats (e.g. "2023-01-01", "01/01/2023")
             if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}$/.test(trimmed)) {
                 return false;
             }
 
-            // 排除时间格式 (如 "10:30", "10:30:45")
+            // Exclude time formats (e.g. "10:30", "10:30:45")
             if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(trimmed)) {
                 return false;
             }
 
-            // 排除长短语（超过3个单词）
+            // Exclude long phrases (more than 3 words)
             const words = trimmed.split(/\s+/);
             if (words.length > 3) {
                 return false;
             }
 
-            // 排除包含特殊符号的文本（但允许连字符和撇号）
+            // Exclude text with special symbols (allow hyphens and apostrophes)
             if (/[^a-zA-Z\s'-]/.test(trimmed)) {
                 return false;
             }
 
-            // 排除过短的文本（少于2个字符）
+            // Exclude overly short text (fewer than 2 characters)
             if (trimmed.length < 2) {
                 return false;
             }
 
-            // 排除过长的文本（超过50个字符，可能是句子）
+            // Exclude overly long text (more than 50 characters, likely a sentence)
             if (trimmed.length > 50) {
                 return false;
             }
 
-            // 必须包含至少一个字母
+            // Must contain at least one letter
             if (!/[a-zA-Z]/.test(trimmed)) {
                 return false;
             }
 
-            // 通过所有检查，认为是单词
+            // Passed all checks; treat as a word
             return true;
         }
 
         /**
-         * 检查拼写相似度
-         * 使用编辑距离算法判断两个单词是否拼写相似
-         * @param {string} input - 用户输入
-         * @param {string} correct - 正确答案
-         * @returns {boolean} 如果拼写相似返回true
+         * Check spelling similarity
+         * Uses edit distance to determine whether two words are spelled similarly
+         * @param {string} input - User input
+         * @param {string} correct - Correct answer
+         * @returns {boolean} True if spellings are similar
          */
         isSimilarSpelling(input, correct) {
             const analysis = this.analyzeTokenSimilarity(input, correct);
@@ -7125,7 +7112,7 @@
             const threshold = this.resolveSimilarityThreshold(maxLen);
             const isSimilar = similarity >= threshold;
             if (isSimilar) {
-                console.log(`[SpellingErrorCollector] 拼写相似: "${input}" vs "${correct}", 相似度: ${(similarity * 100).toFixed(1)}%`);
+                console.log(`[SpellingErrorCollector] Similar spelling: "${input}" vs "${correct}", similarity: ${(similarity * 100).toFixed(1)}%`);
                 return {
                     isSimilar: true,
                     reasonCode: this.isAdjacentTransposition(inputNorm, correctNorm) ? 'transpose' : 'edit',
@@ -7198,54 +7185,54 @@
         }
 
         /**
-         * 计算两个字符串的Levenshtein编辑距离
-         * 编辑距离表示将一个字符串转换为另一个字符串所需的最少单字符编辑操作次数
-         * 操作包括：插入、删除、替换
+         * Compute the Levenshtein edit distance between two strings.
+         * Edit distance is the minimum number of single-character edits
+         * (insertions, deletions, or substitutions) required to transform one string into another.
          *
-         * @param {string} a - 第一个字符串
-         * @param {string} b - 第二个字符串
-         * @returns {number} 编辑距离
+         * @param {string} a - First string
+         * @param {string} b - Second string
+         * @returns {number} Edit distance
          */
         levenshteinDistance(a, b) {
-            // 边界情况
+            // Edge cases
             if (!a) return b ? b.length : 0;
             if (!b) return a.length;
 
             const aLen = a.length;
             const bLen = b.length;
 
-            // 创建距离矩阵
-            // matrix[i][j] 表示 a[0..i-1] 转换为 b[0..j-1] 的编辑距离
+            // Create distance matrix
+            // matrix[i][j] is the edit distance from a[0..i-1] to b[0..j-1]
             const matrix = [];
 
-            // 初始化第一列（从空字符串到b的前缀）
+            // Initialize first column (empty string to prefixes of b)
             for (let i = 0; i <= bLen; i++) {
                 matrix[i] = [i];
             }
 
-            // 初始化第一行（从空字符串到a的前缀）
+            // Initialize first row (empty string to prefixes of a)
             for (let j = 0; j <= aLen; j++) {
                 matrix[0][j] = j;
             }
 
-            // 填充矩阵
+            // Fill matrix
             for (let i = 1; i <= bLen; i++) {
                 for (let j = 1; j <= aLen; j++) {
-                    // 如果字符相同，不需要操作
+                    // No operation needed when characters match
                     if (b.charAt(i - 1) === a.charAt(j - 1)) {
                         matrix[i][j] = matrix[i - 1][j - 1];
                     } else {
-                        // 取三种操作的最小值
+                        // Take minimum of the three operations
                         matrix[i][j] = Math.min(
-                            matrix[i - 1][j - 1] + 1, // 替换
-                            matrix[i][j - 1] + 1,     // 插入
-                            matrix[i - 1][j] + 1      // 删除
+                            matrix[i - 1][j - 1] + 1, // substitution
+                            matrix[i][j - 1] + 1,     // insertion
+                            matrix[i - 1][j] + 1      // deletion
                         );
                     }
                 }
             }
 
-            // 返回右下角的值，即完整字符串的编辑距离
+            // Return bottom-right cell, the edit distance for the full strings
             return matrix[bLen][aLen];
         }
 
@@ -7287,15 +7274,15 @@
         }
 
         /**
-         * 保存拼写错误到词表
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save spelling errors to vocabulary lists
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveErrors(errors) {
-            console.log('[SpellingErrorCollector] 开始保存拼写错误');
+            console.log('[SpellingErrorCollector] Saving spelling errors');
 
             if (!errors || !Array.isArray(errors) || errors.length === 0) {
-                console.log('[SpellingErrorCollector] 没有错误需要保存');
+                console.log('[SpellingErrorCollector] No errors to save');
                 return true;
             }
 
@@ -7309,7 +7296,7 @@
                     if (!vocabList) vocabList = this.createEmptyList(source, source);
                     this.mergeErrorsToList(vocabList, sourceErrors);
                     const prepared = this.prepareVocabList(vocabList);
-                    if (!prepared) throw new Error(`生成 ${source} 错词词表失败`);
+                    if (!prepared) throw new Error(`Failed to prepare ${source} spelling error list`);
                     pendingCollections[this.collectionIds[source] || source] = prepared;
                 }
 
@@ -7317,23 +7304,23 @@
                 if (!masterList) masterList = this.createEmptyList('master', 'all');
                 this.mergeErrorsToList(masterList, errors);
                 const preparedMaster = this.prepareVocabList(masterList);
-                if (!preparedMaster) throw new Error('生成综合错词词表失败');
+                if (!preparedMaster) throw new Error('Failed to prepare master spelling error list');
                 pendingCollections[this.collectionIds.master] = preparedMaster;
 
                 await window.AppData.vocab.saveCollections(pendingCollections);
 
-                console.log(`[SpellingErrorCollector] 保存完成，共保存 ${errors.length} 个错误`);
+                console.log(`[SpellingErrorCollector] Saved ${errors.length} spelling errors`);
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 保存错误失败:', error);
+                console.error('[SpellingErrorCollector] Failed to save errors:', error);
                 return false;
             }
         }
 
         /**
-         * 按来源分组错误
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Object} 分组后的错误对象 { source: errors[] }
+         * Group errors by source
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Object} Grouped errors { source: errors[] }
          */
         groupErrorsBySource(errors) {
             const grouped = {};
@@ -7350,122 +7337,122 @@
         }
 
         /**
-         * 保存错误到指定来源的词表
-         * @param {string} source - 来源标识 ('p1' | 'p4' | 'other')
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save errors to the vocabulary list for a specific source
+         * @param {string} source - Source identifier ('p1' | 'p4' | 'other')
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveErrorsToList(source, errors) {
             if (!errors || errors.length === 0) {
                 return true;
             }
 
-            const listId = source; // 'p1' 或 'p4'
+            const listId = source; // 'p1' or 'p4'
 
-            // 加载现有词表
+            // Load existing list
             let vocabList = await this.loadVocabList(listId);
 
-            // 如果词表不存在，创建新词表
+            // Create new list if it does not exist
             if (!vocabList) {
                 vocabList = this.createEmptyList(listId, source);
-                console.log(`[SpellingErrorCollector] 创建新词表: ${listId}`);
+                console.log(`[SpellingErrorCollector] Created new vocabulary list: ${listId}`);
             }
 
-            // 合并错误到词表
+            // Merge errors into list
             this.mergeErrorsToList(vocabList, errors);
 
-            // 保存词表
+            // Save list
             return await this.saveVocabList(vocabList);
         }
 
         /**
-         * 合并错误到词表
-         * 处理重复单词，更新错误次数
-         * @param {VocabularyList} vocabList - 词表对象
-         * @param {SpellingError[]} errors - 错误数组
+         * Merge errors into a vocabulary list
+         * Handles duplicate words and updates error counts
+         * @param {VocabularyList} vocabList - Vocabulary list object
+         * @param {SpellingError[]} errors - Array of errors
          */
         mergeErrorsToList(vocabList, errors) {
             for (const error of errors) {
                 if (!error || typeof error.word !== 'string' || !error.word.trim()) {
                     continue;
                 }
-                // 标准化单词（小写）
+                // Normalize word (lowercase)
                 const normalizedWord = error.word.toLowerCase().trim();
 
-                // 查找是否已存在该单词
+                // Check if the word already exists
                 const existingIndex = vocabList.words.findIndex(w =>
                     w && typeof w.word === 'string' && w.word.toLowerCase().trim() === normalizedWord
                 );
 
                 if (existingIndex !== -1) {
-                    // 单词已存在，更新错误次数和最新信息
+                    // Word exists; update error count and latest details
                     const existing = vocabList.words[existingIndex];
                     vocabList.words[existingIndex] = this.buildVocabEntryFromError(error, existing, vocabList.source);
 
-                    console.log(`[SpellingErrorCollector] 更新已存在单词: ${error.word}, 错误次数: ${vocabList.words[existingIndex].errorCount}`);
+                    console.log(`[SpellingErrorCollector] Updated existing word: ${error.word}, errorCount: ${vocabList.words[existingIndex].errorCount}`);
                 } else {
-                    // 新单词，添加到词表
+                    // New word; add to list
                     const entry = this.buildVocabEntryFromError(error, null, vocabList.source);
                     if (!entry) {
                         continue;
                     }
                     vocabList.words.push(entry);
 
-                    console.log(`[SpellingErrorCollector] 添加新单词: ${error.word}`);
+                    console.log(`[SpellingErrorCollector] Added new word: ${error.word}`);
                 }
             }
         }
 
         /**
-         * 同步错误到综合词表
-         * 综合词表包含所有来源的错误
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 同步是否成功
+         * Sync errors to the master vocabulary list
+         * The master list contains errors from all sources
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether sync succeeded
          */
         async syncToMasterList(errors) {
             if (!errors || errors.length === 0) {
                 return true;
             }
 
-            console.log('[SpellingErrorCollector] 同步到综合词表');
+            console.log('[SpellingErrorCollector] Syncing to master vocabulary list');
 
             const listId = 'master';
 
-            // 加载综合词表
+            // Load master list
             let masterList = await this.loadVocabList(listId);
 
-            // 如果不存在，创建新词表
+            // Create new list if it does not exist
             if (!masterList) {
                 masterList = this.createEmptyList(listId, 'all');
-                console.log('[SpellingErrorCollector] 创建综合词表');
+                console.log('[SpellingErrorCollector] Created master vocabulary list');
             }
 
-            // 合并所有错误
+            // Merge all errors
             this.mergeErrorsToList(masterList, errors);
 
-            // 保存综合词表
+            // Save master list
             return await this.saveVocabList(masterList);
         }
 
         /**
-         * 从词表中移除单词
-         * @param {string} listId - 词表ID
-         * @param {string} word - 要移除的单词
-         * @returns {Promise<boolean>} 移除是否成功
+         * Remove a word from a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @param {string} word - Word to remove
+         * @returns {Promise<boolean>} Whether removal succeeded
          */
         async removeWord(listId, word) {
             try {
                 const vocabList = await this.loadVocabList(listId);
 
                 if (!vocabList) {
-                    console.warn(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                    console.warn(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                     return false;
                 }
 
                 const normalizedWord = word.toLowerCase().trim();
                 const originalLength = vocabList.words.length;
 
-                // 过滤掉要移除的单词
+                // Filter out the word to remove
                 vocabList.words = vocabList.words.filter(w =>
                     w.word.toLowerCase().trim() !== normalizedWord
                 );
@@ -7474,29 +7461,29 @@
                     if (!await this.saveVocabList(vocabList)) {
                         return false;
                     }
-                    console.log(`[SpellingErrorCollector] 从词表 ${listId} 移除单词: ${word}`);
+                    console.log(`[SpellingErrorCollector] Removed word from list ${listId}: ${word}`);
                     return true;
                 } else {
-                    console.log(`[SpellingErrorCollector] 词表 ${listId} 中未找到单词: ${word}`);
+                    console.log(`[SpellingErrorCollector] Word not found in list ${listId}: ${word}`);
                     return false;
                 }
             } catch (error) {
-                console.error('[SpellingErrorCollector] 移除单词失败:', error);
+                console.error('[SpellingErrorCollector] Failed to remove word:', error);
                 return false;
             }
         }
 
         /**
-         * 清空词表
-         * @param {string} listId - 词表ID
-         * @returns {Promise<boolean>} 清空是否成功
+         * Clear a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<boolean>} Whether clearing succeeded
          */
         async clearList(listId) {
             try {
                 const vocabList = await this.loadVocabList(listId);
 
                 if (!vocabList) {
-                    console.warn(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                    console.warn(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                     return false;
                 }
 
@@ -7506,23 +7493,23 @@
                 if (!await this.saveVocabList(vocabList)) {
                     return false;
                 }
-                console.log(`[SpellingErrorCollector] 清空词表: ${listId}`);
+                console.log(`[SpellingErrorCollector] Cleared vocabulary list: ${listId}`);
 
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 清空词表失败:', error);
+                console.error('[SpellingErrorCollector] Failed to clear vocabulary list:', error);
                 return false;
             }
         }
     }
 
-    // 导出到全局
+    // Export to global scope
     window.SpellingErrorCollector = SpellingErrorCollector;
 
-    // 创建全局实例
+    // Create global instance
     if (!window.spellingErrorCollector) {
         window.spellingErrorCollector = new SpellingErrorCollector();
-        console.log('[SpellingErrorCollector] 全局实例已创建');
+        console.log('[SpellingErrorCollector] Global instance created');
     }
 
 })();
@@ -8003,7 +7990,7 @@
         },
 
         /**
-          * 打开指定题目进行练习
+          * Open a specific exam for practice
           */
         async openExam(examId, options = {}) {
             const openGeneration = this._beginExamOpenGeneration(examId, options);
@@ -8015,7 +8002,7 @@
                 : null;
             if (!exam) {
                 if (options && options.requireRecordProvenance) {
-                    throw new Error('历史记录的题库来源不可用');
+                    throw new Error('Library source for this history record is unavailable');
                 }
                 const examIndex = await getActiveExamIndexSnapshot();
                 if (!this._isExamOpenGenerationCurrent(openGeneration, options.reuseWindow || null)) return null;
@@ -8028,7 +8015,7 @@
             const memorizeMode = practiceMode === 'memorize';
 
             if (!exam) {
-                window.showMessage('题目不存在', 'error');
+                window.showMessage('Exam not found', 'error');
                 return;
             }
 
@@ -8043,7 +8030,7 @@
                     return this._openPdfWindow(exam, readingLaunch.pdfUrl, { ...options, openGeneration });
                 }
 
-                // 若无HTML，直接打开PDF
+                // If no HTML is available, open the PDF directly
                 if (!readingLaunch && exam.hasHtml === false) {
                     const pdfUrl = (typeof window.buildResourcePath === 'function')
                         ? window.buildResourcePath(exam, 'pdf')
@@ -8053,7 +8040,7 @@
                 }
 
                 const guardOptions = { ...options, examId, openGeneration };
-                // 测试环境的套题练习统一使用占位页，避免因题目资源差异导致 E2E 不稳定
+                // Use placeholder pages for suite practice in test environments to avoid E2E flakiness from asset differences
                 let examUrl = (readingLaunch && readingLaunch.mode === 'unified_html' && readingLaunch.url)
                     ? readingLaunch.url
                     : this.buildExamUrl(exam);
@@ -8091,7 +8078,7 @@
                         }, openGeneration);
                     }
                 } catch (guardError) {
-                    console.warn('[App] 题目窗口占位页守护失败:', guardError);
+                    console.warn('[App] Exam window placeholder guard failed:', guardError);
                 }
                 if (!this._isExamSessionRegistrationCurrent(examId, launchRegistration)) return null;
                 if (guardOptions.reuseWindow && examWindow && !examWindow.closed && typeof this._cleanupReusedWindowSessions === 'function') {
@@ -8099,15 +8086,15 @@
                     if (!this._isExamSessionRegistrationCurrent(examId, launchRegistration)) return null;
                 }
 
-                // 在启动窗口前捕获激活的题库配置 ID，确保后续练习记录 metadata 来源
-                // 一律按"启动时"的题库写入，避免用户在考试过程中切换题库导致提交时来源不一致。
+                // Capture the active library configuration ID before launching the window so practice record
+                // metadata provenance always reflects the launch-time library even if the user switches libraries mid-exam.
                 if (!reviewMode) {
                     try {
                         await this._captureLaunchLibraryConfigurationId(examId, {
                             commitGuard: () => this._isExamSessionRegistrationCurrent(examId, launchRegistration)
                         });
                     } catch (captureError) {
-                        console.warn('[App] 捕获启动题库配置 ID 失败:', captureError);
+                        console.warn('[App] Failed to capture launch library configuration ID:', captureError);
                     }
                     if (!this._isExamSessionRegistrationCurrent(examId, launchRegistration)) return null;
                 }
@@ -8180,7 +8167,7 @@
                 }
 
                 window.showMessage(
-                    reviewMode ? `正在打开历史回顾: ${exam.title}` : (memorizeMode ? `正在打开阅读背题: ${exam.title}` : `正在打开题目: ${exam.title}`),
+                    reviewMode ? `Opening history review: ${exam.title}` : (memorizeMode ? `Opening reading review: ${exam.title}` : `Opening exam: ${exam.title}`),
                     'info'
                 );
 
@@ -8190,7 +8177,7 @@
 
             } catch (error) {
                 console.error('Failed to open exam:', error);
-                window.showMessage('打开题目失败，请重试', 'error');
+                window.showMessage('Failed to open exam. Please try again.', 'error');
                 if (launchRegistration) await this._abortExamOpen(examId, launchRegistration);
                 return null;
             }
@@ -8210,7 +8197,7 @@
                     options.reuseWindow.focus();
                     pdfWin = options.reuseWindow;
                 } catch (reuseError) {
-                    console.warn('[App] 无法复用已打开的标签，尝试重新打开:', reuseError);
+                    console.warn('[App] Unable to reuse open tab; opening a new one:', reuseError);
                 }
             }
 
@@ -8234,16 +8221,16 @@
                     options.navigationEpoch = this._recordExamWindowNavigation(window);
                     return window;
                 } catch (error) {
-                    throw new Error('无法打开PDF窗口，请检查弹窗设置');
+                    throw new Error('Unable to open PDF window; please check pop-up settings');
                 }
             }
 
-            window.showMessage(`正在打开PDF: ${exam.title}`, 'info');
+            window.showMessage(`Opening PDF: ${exam.title}`, 'info');
             return pdfWin;
         },
 
         /**
-         * 构造题目URL
+         * Build exam URL
          */
         buildExamUrl(exam) {
             const readingLaunch = typeof this.resolveReadingLaunchDescriptor === 'function'
@@ -8256,7 +8243,7 @@
                 return readingLaunch.pdfUrl;
             }
 
-            // 使用全局的路径构建器以确保阅读/听力路径正确
+            // Use global path builder to ensure reading/listening paths are correct
             const listeningLaunchUrl = this._buildUnifiedListeningUrl(exam);
             if (listeningLaunchUrl) {
                 return listeningLaunchUrl;
@@ -8266,7 +8253,7 @@
                 return window.buildResourcePath(exam, 'html');
             }
 
-            // 回退：基于exam对象构造完整的文件路径（可能不含根前缀）
+            // Fallback: build full file path from exam object (may omit root prefix)
             let examPath = exam.path || '';
             if (!examPath.endsWith('/')) {
                 examPath += '/';
@@ -8275,7 +8262,7 @@
         },
 
         /**
-         * 在新窗口中打开题目
+         * Open exam in a new window
          */
         openExamWindow(examUrl, exam, options = {}) {
             const reuseWindow = options.reuseWindow;
@@ -8291,7 +8278,7 @@
                     reuseWindow.focus();
                     return reuseWindow;
                 } catch (error) {
-                    console.warn('[App] 复用窗口失败，尝试重新打开:', error);
+                    console.warn('[App] Failed to reuse window; opening a new one:', error);
                 }
             }
 
@@ -8314,10 +8301,10 @@
                 }
             }
 
-            // 计算窗口尺寸和位置
+            // Calculate window dimensions and position
             const windowFeatures = this.calculateWindowFeatures();
 
-            // 打开新窗口
+            // Open new window
             let examWindow = null;
             try {
                 if (openGeneration && !this._isExamOpenGenerationCurrent(openGeneration, reuseWindow || null)) return null;
@@ -8329,14 +8316,14 @@
                 if (examWindow) options.navigationEpoch = this._recordExamWindowNavigation(examWindow);
             } catch (_) { }
 
-            // 弹窗被拦截时，降级为当前窗口打开，确保用户可进入练习页
+            // When pop-ups are blocked, fall back to opening in the current window so the user can enter the practice page
             if (!examWindow) {
                 try {
                     window.location.href = finalUrl;
                     options.navigationEpoch = this._recordExamWindowNavigation(window);
-                    return window; // 以当前窗口作为返回引用
+                    return window; // Return current window as reference
                 } catch (e) {
-                    throw new Error('无法打开题目页面，请检查弹窗/文件路径设置');
+                    throw new Error('Unable to open exam page; please check pop-up or file path settings');
                 }
             }
 
@@ -8359,7 +8346,7 @@
 
                 return new URL(rawUrl, 'http://localhost/').href;
             } catch (error) {
-                console.warn('[App] 无法解析题目URL为绝对路径:', error, rawUrl);
+                console.warn('[App] Unable to resolve exam URL to absolute path:', error, rawUrl);
                 return rawUrl;
             }
         },
@@ -8420,11 +8407,10 @@
             return false;
         },
 
-        // examWindows 以 examId 建键，但套题模拟模式下多篇复用同一个子窗口，
-        // 只有首篇会拿到真实注册。若回包时直接用消息里的 examId 兜底建注册，
-        // ensureExamWindowSession 会新铸一个子页面并不持有的 windowSessionToken，
-        // 回包随即被子页面的信任校验静默丢弃。因此先解析“真正持有该窗口”的注册键，
-        // 仅在没有任何注册持有该窗口时才沿用传入 examId（保持新窗口的既有行为）。
+        // examWindows is keyed by examId, but suite simulation mode reuses one child window across passages,
+        // so only the first passage holds the real registration. Creating a fallback registration keyed by the
+        // message's examId would mint a new windowSessionToken unknown to the child, causing replies to be dropped.
+        // Resolve the registration key that actually owns this window first, and only fall back to examId when none does.
         _resolveExamWindowSessionKey(examId, targetWindow) {
             if (!targetWindow || !this.examWindows || typeof this.examWindows.forEach !== 'function') {
                 return examId;
@@ -8438,7 +8424,7 @@
             let ownerExamId = null;
             let ownerInfo = null;
             this.examWindows.forEach((info, registeredExamId) => {
-                // 仅做引用比较，绝不读取可能跨域/已关闭的 WindowProxy 上的属性。
+                // Compare references only; never read properties on a potentially cross-origin/closed WindowProxy.
                 if (!info || info.window !== targetWindow) {
                     return;
                 }
@@ -8468,7 +8454,7 @@
                 ? windowInfo.expectedOrigin
                 : (windowInfo.allowOpaqueOrigin ? '*' : '');
             if (!targetOrigin) {
-                console.warn('[App] 拒绝向未绑定可信 origin 的题目窗口发送消息:', type, examId);
+                console.warn('[App] Refused to send message to exam window without a trusted origin:', type, examId);
                 return false;
             }
             const payload = Object.assign({}, data || {}, {
@@ -8715,9 +8701,9 @@
                 } catch (error) {
                     const message = String(error && error.message ? error.message : error);
                     if (message && message.toLowerCase().includes('cross-origin')) {
-                        console.debug('[App] 题目窗口跨域，使用占位页回退。');
+                        console.debug('[App] Exam window is cross-origin; falling back to placeholder page.');
                     } else {
-                        console.warn('[App] 无法读取题目窗口地址，准备降级到占位页:', error);
+                        console.warn('[App] Unable to read exam window location; preparing placeholder fallback:', error);
                     }
                     return '';
                 }
@@ -8756,7 +8742,7 @@
                         retryOptions.navigationEpoch = this._recordExamWindowNavigation(examWindow);
                         return examWindow;
                     } catch (forceError) {
-                        console.warn('[App] 套题模式强制跳转占位页失败，继续使用原窗口:', forceError);
+                        console.warn('[App] Failed to force placeholder redirect in suite mode; continuing with original window:', forceError);
                     }
                 }
             }
@@ -8774,11 +8760,11 @@
                                         guardRetryCount: nextCount
                                     });
                                 } catch (retryError) {
-                                    console.warn('[App] 题目窗口占位页重试失败:', retryError);
+                                    console.warn('[App] Exam window placeholder retry failed:', retryError);
                                 }
                             }, delay);
                         } catch (timerError) {
-                            console.warn('[App] 无法安排题目窗口占位页重试:', timerError);
+                            console.warn('[App] Unable to schedule exam window placeholder retry:', timerError);
                         }
                         return false;
                     }
@@ -8798,7 +8784,7 @@
             }
 
             if (!isTestMode) {
-                console.warn('[App] 非测试环境，跳过占位页重定向');
+                console.warn('[App] Non-test environment; skipping placeholder redirect');
                 return examWindow;
             }
             const placeholderUrl = this._buildExamPlaceholderUrl(exam, options);
@@ -8816,7 +8802,7 @@
                 retryOptions.navigationEpoch = this._recordExamWindowNavigation(examWindow);
                 return examWindow;
             } catch (navigationError) {
-                console.warn('[App] 题目窗口导航占位页失败，尝试重新打开:', navigationError);
+                console.warn('[App] Failed to navigate exam window to placeholder; reopening:', navigationError);
                 try {
                     const windowName = (options && options.windowName)
                         ? String(options.windowName)
@@ -8827,7 +8813,7 @@
                         return reopened;
                     }
                 } catch (openError) {
-                    console.warn('[App] 重新打开占位窗口失败:', openError);
+                    console.warn('[App] Failed to reopen placeholder window:', openError);
                 }
             }
 
@@ -8877,23 +8863,23 @@
                     return window.EnvironmentDetector.isInTestEnvironment();
                 }
             } catch (error) {
-                console.warn('[App] 无法访问 EnvironmentDetector:', error);
+                console.warn('[App] Unable to access EnvironmentDetector:', error);
             }
             return false;
         },
 
         /**
-         * 计算窗口特性
+         * Calculate window features
          */
         calculateWindowFeatures() {
             const screenWidth = window.screen.availWidth;
             const screenHeight = window.screen.availHeight;
 
-            // 窗口尺寸（占屏幕的80%）
+            // Window dimensions (80% of screen)
             const windowWidth = Math.floor(screenWidth * 0.8);
             const windowHeight = Math.floor(screenHeight * 0.8);
 
-            // 窗口位置（居中）
+            // Window position (centered)
             const windowLeft = Math.floor((screenWidth - windowWidth) / 2);
             const windowTop = Math.floor((screenHeight - windowHeight) / 2);
 
@@ -8912,7 +8898,7 @@
         },
 
         /**
-         * 注入数据采集脚本到练习页面
+         * Inject data collection script into practice page
          */
         injectDataCollectionScript(examWindow, examId, exam = null, options = {}) {
             const expectedRegistration = options && options.expectedRegistration || null;
@@ -8953,7 +8939,7 @@
                         return false;
                     }
                     if (!examWindow || examWindow.closed) {
-                        console.warn('[DataInjection] 目标窗口已关闭');
+                        console.warn('[DataInjection] Target window is closed');
                         return;
                     }
 
@@ -8969,12 +8955,12 @@
                     try {
                         doc = examWindow.document;
                     } catch (accessError) {
-                        console.warn('[DataInjection] 无法访问题目页文档:', accessError);
+                        console.warn('[DataInjection] Unable to access exam page document:', accessError);
                         return;
                     }
 
                     if (!doc || (!doc.head && !doc.body)) {
-                        console.warn('[DataInjection] 题目页尚未准备好');
+                        console.warn('[DataInjection] Exam page is not ready yet');
                         return;
                     }
 
@@ -8983,7 +8969,7 @@
                         return;
                     }
 
-                    // 套题占位页自带消息协议与按钮，不需要再注入增强器（避免重复发送 PRACTICE_COMPLETE）
+                    // Suite placeholder pages have built-in messaging and buttons; skip enhancer injection to avoid duplicate PRACTICE_COMPLETE
                     try {
                         if (doc.getElementById('complete-exam-btn') && doc.getElementById('force-ready-btn')) {
                             return;
@@ -9031,7 +9017,7 @@
                                 try {
                                     this.initializePracticeSession(examWindow, examId, expectedRegistration);
                                 } catch (sessionError) {
-                                    console.warn('[DataInjection] 初始化练习会话失败:', sessionError);
+                                    console.warn('[DataInjection] Failed to initialize practice session:', sessionError);
                                 }
                             }, 80);
                         };
@@ -9040,7 +9026,7 @@
                             if (!ownsRegistration()) {
                                 return;
                             }
-                            console.warn('[DataInjection] 加载增强器失败:', loadError);
+                            console.warn('[DataInjection] Failed to load enhancer:', loadError);
                             scriptEl.remove();
                             if (!isListeningExam) {
                                 this.injectInlineScript(examWindow, examId, expectedRegistration);
@@ -9059,7 +9045,7 @@
                     if (!ownsRegistration()) {
                         return false;
                     }
-                    console.error('[DataInjection] 注入增强器脚本时出错:', error);
+                    console.error('[DataInjection] Error injecting enhancer script:', error);
                     if (!isListeningExam) {
                         this.injectInlineScript(examWindow, examId, expectedRegistration);
                     }
@@ -9082,7 +9068,7 @@
                         setTimeout(checkAndInject, 200);
                     }
                 } catch (error) {
-                    console.warn('[DataInjection] 检测题目页面就绪状态失败:', error);
+                    console.warn('[DataInjection] Failed to check exam page readiness:', error);
                 }
             };
 
@@ -9092,7 +9078,7 @@
         },
 
         /**
-         * 内联脚本注入（备用方案）
+         * Inline script injection (fallback)
          */
         injectInlineScript(examWindow, examId, expectedRegistration = null) {
             const ownsRegistration = () => !expectedRegistration
@@ -9106,7 +9092,7 @@
                 }
 
                 const sessionToken = `${examId}_${Date.now()}`;
-                // 备用方案注入时同步读取 host 端启动时捕获的题库配置 ID，确保 enhancer 也能拿到来源。
+                // Also read the host's launch-time library configuration ID during fallback injection so the enhancer gets provenance.
                 const launchLibraryConfigurationId = this._readLaunchLibraryConfigurationId(examId);
                 const inlineScript = examWindow.document.createElement('script');
                 inlineScript.type = 'text/javascript';
@@ -9123,8 +9109,8 @@
                             examId: ${JSON.stringify(examId)},
                             startTime: Date.now(),
                             answers: {},
-                            // 启动时 host 端捕获的题库配置 ID；每条 INIT_SESSION 还会再次以
-                            // initData.libraryConfigurationId 同步更新，确保即使延迟加载也能拿到正确来源。
+                            // Launch-time library configuration ID captured by the host; also synced on each INIT_SESSION
+                            // via initData.libraryConfigurationId so even delayed loads receive the correct source.
                             libraryConfigurationId: ${JSON.stringify(launchLibraryConfigurationId || null)},
                             expectedParentOrigin: (function() {
                                 try {
@@ -9186,7 +9172,7 @@
                                     timestamp: Date.now()
                                 }, targetOrigin);
                             } catch (error) {
-                                console.warn('[InlineEnhancer] 无法发送消息:', error);
+                                console.warn('[InlineEnhancer] Unable to send message:', error);
                             }
                         }
 
@@ -9294,7 +9280,7 @@
                             try {
                                 window.location.href = data.url;
                             } catch (error) {
-                                console.warn('[InlineEnhancer] 套题导航失败:', error);
+                                console.warn('[InlineEnhancer] Suite navigation failed:', error);
                             }
                         }
 
@@ -9309,8 +9295,8 @@
                             if (initData.examId) {
                                 state.examId = initData.examId;
                             }
-                            // host 启动时捕获并随 INIT_SESSION 携带的题库配置 ID；这里同步更新 state，
-                            // 在 enhancer 回传完成结果时一并透传，避免后续提交再读当前激活题库。
+                            // Library configuration ID captured at launch and carried via INIT_SESSION; sync into state
+                            // so completion payloads preserve launch-time provenance rather than re-reading active library.
                             if (typeof initData.libraryConfigurationId !== 'undefined'
                                 && initData.libraryConfigurationId !== null
                                 && initData.libraryConfigurationId !== '') {
@@ -9448,7 +9434,7 @@
                                     duration: Math.round((Date.now() - state.startTime) / 1000),
                                     answers: state.answers,
                                     source: 'inline_collector',
-                                    // 透传启动时捕获的题库配置 ID，便于 host 端 completeAttempt 写入 metadata 来源。
+                                    // Pass through launch-time library configuration ID so host completeAttempt records provenance.
                                     libraryConfigurationId: state.libraryConfigurationId || null
                                 });
                             }
@@ -9482,14 +9468,14 @@
                 if (!ownsRegistration()) {
                     return false;
                 }
-                console.error('[DataInjection] 内联脚本注入失败:', error);
+                console.error('[DataInjection] Inline script injection failed:', error);
                 this.handleInjectionError(examId, error);
             }
             return true;
         },
 
         /**
-         * 初始化练习会话
+         * Initialize practice session
          */
         initializePracticeSession(examWindow, examId, expectedRegistration = null) {
             try {
@@ -9542,10 +9528,10 @@
                 }
                 const initPayload = this._buildExamInitPayload(examId, windowInfo, { timestamp: now });
 
-                // 发送会话初始化消息
+                // Send session initialization message
                 this._postExamMessage(examId, examWindow, 'INIT_SESSION', initPayload);
 
-                // 存储会话信息
+                // Store session info
                 if (!this.examWindows) {
                     this.examWindows = new Map();
                 }
@@ -9562,7 +9548,7 @@
                     }
                     this.examWindows.set(examId, existingInfo);
                 } else {
-                    console.warn('[DataInjection] 未找到窗口信息，创建新的');
+                    console.warn('[DataInjection] Window info not found; creating a new entry');
                     this.examWindows.set(examId, Object.assign({}, windowInfo, {
                         window: examWindow,
                         sessionId: initPayload.sessionId,
@@ -9575,18 +9561,18 @@
                 return true;
 
             } catch (error) {
-                console.error('[DataInjection] 会话初始化失败:', error);
+                console.error('[DataInjection] Session initialization failed:', error);
                 return false;
             }
         },
 
         /**
-         * 处理注入错误
+         * Handle injection error
          */
         async handleInjectionError(examId, error) {
-            console.error('[DataInjection] 注入错误:', error);
+            console.error('[DataInjection] Injection error:', error);
 
-            // 记录错误信息
+            // Record error details
             const errorInfo = {
                 examId: examId,
                 error: error.message,
@@ -9594,18 +9580,18 @@
                 type: 'script_injection_error'
             };
 
-            console.warn('[DataInjection] 诊断信息:', errorInfo);
+            console.warn('[DataInjection] Diagnostic info:', errorInfo);
 
-            // 不显示错误给用户，静默处理
-            console.warn('[DataInjection] 将使用模拟数据模式');
+            // Handle silently without showing an error to the user
+            console.warn('[DataInjection] Falling back to simulated data mode');
         },
 
         /**
-         * 设置题目窗口管理
+         * Set up exam window management
          */
         setupExamWindowManagement(examWindow, examId, exam = null, options = {}) {
             if (!examWindow) {
-                console.warn('[App] 缺少题目窗口引用，无法完成窗口管理');
+                console.warn('[App] Missing exam window reference; cannot configure window management');
                 return null;
             }
 
@@ -9621,11 +9607,11 @@
                         examWindow = guardedWindow;
                     }
                 } catch (guardError) {
-                    console.warn('[App] 守护题目窗口内容失败:', guardError);
+                    console.warn('[App] Failed to guard exam window content:', guardError);
                 }
             }
 
-            // 存储窗口引用
+            // Store window reference
             if (!this.examWindows) {
                 this.examWindows = new Map();
             }
@@ -9687,7 +9673,7 @@
             this._refreshExamWindowToken(examId, windowInfo);
             const registration = this._captureExamSessionRegistration(examId, windowInfo);
 
-            // 监听窗口关闭事件
+            // Listen for window close events
             let checkClosed = null;
             try {
                 checkClosed = setInterval(() => {
@@ -9701,30 +9687,30 @@
                         }
                     } catch (monitorError) {
                         clearInterval(checkClosed);
-                        console.warn('[App] 无法检测题目窗口状态:', monitorError);
+                        console.warn('[App] Unable to check exam window status:', monitorError);
                     }
                 }, 1000);
                 windowInfo.closeMonitor = checkClosed;
             } catch (error) {
-                console.warn('[App] 启动窗口关闭监控失败:', error);
+                console.warn('[App] Failed to start window close monitor:', error);
             }
 
-            // 设置窗口通信
+            // Set up window communication
             try {
                 this.setupExamWindowCommunication(examWindow, examId, exam, {
                     ...options,
                     expectedRegistration: registration
                 });
             } catch (error) {
-                console.warn('[App] 初始化题目窗口通信失败:', error);
+                console.warn('[App] Failed to initialize exam window communication:', error);
             }
 
-            // 启动与练习页的会话握手（file:// 下更可靠）
+            // Start session handshake with practice page (more reliable under file://)
             if (!(options && options.deferInitialHandshake)) {
                 try {
                     this.startExamHandshake(examWindow, examId, registration);
                 } catch (e) {
-                    console.warn('[App] 启动握手失败:', e);
+                    console.warn('[App] Failed to start handshake:', e);
                 }
             }
 
@@ -9733,8 +9719,8 @@
                 const windowInfo = registration.windowInfo;
                 const generation = windowInfo && windowInfo.sessionGeneration;
                 const expectedSessionId = windowInfo && windowInfo.expectedSessionId;
-                // 让最早到达的 INIT 即携带 draft，避免无 draft 的 envelope 先被去重守卫登记，
-                // 从而使后续携带 draft 的 INIT 被当作重复而丢弃、草稿无法恢复。
+                // Include draft in the earliest INIT message so a draft-free envelope is not registered by the
+                // dedupe guard first, which would drop a subsequent draft-bearing INIT and lose draft recovery.
                 if (
                     windowInfo
                     && !windowInfo.reviewMode
@@ -9773,7 +9759,7 @@
                     this._postExamMessage(examId, examWindow, 'INIT_SESSION', initPayload);
                     this._postExamMessage(examId, examWindow, 'init_exam_session', initPayload);
                 } catch (postError) {
-                    console.warn('[App] 跨源初始化题目窗口失败:', postError);
+                    console.warn('[App] Cross-origin exam window initialization failed:', postError);
                 }
             };
 
@@ -9783,14 +9769,14 @@
                 try {
                     examWindow.addEventListener('load', emitInitEnvelope);
                 } catch (error) {
-                    console.warn('[App] 监听题目窗口 load 事件失败:', error);
+                    console.warn('[App] Failed to listen for exam window load event:', error);
                     emitInitEnvelope();
                 }
             } else {
                 emitInitEnvelope();
             }
 
-            // 更新UI状态
+            // Update UI state
             if (!(options && options.reviewMode)) {
                 this.updateExamStatus(examId, 'in-progress');
             }
@@ -9798,7 +9784,7 @@
         },
 
         /**
-         * 设置题目窗口通信
+         * Set up exam window communication
          */
         setupExamWindowCommunication(examWindow, examId, exam = null, options = {}) {
             let expectedRegistration = options && options.expectedRegistration || null;
@@ -9985,7 +9971,7 @@
                 const expectedWindow = expectedRegistration.window;
                 const sourceWindow = event ? (event.source || null) : null;
 
-                // 缺少来源窗口直接拒绝
+                // Reject immediately if source window is missing
                 if (!sourceWindow || !expectedWindow) {
                     this._reportExamMessageRejected(examId, '', 'missing-window', event);
                     return;
@@ -10020,12 +10006,12 @@
                     return;
                 }
 
-                // 放宽消息源过滤，兼容 inline_collector 与 practice_page
+                // Relax message source filter to support both inline_collector and practice_page
                 const src = normalized.sourceTag || '';
                 const allowedSources = new Set(['practice_page', 'inline_collector', 'suite_placeholder', 'listening_record_bridge']);
                 if (!src || !allowedSources.has(src)) {
                     this._reportExamMessageRejected(examId, normalized.type, 'source-tag-mismatch', event);
-                    return; // 非预期来源的消息忽略
+                    return; // Ignore messages from unexpected sources
                 }
 
                 const type = normalized.type;
@@ -10130,9 +10116,9 @@
                         && expectedReviewSessionId
                         && payloadReviewSessionId === expectedReviewSessionId
                     );
-                    // 单篇阅读 final-submit 后，结果页以已存档 recordId 发送标注同步：
-                    // 不在 review 回放态，但 windowInfo.submittedRecordId 必须与 payload
-                    // recordId 严格匹配，并仍受 source/会话/窗口 token/题号约束。
+                    // After single-passage reading final-submit, the result page syncs annotations by archived recordId:
+                    // outside review replay mode, windowInfo.submittedRecordId must match payload.recordId strictly
+                    // and remains constrained by source/session/window token/examId.
                     const hasSubmittedRecordBinding = Boolean(
                         windowInfo
                         && !windowInfo.reviewMode
@@ -10386,12 +10372,12 @@
                     case 'exam_error':
                         this.handleExamError(examId, data);
                         break;
-                    // 新增：处理数据采集器的消息
+                    // Handle data collector messages
                     case 'SESSION_READY':
                         this.handleSessionReady(examId, data, expectedRegistration);
                         if (typeof this._maybeRestoreSuiteReviewState === 'function') {
                             this._maybeRestoreSuiteReviewState(examId, sourceWindow || expectedWindow, windowInfo).catch((restoreError) => {
-                                console.warn('[SuitePractice] 恢复回看态失败:', restoreError);
+                                console.warn('[SuitePractice] Failed to restore review state:', restoreError);
                             });
                         }
                         break;
@@ -10401,14 +10387,14 @@
                     case 'PRACTICE_COMPLETE':
                     case 'PRACTICE_RESULT':
                         if (windowInfo && windowInfo.reviewMode) {
-                            console.info('[ReviewReplay] 回顾模式忽略 PRACTICE_COMPLETE:', examId);
+                            console.info('[ReviewReplay] Ignoring PRACTICE_COMPLETE in review mode:', examId);
                             break;
                         }
                         if (
                             (windowInfo && windowInfo.practiceMode === 'memorize')
                             || String(data?.practiceMode || data?.metadata?.practiceMode || '').toLowerCase() === 'memorize'
                         ) {
-                            console.info('[ReadingMemorize] 背题模式结果仅在统一阅读页内展示，跳过练习记录:', examId);
+                            console.info('[ReadingMemorize] Review mode results are shown only inside the unified reading page; skipping practice record:', examId);
                             break;
                         }
                         if (data && data.suiteSessionId && windowInfo
@@ -10430,7 +10416,7 @@
                         await this.handlePracticeResetRequest(examId, data, sourceWindow || expectedWindow, expectedRegistration);
                         break;
                     case 'SUITE_CLOSE_ATTEMPT':
-                        console.warn('[SuitePractice] 练习页尝试关闭套题窗口:', data);
+                        console.warn('[SuitePractice] Practice page attempted to close suite window:', data);
                         break;
                     case 'SUITE_CONFIG_UPDATE': {
                         const autoAdvance = typeof data.autoAdvanceAfterSubmit === 'boolean'
@@ -10463,7 +10449,7 @@
                                 saved ? '' : 'save_failed'
                             );
                         } catch (saveError) {
-                            console.warn('[VocabStore] 阅读高亮生词保存异常:', saveError);
+                            console.warn('[VocabStore] Error saving reading highlight word:', saveError);
                             this._announceVocabHighlightOutcome(
                                 examId,
                                 data,
@@ -10576,7 +10562,7 @@
             }
             window.addEventListener('message', messageHandler);
 
-            // 存储消息处理器以便清理
+            // Store message handler for cleanup
             if (!this.messageHandlers) {
                 this.messageHandlers = new Map();
             }
@@ -10599,7 +10585,7 @@
                         return true;
                     }
                 } catch (attachError) {
-                    console.warn('[App] 监听题目窗口 load 事件失败:', attachError);
+                    console.warn('[App] Failed to attach exam window load listener:', attachError);
                 }
                 return false;
             };
@@ -10614,7 +10600,7 @@
                         initAttached = tryAttachInitHandler(examWindow);
                     }
                 } catch (guardError) {
-                    console.warn('[App] 无法为题目窗口提供占位内容:', guardError);
+                    console.warn('[App] Unable to provide placeholder content for exam window:', guardError);
                 }
             }
 
@@ -10625,12 +10611,12 @@
         },
 
         /**
-         * 与练习页建立握手（重复发送 INIT_SESSION，直到收到 SESSION_READY）
+         * Establish handshake with practice page (resend INIT_SESSION until SESSION_READY is received)
          */
         startExamHandshake(examWindow, examId, expectedRegistration = null) {
             if (!this._handshakeTimers) this._handshakeTimers = new Map();
 
-            // 避免重复握手
+            // Avoid duplicate handshakes
             if (this._handshakeTimers.has(examId)) return;
 
             let attempts = 0;
@@ -10650,66 +10636,66 @@
                         windowInfo.lastHandshakeAt = Date.now();
                         this.examWindows && this.examWindows.set(examId, windowInfo);
                         await this._sendExamInitEnvelope(examId, examWindow, {}, expectedRegistration);
-                    } catch (_) { /* 忽略 */ }
+                    } catch (_) { /* ignore */ }
                 }
                 attempts++;
                 if (attempts >= maxAttempts) {
                     clearInterval(timer);
                     this._handshakeTimers.delete(examId);
-                    console.warn('[App] 握手超时，练习页可能未加载增强器');
+                    console.warn('[App] Handshake timed out; practice page may not have loaded enhancer');
                 }
             };
             const timer = setInterval(() => { tick(); }, 300);
             this._handshakeTimers.set(examId, timer);
-            // 立即发送一次
+            // Send once immediately
             tick();
         },
 
-        // ExamBrowser组件已移除，使用内置的题目列表功能
+        // ExamBrowser component removed; using built-in exam list functionality
 
         /**
-         * 格式化时长
+         * Format duration
          */
         formatDuration(seconds) {
             if (seconds < 60) {
-                return `${seconds}秒`;
+                return `${seconds}s`;
             } else if (seconds < 3600) {
                 const minutes = Math.floor(seconds / 60);
                 const remainingSeconds = seconds % 60;
-                return remainingSeconds > 0 ? `${minutes}分${remainingSeconds}秒` : `${minutes}分钟`;
+                return remainingSeconds > 0 ? `${minutes}m ${remainingSeconds}s` : `${minutes}m`;
             } else {
                 const hours = Math.floor(seconds / 3600);
                 const minutes = Math.floor((seconds % 3600) / 60);
-                return minutes > 0 ? `${hours}小时${minutes}分钟` : `${hours}小时`;
+                return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
             }
         },
 
         /**
-         * 格式化日期
+         * Format date
          */
         formatDate(dateString, format = 'YYYY-MM-DD HH:mm') {
             const date = new Date(dateString);
             if (format === 'HH:mm') {
-                return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+                return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
             }
-            return date.toLocaleString('zh-CN');
+            return date.toLocaleString('en-US');
         },
 
         /**
-         * 检查是否为移动设备
+         * Check if running on a mobile device
          */
         isMobile() {
             return window.innerWidth <= 768;
         },
 
         /**
-         * 创建简单的练习记录
+         * Create a simple practice record
          */
         createSimplePracticeRecord(exam, realData) {
             const now = new Date();
             const recordId = `fallback_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-            // 提取分数信息
+            // Extract score info
             const scoreInfo = realData.scoreInfo || {};
             const score = scoreInfo.correct || 0;
             const totalQuestions = scoreInfo.total || Object.keys(realData.answers || {}).length;
@@ -10731,27 +10717,27 @@
                 category: exam.category,
                 frequency: exam.frequency,
 
-                // 真实数据标识
+                // Real data flags
                 dataSource: 'real',
                 isRealData: true,
 
-                // 基本信息
+                // Basic info
                 startTime: realData.startTime ? new Date(realData.startTime).toISOString() :
                     new Date(Date.now() - realData.duration * 1000).toISOString(),
                 endTime: realData.endTime ? new Date(realData.endTime).toISOString() : now.toISOString(),
                 date: now.toISOString(),
 
-                // 成绩数据
+                // Score data
                 score: score,
                 totalQuestions: totalQuestions,
                 accuracy: accuracy,
                 percentage: Math.round(accuracy * 100),
-                duration: realData.duration, // 秒
+                duration: realData.duration, // seconds
                 answerComparison,
                 questionTypeMap,
                 questionTypePerformance,
 
-                // 详细数据
+                // Detailed data
                 realData: {
                     sessionId: realData.sessionId,
                     answers: realData.answers || {},
@@ -10768,7 +10754,7 @@
         },
 
         /**
-         * 生成会话ID
+         * Generate session ID
          */
         generateSessionId(examId) {
             const suffix = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -11265,7 +11251,7 @@
                         || mergedMetadata.title
                         || record.title
                         || recordMetadata.examTitle
-                        || `回顾题目 ${index + 1}`,
+                        || `Review Exam ${index + 1}`,
                     answers,
                     correctAnswerMap: correctAnswers,
                     correctAnswers,
@@ -11302,18 +11288,17 @@
 
         async _resolveReviewExamDefinition(entry) {
             if (!entry || typeof entry !== 'object' || !entry.examId) {
-                throw new Error('历史记录缺少题目标识');
+                throw new Error('History record is missing exam identifier');
             }
             if (typeof window.resolveExamForPracticeRecord !== 'function') {
-                throw new Error('历史记录题库解析器不可用');
+                throw new Error('History record library resolver is unavailable');
             }
             const exam = await window.resolveExamForPracticeRecord(entry);
             if (exam) return exam;
-            // resolveExamForPracticeRecord 在记录缺 provenance 时已回退到当前活动题库解析
-            // （见 libraryManager.resolveIndexForRecord）。走到这里说明 examId 在可解析的题库中
-            // 确实不存在——统一按“题目不可用”处理，不再因缺少 libraryConfigurationId 而拒绝回放，
-            // 那会误伤所有 v1 迁移来、迁移时无法唯一判定来源的旧记录。
-            throw new Error('该记录对应的题目在当前题库中不存在，可能题库已被删除或切换');
+            // resolveExamForPracticeRecord already falls back to the active library when provenance is missing
+            // (see libraryManager.resolveIndexForRecord). Reaching here means examId truly does not exist in any
+            // resolvable library; treat uniformly as unavailable instead of rejecting legacy v1 records lacking libraryConfigurationId.
+            throw new Error('The exam for this record does not exist in the current library; the library may have been deleted or switched');
         },
 
         _buildReviewSession(record) {
@@ -11432,7 +11417,7 @@
                 }
                 return true;
             } catch (error) {
-                console.warn('[ReadingDraftGateway] 写入草稿失败:', error);
+                console.warn('[ReadingDraftGateway] Failed to write draft:', error);
                 return false;
             }
         },
@@ -11448,9 +11433,8 @@
             if (String(info.practiceMode || '').toLowerCase() === 'memorize') {
                 return false;
             }
-            // 用“本窗口的 suite 绑定”判断是否套题草稿，而不是看全局 currentSuiteSession：
-            // 否则当任意套题会话仍活跃时，普通独立阅读窗口（windowInfo.suiteSessionId 为空）
-            // 的草稿也会被拒绝，关闭该窗口会丢失该题的在做答案/笔记。
+            // Determine whether a draft belongs to a suite by this window's suite binding rather than global currentSuiteSession,
+            // so standalone reading windows (empty windowInfo.suiteSessionId) can still save drafts while a suite is active.
             if (info.suiteSessionId) {
                 return typeof this._handleSuiteDraftSync === 'function'
                     ? this._handleSuiteDraftSync(examId, data, info, info.window)
@@ -11476,8 +11460,8 @@
             if (!isCurrentRegistration()) {
                 return false;
             }
-            // 必须在写队列里重新读取最新 store 再合并，否则并发不同 exam 的 write 会互相覆盖、
-            // 后写者会丢掉前者的草稿（整个 map 是同一个存储 key，read-modify-write 非原子）。
+            // Re-read the latest store inside the write queue before merging so concurrent writes for different exams
+            // do not overwrite each other (the whole map shares one storage key and read-modify-write is non-atomic).
             const store = await this._readReadingDraftStore();
             if (!isCurrentRegistration()) {
                 return false;
@@ -11519,7 +11503,7 @@
         },
 
         async _queueReadingDraftSync(examId, data = {}, windowInfo = null) {
-            // 同一宿主窗口内保持事件顺序；跨标签并发由 AppData/kernel CAS 处理。
+            // Preserve event ordering within the host window; cross-tab concurrency is handled by AppData/kernel CAS.
             if (!this._readingDraftStoreQueue || typeof this._readingDraftStoreQueue.then !== 'function') {
                 this._readingDraftStoreQueue = Promise.resolve();
             }
@@ -11560,10 +11544,9 @@
             if (!draft || typeof draft !== 'object') {
                 return null;
             }
-            // 仅用于“恢复未完成草稿”：跨开窗/重启时 expectedSessionId 会重新生成，
-            // 旧 draft 的 sessionId 必然与之不同；读取不写入任何数据，无跨会话覆盖风险，
-            // 因此这里不再用 sessionId 拦截，把旧草稿透传给调用方，由其在新 session 里继续答题。
-            // 写/清路径仍保留严格校验，避免跨会话误覆盖或误删。
+            // Only for resuming unfinished drafts: expectedSessionId is regenerated on reopen/restart so the old draft's
+            // sessionId will differ. Reading mutates nothing, so pass the old draft through to continue in the new session;
+            // write/clear paths keep strict validation to prevent cross-session overwrites or accidental deletion.
             const cloned = this._cloneReadingDraftValue(draft);
             const expectedSessionId = options.sessionId != null ? String(options.sessionId) : '';
             if (expectedSessionId && String(cloned.sessionId || '') !== expectedSessionId) {
@@ -11587,17 +11570,16 @@
                     return false;
                 }
                 const expectedSessionId = options.sessionId != null ? String(options.sessionId) : '';
-                // completion 路径用 acceptResumeSessionId=true 调用：若用户是在恢复的草稿上继续答题，
-                // 存档里仍是恢复前的旧 sessionId，而完成事件带的是新 session id；
-                // 这里已由完成事件本身做过严格的 message/session 校验，可直接删除该题草稿，
-                // 避免已提交的答案在重开 SAME 题时被旧草稿复活。
+                // The completion path calls with acceptResumeSessionId=true: when the user resumed from a saved draft,
+                // storage still holds the pre-resume sessionId while completion carries the new sessionId.
+                // Strict message/session checks already passed on completion, so delete the draft directly to avoid reviving submitted answers.
                 if (expectedSessionId && String(existing.sessionId || '') !== expectedSessionId && !options.acceptResumeSessionId) {
                     return false;
                 }
                 await window.AppData.recovery.discardDraft(existing.id);
                 return true;
             };
-            // 与当前窗口的 draft sync 顺序一致，物理并发控制仍由 kernel 负责。
+            // Preserve ordering with draft syncs in this window; physical concurrency control remains in kernel.
             if (!this._readingDraftStoreQueue || typeof this._readingDraftStoreQueue.then !== 'function') {
                 this._readingDraftStoreQueue = Promise.resolve();
             }
@@ -11630,7 +11612,7 @@
                 return identityFields.every((key) => String(persisted[key] ?? '') === String(record[key]))
                     && String(completionTime(persisted) || '') === String(completionTime(record));
             } catch (error) {
-                console.warn('[ReadingDraftGateway] 无法确认完成记录已落库，保留草稿:', error);
+                console.warn('[ReadingDraftGateway] Unable to verify persisted completion record; keeping draft:', error);
                 return false;
             }
         },
@@ -11640,9 +11622,9 @@
             if (!info) {
                 return false;
             }
-            // 两条来源均可落库标注：①review 回放态，按 reviewSessionId 解析 recordId；
-            // ②单篇阅读 final-submit 后的结果页，按 windowInfo.submittedRecordId 直连
-            // 已存档的练习记录。两者都需要 payload.recordId 与解析出的 recordId 严格匹配。
+            // Annotations can be persisted from two sources: (1) review replay mode resolving recordId via reviewSessionId,
+            // and (2) single-passage reading result page after final-submit linked via windowInfo.submittedRecordId.
+            // Both require payload.recordId to strictly match the resolved recordId.
             let recordId = '';
             if (info.reviewMode && info.reviewSessionId) {
                 const reviewSessionId = String(info.reviewSessionId);
@@ -11691,8 +11673,8 @@
                 operationId: data.operationId || data.messageId || undefined
             });
 
-            // 只有 review 回放分支需要同时更新内存中的 reviewSession.entries；
-            // 单篇 submitted 直连已存档记录的分支不持有 reviewSession，跳过。
+            // Only the review replay branch updates in-memory reviewSession.entries;
+            // single-passage submitted direct-link has no reviewSession, so skip.
             if (info.reviewMode && info.reviewSessionId) {
                 const reviewSessionId = String(info.reviewSessionId);
                 const sessions = this._ensureReviewReplayStore();
@@ -11713,9 +11695,9 @@
             return this.handleReadingAnnotationSync(examId, data, windowInfo);
         },
 
-        // 单篇阅读 final-submit 落库成功后，把已存档 recordId 写入 windowInfo 并
-        // postMessage 回结果页，使结果页笔记改动能以 READING_ANNOTATION_SYNC
-        // 持久化回该练习记录。套题流程不会走到这里（已在 handleSuitePracticeComplete 早退）。
+        // After single-passage reading final-submit persists, store the archived recordId on windowInfo and
+        // postMessage it back to the result page so post-submit note edits sync via READING_ANNOTATION_SYNC.
+        // Suite flows return early in handleSuitePracticeComplete and never reach here.
         _announceSubmittedReadingRecord(examId, savedRecord, completionData, sourceWindow) {
             try {
                 const recordId = savedRecord && savedRecord.id != null ? String(savedRecord.id).trim() : '';
@@ -11787,7 +11769,7 @@
                 }
                 return delivered;
             } catch (error) {
-                console.warn('[DataCollection] 提交结果回执发送失败:', error);
+                console.warn('[DataCollection] Failed to send submit acknowledgement:', error);
                 return false;
             }
         },
@@ -11826,8 +11808,8 @@
             if (!submissionId || !sessionId || !sourceWindow || sourceWindow.closed) {
                 return false;
             }
-            // 回执重放只做查询：它在 handlePracticeComplete 最前面执行，若在此兜底
-            // 新建以 examId 为键的空注册，随后的回包就会误认为该注册持有窗口。
+            // Ack replay is lookup-only: it runs at the top of handlePracticeComplete, so creating an empty
+            // examId registration here would mislead subsequent replies into thinking that registration owns the window.
             const resolvedExamId = this._resolveExamWindowSessionKey(examId, sourceWindow);
             const windowInfo = this.examWindows && this.examWindows.get(resolvedExamId);
             const receipt = windowInfo
@@ -11857,7 +11839,7 @@
             const timer = setTimeout(() => {
                 session.submitReceiptTeardownTimer = null;
                 this._teardownSuiteSession(session).catch((teardownError) => {
-                    console.warn('[SuitePractice] 提交回执重放窗口结束后清理套题会话失败:', teardownError);
+                    console.warn('[SuitePractice] Failed to tear down suite session after submit ack replay window closed:', teardownError);
                 });
             }, 30000);
             session.submitReceiptTeardownTimer = timer;
@@ -11919,7 +11901,7 @@
                 this._postExamMessage(examId, targetWindow, 'REVIEW_CONTEXT', contextPayload);
                 return true;
             } catch (error) {
-                console.warn('[ReviewReplay] 向题目页发送回放数据失败:', error);
+                console.warn('[ReviewReplay] Failed to send replay data to exam page:', error);
                 return false;
             }
         },
@@ -12008,7 +11990,7 @@
             try {
                 await this.cleanupExamSession(examId);
             } catch (error) {
-                console.warn('[ReviewReplay] 清理旧题目会话失败:', error);
+                console.warn('[ReviewReplay] Failed to clean up previous exam session:', error);
             }
 
             const examDefinition = await this._resolveReviewExamDefinition(nextEntry);
@@ -12026,7 +12008,7 @@
         async openPracticeRecordReplay(record) {
             const session = this._buildReviewSession(record);
             if (!session) {
-                throw new Error('该练习记录缺少可回放的题目映射');
+                throw new Error('This practice record has no replayable exam mapping');
             }
             const store = this._ensureReviewReplayStore();
             store.set(session.sessionId, session);
@@ -12034,7 +12016,7 @@
             const firstEntry = session.entries[0];
             if (!firstEntry || !firstEntry.examId) {
                 store.delete(session.sessionId);
-                throw new Error('无法解析首题题目标识');
+                throw new Error('Unable to resolve exam identifier for first passage');
             }
 
             const examDefinition = await this._resolveReviewExamDefinition(firstEntry);
@@ -12048,7 +12030,7 @@
             });
             if (!openedWindow) {
                 store.delete(session.sessionId);
-                throw new Error('无法打开回顾页面');
+                throw new Error('Unable to open review page');
             }
             this._bindReviewWindowRef(session.sessionId, openedWindow);
             return session;
@@ -12084,8 +12066,8 @@
                 ? Math.floor(Number(extras.messageIssuedAtMs ?? extras.timestamp))
                 : Date.now();
             info.lastInitMessageAt = messageIssuedAtMs;
-            // 启动时捕获的题库配置 ID：优先用 windowInfo 上预存值（启动时埋下），
-            // 否则从 mixin 私有 Map 兜底读，确保随 INIT_SESSION 携带到考试窗口。
+            // Launch-time library configuration ID: prefer value stored on windowInfo at launch,
+            // falling back to the mixin's private Map so INIT_SESSION carries it to the exam window.
             const launchLibraryConfigurationId = Object.prototype.hasOwnProperty.call(info, 'libraryConfigurationId')
                 ? info.libraryConfigurationId
                 : this._readLaunchLibraryConfigurationId(examId);
@@ -12143,8 +12125,8 @@
             if (extras && typeof extras === 'object') {
                 Object.assign(payload, extras);
             }
-            // extras 显式提供 libraryConfigurationId 时不被覆盖；若 extras 显式带
-            // undefined/null（不应出现），保留启动捕获值以免丢失题库来源。
+            // Do not overwrite an explicit libraryConfigurationId in extras; if extras has undefined/null,
+            // preserve the launch-captured value so provenance is never lost.
             if (extras && typeof extras === 'object'
                 && Object.prototype.hasOwnProperty.call(extras, 'libraryConfigurationId')) {
                 payload.libraryConfigurationId = extras.libraryConfigurationId;
@@ -12193,7 +12175,7 @@
                 this._postExamMessage(examId, targetWindow, 'init_exam_session', initPayload);
                 return initPayload;
             } catch (initError) {
-                console.warn('[App] 发送初始化消息失败:', initError);
+                console.warn('[App] Failed to send initialization message:', initError);
                 return null;
             }
         },
@@ -12303,10 +12285,10 @@
         },
 
         /**
-         * 在考试启动时捕获当前激活的题库配置 ID，写入 windowInfo 与 mixin 私有 Map，
-         * 供后续 INIT_SESSION payload 以及 completeAttempt 路径使用，避免提交时再读取
-         * 当前激活题库而拿到不一致的来源。
-         * 该方法为 async：必要时调用方需 await。
+         * Capture the currently active library configuration ID at exam launch into windowInfo and the
+         * mixin's private Map for subsequent INIT_SESSION payloads and completeAttempt provenance,
+         * preventing mismatched provenance if the user switches libraries before submitting.
+         * Async method: callers should await when needed.
          */
         async _captureLaunchLibraryConfigurationId(examId, options = {}) {
             if (!examId) return null;
@@ -12320,7 +12302,7 @@
                     configurationId = await window.AppData.library.getActive();
                 }
             } catch (captureError) {
-                console.warn('[ExamSession] 捕获启动题库配置 ID 失败:', captureError);
+                console.warn('[ExamSession] Failed to capture launch library configuration ID:', captureError);
                 configurationId = null;
             }
             const normalized = (configurationId === undefined || configurationId === null)
@@ -12330,7 +12312,7 @@
                 return null;
             }
             this._launchLibraryConfigurationIds.set(String(examId), normalized);
-            // 同步作用中 windowInfo：避免后续 _buildExamInitPayload 等同步路径漏读
+            // Sync active windowInfo so synchronous paths like _buildExamInitPayload read it immediately
             try {
                 if (this.examWindows && this.examWindows.has(examId)) {
                     const windowInfo = this.examWindows.get(examId);
@@ -12339,13 +12321,13 @@
                         windowInfo.libraryConfigurationId = normalized;
                     }
                 }
-            } catch (_) { /* 忽略：windowInfo 不存在不影响捕获 */ }
+            } catch (_) { /* ignore: missing windowInfo does not affect capture */ }
             return normalized;
         },
 
         /**
-         * 同步读取指定 examId 启动时捕获的题库配置 ID；若无捕获返回 null。
-         * 优先取实时注入（realData.metadata / payload 显式传入）的值，再回退到启动时捕获值。
+         * Synchronously read the launch-captured library configuration ID for examId; returns null if absent.
+         * Prefers explicitly injected values (realData.metadata / payload), falling back to the launch capture.
          */
         _readLaunchLibraryConfigurationId(examId, ...fromSources) {
             for (const source of fromSources) {
@@ -12368,7 +12350,7 @@
         },
 
         /**
-         * 清除指定 examId 启动时捕获的题库配置 ID（窗口关闭后调用）。
+         * Clear the launch-captured library configuration ID for examId (called after window close).
          */
         _discardLaunchLibraryConfigurationId(examId) {
             if (this._launchLibraryConfigurationIds && examId) {
@@ -12382,7 +12364,7 @@
                 return;
             }
             const sessionId = (windowInfo && windowInfo.expectedSessionId) || this.generateSessionId(examId);
-            // 注入启动时捕获的题库配置 ID，确保 recorder 会话上携带来源。
+            // Inject launch-captured library configuration ID so recorder session carries provenance.
             const mergedMetadata = Object.assign({}, metadata);
             if (!Object.prototype.hasOwnProperty.call(mergedMetadata, 'libraryConfigurationId')) {
                 mergedMetadata.libraryConfigurationId =
@@ -12395,7 +12377,7 @@
                     metadata: mergedMetadata
                 });
             } catch (recorderError) {
-                console.warn('[PracticeRecorder] 重置后同步会话状态失败:', recorderError);
+                console.warn('[PracticeRecorder] Failed to sync session state after reset:', recorderError);
             }
         },
 
@@ -12403,7 +12385,7 @@
             try {
                 await this._discardActiveSessionsForExam(examId);
             } catch (error) {
-                console.warn('[App] 清理活动会话元数据失败:', error);
+                console.warn('[App] Failed to clean up active session metadata:', error);
             }
         },
 
@@ -12471,7 +12453,7 @@
             const targetWindow = (expectedRegistration && expectedRegistration.window) || sourceWindow
                 || (this.examWindows && this.examWindows.has(examId) ? this.examWindows.get(examId).window : null);
             if (!targetWindow || targetWindow.closed) {
-                window.showMessage && window.showMessage('题目窗口已关闭，无法重置测试', 'warning');
+                window.showMessage && window.showMessage('Exam window is closed; cannot reset test', 'warning');
                 return;
             }
 
@@ -12558,7 +12540,7 @@
         },
 
         /**
-         * 开始练习会话
+         * Start practice session
          */
         async startPracticeSession(examId, options = {}) {
             const expectedRegistration = options && options.expectedRegistration || null;
@@ -12570,7 +12552,7 @@
             if (!ownsRegistration()) return { owned: false, sessionId: null, registration: expectedRegistration };
             if (!exam) {
                 console.error('Exam not found:', examId);
-                window.showMessage && window.showMessage('题目索引未加载，请重试或重新导入题库。', 'error');
+                window.showMessage && window.showMessage('Exam index not loaded. Please retry or re-import the library.', 'error');
                 return expectedRegistration
                     ? { owned: false, sessionId: null, registration: expectedRegistration }
                     : undefined;
@@ -12588,21 +12570,21 @@
                     this.examWindows.set(examId, windowInfo);
                 }
 
-                // 优先使用新的练习页面管理器
+                // Prefer the new practice page manager
                 if (window.practicePageManager) {
                     const sessionId = await window.practicePageManager.startPracticeSession(examId, exam);
                     if (!ownsRegistration()) return { owned: false, sessionId: null, registration: expectedRegistration };
 
-                    // 更新题目状态
+                    // Update exam status
                     this.updateExamStatus(examId, 'in-progress');
                     return expectedRegistration
                         ? { owned: true, sessionId, registration: this._captureExamSessionRegistration(examId, windowInfo) }
                         : sessionId;
                 }
 
-                // 使用练习记录器开始会话
+                // Start session using PracticeRecorder
                 if (this.components.practiceRecorder) {
-                    // 把启动时捕获的题库配置 ID 透传给 recorder，确保会话 metadata 来源稳定。
+                    // Pass launch-captured library configuration ID to recorder for stable metadata provenance.
                     const launchLibraryConfigurationId = this._readLaunchLibraryConfigurationId(examId);
                     const startPayload = Object.assign({}, exam, {
                         sessionId: hostSessionId,
@@ -12620,7 +12602,7 @@
                             startPayload
                         );
                     } else {
-                        console.warn('[App] PracticeRecorder没有可用的启动方法');
+                        console.warn('[App] PracticeRecorder has no available start method');
                         sessionData = null;
                     }
                     if (sessionData && sessionData.sessionId && windowInfo
@@ -12631,7 +12613,7 @@
                         this.examWindows.set(examId, windowInfo);
                     }
                 } else {
-                    // 降级处理
+                    // Fallback handling
                     const sessionId = hostSessionId;
                     const sessionData = {
                         id: `active-session:${sessionId}`,
@@ -12645,7 +12627,7 @@
                     if (!ownsRegistration()) return { owned: false, sessionId: null, registration: expectedRegistration };
                 }
 
-                // 更新题目状态
+                // Update exam status
                 this.updateExamStatus(examId, 'in-progress');
                 if (expectedRegistration) {
                     return {
@@ -12656,9 +12638,9 @@
                 }
 
             } catch (error) {
-                console.error('[App] 启动练习会话失败:', error);
+                console.error('[App] Failed to start practice session:', error);
 
-                // 最终降级方案
+                // Final fallback
                 if (expectedRegistration) {
                     return { owned: false, sessionId: null, registration: expectedRegistration };
                 }
@@ -12667,7 +12649,7 @@
         },
 
         /**
-         * 降级启动练习会话
+         * Fallback to start a practice session
          */
         async startPracticeSessionFallback(examId, exam) {
             const sessionId = this.generateSessionId(examId);
@@ -12681,53 +12663,53 @@
 
             await window.AppData.recovery.saveActiveSession(sessionData);
 
-            // 更新题目状态
+            // Update exam status
             this.updateExamStatus(examId, 'in-progress');
 
-            // 尝试打开练习页面
+            // Attempt to open practice page
             const practiceUrl = `templates/ielts-exam-template.html?examId=${examId}`;
             window.open(practiceUrl, `practice_${sessionData.sessionId}`, 'width=1200,height=800');
         },
 
         /**
-         * 处理题目完成
+         * Handle exam completion
          */
         handleExamCompleted(examId, resultData) {
 
-            // 练习记录器会自动处理完成事件
-            // 这里只需要更新UI状态
+            // PracticeRecorder handles completion events automatically;
+            // only update UI state here
             this.updateExamStatus(examId, 'completed');
 
-            // 显示完成通知
+            // Show completion notification
             this.showExamCompletionNotification(examId, resultData);
 
-            // 清理会话
+            // Clean up session
             this.cleanupExamSession(examId);
         },
 
         /**
-         * 处理题目进度
+         * Handle exam progress
          */
         handleExamProgress(examId, progressData) {
 
-            // 更新进度显示
+            // Update progress display
             this.updateExamProgress(examId, progressData);
         },
 
         /**
-         * 处理题目错误
+         * Handle exam error
          */
         handleExamError(examId, errorData) {
             console.error('Exam error:', examId, errorData);
 
-            window.showMessage(`题目出现错误: ${errorData.message || '未知错误'}`, 'error');
+            window.showMessage(`Exam error: ${errorData.message || 'Unknown error'}`, 'error');
 
-            // 清理会话
+            // Clean up session
             this.cleanupExamSession(examId);
         },
 
         /**
-         * 处理数据采集器会话就绪
+         * Handle data collector session ready
          */
         handleSessionReady(examId, data, expectedRegistration = null) {
             if (expectedRegistration && !this._isExamSessionRegistrationCurrent(examId, expectedRegistration)) {
@@ -12743,7 +12725,7 @@
                 && payload.pageType === 'suite-placeholder'
             );
 
-            // 更新会话状态
+            // Update session state
             let windowInfo = null;
             if (expectedRegistration) {
                 windowInfo = expectedRegistration.windowInfo;
@@ -12798,7 +12780,7 @@
                         this._postExamMessage(examId, targetWindow, 'init_exam_session', initPayload);
                     }
                 } catch (initError) {
-                    console.warn('[App] 预初始化 ready 后补发 INIT_SESSION 失败:', initError);
+                    console.warn('[App] Failed to resend INIT_SESSION after pre-init ready:', initError);
                 }
                 return;
             }
@@ -12807,12 +12789,12 @@
                 try {
                     this._handleSuiteSessionReady(examId);
                 } catch (suiteReadyError) {
-                    console.warn('[SuitePractice] 标记套题页面就绪失败:', suiteReadyError);
+                    console.warn('[SuitePractice] Failed to mark suite page ready:', suiteReadyError);
                 }
             }
 
-            // 手动回看模式的页面可能先以普通 P1/P2 页面类型上报 SESSION_READY，
-            // 不应依赖 suiteExamMap/页面类型白名单才能补发回看上下文。
+            // Manual review pages may initially report SESSION_READY as regular P1/P2 page types;
+            // do not require suiteExamMap or a page-type allowlist before dispatching review context.
             const activeSuite = this.currentSuiteSession;
             const stationarySuiteExam = Boolean(
                 activeSuite
@@ -12826,7 +12808,7 @@
                 try {
                     this._sendSuiteReviewState(activeSuite, examId, targetWindow);
                 } catch (suiteContextError) {
-                    console.warn('[SuitePractice] 手动回看页面 ready 后补发上下文失败:', suiteContextError);
+                    console.warn('[SuitePractice] Failed to resend context after manual review page ready:', suiteContextError);
                 }
             }
 
@@ -12846,16 +12828,16 @@
                             suiteSessionId: Object.prototype.hasOwnProperty.call(windowInfo || {}, 'suiteSessionId')
                                 ? (windowInfo.suiteSessionId || null)
                                 : (payload.suiteSessionId || null),
-                            // 此处是练习页 SESSION_READY 后同步会话状态的时刻，注入启动时捕获的题库配置 ID。
+                            // Sync session state after practice page SESSION_READY; inject launch-captured library configuration ID.
                             libraryConfigurationId: this._readLaunchLibraryConfigurationId(examId, payload, windowInfo)
                         }
                     });
                 } catch (recorderError) {
-                    console.warn('[PracticeRecorder] 无法同步会话状态:', recorderError);
+                    console.warn('[PracticeRecorder] Unable to sync session state:', recorderError);
                 }
             }
 
-            // 停止握手重试
+            // Stop handshake retries
             try {
                 if (this._handshakeTimers && this._handshakeTimers.has(examId)) {
                     clearInterval(this._handshakeTimers.get(examId));
@@ -12867,19 +12849,18 @@
                 this._dispatchReviewReplayForExam(examId, windowInfo.window || null);
             }
 
-            // 可以在这里发送额外的配置信息给数据采集器
-            // 例如题目信息、特殊设置等
+            // Additional config (e.g., exam info, special settings) can be sent to the data collector here
         },
 
         /**
-         * 处理练习进度更新
+         * Handle practice progress update
          */
         handleProgressUpdate(examId, data) {
 
-            // 更新UI中的进度显示
+            // Update progress display in UI
             this.updateRealTimeProgress(examId, data);
 
-            // 保存进度到会话数据
+            // Save progress to session data
             if (this.examWindows && this.examWindows.has(examId)) {
                 const windowInfo = this.examWindows.get(examId);
                 windowInfo.lastProgress = data;
@@ -12964,7 +12945,7 @@
                         libraryConfigurationId: this._readLaunchLibraryConfigurationId(examId, data, windowInfo)
                     });
                 } catch (startError) {
-                    console.warn('[PracticeRecorder] 完成前补建会话失败:', startError);
+                    console.warn('[PracticeRecorder] Failed to create missing session before completion:', startError);
                 }
             }
 
@@ -12985,7 +12966,7 @@
                         }
                     });
                 } catch (startedError) {
-                    console.warn('[PracticeRecorder] 完成前同步会话状态失败:', startedError);
+                    console.warn('[PracticeRecorder] Failed to sync session state before completion:', startedError);
                 }
             }
             return true;
@@ -13018,7 +12999,7 @@
         },
 
         /**
-         * 处理练习完成（真实数据）
+         * Handle practice completion (real data)
          */
         async handlePracticeComplete(examId, data, sourceWindow = null, options = {}) {
             const expectedRegistration = options && options.expectedRegistration || null;
@@ -13029,14 +13010,14 @@
                 data.sessionId = `${examId}_${Date.now()}`;
             }
             if (String(data?.practiceMode || data?.metadata?.practiceMode || '').toLowerCase() === 'memorize') {
-                console.info('[ReadingMemorize] 背题模式完成事件不保存为正式练习记录:', examId);
+                console.info('[ReadingMemorize] Review mode completion is not saved as an official practice record:', examId);
                 return;
             }
             if (this._replayPracticeSubmitReceipt(examId, data, sourceWindow)) {
                 return true;
             }
 
-            // 听力桥返回的填空答案直接按 answerComparison 检测，不能依赖题源目录名必须包含 P1/P4。
+            // Detect gap-fill spelling errors directly from answerComparison without requiring P1/P4 in the source path.
             try {
                 const collector = window.spellingErrorCollector;
                 const hasExisting = Array.isArray(data?.spellingErrors) && data.spellingErrors.length > 0;
@@ -13073,7 +13054,7 @@
                     }
                 }
             } catch (error) {
-                console.warn('[DataCollection] 拼写错误检测失败，已忽略:', error);
+                console.warn('[DataCollection] Spelling error detection failed; ignored:', error);
             }
             this._normalizeListeningSpellingErrors(examId, data);
             // Reading/placeholder completions need the same active-session rebind that
@@ -13131,15 +13112,15 @@
                             try {
                                 this._scheduleSuiteSubmitTeardown(suiteOutcome.teardownSession);
                             } catch (teardownError) {
-                                console.warn('[SuitePractice] 套题已提交，但延迟清理调度失败:', teardownError);
+                                console.warn('[SuitePractice] Suite committed, but scheduling deferred cleanup failed:', teardownError);
                             }
                         }
                         return committed;
                     }
                     suiteHandlerDeclined = true;
                 } catch (suiteError) {
-                    console.error('[SuitePractice] 处理套题结果失败，保留 v2 恢复快照:', suiteError);
-                    window.showMessage && window.showMessage('套题模式出现异常，恢复快照已保留，请稍后重试。', 'error');
+                    console.error('[SuitePractice] Failed to handle suite result; preserving v2 recovery snapshot:', suiteError);
+                    window.showMessage && window.showMessage('An error occurred in Suite Mode; recovery snapshot saved for retry.', 'error');
                     suiteHandlerDeclined = true;
                 }
             }
@@ -13163,7 +13144,7 @@
                     try {
                         persistedRecord = await recorder.handleSessionCompleted(completionData);
                     } catch (recErr) {
-                        console.warn('[DataCollection] PracticeRecorder 完成事件处理失败，改用降级存储:', recErr);
+                        console.warn('[DataCollection] PracticeRecorder completion handler failed; using fallback storage:', recErr);
                         persistedRecord = await this.saveRealPracticeData(examId, completionData, { savingAsFallback: true });
                         completedViaFallback = true;
                     }
@@ -13182,7 +13163,7 @@
                     try {
                         completionReadable = await this._isPracticeCompletionPersisted(persistedRecord);
                     } catch (verificationError) {
-                        console.warn('[DataCollection] 练习记录提交后回读失败，不影响已提交结果:', verificationError);
+                        console.warn('[DataCollection] Post-commit record readback failed (committed result unaffected):', verificationError);
                     }
                 }
                 if (!completionReadable) {
@@ -13195,9 +13176,8 @@
                     recorder.endPracticeSession(examId);
                 }
 
-                // 单篇阅读 final-submit 落库成功后，把已存档 recordId 回传给结果页，
-                // 使其可以在只读提交态编辑笔记并以 READING_ANNOTATION_SYNC 持久化回该记录。
-                // 套题流程在上方的 handleSuitePracticeComplete 分支已 return，不会走到这里。
+                // After single-passage reading final-submit persists, send archived recordId back to the result page
+                // so read-only note edits can persist via READING_ANNOTATION_SYNC. Suite flows return early above.
                 this._announceSubmittedReadingRecord(examId, persistedRecord, completionData, sourceWindow);
                 this._announcePracticeSubmitOutcome(examId, completionData, sourceWindow, true);
 
@@ -13207,8 +13187,8 @@
                             sessionId: completionData && completionData.sessionId
                                 ? String(completionData.sessionId)
                                 : null,
-                            // 完成事件已通过严格的 message/session 校验，删除该题草稿时
-                            // 允许命中“恢复前的旧 session id”的存档，避免已提交答案被复活。
+                            // Completion passed strict message/session validation; allow matching pre-resume sessionId
+                            // when deleting the draft so submitted answers cannot be resurrected.
                             acceptResumeSessionId: true
                         });
                     } catch (_) {
@@ -13216,8 +13196,8 @@
                     }
                 }
 
-                // 刷新内存中的练习记录，确保无需手动刷新即可看到
-                // 注意：数据已落库，UI 同步失败不应传播为"保存失败"，否则会误导用户并可能诱发重复提交。
+                // Refresh in-memory practice records so updates appear without manual reload.
+                // Note: data is already persisted; UI sync errors must not surface as "save failed".
                 try {
                     if (typeof window.syncPracticeRecords === 'function') {
                         await window.syncPracticeRecords({ forceRender: true });
@@ -13234,34 +13214,34 @@
                         }
                     }
                 } catch (syncErr) {
-                    console.error('[DataCollection] 刷新练习记录失败（数据已保存，不影响落库结果）:', syncErr);
+                    console.error('[DataCollection] Failed to refresh practice records (data already persisted):', syncErr);
                 }
 
-                // P1/P4：落库后同步保存错词到词表（multi-suite 在 finalizeMultiSuiteRecord 内处理）
+                // P1/P4: save spelling errors to vocabulary list after persistence (multi-suite handles this in finalizeMultiSuiteRecord)
                 if (Array.isArray(data?.spellingErrors) && data.spellingErrors.length > 0
                     && window.spellingErrorCollector
                     && typeof window.spellingErrorCollector.saveErrors === 'function') {
                     try {
                         await window.spellingErrorCollector.saveErrors(data.spellingErrors);
                     } catch (saveError) {
-                        console.warn('[DataCollection] 保存拼写错误词表失败（不影响主流程）:', saveError);
+                        console.warn('[DataCollection] Failed to save spelling error wordlist (non-blocking):', saveError);
                     }
                 }
 
-                // 更新UI状态
+                // Update UI state
                 this.updateExamStatus(examId, 'completed');
 
-                // 显示完成通知（使用真实数据）
+                // Show completion notification (with real data)
                 await this.showRealCompletionNotification(examId, data);
 
-                // 检查成就（解锁判定由 achievements.progress projector 负责，这里只读取差异并提示）
+                // Check achievements (unlock logic lives in achievements.progress projector; only diff and notify here)
                 if (window.AchievementManager) {
                     window.AchievementManager.check().catch(console.warn);
                 }
 
             } catch (error) {
-                console.error('[DataCollection] 处理练习完成数据失败:', error);
-                window.showMessage && window.showMessage('练习记录保存失败，请稍后重试', 'error');
+                console.error('[DataCollection] Failed to handle practice completion data:', error);
+                window.showMessage && window.showMessage('Failed to save practice record. Please try again later.', 'error');
                 this._announcePracticeSubmitOutcome(examId, completionData, sourceWindow, false, {
                     errorCode: 'save_failed'
                 });
@@ -13279,7 +13259,7 @@
                             await this.cleanupExamSession(examId, { expectedRegistration });
                         }
                     } catch (cleanupError) {
-                        console.warn('[DataCollection] 练习已提交，但会话清理失败:', cleanupError);
+                        console.warn('[DataCollection] Practice submitted, but session cleanup failed:', cleanupError);
                     }
                 }
             }
@@ -13287,12 +13267,12 @@
         },
 
         /**
-         * 处理数据采集错误
+         * Handle data collection error
          */
         async handleDataCollectionError(examId, data) {
-            console.error('[DataCollection] 数据采集错误:', examId, data);
+            console.error('[DataCollection] Data collection error:', examId, data);
 
-            // 记录错误但不中断用户体验
+            // Record error without interrupting user experience
             const errorInfo = {
                 examId: examId,
                 error: data,
@@ -13300,9 +13280,9 @@
                 type: 'data_collection_error'
             };
 
-            console.warn('[DataCollection] 诊断信息:', errorInfo);
+            console.warn('[DataCollection] Diagnostic info:', errorInfo);
 
-            // 标记该会话使用模拟数据
+            // Mark session as using simulated data
             if (this.examWindows && this.examWindows.has(examId)) {
                 const windowInfo = this.examWindows.get(examId);
                 windowInfo.useSimulatedData = true;
@@ -13311,10 +13291,10 @@
         },
 
         /**
-         * 更新实时进度显示
+         * Update live progress display
          */
         updateRealTimeProgress(examId, progressData) {
-            // 在UI中显示实时进度
+            // Show live progress in UI
             const examCards = document.querySelectorAll(`[data-exam-id="${examId}"]`);
             examCards.forEach(card => {
                 let progressInfo = card.querySelector('.real-progress-info');
@@ -13336,12 +13316,12 @@
                 const minutes = Math.floor(elapsedTime / 60);
                 const seconds = elapsedTime % 60;
 
-                progressInfo.textContent = `进度: ${answeredQuestions}/${totalQuestions} | 用时: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+                progressInfo.textContent = `Progress: ${answeredQuestions}/${totalQuestions} | Time: ${minutes}:${seconds.toString().padStart(2, '0')}`;
             });
         },
 
         /**
-         * 保存真实练习数据
+         * Save real practice data
          */
         async saveRealPracticeData(examId, realData, options = {}) {
             try {
@@ -13366,7 +13346,7 @@
 
                 if (!savingAsFallback) {
                     if (isSuiteFlow && !aggregatePayload && !forceIndividualSave) {
-                        console.log('[DataCollection] 套题模式结果由套题流程接管，跳过单篇降级保存:', {
+                        console.log('[DataCollection] Suite mode result handled by suite flow; skipping single-passage fallback save:', {
                             examId,
                             suiteSessionId: suiteSessionId || null
                         });
@@ -13376,7 +13356,7 @@
 
                 const exam = await findExamDefinition(examId);
                 if (!exam) {
-                    throw new Error(`无法找到题目信息: ${examId}`);
+                    throw new Error(`Unable to find exam info: ${examId}`);
                 }
 
                 const metadata = Object.assign({}, realData?.metadata || {}, {
@@ -13385,9 +13365,8 @@
                     category: exam.category || realData?.category || realData?.metadata?.category || 'unknown',
                     frequency: exam.frequency || realData?.frequency || realData?.metadata?.frequency || 'unknown',
                     type: exam.type || realData?.type || realData?.practiceType || null,
-                    // 启动时捕获的题库配置 ID；优先取 realData.metadata 显式值，再回退到启动时
-                    // 在 openExam 捕获的 mixin 私有 Map 值，最后显式随 metadata 写入为 null，
-                    // 让记录来源稳定不受到提交时当前激活题库的影响。
+                    // Launch-time library configuration ID: prefer explicit realData.metadata value, then
+                    // the mixin Map captured at openExam, finally explicit null in metadata so provenance is stable.
                     libraryConfigurationId: this._readLaunchLibraryConfigurationId(examId, realData)
                 });
 
@@ -13409,16 +13388,16 @@
                             : undefined)
                 });
 
-                console.log('[DataCollection] 练习完成数据已保存到 canonical store');
+                console.log('[DataCollection] Practice completion data saved to canonical store');
                 return receipt.record;
             } catch (error) {
-                console.error('[DataCollection] 保存真实数据失败:', error);
+                console.error('[DataCollection] Failed to save real data:', error);
                 throw error;
             }
         },
 
         /**
-         * 显示真实完成通知
+         * Show real completion notification
          */
         async showRealCompletionNotification(examId, realData) {
             const examIndex = await getActiveExamIndexSnapshot();
@@ -13435,33 +13414,33 @@
                     ? Math.round(durationSeconds / 60)
                     : 0;
 
-                let message = `练习完成！\n${exam.title}\n`;
+                let message = `Practice completed!\n${exam.title}\n`;
 
                 if (scoreInfo.correct !== undefined && scoreInfo.total !== undefined) {
-                    message += `得分: ${scoreInfo.correct}/${scoreInfo.total} (${accuracy}%)\n`;
+                    message += `Score: ${scoreInfo.correct}/${scoreInfo.total} (${accuracy}%)\n`;
                 } else {
-                    message += `正确率: ${accuracy}%\n`;
+                    message += `Accuracy: ${accuracy}%\n`;
                 }
 
-                message += `用时: ${duration} 分钟`;
+                message += `Time: ${duration} min`;
 
                 if (scoreInfo.source) {
-                    message += `\n数据来源: ${scoreInfo.source === 'page_extraction' ? '页面提取' : '自动计算'}`;
+                    message += `\nSource: ${scoreInfo.source === 'page_extraction' ? 'Page extraction' : 'Auto-calculated'}`;
                 }
 
                 window.showMessage(message, 'success');
             } else {
-                // 没有分数信息的情况
+                // Case without score info
                 const durationSeconds = Number(realData.duration);
                 const duration = Number.isFinite(durationSeconds) && durationSeconds > 0
                     ? Math.round(durationSeconds / 60)
                     : 0;
-                window.showMessage(`练习完成！\n${exam.title}\n用时: ${duration} 分钟`, 'success');
+                window.showMessage(`Practice completed!\n${exam.title}\nTime: ${duration} min`, 'success');
             }
         },
 
         /**
-         * 处理题目窗口关闭
+         * Handle exam window closed
          */
         handleExamWindowClosed(examId, closedWindow = null, expectedRegistration = null) {
             if (expectedRegistration && !this._isExamSessionRegistrationCurrent(examId, expectedRegistration)) {
@@ -13498,9 +13477,9 @@
                     ? this._mirrorSessionToStorage(suite)
                     : false;
                 if (persisted) {
-                    window.showMessage && window.showMessage('套题练习窗口已关闭，当前进度已暂停并保留，可从套题模式继续。', 'warning');
+                    window.showMessage && window.showMessage('Suite practice window closed; progress paused and saved. Resume from Suite Mode.', 'warning');
                 } else {
-                    window.showMessage && window.showMessage('套题窗口已关闭，但恢复快照保存失败，请勿关闭主页面。', 'error');
+                    window.showMessage && window.showMessage('Suite window closed, but saving the recovery snapshot failed. Please keep the main page open.', 'error');
                 }
             }
 
@@ -13512,10 +13491,10 @@
         },
 
         /**
-         * 更新题目状态
+         * Update exam status
          */
         updateExamStatus(examId, status) {
-            // 更新UI中的题目状态指示器
+            // Update exam status indicators in UI
             const examCards = document.querySelectorAll(`[data-exam-id="${examId}"]`);
             examCards.forEach(card => {
                 const statusIndicator = card.querySelector('.exam-status');
@@ -13524,20 +13503,20 @@
                 }
             });
 
-            // 触发状态更新事件
+            // Dispatch status change event
             document.dispatchEvent(new CustomEvent('examStatusChanged', {
                 detail: { examId, status }
             }));
         },
 
         /**
-         * 更新题目进度
+         * Update exam progress
          */
         updateExamProgress(examId, progressData) {
-            // 这里可以在UI中显示进度信息
+            // Display progress info in UI
             const progressPercentage = Math.round((progressData.completed / progressData.total) * 100);
 
-            // 更新进度显示
+            // Update progress bar display
             const examCards = document.querySelectorAll(`[data-exam-id="${examId}"]`);
             examCards.forEach(card => {
                 let progressBar = card.querySelector('.exam-progress-bar');
@@ -13571,7 +13550,7 @@
         },
 
         /**
-         * 显示题目完成通知
+         * Show exam completion notification
          */
         async showExamCompletionNotification(examId, resultData) {
             const examIndex = await getActiveExamIndexSnapshot();
@@ -13580,16 +13559,16 @@
             if (!exam) return;
 
             const accuracy = Math.round((resultData.accuracy || 0) * 100);
-            const message = `题目完成！\n${exam.title}\n正确率: ${accuracy}%`;
+            const message = `Exam completed!\n${exam.title}\nAccuracy: ${accuracy}%`;
 
             window.showMessage(message, 'success');
 
-            // 可以显示更详细的结果模态框
+            // Optionally show detailed results modal
             this.showDetailedResults(examId, resultData);
         },
 
         /**
-         * 显示详细结果
+         * Show detailed results
          */
         async showDetailedResults(examId, resultData) {
             const examIndex = await getActiveExamIndexSnapshot();
@@ -13603,7 +13582,7 @@
             const resultContent = `
                 <div class="exam-result-modal">
                     <div class="result-header">
-                        <h3>练习完成</h3>
+                        <h3>Practice Completed</h3>
                         <div class="result-score ${accuracy >= 80 ? 'excellent' : accuracy >= 60 ? 'good' : 'needs-improvement'}">
                             ${accuracy}%
                         </div>
@@ -13612,47 +13591,47 @@
                         <h4>${exam.title}</h4>
                         <div class="result-stats">
                             <div class="result-stat">
-                                <span class="stat-label">正确率</span>
+                                <span class="stat-label">Accuracy</span>
                                 <span class="stat-value">${accuracy}%</span>
                             </div>
                             <div class="result-stat">
-                                <span class="stat-label">用时</span>
+                                <span class="stat-label">Time</span>
                                 <span class="stat-value">${duration}</span>
                             </div>
                             <div class="result-stat">
-                                <span class="stat-label">题目数</span>
+                                <span class="stat-label">Questions</span>
                                 <span class="stat-value">${resultData.totalQuestions || exam.totalQuestions || 0}</span>
                             </div>
                             <div class="result-stat">
-                                <span class="stat-label">正确数</span>
+                                <span class="stat-label">Correct</span>
                                 <span class="stat-value">${resultData.correctAnswers || 0}</span>
                             </div>
                         </div>
                         <div class="result-actions">
                             <button class="btn btn-primary" onclick="window.app.openExam('${examId}')">
-                                再次练习
+                                Practice Again
                             </button>
                             <button class="btn btn-secondary" onclick="window.app.navigateToView('analysis')">
-                                查看分析
+                                View Analysis
                             </button>
                             <button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">
-                                关闭
+                                Close
                             </button>
                         </div>
                     </div>
                 </div>
             `;
 
-            // 显示结果模态框
-            // 模态框功能已移除(resultContent);
+            // Show results modal
+            // Modal display removed (resultContent);
         },
 
         /**
-         * 显示模态框
+         * Show modal
          */
 
         /**
-         * 清理题目会话
+         * Clean up exam session
          */
         async _cleanupReusedWindowSessions(targetWindow, keepExamId = null, keepRegistration = null) {
             if (!targetWindow || !this.examWindows || typeof this.cleanupExamSession !== 'function') {
@@ -13677,7 +13656,7 @@
                     if (keepRegistration && !this._isExamSessionRegistrationCurrent(keepExamId, keepRegistration)) break;
                     await this.cleanupExamSession(stale.examId, { expectedRegistration: stale.registration });
                 } catch (error) {
-                    console.warn('[App] 清理复用窗口旧题目会话失败:', stale.examId, error);
+                    console.warn('[App] Failed to clean up previous exam session on reused window:', stale.examId, error);
                 }
             }
             return staleRegistrations.map(item => item.examId);
@@ -13691,19 +13670,19 @@
             const expectedSessionId = expectedRegistration && expectedRegistration.windowInfo.expectedSessionId
                 ? String(expectedRegistration.windowInfo.expectedSessionId)
                 : '';
-            // 清理窗口引用
+            // Clear window reference
             if (this.examWindows && this.examWindows.has(examId)) {
                 this.examWindows.delete(examId);
             }
 
-            // 清理消息处理器
+            // Clear message handler
             if (this.messageHandlers && this.messageHandlers.has(examId)) {
                 const handler = this.messageHandlers.get(examId);
                 window.removeEventListener('message', handler);
                 this.messageHandlers.delete(examId);
             }
 
-            // 清理活动会话
+            // Clear active session
             await this._discardActiveSessionsForExam(examId, {
                 expectedSessionId,
                 commitGuard: () => !(this.examWindows && this.examWindows.has(examId))
@@ -13712,7 +13691,7 @@
         },
 
         /**
-         * 设置练习记录器事件监听
+         * Set up PracticeRecorder event listeners
          */
         setupPracticeRecorderEvents() {
             if (this._practiceRecorderEventsBound) {
@@ -13721,41 +13700,41 @@
 
             this._practiceRecorderEventsBound = true;
 
-            // 监听练习完成事件
+            // Listen for practice completion events
             document.addEventListener('practiceSessionCompleted', (event) => {
                 const { examId, practiceRecord } = event.detail;
 
-                // 更新UI
+                // Update UI
                 this.updateExamStatus(examId, 'completed');
                 this.refreshOverviewData();
 
-                // 显示完成通知
+                // Show completion notification
                 this.showPracticeCompletionNotification(examId, practiceRecord);
             });
 
-            // 监听练习开始事件
+            // Listen for practice start events
             document.addEventListener('practiceSessionStarted', (event) => {
                 const { examId } = event.detail;
 
                 this.updateExamStatus(examId, 'in-progress');
             });
 
-            // 监听练习进度事件
+            // Listen for practice progress events
             document.addEventListener('practiceSessionProgress', (event) => {
                 const { examId, progress } = event.detail;
                 this.updateExamProgress(examId, progress);
             });
 
-            // 监听练习错误事件
+            // Listen for practice error events
             document.addEventListener('practiceSessionError', (event) => {
                 const { examId, error } = event.detail;
                 console.error('Practice session error:', examId, error);
 
                 this.updateExamStatus(examId, 'error');
-                window.showMessage(`练习出现错误: ${error.message || '未知错误'}`, 'error');
+                window.showMessage(`Practice error: ${error.message || 'Unknown error'}`, 'error');
             });
 
-            // 监听练习结束事件
+            // Listen for practice end events
             document.addEventListener('practiceSessionEnded', (event) => {
                 const { examId, reason } = event.detail;
 
@@ -13766,7 +13745,7 @@
         },
 
         /**
-         * 显示练习完成通知
+         * Show practice completion notification
          */
         async showPracticeCompletionNotification(examId, practiceRecord) {
             const examIndex = await getActiveExamIndexSnapshot();
@@ -13777,18 +13756,18 @@
             const accuracy = Math.round((practiceRecord.accuracy || 0) * 100);
             const duration = this.formatDuration(practiceRecord.duration || 0);
 
-            // 显示简单通知
-            const message = `练习完成！\n${exam.title}\n正确率: ${accuracy}% | 用时: ${duration}`;
+            // Show summary toast notification
+            const message = `Practice completed!\n${exam.title}\nAccuracy: ${accuracy}% | Time: ${duration}`;
             window.showMessage(message, 'success');
 
-            // 显示详细结果模态框
+            // Show detailed results modal
             setTimeout(() => {
                 this.showDetailedPracticeResults(examId, practiceRecord);
             }, 1000);
         },
 
         /**
-         * 显示详细练习结果
+         * Show detailed practice results
          */
         async showDetailedPracticeResults(examId, practiceRecord) {
             const examIndex = await getActiveExamIndexSnapshot();
@@ -13802,7 +13781,7 @@
             const resultContent = `
                 <div class="practice-result-modal">
                     <div class="result-header">
-                        <h3>练习完成</h3>
+                        <h3>Practice Completed</h3>
                         <div class="result-score ${accuracy >= 80 ? 'excellent' : accuracy >= 60 ? 'good' : 'needs-improvement'}">
                             ${accuracy}%
                         </div>
@@ -13811,25 +13790,25 @@
                         <h4>${exam.title}</h4>
                         <div class="result-stats">
                             <div class="result-stat">
-                                <span class="stat-label">正确率</span>
+                                <span class="stat-label">Accuracy</span>
                                 <span class="stat-value">${accuracy}%</span>
                             </div>
                             <div class="result-stat">
-                                <span class="stat-label">用时</span>
+                                <span class="stat-label">Time</span>
                                 <span class="stat-value">${duration}</span>
                             </div>
                             <div class="result-stat">
-                                <span class="stat-label">题目数</span>
+                                <span class="stat-label">Questions</span>
                                 <span class="stat-value">${practiceRecord.totalQuestions || 0}</span>
                             </div>
                             <div class="result-stat">
-                                <span class="stat-label">正确数</span>
+                                <span class="stat-label">Correct</span>
                                 <span class="stat-value">${practiceRecord.correctAnswers || 0}</span>
                             </div>
                         </div>
                         ${practiceRecord.questionTypePerformance && Object.keys(practiceRecord.questionTypePerformance).length > 0 ? `
                             <div class="question-type-performance">
-                                <h5>题型表现</h5>
+                                <h5>Question Type Performance</h5>
                                 <div class="type-performance-list">
                                     ${Object.entries(practiceRecord.questionTypePerformance).map(([type, perf]) => `
                                         <div class="type-performance-item">
@@ -13843,65 +13822,65 @@
                         ` : ''}
                         <div class="result-actions">
                             <button class="btn btn-primary" onclick="window.app.openExam('${examId}')">
-                                再次练习
+                                Practice Again
                             </button>
                             <button class="btn btn-secondary" onclick="window.app.navigateToView('practice')">
-                                查看记录
+                                View History
                             </button>
                             <button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">
-                                关闭
+                                Close
                             </button>
                         </div>
                     </div>
                 </div>
             `;
 
-            // 模态框功能已移除(resultContent);
+            // Modal display removed (resultContent);
         },
 
         /**
-         * 格式化题型名称
+         * Format question type display name
          */
         formatQuestionType(type) {
             const typeMap = {
-                'heading-matching': '标题匹配',
-                'true-false-not-given': '判断题',
-                'yes-no-not-given': '是非题',
-                'multiple-choice': '选择题',
-                'matching-information': '信息匹配',
-                'matching-people-ideas': '人物观点匹配',
-                'summary-completion': '摘要填空',
-                'sentence-completion': '句子填空',
-                'short-answer': '简答题',
-                'diagram-labelling': '图表标注',
-                'flow-chart': '流程图',
-                'table-completion': '表格填空'
+                'heading-matching': 'Matching Headings',
+                'true-false-not-given': 'True / False / Not Given',
+                'yes-no-not-given': 'Yes / No / Not Given',
+                'multiple-choice': 'Multiple Choice',
+                'matching-information': 'Matching Information',
+                'matching-people-ideas': 'Matching Features',
+                'summary-completion': 'Summary Completion',
+                'sentence-completion': 'Sentence Completion',
+                'short-answer': 'Short Answer',
+                'diagram-labelling': 'Diagram Labelling',
+                'flow-chart': 'Flow-chart Completion',
+                'table-completion': 'Table Completion'
             };
             return typeMap[type] || type;
         },
 
-        // createReturnNavigation 方法已删除
+        // createReturnNavigation method removed
 
         /**
-         * 显示活动会话指示器
+         * Show active session indicator
          */
 
         /**
-         * 显示活动会话详情
+         * Show active session details
          */
         async showActiveSessionsDetails() {
             const activeSessions = await window.AppData.recovery.listActiveSessions();
             const examIndex = await getActiveExamIndexSnapshot();
 
             if (activeSessions.length === 0) {
-                window.showMessage('当前没有活动的练习会话', 'info');
+                window.showMessage('No active practice sessions', 'info');
                 return;
             }
 
             const sessionsContent = `
                 <div class="active-sessions-modal">
                     <div class="sessions-header">
-                        <h3>活动练习会话 (${activeSessions.length})</h3>
+                        <h3>Active Practice Sessions (${activeSessions.length})</h3>
                         <button class="close-sessions" onclick="this.closest('.modal-overlay').remove()">×</button>
                     </div>
                     <div class="sessions-body">
@@ -13912,18 +13891,18 @@
                 return `
                                 <div class="session-item">
                                     <div class="session-info">
-                                        <h4>${exam ? exam.title : '未知题目'}</h4>
+                                        <h4>${exam ? exam.title : 'Unknown Exam'}</h4>
                                         <div class="session-meta">
-                                            <span>开始时间: ${this.formatDate(session.startTime, 'HH:mm')}</span>
-                                            <span>已用时: ${this.formatDuration(Math.floor(duration / 1000))}</span>
+                                            <span>Started: ${this.formatDate(session.startTime, 'HH:mm')}</span>
+                                            <span>Elapsed: ${this.formatDuration(Math.floor(duration / 1000))}</span>
                                         </div>
                                     </div>
                                     <div class="session-actions">
                                         <button class="btn btn-sm btn-primary" onclick="window.app.focusExamWindow('${session.examId}')">
-                                            切换到窗口
+                                            Switch to Window
                                         </button>
                                         <button class="btn btn-sm btn-secondary" onclick="window.app.closeExamSession('${session.examId}')">
-                                            结束会话
+                                            End Session
                                         </button>
                                     </div>
                                 </div>
@@ -13932,38 +13911,38 @@
                     </div>
                     <div class="sessions-footer">
                         <button class="btn btn-outline" onclick="window.app.closeAllExamSessions()">
-                            结束所有会话
+                            End All Sessions
                         </button>
                         <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">
-                            关闭
+                            Close
                         </button>
                     </div>
                 </div>
             `;
 
-            // 模态框功能已移除(sessionsContent);
+            // Modal display removed (sessionsContent);
         },
 
         /**
-         * 聚焦到题目窗口
+         * Focus exam window
          */
         focusExamWindow(examId) {
             if (this.examWindows && this.examWindows.has(examId)) {
                 const windowData = this.examWindows.get(examId);
                 if (windowData.window && !windowData.window.closed) {
                     windowData.window.focus();
-                    window.showMessage('已切换到题目窗口', 'info');
+                    window.showMessage('Switched to exam window', 'info');
                 } else {
-                    window.showMessage('题目窗口已关闭', 'warning');
+                    window.showMessage('Exam window is closed', 'warning');
                     this.cleanupExamSession(examId);
                 }
             } else {
-                window.showMessage('找不到题目窗口', 'error');
+                window.showMessage('Exam window not found', 'error');
             }
         },
 
         /**
-         * 关闭题目会话
+         * Close exam session
          */
         closeExamSession(examId) {
             if (this.examWindows && this.examWindows.has(examId)) {
@@ -13974,11 +13953,11 @@
             }
 
             this.cleanupExamSession(examId);
-            window.showMessage('会话已结束', 'info');
+            window.showMessage('Session ended', 'info');
         },
 
         /**
-         * 关闭所有题目会话
+         * Close all exam sessions
          */
         async closeAllExamSessions() {
             const activeSessions = await window.AppData.recovery.listActiveSessions();
@@ -13987,33 +13966,33 @@
                 this.closeExamSession(session.examId);
             });
 
-            // 关闭模态框
+            // Close modal
             const modal = document.querySelector('.modal-overlay');
             if (modal) {
                 modal.remove();
             }
 
-            window.showMessage('所有会话已结束', 'info');
+            window.showMessage('All sessions ended', 'info');
         },
 
         /**
-         * 开始会话监控
+         * Start session monitoring
          */
         startSessionMonitoring() {
-            // 禁用活动会话监控，以避免误判窗口关闭状态
+            // Disable active session monitoring to avoid false positives on window close status
             if (this.sessionMonitorInterval) {
                 clearInterval(this.sessionMonitorInterval);
                 this.sessionMonitorInterval = null;
             }
             return;
-            // 每30秒检查一次活动会话
+            // Check active sessions every 30 seconds
             this.sessionMonitorInterval = setInterval(() => {
                 this.cleanupClosedWindows();
             }, 30000);
         },
 
         /**
-         * 清理已关闭的窗口
+         * Clean up closed windows
          */
         cleanupClosedWindows() {
             if (!this.examWindows) return;
@@ -14039,75 +14018,75 @@
 
 /* ===== js/app/browseController.js ===== */
 /**
- * Browse Controller - 题库浏览控制器
+ * Browse Controller - Exam Library Browse Controller
  *
- * 职责：
- * 1. 管理浏览模式（默认模式、P1频率模式、P4频率模式）
- * 2. 动态渲染筛选按钮
- * 3. 实现频率筛选逻辑
- * 4. 状态管理和持久化
+ * Responsibilities:
+ * 1. Manage browse modes (default mode, P1 frequency mode, P4 frequency mode)
+ * 2. Dynamically render filter buttons
+ * 3. Implement frequency filtering logic
+ * 4. Manage and persist browse state
  */
 
 (function (global) {
     'use strict';
 
     // ============================================================================
-    // 数据结构定义
+    // Data Structure Definitions
     // ============================================================================
 
     /**
-     * 浏览模式配置
+     * Browse mode configurations
      *
-     * 设计原则：
-     * - 消除特殊情况：P4的"全部"按钮通过配置统一处理
-     * - 数据驱动：所有按钮和筛选逻辑由配置决定
+     * Design principles:
+     * - Eliminate special cases: P4's "All" button is handled uniformly via configuration
+     * - Data-driven: all buttons and filter logic are defined by configuration
      */
     const BROWSE_MODES = {
-        // 默认模式：全部/阅读/听力
+        // Default mode: All / Reading / Listening
         'default': {
             id: 'default',
             filters: [
-                { id: 'all', label: '全部', type: 'all' },
-                { id: 'reading', label: '阅读', type: 'reading' },
-                { id: 'listening', label: '听力', type: 'listening' }
+                { id: 'all', label: 'All', type: 'all' },
+                { id: 'reading', label: 'Reading', type: 'reading' },
+                { id: 'listening', label: 'Listening', type: 'listening' }
             ],
             filterLogic: 'type-based'
         },
 
-        // P1 频率模式：超高频/高频/中频
+        // P1 frequency mode: Ultra-High / High / Medium
         'frequency-p1': {
             id: 'frequency-p1',
             basePath: 'ListeningPractice/100 P1',
             filters: [
-                { id: 'ultra-high', label: '超高频', folder: 'P1 超高频（43）' },
-                { id: 'high', label: '高频', folder: 'P1 高频（35）' },
-                { id: 'medium', label: '中频', folder: 'P1 中频(48)' }
+                { id: 'ultra-high', label: 'Ultra-High', folder: 'P1 Ultra-High (43)' },
+                { id: 'high', label: 'High', folder: 'P1 High (35)' },
+                { id: 'medium', label: 'Medium', folder: 'P1 Medium (48)' }
             ],
             filterLogic: 'folder-based',
             folderMap: {
-                'ultra-high': ['P1 超高频（43）'],
-                'high': ['P1 高频（35）'],
-                'medium': ['P1 中频(48)']
+                'ultra-high': ['P1 Ultra-High (43)'],
+                'high': ['P1 High (35)'],
+                'medium': ['P1 Medium (48)']
             }
         },
 
-        // P4 频率模式：全部/超高频/高频/中频
+        // P4 frequency mode: All / Ultra-High / High / Medium
         'frequency-p4': {
             id: 'frequency-p4',
             basePath: 'ListeningPractice/100 P4',
             filters: [
-                { id: 'all', label: '全部', folder: 'numbered' },
-                { id: 'ultra-high', label: '超高频', folder: 'P4 超高频(51)' },
-                { id: 'high', label: '高频', folder: 'P4 高频(52)' },
-                { id: 'medium', label: '中频', folder: 'P4 中频(64)' }
+                { id: 'all', label: 'All', folder: 'numbered' },
+                { id: 'ultra-high', label: 'Ultra-High', folder: 'P4 Ultra-High (51)' },
+                { id: 'high', label: 'High', folder: 'P4 High (52)' },
+                { id: 'medium', label: 'Medium', folder: 'P4 Medium (64)' }
             ],
             filterLogic: 'folder-based',
             folderMap: {
                 'all': ['1-10', '11-20', '21-30', '31-40', '41-50',
                     '51-60', '61-70', '71-80', '81-90', '91-100'],
-                'ultra-high': ['P4 超高频(51)'],
-                'high': ['P4 高频(52)'],
-                'medium': ['P4 中频(64)']
+                'ultra-high': ['P4 Ultra-High (51)'],
+                'high': ['P4 High (52)'],
+                'medium': ['P4 Medium (64)']
             }
         }
     };
@@ -14136,7 +14115,7 @@
     }
 
     // ============================================================================
-    // BrowseController 类
+    // BrowseController Class
     // ============================================================================
 
     class BrowseController {
@@ -14148,35 +14127,35 @@
         }
 
         /**
-         * 初始化控制器
-         * @param {string} containerId - 按钮容器的DOM ID
+         * Initialize controller
+         * @param {string} containerId - DOM ID of the button container
          */
         initialize(containerId = 'type-filter-buttons', examIndex = []) {
             this.buttonContainer = document.getElementById(containerId);
             if (!this.buttonContainer) {
-                console.warn('[BrowseController] 按钮容器未找到:', containerId);
+                console.warn('[BrowseController] Button container not found:', containerId);
                 return false;
             }
 
-            // 从全局状态恢复模式
+            // Restore mode from global state
             this.restoreMode(examIndex);
 
-            // 渲染初始按钮
+            // Render initial filter buttons
             this.renderFilterButtons(examIndex);
 
             return true;
         }
 
         /**
-         * 设置浏览模式
-         * @param {string} mode - 模式ID (default | frequency-p1 | frequency-p4)
+         * Set browse mode
+         * @param {string} mode - Mode ID (default | frequency-p1 | frequency-p4)
          */
         setMode(mode, examIndex = [], renderRequestId = null, options = {}) {
             if (isReadingMemorizeBrowseMode()) {
                 mode = 'default';
             }
             if (!BROWSE_MODES[mode]) {
-                console.warn('[BrowseController] 无效的模式:', mode);
+                console.warn('[BrowseController] Invalid mode:', mode);
                 return;
             }
 
@@ -14186,13 +14165,13 @@
             this.currentMode = nextMode;
             this.activeFilter = isReadingMemorizeBrowseMode() ? 'reading' : 'all';
 
-            // 保存到全局状态
+            // Save to global state
             this.saveMode();
 
-            // 重新渲染按钮
+            // Re-render filter buttons
             this.renderFilterButtons(examIndex);
 
-            // 应用筛选
+            // Apply filter
             if (!options.skipApply) {
                 return this.applyFilter(this.activeFilter, examIndex, renderRequestId, options);
             }
@@ -14200,15 +14179,15 @@
         }
 
         /**
-         * 获取当前模式配置
-         * @returns {Object} 模式配置对象
+         * Get current mode configuration
+         * @returns {Object} Mode configuration object
          */
         getCurrentModeConfig() {
             return BROWSE_MODES[this.currentMode] || BROWSE_MODES.default;
         }
 
         /**
-         * 渲染筛选按钮
+         * Render filter buttons
          */
         renderFilterButtons(examIndex = []) {
             if (!this.buttonContainer) {
@@ -14221,17 +14200,17 @@
                 this.activeFilter = filters.length ? filters[0].id : 'all';
             }
 
-            // 清空现有按钮
+            // Clear existing buttons
             this.buttonContainer.innerHTML = '';
 
-            // 确保容器拥有 segmented control 类
+            // Ensure container has the segmented control class
             if (this.buttonContainer.classList
                 && typeof this.buttonContainer.classList.contains === 'function'
                 && !this.buttonContainer.classList.contains('shui-segmented-control')) {
                 this.buttonContainer.classList.add('shui-segmented-control');
             }
 
-            // 生成新按钮
+            // Generate new buttons
             filters.forEach(filter => {
                 const button = document.createElement('button');
                 button.className = 'shui-segmented-btn';
@@ -14241,13 +14220,13 @@
                     button.dataset.filterType = filter.type;
                 }
 
-                // 设置激活状态
+                // Set active state
                 if (filter.id === this.activeFilter) {
                     button.classList.add('active');
                 }
                 button.setAttribute('aria-pressed', filter.id === this.activeFilter ? 'true' : 'false');
 
-                // 绑定点击事件
+                // Bind click event
                 button.addEventListener('click', async () => {
                     const interactionId = ++this.filterInteractionId;
                     const renderRequestId = typeof global.__beginBrowseUserResultsRequest === 'function'
@@ -14275,7 +14254,7 @@
                             { foregroundEpoch }
                         ));
                     } catch (error) {
-                        console.error('[BrowseController] 读取活动题库失败:', error);
+                        console.error('[BrowseController] Failed to read active library index:', error);
                     } finally {
                         if (typeof global.__endBrowseUserResultsRequest === 'function') {
                             global.__endBrowseUserResultsRequest(renderRequestId);
@@ -14286,7 +14265,7 @@
                 this.buttonContainer.appendChild(button);
             });
 
-            // 触发滑块指示器同步
+            // Sync segmented control sliding indicator
             if (typeof global.updateSegmentedIndicators === 'function') {
                 setTimeout(global.updateSegmentedIndicators, 20);
             }
@@ -14308,21 +14287,21 @@
         }
 
         /**
-         * 处理筛选按钮点击
-         * @param {string} filterId - 筛选器ID
+         * Handle filter button click
+         * @param {string} filterId - Filter ID
          */
         handleFilterClick(filterId, examIndex = [], renderRequestId = null, options = {}) {
             this.activeFilter = filterId;
 
-            // 更新按钮激活状态
+            // Update button active states
             this.updateButtonStates();
 
-            // 应用筛选
+            // Apply filter
             return this.applyFilter(filterId, examIndex, renderRequestId, options);
         }
 
         /**
-         * 更新按钮激活状态
+         * Update button active states
          */
         updateButtonStates() {
             if (!this.buttonContainer) {
@@ -14343,46 +14322,46 @@
         }
 
         /**
-         * 应用筛选
-         * @param {string} filterId - 筛选器ID
+         * Apply filter
+         * @param {string} filterId - Filter ID
          */
         applyFilter(filterId, examIndex = [], renderRequestId = null, options = {}) {
             const config = this.getCurrentModeConfig();
 
             if (config.filterLogic === 'type-based') {
-                // 默认模式：按类型筛选
+                // Default mode: filter by type
                 return this.filterByType(filterId, examIndex, renderRequestId, options);
             } else if (config.filterLogic === 'folder-based') {
-                // 频率模式：按文件夹筛选
+                // Frequency mode: filter by folder
                 return this.filterByFolder(filterId, examIndex, renderRequestId, options);
             }
             return undefined;
         }
 
         /**
-         * 按类型筛选（默认模式）
-         * @param {string} type - 类型 (all | reading | listening)
+         * Filter by type (default mode)
+         * @param {string} type - Type (all | reading | listening)
          */
         filterByType(type, examIndex = [], renderRequestId = null, options = {}) {
-            // 调用全局的 filterByType 函数
+            // Call the global filterByType function
             if (typeof global.filterByType === 'function') {
                 return global.filterByType(type, examIndex, renderRequestId, options);
             } else {
-                console.warn('[BrowseController] filterByType 函数未定义');
+                console.warn('[BrowseController] filterByType function is not defined');
             }
             return undefined;
         }
 
         /**
-         * 按文件夹筛选（频率模式）
-         * @param {string} filterId - 筛选器ID
+         * Filter by folder (frequency mode)
+         * @param {string} filterId - Filter ID
          */
         filterExamsByFolder(examIndex = [], filterId = this.activeFilter) {
             const config = this.getCurrentModeConfig();
             const basePath = global.__browsePath || config.basePath || null;
             const folders = config.folderMap[filterId];
 
-            // 允许“全部”入口只按 basePath 过滤（frequency-p1 无全量按钮）
+            // Allow the "All" filter to filter only by basePath (frequency-p1 has no "All" button)
             const isAllFilter = filterId === 'all';
             if (!folders && !isAllFilter) {
                 return null;
@@ -14397,12 +14376,12 @@
                     return false;
                 }
 
-                // “全部”仅做 basePath 过滤
+                // "All" filters by basePath only
                 if (isAllFilter) {
                     return true;
                 }
 
-                // 检查路径是否包含任一目标文件夹
+                // Check whether the path includes any target folder
                 return folders.some(folder => {
                     return exam.path.includes(folder);
                 });
@@ -14417,12 +14396,12 @@
             }
             const filtered = this.filterExamsByFolder(examIndex, filterId);
             if (!Array.isArray(filtered)) {
-                console.warn('[BrowseController] 未找到文件夹映射:', filterId);
+                console.warn('[BrowseController] Folder mapping not found:', filterId);
                 return;
             }
 
-            // 活动搜索必须继续约束当前文件夹结果；无查询时在控制器层终止
-            // 渲染，避免 main -> ExamActions -> controller -> main 的递归刷新。
+            // An active search query must continue constraining folder results; when empty,
+            // terminate rendering at the controller layer to avoid main -> ExamActions -> controller -> main recursion.
             const searchInput = document.getElementById('exam-search-input')
                 || (typeof document.querySelector === 'function'
                     ? document.querySelector('.search-input')
@@ -14456,8 +14435,8 @@
             return filtered;
         }
         /**
-         * 显示筛选后的题目
-         * @param {Array} exams - 题目数组
+         * Display filtered exams
+         * @param {Array} exams - Array of exams
          */
         displayFilteredExams(exams, options = {}) {
             // DOM commit is the authority. Do not publish filtered state or
@@ -14473,7 +14452,7 @@
                 global.setFilteredExamsState(exams);
             }
 
-            // 处理渲染后逻辑
+            // Handle post-render logic
             if (typeof global.handlePostExamListRender === 'function') {
                 const category = global.getCurrentCategory ? global.getCurrentCategory() : 'all';
                 const type = global.getCurrentExamType ? global.getCurrentExamType() : 'all';
@@ -14483,18 +14462,18 @@
         }
 
         /**
-         * 保存模式到全局状态
+         * Save mode to global state
          */
         saveMode() {
             try {
                 global.__browseFilterMode = this.currentMode;
             } catch (error) {
-                console.warn('[BrowseController] 保存模式失败:', error);
+                console.warn('[BrowseController] Failed to save mode:', error);
             }
         }
 
         /**
-         * 从全局状态恢复模式
+         * Restore mode from global state
          */
         restoreMode(examIndex = []) {
             try {
@@ -14505,25 +14484,25 @@
                         : savedMode;
                 }
             } catch (error) {
-                console.warn('[BrowseController] 恢复模式失败:', error);
+                console.warn('[BrowseController] Failed to restore mode:', error);
             }
         }
 
         /**
-         * 重置为默认模式
+         * Reset to default mode
          */
         resetToDefault(examIndex = [], renderRequestId = null, options = {}) {
             return this.setMode('default', examIndex, renderRequestId, options);
         }
 
         // ============================================================================
-        // Phase 2: 筛选状态管理迁移
+        // Phase 2: Filter State Management Migration
         // ============================================================================
 
         /**
-         * 设置浏览筛选状态
-         * @param {string} category - 类别 (all, reading, listening)
-         * @param {string} type - 类型 (all, reading, listening)
+         * Set browse filter state
+         * @param {string} category - Category (all, reading, listening)
+         * @param {string} type - Type (all, reading, listening)
          */
         setBrowseFilterState(category, type) {
             if (global.appStateService) {
@@ -14533,7 +14512,7 @@
         }
 
         /**
-         * 获取当前类别
+         * Get current category
          * @returns {string}
          */
         getCurrentCategory() {
@@ -14544,7 +14523,7 @@
         }
 
         /**
-         * 获取当前类型
+         * Get current exam type
          * @returns {string}
          */
         getCurrentExamType() {
@@ -14555,7 +14534,7 @@
         }
 
         /**
-         * 更新浏览标题
+         * Update browse header title
          */
         updateBrowseTitle() {
             const titleElement = document.getElementById('browse-title');
@@ -14565,34 +14544,34 @@
             }
 
             if (isReadingMemorizeBrowseMode()) {
-                titleElement.textContent = '阅读背题选题';
+                titleElement.textContent = 'Reading Review Selection';
                 return;
             }
 
             const category = this.getCurrentCategory();
             const mode = this.currentMode;
 
-            let title = '题库列表';
+            let title = 'Exam Library';
 
             if (mode === 'frequency-p1') {
-                title = 'P1 频率模式';
+                title = 'P1 Frequency Mode';
             } else if (mode === 'frequency-p4') {
-                title = 'P4 频率模式';
+                title = 'P4 Frequency Mode';
             } else {
-                // 默认模式
+                // Default mode
                 const map = {
-                    'all': '全部题目',
-                    'reading': '阅读理解',
-                    'listening': '听力训练'
+                    'all': 'All Questions',
+                    'reading': 'Reading Comprehension',
+                    'listening': 'Listening Practice'
                 };
-                title = map[category] || '题库列表';
+                title = map[category] || 'Exam Library';
             }
 
             titleElement.textContent = title;
         }
 
         /**
-         * 清除待处理的自动滚动
+         * Clear pending auto-scroll request
          */
         clearPendingBrowseAutoScroll() {
             if (typeof global.clearPendingBrowseAutoScroll === 'function'
@@ -14601,16 +14580,16 @@
                     global.clearPendingBrowseAutoScroll();
                     return;
                 } catch (error) {
-                    console.warn('[BrowseController] 清理自动滚动请求失败:', error);
+                    console.warn('[BrowseController] Failed to clear auto-scroll request:', error);
                 }
             }
         }
 
         /**
-         * 应用筛选（统一入口）
+         * Apply browse filter (unified entry point)
          * @param {string} category
          * @param {string} type
-         * @param {Object} options - 可选参数 { path, filterMode }
+         * @param {Object} options - Optional parameters { path, filterMode }
          */
         applyBrowseFilter(category, type, options = {}) {
             const normalizedOptions = options || {};
@@ -14620,10 +14599,10 @@
                 this.currentMode = 'default';
                 this.activeFilter = 'reading';
             }
-            // 1. 更新状态
+            // 1. Update state
             this.setBrowseFilterState(category, type);
 
-            // 2. 处理额外参数（path, filterMode）
+            // 2. Process extra options (path, filterMode)
             if (normalizedOptions.path) {
                 global.__browsePath = normalizedOptions.path;
             }
@@ -14631,20 +14610,20 @@
                 global.__browseFilterMode = normalizedOptions.filterMode;
             }
 
-            // 3. 更新标题
+            // 3. Update title
             this.updateBrowseTitle();
 
-            // 4. 调用 ExamActions.loadExamList 来执行真正的筛选和渲染
-            // 这确保了所有逻辑（包括频率模式、置顶等）都由 ExamActions 统一处理
+            // 4. Call ExamActions.loadExamList to execute filtering and rendering.
+            // This ensures all logic (including frequency mode, pinning, etc.) is handled uniformly by ExamActions.
             if (typeof global.loadExamList === 'function') {
                 global.loadExamList(normalizedOptions.examIndex || null);
             } else {
-                console.warn('[BrowseController] 无法加载题库列表: loadExamList 未定义');
+                console.warn('[BrowseController] Cannot load exam list: loadExamList is not defined');
             }
         }
 
         // ============================================================================
-        // Phase 2: 全局实例迁移 (examListViewInstance)
+        // Phase 2: Global Instance Migration (examListViewInstance)
         // ============================================================================
 
         getExamListView() {
@@ -14656,7 +14635,7 @@
             return instance;
         }
     }
-    // 导出到全局
+    // Export to global scope
     // ============================================================================
 
     global.BrowseController = BrowseController;
@@ -14701,10 +14680,10 @@
         }
     };
 
-    // 创建全局实例
+    // Create global instance
     global.browseController = new BrowseController();
 
-    console.log('[BrowseController] 模块已加载');
+    console.log('[BrowseController] Module loaded');
 
 })(window);
 
@@ -14720,7 +14699,7 @@ class PDFHandler {
         this.supportedFormats = ['.pdf'];
         this.openWindows = new Map(); // Track opened PDF windows
 
-        // 全局引用，供事件委托使用
+        // Global reference for event delegation
         window.pdfHandler = this;
 
         console.log('[PDFHandler] PDF Handler initialized');
@@ -15109,8 +15088,8 @@ if (typeof module !== 'undefined' && module.exports) {
 
 /* ===== js/components/BrowseStateManager.js ===== */
 /**
- * 浏览状态管理器
- * 负责管理题库浏览的状态和过滤器，支持完整的状态持久化和回滚
+ * Browse State Manager
+ * Manages question bank browse state and filters with full state persistence and rollback support
  */
 class BrowseStateManager {
     constructor() {
@@ -15138,51 +15117,51 @@ class BrowseStateManager {
             }
         };
 
-        // 全局引用，供事件委托使用
+        // Global reference for event delegation
         window.browseStateManager = this;
 
-        // 绑定方法上下文
+        // Bind method context
         this.handleBrowseNavigation = this.handleBrowseNavigation.bind(this);
 
-        // 初始化
+        // Initialize
         this.initialize();
     }
 
     /**
-     * 初始化浏览状态管理器
+     * Initialize the browse state manager
      */
     initialize() {
-        console.log('[BrowseStateManager] 初始化浏览状态管理器');
-        // 设置事件监听器
+        console.log('[BrowseStateManager] Initializing browse state manager');
+        // Set up event listeners
         this.setupEventListeners();
         this.ready = this.restorePersistentState().finally(() => this.notifySubscribers());
     }
 
     /**
-     * 设置事件监听器
+     * Set up event listeners
      */
     setupEventListeners() {
-        // 使用事件委托替换独立监听器
+        // Use event delegation instead of standalone listeners
         if (typeof window.DOM !== 'undefined' && window.DOM.delegate) {
-            // 监听导航按钮点击
+            // Listen for navigation button clicks
             window.DOM.delegate('click', '.nav-btn', function(e) {
-                if (this.textContent.includes('题库浏览')) {
+                if (this.dataset?.view === 'browse' || this.textContent.includes('Browse')) {
                     window.browseStateManager.handleBrowseNavigation();
                 }
             });
 
-            console.log('[BrowseStateManager] 使用事件委托设置监听器');
+            console.log('[BrowseStateManager] Listeners set up via event delegation');
         } else {
-            // 降级到传统监听器
+            // Fallback to traditional listener
             document.addEventListener('click', (event) => {
                 const navBtn = event.target.closest('.nav-btn');
-                if (navBtn && navBtn.textContent.includes('题库浏览')) {
+                if (navBtn && (navBtn.dataset?.view === 'browse' || navBtn.textContent.includes('Browse'))) {
                     this.handleBrowseNavigation();
                 }
             });
         }
 
-        // 自定义事件和窗口事件监听（这些事件不能用DOM.delegate处理）
+        // Custom and window event listeners (cannot be handled via DOM.delegate)
         document.addEventListener('categoryBrowse', (event) => {
             window.browseStateManager.setBrowseFilter(event.detail.category);
         });
@@ -15193,16 +15172,16 @@ class BrowseStateManager {
     }
 
     /**
-     * 处理浏览导航
+     * Handle browse navigation
      */
     handleBrowseNavigation() {
-        console.log('[BrowseStateManager] 记录题库浏览导航');
+        console.log('[BrowseStateManager] Recording browse library navigation');
 
-        // 导航控制器单独区分“进入 Browse”和“重复点击 Browse”。
-        // 普通进入时保留待处理的分类与持久化偏好；重复导航才由
-        // ExamActions.resetBrowseViewToAll 执行原子重置。
+        // The navigation controller distinguishes between entering Browse and re-clicking Browse.
+        // Normal entry preserves pending category and persisted preferences; repeated clicks trigger
+        // an atomic reset via ExamActions.resetBrowseViewToAll.
 
-        // 记录导航历史
+        // Record navigation history
         this.addToHistory({
             action: 'navigate_to_browse',
             filter: this.currentFilter,
@@ -15211,31 +15190,31 @@ class BrowseStateManager {
     }
 
     /**
-     * 设置浏览过滤器
+     * Set browse filter
      */
     setBrowseFilter(filter) {
-        console.log(`[BrowseStateManager] 设置浏览过滤器: ${filter}`);
+        console.log(`[BrowseStateManager] Setting browse filter: ${filter}`);
 
-        // 保存之前的过滤器
+        // Save previous filter
         this.previousFilter = this.currentFilter;
 
-        // 设置新的过滤器
+        // Set new filter
         this.currentFilter = filter;
 
-        // 更新全局变量（保持向后兼容）
+        // Update global variable (for backward compatibility)
         if (window.currentCategory !== undefined) {
             window.currentCategory = filter;
         }
 
-        // 更新状态
+        // Update state
         this.setState({
             currentCategory: filter === 'all' ? null : filter
         });
 
-        // 更新浏览标题
+        // Update browse title
         this.updateBrowseTitle(filter);
 
-        // 记录状态变更
+        // Record state change
         this.addToHistory({
             action: 'filter_change',
             from: this.previousFilter,
@@ -15243,18 +15222,18 @@ class BrowseStateManager {
             timestamp: Date.now()
         });
 
-        // 保存状态
+        // Save state
         this.saveBrowseState();
 
-        // 触发过滤器变更事件
+        // Dispatch filter change event
         this.dispatchFilterChangeEvent(filter);
     }
 
     /**
-     * 设置状态并通知订阅者
+     * Update state and notify subscribers
      */
     setState(newState) {
-        // 保存历史状态
+        // Record state history
         this.browseHistory.push({
             action: 'state_change',
             previousState: JSON.parse(JSON.stringify(this.state)),
@@ -15266,23 +15245,23 @@ class BrowseStateManager {
             this.browseHistory.shift();
         }
 
-        // 更新状态
+        // Update state
         this.state = { ...this.state, ...newState };
 
-        // 通知订阅者
+        // Notify subscribers
         this.notifySubscribers();
 
-        // 持久化状态
+        // Persist state
         this.persistState();
     }
 
     /**
-     * 订阅状态变化
+     * Subscribe to state changes
      */
     subscribe(callback) {
         this.subscribers.push(callback);
 
-        // 返回取消订阅的方法
+        // Return unsubscribe function
         return () => {
             const index = this.subscribers.indexOf(callback);
             if (index > -1) {
@@ -15292,20 +15271,20 @@ class BrowseStateManager {
     }
 
     /**
-     * 通知所有订阅者
+     * Notify all subscribers
      */
     notifySubscribers() {
         this.subscribers.forEach(callback => {
             try {
                 callback(this.state);
             } catch (error) {
-                console.error('[BrowseStateManager] 订阅者回调错误:', error);
+                console.error('[BrowseStateManager] Subscriber callback error:', error);
             }
         });
     }
 
     /**
-     * 持久化状态
+     * Persist state
      */
     async persistState() {
         try {
@@ -15318,14 +15297,14 @@ class BrowseStateManager {
             };
 
             await window.AppData.preferences.patchBrowse({ stateManager: dataToSave });
-            console.log('[BrowseStateManager] 状态已持久化');
+            console.log('[BrowseStateManager] State persisted');
         } catch (error) {
-            console.error('[BrowseStateManager] 持久化状态失败:', error);
+            console.error('[BrowseStateManager] Failed to persist state:', error);
         }
     }
 
     /**
-     * 恢复持久化的状态
+     * Restore persisted state
      */
     async restorePersistentState() {
         try {
@@ -15335,29 +15314,29 @@ class BrowseStateManager {
             if (savedData) {
                 const data = savedData;
 
-                // 恢复基本状态
+                // Restore basic state
                 this.previousFilter = data.previousFilter || null;
                 this.browseHistory = data.browseHistory || [];
 
-                // 恢复完整状态
+                // Restore full state
                 if (data.state) {
                     this.state = { ...this.state, ...data.state };
                 }
 
-                // 默认重置为'all'，确保主界面浏览按钮总是显示所有考试
+                // Reset to 'all' by default so the main browse button shows all exams
                 this.currentFilter = 'all';
                 this.state.currentCategory = null;
 
-                console.log('[BrowseStateManager] 持久化状态已恢复');
+                console.log('[BrowseStateManager] Persisted state restored');
             }
         } catch (error) {
-            console.error('[BrowseStateManager] 恢复持久化状态失败:', error);
+            console.error('[BrowseStateManager] Failed to restore persisted state:', error);
             this.resetToDefaults();
         }
     }
 
     /**
-     * 重置为默认状态
+     * Reset to default state
      */
     resetToDefaults() {
         this.currentFilter = 'all';
@@ -15384,25 +15363,25 @@ class BrowseStateManager {
     }
 
     /**
-     * 获取当前状态
+     * Get current state
      */
     getState() {
         return { ...this.state };
     }
 
     /**
-     * 重置到全部考试视图
+     * Reset to all exams view
      */
     resetToAllExams() {
-        console.log('[BrowseStateManager] 重置到全部考试视图');
+        console.log('[BrowseStateManager] Resetting to all exams view');
 
-        // 保存之前的状态
+        // Save previous state
         this.previousFilter = this.currentFilter;
 
-        // 重置过滤器
+        // Reset filter
         this.currentFilter = 'all';
 
-        // 更新全局变量
+        // Update global variable
         if (window.currentCategory !== undefined) {
             window.currentCategory = 'all';
         }
@@ -15411,7 +15390,7 @@ class BrowseStateManager {
             try { window.setBrowseFilterState('all', 'all'); } catch (_) {}
         }
 
-        // 更新状态
+        // Update state
         this.setState({
             currentCategory: null,
             currentFrequency: null,
@@ -15428,33 +15407,33 @@ class BrowseStateManager {
             }
         });
 
-        // 更新浏览标题
+        // Update browse title
         this.updateBrowseTitle('all');
 
-        // 清除搜索状态
+        // Clear search state
         this.clearSearchState();
 
-        // 记录重置操作
+        // Record reset action
         this.addToHistory({
             action: 'reset_to_all',
             from: this.previousFilter,
             timestamp: Date.now()
         });
 
-        // 保存状态
+        // Save state
         this.persistState();
 
-        // 触发重置事件
+        // Dispatch reset event
         this.dispatchResetEvent();
     }
 
     /**
-     * 更新浏览标题
+     * Update browse title
      */
     updateBrowseTitle(filter) {
         const label = filter === 'all'
-            ? '题库浏览'
-            : `${filter} 题库浏览`;
+            ? 'Browse Library'
+            : `${filter} - Browse Library`;
         if (typeof window.setBrowseTitle === 'function') {
             window.setBrowseTitle(label);
             return;
@@ -15466,7 +15445,7 @@ class BrowseStateManager {
     }
 
     /**
-     * 清除搜索状态
+     * Clear search state
      */
     clearSearchState() {
         const searchInput = document.getElementById('exam-search-input')
@@ -15481,84 +15460,84 @@ class BrowseStateManager {
     }
 
     /**
-     * 保存浏览状态（兼容性方法）
+     * Save browse state (compatibility method)
      */
     saveBrowseState() {
         this.persistState();
     }
 
     /**
-     * 恢复浏览状态（兼容性方法）
+     * Restore browse state (compatibility method)
      */
     restoreBrowseState() {
         this.restorePersistentState();
     }
 
     /**
-     * 添加到历史记录
+     * Add an entry to history
      */
     addToHistory(historyItem) {
         this.browseHistory.push(historyItem);
 
-        // 限制历史记录大小
+        // Cap history size
         if (this.browseHistory.length > this.maxHistorySize) {
             this.browseHistory.shift();
         }
     }
 
     /**
-     * 清除浏览历史
+     * Clear browse history
      */
     clearBrowseHistory() {
         this.browseHistory = [];
         this.saveBrowseState();
-        console.log('[BrowseStateManager] 浏览历史已清除');
+        console.log('[BrowseStateManager] Browse history cleared');
     }
 
     /**
-     * 获取当前过滤器
+     * Get current filter
      */
     getCurrentFilter() {
         return this.currentFilter;
     }
 
     /**
-     * 获取之前的过滤器
+     * Get previous filter
      */
     getPreviousFilter() {
         return this.previousFilter;
     }
 
     /**
-     * 获取浏览历史
+     * Get browse history
      */
     getBrowseHistory() {
         return [...this.browseHistory];
     }
 
     /**
-     * 检查是否可以返回上一个状态
+     * Check whether navigating back to the previous state is possible
      */
     canGoBack() {
         return this.previousFilter !== null && this.previousFilter !== this.currentFilter;
     }
 
     /**
-     * 返回上一个浏览状态
+     * Return to the previous browse state
      */
     goBack() {
         if (this.canGoBack()) {
             const backToFilter = this.previousFilter;
             this.setBrowseFilter(backToFilter);
 
-            console.log(`[BrowseStateManager] 返回到上一个状态: ${backToFilter}`);
+            console.log(`[BrowseStateManager] Returned to previous state: ${backToFilter}`);
             return true;
         }
         return false;
     }
 
     /**
-     * 触发过滤器变更事件
+     * Dispatch filter change event
      */
     dispatchFilterChangeEvent(filter) {
         const event = new CustomEvent('browseFilterChanged', {
@@ -15572,7 +15551,7 @@ class BrowseStateManager {
     }
 
     /**
-     * 触发重置事件
+     * Dispatch reset event
      */
     dispatchResetEvent() {
         const event = new CustomEvent('browseReset', {
@@ -15585,7 +15564,7 @@ class BrowseStateManager {
     }
 
     /**
-     * 获取浏览统计信息
+     * Get browse statistics
      */
     getBrowseStats() {
         const filterCounts = {};
@@ -15606,33 +15585,33 @@ class BrowseStateManager {
     }
 
     /**
-     * 重置浏览状态管理器
+     * Reset browse state manager
      */
     reset() {
-        console.log('[BrowseStateManager] 重置浏览状态管理器');
+        console.log('[BrowseStateManager] Resetting browse state manager');
 
         this.currentFilter = 'all';
         this.previousFilter = null;
         this.browseHistory = [];
 
-        // 更新UI
+        // Update UI
         this.updateBrowseTitle('all');
         this.clearSearchState();
 
-        // 更新全局变量
+        // Update global variable
         if (window.currentCategory !== undefined) {
             window.currentCategory = 'all';
         }
 
-        // 保存重置后的状态
+        // Save reset state
         this.saveBrowseState();
 
-        // 触发重置事件
+        // Dispatch reset event
         this.dispatchResetEvent();
     }
 
     /**
-     * 导出浏览历史
+     * Export browse history
      */
     exportBrowseHistory() {
         const exportData = {
@@ -15647,7 +15626,7 @@ class BrowseStateManager {
     }
 
     /**
-     * 导入浏览历史
+     * Import browse history
      */
     importBrowseHistory(importData) {
         try {
@@ -15657,19 +15636,19 @@ class BrowseStateManager {
                 this.browseHistory = data.browseHistory.slice(-this.maxHistorySize);
                 this.saveBrowseState();
 
-                console.log('[BrowseStateManager] 浏览历史导入成功');
+                console.log('[BrowseStateManager] Browse history imported successfully');
                 return true;
             } else {
-                throw new Error('无效的导入数据格式');
+                throw new Error('Invalid import data format');
             }
         } catch (error) {
-            console.error('[BrowseStateManager] 导入浏览历史失败:', error);
+            console.error('[BrowseStateManager] Failed to import browse history:', error);
             return false;
         }
     }
 }
 
-// 导出类
+// Export class
 window.BrowseStateManager = BrowseStateManager;
 
 
@@ -15922,9 +15901,9 @@ window.BrowseStateManager = BrowseStateManager;
             return [];
         }
 
-        if (/^[A-Za-z](?:\s*[,/;，、]\s*[A-Za-z])+$/.test(raw)) {
+        if (/^[A-Za-z](?:\s*[,/;]\s*[A-Za-z])+$/.test(raw)) {
             return raw
-                .split(/[,/;，、]/)
+                .split(/[,/;]/)
                 .map((entry) => normalizeToken(entry))
                 .filter(Boolean);
         }
@@ -16101,7 +16080,6 @@ window.BrowseStateManager = BrowseStateManager;
     ];
     const NO_ANSWER_MARKERS = new Set([
         'no answer',
-        '未作答',
         'none',
         'n/a',
         'null',
@@ -16138,7 +16116,7 @@ window.BrowseStateManager = BrowseStateManager;
 
         const lowered = original.toLowerCase();
 
-        // 处理范围题号（如 q21-22 或 21-22），保留完整键用于展示
+        // Handle question ranges (e.g. q21-22 or 21-22), preserving the full key for display
         const rangeMatch = lowered.match(/^q?(\d+)\s*-\s*(\d+)$/);
         if (rangeMatch) {
             const start = parseInt(rangeMatch[1], 10);
@@ -16234,7 +16212,7 @@ window.BrowseStateManager = BrowseStateManager;
             if (value.value != null) {
                 return normalizeForComparison(value.value);
             }
-            // 无法提取有效值的对象，返回null
+            // Object with no extractable value; return null
             return { display: null, normalized: null };
         }
 
@@ -16245,7 +16223,7 @@ window.BrowseStateManager = BrowseStateManager;
 
         const collapsed = str.replace(/\s+/g, ' ').trim();
 
-        // 过滤 [object Object] 这样的无效字符串
+        // Filter out invalid strings like [object Object]
         if (/^\[object\s/i.test(collapsed)) {
             return { display: null, normalized: null };
         }
@@ -16756,7 +16734,7 @@ window.BrowseStateManager = BrowseStateManager;
             return {
                 category: 'Unknown',
                 frequency: 'unknown',
-                examTitle: record && record.examId ? record.examId : '未知题目'
+                examTitle: record && record.examId ? record.examId : 'Unknown Exam'
             };
         }
 
@@ -16791,7 +16769,7 @@ window.BrowseStateManager = BrowseStateManager;
         }
 
         if (!metadata.examTitle) {
-            metadata.examTitle = record.title || record.examId || '未知题目';
+            metadata.examTitle = record.title || record.examId || 'Unknown Exam';
         }
 
         metadata.__enrichedMetadata = true;
@@ -16898,7 +16876,7 @@ window.BrowseStateManager = BrowseStateManager;
         if (match) {
             return match[1].toUpperCase();
         }
-        // 处理 "Part 1", "Part 2" 等格式
+        // Handle formats such as "Part 1", "Part 2"
         const partMatch = trimmed.match(/^Part\s+([1-4])$/i);
         if (partMatch) {
             return 'P' + partMatch[1];
@@ -16918,10 +16896,10 @@ window.BrowseStateManager = BrowseStateManager;
         if (lower === 'reading' || lower === 'listening') {
             return lower;
         }
-        if (lower.includes('阅读')) {
+        if (lower.includes('reading')) {
             return 'reading';
         }
-        if (lower.includes('听力')) {
+        if (lower.includes('listening')) {
             return 'listening';
         }
         return 'all';
@@ -16995,7 +16973,7 @@ window.BrowseStateManager = BrowseStateManager;
                 if (!next.scrollPositions || typeof next.scrollPositions !== 'object') next.scrollPositions = {};
                 next.listAnchors = mergeBrowseAnchors({}, next.listAnchors);
                 browsePreferencesCache = next;
-            }).catch((error) => console.warn('[BrowsePreferences] 无法读取浏览偏好，使用默认值', error));
+            }).catch((error) => console.warn('[BrowsePreferences] Failed to read browse preferences; using defaults', error));
         }
         try {
             const next = Object.assign({}, getDefaultBrowsePreferences(), browsePreferencesCache || {});
@@ -17005,7 +16983,7 @@ window.BrowseStateManager = BrowseStateManager;
             next.listAnchors = mergeBrowseAnchors({}, next.listAnchors);
             return next;
         } catch (error) {
-            console.warn('[BrowsePreferences] 无法读取浏览偏好，使用默认值', error);
+            console.warn('[BrowsePreferences] Failed to read browse preferences; using defaults', error);
             return getDefaultBrowsePreferences();
         }
     }
@@ -17082,7 +17060,7 @@ window.BrowseStateManager = BrowseStateManager;
                 && browseAnchorPersistenceDebt.revision === request.anchorRevision) {
                 browseAnchorPersistenceDebt.status = 'failed';
             }
-            console.warn('[BrowsePreferences] AppData.preferences 不可用，偏好未保存');
+            console.warn('[BrowsePreferences] AppData.preferences unavailable; preferences not saved');
             return { preview, outcome: Promise.resolve(false) };
         }
 
@@ -17108,7 +17086,7 @@ window.BrowseStateManager = BrowseStateManager;
                 && browseAnchorPersistenceDebt.revision === request.anchorRevision) {
                 browseAnchorPersistenceDebt.status = 'failed';
             }
-            console.warn('[BrowsePreferences] 保存浏览偏好失败，保留上次已提交值', error);
+            console.warn('[BrowsePreferences] Failed to save browse preferences; keeping last committed value', error);
             return false;
         }).finally(() => {
             removePendingBrowsePreferenceWrite(request);
@@ -17501,7 +17479,7 @@ window.BrowseStateManager = BrowseStateManager;
         const isEnabled = !!enabled;
         trigger.classList.toggle('active', isEnabled);
         trigger.setAttribute('aria-pressed', isEnabled ? 'true' : 'false');
-        trigger.setAttribute('title', isEnabled ? '列表位置记录：已开启' : '列表位置记录：已关闭');
+        trigger.setAttribute('title', isEnabled ? 'Remember list position: On' : 'Remember list position: Off');
     }
 
     function setBrowseTitle(text) {
@@ -17515,7 +17493,7 @@ window.BrowseStateManager = BrowseStateManager;
         const normalizedCategory = normalizeCategoryKey(category);
         const normalizedType = normalizeExamType(type);
         if (normalizedCategory === 'all' && normalizedType === 'all') {
-            return '题库浏览';
+            return 'Exam Library';
         }
 
         const parts = [];
@@ -17523,9 +17501,9 @@ window.BrowseStateManager = BrowseStateManager;
             parts.push(normalizedCategory);
         }
         if (normalizedType !== 'all') {
-            parts.push(normalizedType === 'reading' ? '阅读' : '听力');
+            parts.push(normalizedType === 'reading' ? 'Reading' : 'Listening');
         }
-        parts.push('题库浏览');
+        parts.push('Exam Library');
         return parts.join(' ');
     }
 
@@ -17561,14 +17539,14 @@ window.BrowseStateManager = BrowseStateManager;
             updateBrowsePreferenceIndicator(next.autoScrollEnabled);
             if (showMessage && typeof global.showMessage === 'function') {
                 const message = next.autoScrollEnabled
-                    ? '已开启列表位置记录，将自动恢复到上次答题的位置'
-                    : '已关闭列表位置记录';
+                    ? 'List position memory enabled. Your last practice position will be restored automatically.'
+                    : 'List position memory disabled.';
                 global.showMessage(message, 'info');
             }
             closePanel();
         };
 
-        // 兼容原始交互：📚 按钮直接作为开关入口
+        // Keep legacy interaction: clicking the button directly toggles the preference
         trigger.addEventListener('click', (event) => {
             event.preventDefault();
             applyAutoScrollPreference(!checkbox.checked, true);
@@ -17762,7 +17740,7 @@ window.BrowseStateManager = BrowseStateManager;
                 && browseAnchorPersistenceDebt.revision === revision) {
                 browseAnchorPersistenceDebt.status = 'failed';
             }
-            console.warn('[BrowsePreferences] 浏览锚点持久化排队失败', error);
+            console.warn('[BrowsePreferences] Failed to queue browse anchor persistence', error);
         }
         return true;
     }
@@ -17821,10 +17799,10 @@ window.BrowseStateManager = BrowseStateManager;
 // This file is the result of refactoring the inline script from improved-working-system.html
 
 // ============================================================================
-// Phase 2/3: 路径与状态由 ResourceCore / AppStateService 统一提供
+// Phase 2/3: Paths and state are provided centrally by ResourceCore / AppStateService
 // ============================================================================
 
-// 其他全局变量保留在 main.js（暂未迁移）
+// Other global variables retained in main.js (not yet migrated)
 let practiceListScroller = null;
 let app = null;
 let pdfHandler = null;
@@ -17842,7 +17820,7 @@ if (typeof window !== 'undefined') {
     window.normalizeRecordId = normalizeRecordId;
 }
 
-// examListViewInstance - 迁移到 browseController
+// examListViewInstance - migrated to browseController
 Object.defineProperty(window, 'examListViewInstance', {
     get: function () {
         if (window.browseController && typeof window.browseController.getExamListView === 'function') {
@@ -17864,42 +17842,42 @@ let practicePriorityRendererInstance = null;
 let legacyNavigationController = null;
 
 // ============================================================================
-// Phase 1: Boot/Ensure 函数 Shim 层（实际实现在 main-entry.js）
+// Phase 1: Boot/Ensure Function Shim Layer (actual implementation in main-entry.js)
 // ============================================================================
 
-// reportBootStage - 已在 main-entry.js 实现
-// 保留此处为兼容性注释，实际由 main-entry.js 提供
+// reportBootStage - implemented in main-entry.js
+// Kept here as a compatibility fallback; provided by main-entry.js
 if (typeof window.reportBootStage !== 'function') {
     window.reportBootStage = function reportBootStage(message, progress) {
-        console.warn('[main.js shim] reportBootStage 应由 main-entry.js 提供');
+        console.warn('[main.js shim] reportBootStage should be provided by main-entry.js');
     };
 }
 
-// ensureExamDataScripts - 已在 main-entry.js 实现
+// ensureExamDataScripts - implemented in main-entry.js
 if (typeof window.ensureExamDataScripts !== 'function') {
     window.ensureExamDataScripts = function ensureExamDataScripts() {
-        console.warn('[main.js shim] ensureExamDataScripts 应由 main-entry.js 提供');
+        console.warn('[main.js shim] ensureExamDataScripts should be provided by main-entry.js');
         return Promise.resolve();
     };
 }
 
-// ensurePracticeSuiteReady - 已在 main-entry.js 实现
+// ensurePracticeSuiteReady - implemented in main-entry.js
 if (typeof window.ensurePracticeSuiteReady !== 'function') {
     window.ensurePracticeSuiteReady = function ensurePracticeSuiteReady() {
-        console.warn('[main.js shim] ensurePracticeSuiteReady 应由 main-entry.js 提供');
+        console.warn('[main.js shim] ensurePracticeSuiteReady should be provided by main-entry.js');
         return Promise.resolve();
     };
 }
 
-// ensureBrowseGroup - 已在 main-entry.js 实现
+// ensureBrowseGroup - implemented in main-entry.js
 if (typeof window.ensureBrowseGroup !== 'function') {
     window.ensureBrowseGroup = function ensureBrowseGroup() {
-        console.warn('[main.js shim] ensureBrowseGroup 应由 main-entry.js 提供');
+        console.warn('[main.js shim] ensureBrowseGroup should be provided by main-entry.js');
         return Promise.resolve();
     };
 }
 
-// getLibraryManager - 保留在 main.js（依赖 browse-view 组加载后的全局对象）
+// getLibraryManager - retained in main.js (depends on globals loaded by browse-view group)
 function getLibraryManager() {
     if (window.LibraryManager && typeof window.LibraryManager.getInstance === 'function') {
         return window.LibraryManager.getInstance();
@@ -17907,13 +17885,13 @@ function getLibraryManager() {
     return null;
 }
 
-// ensureLibraryManagerReady - 转发到 getLibraryManager + ensureBrowseGroup
+// ensureLibraryManagerReady - forwards to getLibraryManager + ensureBrowseGroup
 async function ensureLibraryManagerReady() {
     let manager = getLibraryManager();
     if (manager) {
         return manager;
     }
-    // 确保 browse-view 组加载（LibraryManager 在该组中）
+    // Ensure browse-view group is loaded (LibraryManager lives there)
     if (typeof window.ensureBrowseGroup === 'function') {
         await window.ensureBrowseGroup();
     }
@@ -17922,7 +17900,7 @@ async function ensureLibraryManagerReady() {
 }
 
 // ============================================================================
-// Phase 2: 浏览/筛选函数 Shim 层（实际实现在 browseController.js）
+// Phase 2: Browse/Filter Function Shim Layer (actual implementation in browseController.js)
 // ============================================================================
 
 // setBrowseFilterState
@@ -17981,23 +17959,23 @@ if (typeof window.switchLibraryConfig !== 'function') {
     };
 }
 
-// loadLibrary - 始终转发到 LibraryManager 实现，支持字符串 key
+// loadLibrary - always forwards to LibraryManager implementation, supporting string keys
 window.loadLibrary = function (keyOrForceReload) {
     return loadLibraryInternal(keyOrForceReload);
 };
 
 
 const preferredFirstExamByCategory = {
-    'P1_reading': { id: 'p1-09', title: 'Listening to the Ocean 海洋探测' },
-    'P2_reading': { id: 'p2-high-12', title: 'The fascinating world of attine ants 切叶蚁' },
-    'P3_reading': { id: 'p3-high-11', title: 'The Fruit Book 果实之书' },
+    'P1_reading': { id: 'p1-09', title: 'Listening to the Ocean' },
+    'P2_reading': { id: 'p2-high-12', title: 'The fascinating world of attine ants' },
+    'P3_reading': { id: 'p3-high-11', title: 'The Fruit Book' },
     'P1_listening': { id: 'listening-p3-01', title: 'Julia and Bob’s science project is due' },
     'P3_listening': { id: 'listening-p3-02', title: 'Climate change and allergies' }
 };
 
 
 function ensureExamListView() {
-    // 通过 browseController getter 访问，避免直接引用已移除的变量
+    // Access via browseController getter to avoid referencing removed variables
     let instance = null;
     if (window.browseController && typeof window.browseController.getExamListView === 'function') {
         instance = window.browseController.getExamListView();
@@ -18008,7 +17986,7 @@ function ensureExamListView() {
             domAdapter: window.DOMAdapter,
             containerId: 'exam-list-container'
         });
-        // 保存到 browseController
+        // Save to browseController
         if (window.browseController && typeof window.browseController.setExamListView === 'function') {
             window.browseController.setExamListView(instance);
         }
@@ -18080,7 +18058,7 @@ function ensureLegacyNavigation(options) {
 
 // --- Initialization ---
 async function initializeLegacyComponents() {
-    try { showMessage('系统准备就绪', 'success'); } catch (_) { }
+    try { showMessage('System ready', 'success'); } catch (_) { }
 
     try {
         const activeView = document.querySelector('.view.active');
@@ -18089,7 +18067,7 @@ async function initializeLegacyComponents() {
             : 'overview';
         ensureLegacyNavigation({ initialView: activeViewName });
     } catch (error) {
-        console.warn('[Navigation] 初始化导航控制器失败:', error);
+        console.warn('[Navigation] Failed to initialize navigation controller:', error);
     }
 
     setupBrowsePreferenceUI();
@@ -18097,23 +18075,23 @@ async function initializeLegacyComponents() {
     // Initialize components
     if (window.PDFHandler) {
         pdfHandler = new PDFHandler();
-        console.log('[System] PDF处理器已初始化');
+        console.log('[System] PDF handler initialized');
     }
     if (window.BrowseStateManager) {
         browseStateManager = window.browseStateManager || new window.BrowseStateManager();
-        console.log('[System] 浏览状态管理器已就绪');
+        console.log('[System] Browse state manager ready');
     }
-    // 性能优化器已拆到 diagnostics-tools；浏览页保留无依赖降级路径。
+    // PerformanceOptimizer was moved to diagnostics-tools; browse view keeps a dependency-free fallback path.
     if (window.PerformanceOptimizer) {
         window.performanceOptimizer = new PerformanceOptimizer();
-        console.log('[System] 性能优化器已初始化');
+        console.log('[System] Performance optimizer initialized');
     } else {
-        console.info('[System] PerformanceOptimizer 按需加载，跳过启动初始化');
+        console.info('[System] PerformanceOptimizer loads on demand; skipping startup initialization');
     }
 
     // Load data and setup listeners
     await loadLibraryInternal();
-    // 首页/题库浏览只使用摘要记录；完整 answers/realData 在进入练习历史页时再加载。
+    // Overview and Browse only use summary records; full answers/realData load when opening Practice History.
     setupMessageListener(); // Listen for updates from child windows
 }
 
@@ -18137,7 +18115,7 @@ async function syncPracticeRecords(options = {}) {
         activeLibraryGeneration: readBrowseProgressGeneration('__getActiveLibraryGeneration')
     };
     let recordsUnchanged = false;
-    console.log(`[System] 正在从存储中同步练习记录... (mode=${loadMode})`);
+    console.log(`[System] Syncing practice records from storage... (mode=${loadMode})`);
     let [records, insightRecords, examIndex] = await Promise.all([
         listCanonicalPracticeRecordSummaries(),
         window.AppData.practice.listInsights({ limit: 10 }),
@@ -18151,10 +18129,10 @@ async function syncPracticeRecords(options = {}) {
             ? Object.assign({}, record, insightsById.get(String(record.id)))
             : record);
     if (loadMode === 'full') {
-        console.log('[System] mode=full 请求已限定为 light 视图刷新；完整记录请直接调用 AppData.practice.list()');
+        console.log('[System] mode=full request is scoped to light view refresh; call AppData.practice.list() directly for full records');
     }
 
-    // Normalize duration and percentages to avoid 0-second artifacts（summary 无 realData/interactions）
+    // Normalize duration and percentages to avoid 0-second artifacts (summary omits realData/interactions)
     try {
         records = (records || []).map(r => {
             let duration = (typeof r.duration === 'number') ? r.duration : undefined;
@@ -18200,12 +18178,12 @@ async function syncPracticeRecords(options = {}) {
         if (renderer && renderer.helpers && typeof renderer.helpers.computeRecordsSignature === 'function') {
             const nextSignature = renderer.helpers.computeRecordsSignature(records);
             if (!forceRender && lastPracticeRecordsSignature === nextSignature) {
-                console.log('[System] 练习记录未变化，跳过UI刷新');
+                console.log('[System] Practice records unchanged; skipping UI refresh');
                 recordsUnchanged = true;
             }
             lastPracticeRecordsSignature = nextSignature;
         }
-    } catch (_) { /* 保底不中断同步流程 */ }
+    } catch (_) { /* Fallback: do not interrupt sync flow */ }
 
     // Publish Browse ownership only after the derived completion state,
     // anchors, and any active-view repaint have accepted this snapshot. A
@@ -18223,12 +18201,12 @@ async function syncPracticeRecords(options = {}) {
             Promise.resolve().then(() => {
                 flushPendingBrowseProgressRefresh();
             }).catch((error) => {
-                console.warn('[Browse] 刷新浏览进度列表失败:', error);
+                console.warn('[Browse] Failed to refresh browse progress list:', error);
             });
         }
     }
 
-    console.log(`[System] 已从 AppData 加载 ${records.length} 条练习摘要。`);
+    console.log(`[System] Loaded ${records.length} practice summaries from AppData.`);
     if (!recordsUnchanged) {
         updatePracticeView(records, examIndex);
     }
@@ -18279,7 +18257,7 @@ async function drainBrowseProgressLibrarySync(initialRequest) {
             }
             if (syncError) {
                 console.warn(
-                    `[System] 练习记录同步失败(${initialRequest.trigger})，继续刷新最新题库进度:`,
+                    `[System] Practice record sync failed (${initialRequest.trigger}); continuing to refresh latest library progress:`,
                     syncError
                 );
             }
@@ -18323,13 +18301,13 @@ function ensurePracticeRecordsSync(trigger = 'default', options = {}) {
 
 function startPracticeRecordsSyncInBackground(trigger = 'default', options = {}) {
     ensurePracticeRecordsSync(trigger, options).catch((error) => {
-        console.warn(`[System] 后台同步练习记录失败(${trigger}):`, error);
+        console.warn(`[System] Background practice record sync failed (${trigger}):`, error);
     });
 }
 
 async function listCanonicalPracticeRecords() {
-    // 两个调用方（bulkDeleteRecords / deleteRecord）只用 id、title、date 做存在性校验与确认文案，
-    // light 投影已覆盖；删除本身走 AppData.practice.delete/deleteMany，不需要全量答题详情。
+    // Both callers (bulkDeleteRecords / deleteRecord) only need id, title, and date for existence checks
+    // and confirmation text, which light projection covers; deletion itself uses AppData.practice.delete/deleteMany.
     const records = await window.AppData.practice.list({ projection: 'light' });
     return Array.isArray(records) ? records : [];
 }
@@ -18412,9 +18390,9 @@ function extractCompletionSessionId(envelope) {
     return null;
 }
 
-// fallbackExamSessions 是纯内存 Map（js/app.js:50），主页刷新后会话映射即丢失。
-// 完成消息本身携带 examId（unifiedReadingPage.buildEnvelope / practicePageEnhancer.buildResultsPayload /
-// listeningRecordBridge.buildBridgePayload 都会写入），据此仍可走同一条持久化路径。
+// fallbackExamSessions is an in-memory Map (js/app.js:50), so session mappings are lost after refreshing the host page.
+// Completion messages carry examId (written by unifiedReadingPage.buildEnvelope / practicePageEnhancer.buildResultsPayload /
+// listeningRecordBridge.buildBridgePayload), allowing the same persistence path to run.
 function resolveCompletionExamId(envelope, payload) {
     const sources = [payload, envelope, envelope && envelope.data];
     for (const source of sources) {
@@ -18526,15 +18504,15 @@ function showCompletionSummary(envelope) {
     const parts = [];
     const pctText = formatPercentageDisplay(stats.percentage);
     if (pctText) {
-        parts.push(`本次正确率 ${pctText}`);
+        parts.push(`Accuracy ${pctText}`);
     }
     if (Number.isFinite(stats.correct) && Number.isFinite(stats.total)) {
-        parts.push(`得分 ${stats.correct}/${stats.total}`);
+        parts.push(`Score ${stats.correct}/${stats.total}`);
     }
     if (parts.length === 0) {
         return;
     }
-    showMessage(`📊 ${parts.join('，')}`, 'info');
+    showMessage(`📊 ${parts.join(', ')}`, 'info');
 }
 
 async function saveReadingHighlightVocab(payload) {
@@ -18546,17 +18524,17 @@ async function saveReadingHighlightVocab(payload) {
             await window.AppLazyLoader.ensureGroup('more-tools');
         }
         if (!window.VocabStore || typeof window.VocabStore.upsertReadingHighlightWord !== 'function') {
-            throw new Error('VocabStore 未就绪');
+            throw new Error('VocabStore is not ready');
         }
         const saved = await window.VocabStore.upsertReadingHighlightWord(payload);
         if (saved && typeof showMessage === 'function') {
-            showMessage(`已加入阅读高亮生词：${saved.word}`, 'success');
+            showMessage(`Added highlighted reading word: ${saved.word}`, 'success');
         }
         return saved;
     } catch (error) {
-        console.warn('[VocabStore] 阅读高亮生词保存失败:', error);
+        console.warn('[VocabStore] Failed to save reading highlight word:', error);
         if (typeof showMessage === 'function') {
-            showMessage('高亮生词已在阅读页本地缓存，主词表稍后同步', 'warning');
+            showMessage('Highlighted word cached locally on reading page; main wordlist will sync later', 'warning');
         }
         return null;
     }
@@ -18718,11 +18696,11 @@ function setupMessageListener() {
                 return;
             }
 
-            // 子页未携带 sessionId，这里基于 event.source 匹配对应会话并停止握手重试
+            // Child page omitted sessionId; match the session by event.source and stop handshake retries
             try {
                 if (matched && matched.rec) {
                     if (matched.rec.timer) clearInterval(matched.rec.timer);
-                    console.log('[Fallback] 会话就绪(匹配到窗口):', matched.sid);
+                    console.log('[Fallback] Session ready (matched by window):', matched.sid);
                 }
             } catch (_) { }
         } else if (type === 'REQUEST_INIT') {
@@ -18734,7 +18712,7 @@ function setupMessageListener() {
             saveReadingHighlightVocab(payload).then((saved) => {
                 sendFallbackVocabOutcome(matched.rec, payload, Boolean(saved), saved ? '' : 'save_failed');
             }).catch((error) => {
-                console.warn('[VocabStore] 阅读高亮生词保存异常:', error);
+                console.warn('[VocabStore] Error saving reading highlight word:', error);
                 sendFallbackVocabOutcome(matched.rec, payload, false, 'save_failed');
             });
         } else if (type === 'PRACTICE_COMPLETE' || type === 'practice_completed') {
@@ -18776,10 +18754,10 @@ function setupMessageListener() {
                 }
                 if (rec && receiptKey) rec.practiceSubmitReceipt = receiptKey;
                 sendFallbackSubmitOutcome(rec, payload, true);
-                // 保存成功：提示完成、展示摘要、同步记录。
+                // Save succeeded: announce completion, show summary, sync records.
                 cleanupAfterCompletion();
                 if (shouldNotify) {
-                    showMessage('练习已完成，正在更新记录...', 'success');
+                    showMessage('Practice completed; updating records...', 'success');
                     showCompletionSummary(payload);
                 }
                 setTimeout(() => ensurePracticeRecordsSync('completion-saved', {
@@ -18789,31 +18767,31 @@ function setupMessageListener() {
             };
             const onCompletionSaveFailed = (saveError) => {
                 sendFallbackSubmitOutcome(rec, payload, false, 'save_failed');
-                // 保存失败：仍清理 timer/session，但不展示“已完成”成功横幅与摘要，
-                // 避免在记录未落库时误导用户；同步一次以反映真实状态。
-                console.error('[System] 练习完成记录保存失败:', saveError);
+                // Save failed: still clean up timer/session, but omit the "completed" success banner and summary
+                // to avoid misleading the user when persistence failed; sync once to reflect true state.
+                console.error('[System] Failed to save completed practice record:', saveError);
                 cleanupAfterCompletion();
                 if (shouldNotify) {
-                    showMessage('练习已完成，但记录保存失败，请重试或检查数据。', 'error');
+                    showMessage('Practice completed, but saving the record failed. Please retry or check your data.', 'error');
                 }
                 setTimeout(() => ensurePracticeRecordsSync('completion-save-failed'), 300);
             };
             if (rec) {
-                console.log('[System] 收到练习完成，保存 canonical 记录');
+                console.log('[System] Received practice completion; saving canonical record');
                 savePracticeCompletionRecord(rec.examId, payload).then(onCompletionSaved).catch(onCompletionSaveFailed);
             } else {
-                // 会话映射缺失（例如主页刷新后 fallbackExamSessions 已被清空）。此前这里只做只读同步，
-                // 记录一个字都不写却提示“练习已完成”。改为用消息自带的 examId 走同一条持久化路径。
+                // Session mapping missing (e.g. fallbackExamSessions cleared after host refresh).
+                // Use the examId carried by the message itself to follow the same persistence path.
                 const payloadExamId = resolveCompletionExamId(data, payload);
                 if (payloadExamId) {
-                    console.log('[System] 会话映射缺失，改用消息自带 examId 保存 canonical 记录:', payloadExamId);
+                    console.log('[System] Session mapping missing; saving canonical record using message examId:', payloadExamId);
                     savePracticeCompletionRecord(payloadExamId, payload).then(onCompletionSaved).catch(onCompletionSaveFailed);
                 } else {
-                    // 连 examId 都没有就无法归属到任何题目，必须明确报错，绝不能报成功。
-                    console.error('[System] 练习完成消息缺少 examId，无法保存记录');
+                    // Without an examId we cannot attribute the attempt; report an explicit error instead of success.
+                    console.error('[System] Practice completion message missing examId; cannot save record');
                     sendFallbackSubmitOutcome(rec, payload, false, 'missing_exam_id');
                     if (shouldNotify) {
-                        showMessage('练习已完成，但记录保存失败：缺少题目标识，无法归档本次练习。', 'error');
+                        showMessage('Practice completed, but saving failed: missing exam identifier.', 'error');
                     }
                     setTimeout(() => ensurePracticeRecordsSync('completion-missing-exam-id'), 300);
                 }
@@ -18997,7 +18975,7 @@ async function saveFallbackSpellingErrors(examId, realData, exam = {}) {
     try {
         await collector.saveErrors(spellingErrors);
     } catch (error) {
-        console.warn('[Fallback] 保存拼写错误词表失败（不影响主流程）:', error);
+        console.warn('[Fallback] Failed to save spelling error wordlist (non-blocking):', error);
     }
 }
 
@@ -19084,7 +19062,7 @@ async function savePracticeCompletionRecord(examId, realData) {
             || normalizedFrequency === 'suite'
         );
         if (isSuiteFlow && !isSuiteAggregatePayload) {
-            console.log('[PracticeRecord] 检测到套题模式子结果，跳过单篇保存:', {
+            console.log('[PracticeRecord] Detected suite mode sub-result; skipping single-passage save:', {
                 examId,
                 suiteSessionId: suiteSessionId || null
             });
@@ -19094,9 +19072,9 @@ async function savePracticeCompletionRecord(examId, realData) {
         const examIndex = await resolveActiveExamIndex();
         const exam = findExamForCompletion(examId, realData, examIndex);
         const category = resolveCompletionCategory(exam, realData);
-        // 启动时捕获的题库配置 ID：优先取 PRACTICE_COMPLETE 消息或 realData 已显式透传的值，
-        // 否则显式写入 null（保留 key），让 AppData provenance 不再回退到当前激活题库，
-        // 避免用户在考试过程中切换题库导致记录来源不一致。
+        // Library configuration ID captured at launch: prefer value explicitly passed via PRACTICE_COMPLETE or realData;
+        // otherwise write explicit null (keeping the key) so AppData provenance does not fall back to the active library,
+        // preventing inconsistent provenance if the user switches libraries mid-exam.
         const launchLibraryConfigurationId = (realData && realData.libraryConfigurationId != null
                 && realData.libraryConfigurationId !== '')
             ? realData.libraryConfigurationId
@@ -19128,10 +19106,10 @@ async function savePracticeCompletionRecord(examId, realData) {
         });
 
         await saveFallbackSpellingErrors(examId, realData, exam);
-        console.log('[PracticeRecord] 练习完成数据已保存到 canonical store');
+        console.log('[PracticeRecord] Practice completion data saved to canonical store');
         return receipt.record;
     } catch (e) {
-        console.error('[PracticeRecord] 保存练习记录失败:', e);
+        console.error('[PracticeRecord] Failed to save practice record:', e);
         throw e;
     }
 }
@@ -19139,7 +19117,7 @@ async function savePracticeCompletionRecord(examId, realData) {
 async function loadLibraryInternal(keyOrForceReload = false) {
     const manager = await ensureLibraryManagerReady();
     if (!manager) {
-        console.warn('[Library] LibraryManager 未就绪，跳过加载');
+        console.warn('[Library] LibraryManager is not ready; skipping load');
         return;
     }
 
@@ -19171,7 +19149,7 @@ function resolveScriptPathRoot(type) {
         return manager.resolveScriptPathRoot(type);
     }
     return type === 'reading'
-        ? '睡着过项目组/2. 所有文章(11.20)[192篇]/'
+        ? 'reading/'
         : 'ListeningPractice/';
 }
 
@@ -19190,7 +19168,7 @@ function getOverviewView() {
     if (!overviewViewInstance) {
         const OverviewView = window.AppViews && window.AppViews.OverviewView;
         if (typeof OverviewView !== 'function') {
-            console.warn('[Overview] 未加载 OverviewView 模块，使用回退渲染逻辑');
+            console.warn('[Overview] OverviewView module not loaded; using fallback renderer');
             return null;
         }
         overviewViewInstance = new OverviewView({});
@@ -19201,7 +19179,7 @@ function getOverviewView() {
 function updateOverview(examIndex = []) {
     const categoryContainer = document.getElementById('category-overview');
     if (!categoryContainer) {
-        console.warn('[Overview] 找不到 category-overview 容器');
+        console.warn('[Overview] category-overview container not found');
         return;
     }
 
@@ -19243,10 +19221,10 @@ function updateOverview(examIndex = []) {
         });
 
         if (stats.meta?.readingUnknownEntries?.length) {
-            console.warn('[Overview] 未知阅读类别:', stats.meta.readingUnknownEntries);
+            console.warn('[Overview] Unknown reading categories:', stats.meta.readingUnknownEntries);
         }
         if (stats.meta?.listeningUnknownEntries?.length) {
-            console.warn('[Overview] 未知听力类别:', stats.meta.listeningUnknownEntries);
+            console.warn('[Overview] Unknown listening categories:', stats.meta.listeningUnknownEntries);
         }
         return;
     }
@@ -19260,7 +19238,7 @@ function renderOverviewLegacy(container, stats) {
 
     const adapter = window.DOMAdapter;
     if (!adapter) {
-        console.warn('[Overview] DOMAdapter 未加载，跳过渲染');
+        console.warn('[Overview] DOMAdapter not loaded; skipping render');
         return;
     }
 
@@ -19272,8 +19250,8 @@ function renderOverviewLegacy(container, stats) {
         adapter.create('div', { className: 'category-header' }, [
             adapter.create('div', { className: 'category-icon', ariaHidden: 'true' }, '🚀'),
             adapter.create('div', {}, [
-                adapter.create('div', { className: 'category-title' }, '套题模式'),
-                adapter.create('div', { className: 'category-meta' }, '三篇阅读一键串联')
+                adapter.create('div', { className: 'category-title' }, 'Suite Mode'),
+                adapter.create('div', { className: 'category-meta' }, '3 reading passages in sequence')
             ])
         ]),
         adapter.create('div', {
@@ -19293,7 +19271,7 @@ function renderOverviewLegacy(container, stats) {
                 }
             }, [
                 adapter.create('span', { className: 'category-action-icon', ariaHidden: 'true' }, '🚀'),
-                adapter.create('span', { className: 'category-action-label' }, '开启套题模式')
+                adapter.create('span', { className: 'category-action-label' }, 'Start Suite Mode')
             ])
         ])
     ]);
@@ -19330,9 +19308,9 @@ function renderOverviewLegacy(container, stats) {
                         adapter.create('div', { className: 'category-title' }, [
                             entry.category,
                             ' ',
-                            entry.type === 'reading' ? '阅读' : '听力'
+                            entry.type === 'reading' ? 'Reading' : 'Listening'
                         ]),
-                        adapter.create('div', { className: 'category-meta' }, `${entry.total} 篇`)
+                        adapter.create('div', { className: 'category-meta' }, `${entry.total} items`)
                     ])
                 ]),
                 adapter.create('div', { className: 'category-card-actions' }, [
@@ -19346,7 +19324,7 @@ function renderOverviewLegacy(container, stats) {
                         }
                     }, [
                         adapter.create('span', { className: 'category-action-icon', ariaHidden: 'true' }, '📚'),
-                        adapter.create('span', { className: 'category-action-label' }, '浏览题库')
+                        adapter.create('span', { className: 'category-action-label' }, 'Browse Library')
                     ]),
                     adapter.create('button', {
                         type: 'button',
@@ -19358,7 +19336,7 @@ function renderOverviewLegacy(container, stats) {
                         }
                     }, [
                         adapter.create('span', { className: 'category-action-icon', ariaHidden: 'true' }, '🎲'),
-                        adapter.create('span', { className: 'category-action-label' }, '随机练习')
+                        adapter.create('span', { className: 'category-action-label' }, 'Random Practice')
                     ])
                 ])
             ]));
@@ -19368,11 +19346,11 @@ function renderOverviewLegacy(container, stats) {
     const readingEntries = (stats && stats.reading) || [];
     const listeningEntries = (stats && stats.listening ? stats.listening.filter((entry) => entry.total > 0) : []);
 
-    appendSection('阅读', readingEntries, '📖');
-    appendSection('听力', listeningEntries, '🎧');
+    appendSection('Reading', readingEntries, '📖');
+    appendSection('Listening', listeningEntries, '🎧');
 
     if (sections.length === 0) {
-        sections.push(adapter.create('p', { className: 'overview-empty' }, '暂无题库数据'));
+        sections.push(adapter.create('p', { className: 'overview-empty' }, 'No library data available'));
     }
 
     adapter.replaceContent(container, sections);
@@ -19460,11 +19438,11 @@ function refreshBulkDeleteButton() {
     if (mode) {
         btn.classList.remove('btn-info');
         btn.classList.add('btn-success');
-        btn.textContent = count > 0 ? `✓ 完成选择 (${count})` : '✓ 完成选择';
+        btn.textContent = count > 0 ? `✓ Done (${count})` : '✓ Done';
     } else {
         btn.classList.remove('btn-success');
         btn.classList.add('btn-info');
-        btn.textContent = count > 0 ? `📝 批量删除 (${count})` : '📝 批量删除';
+        btn.textContent = count > 0 ? `📝 Bulk Delete (${count})` : '📝 Bulk Delete';
     }
 }
 
@@ -19476,13 +19454,13 @@ function ensureBulkDeleteMode(options = {}) {
 
     setBulkDeleteModeState(true);
     if (!silent && typeof showMessage === 'function') {
-        showMessage('批量管理模式已开启，点击记录进行选择', 'info');
+        showMessage('Bulk manage mode enabled; click records to select', 'info');
     }
     refreshBulkDeleteButton();
     return true;
 }
 
-// Phase 3: 练习历史交互设置 - 保留在 main.js（依赖 DOM 事件委托，暂不迁移）
+// Phase 3: Practice history interactions - retained in main.js (relies on DOM event delegation)
 let practiceHistoryDelegatesConfigured = false;
 
 function setupPracticeHistoryInteractions() {
@@ -19592,10 +19570,10 @@ function normalizeRecordType(value) {
         return '';
     }
     const normalized = String(value).toLowerCase();
-    if (normalized.includes('read') || normalized.includes('阅读')) {
+    if (normalized.includes('read')) {
         return 'reading';
     }
-    if (normalized.includes('listen') || normalized.includes('听力')) {
+    if (normalized.includes('listen')) {
         return 'listening';
     }
     return normalized;
@@ -19627,38 +19605,35 @@ function recordMatchesExamType(record, targetType, examIndex) {
         return examType === normalizedTarget;
     }
 
-    // 保底保留，避免题库切换导致无法映射类型时练习记录消失
+    // Keep record as fallback so switching libraries does not hide unmapped practice records
     return true;
 }
 
-// 练习记录渲染前的来源过滤。判定本身不在这里实现，而是复用
-// js/data/practiceRecordSource.js（与 practice.stats / achievements.progress 投影器同源），
-// 因为“列表看不见但计入统计”的 bug 正是由两处各写一套判定造成的。
+// Source filtering before rendering practice history. Classification is shared with
+// js/data/practiceRecordSource.js (same source as practice.stats / achievements.progress projectors)
+// to prevent mismatches where records are hidden in the list yet counted in stats.
 //
-// 用 filterRecordsForHistoryView 而不是 filterRealPracticeRecords：两者对"真实记录"的
-// 判定完全相同，前者额外放行新手引导显式登记的演示记录 id（引导需要用户看见那一行）。
-// 该例外只存在于视图层，投影器读不到，因此统计与成就仍严格排除演示数据。
+// Uses filterRecordsForHistoryView rather than filterRealPracticeRecords: both classify real records
+// identically, while the former also allows demo records registered by the onboarding tour so users
+// can see the tour row. That exception exists only in the view layer; stats and achievements exclude demos.
 function filterRealPracticeRecordsForView(records) {
     const list = Array.isArray(records) ? records : [];
     const classifier = window.PracticeRecordSource;
     if (!classifier || typeof classifier.filterRecordsForHistoryView !== 'function') {
-        // core-foundation 里的 appData.js 缺少该模块会直接抛错、应用根本起不来，
-        // 所以走到这里只能是加载顺序被破坏。此时绝不本地复刻判定：显式报错并保留全部记录，
-        // 宁可多显示演示记录，也不能重演"真实记录被吃掉、练习记录页整页空白"。
-        console.error('[PracticeHistory] PracticeRecordSource 未加载，已跳过演示记录过滤（判定必须与统计/成就同源）');
+        // core-foundation's appData.js throws if this module is missing, so reaching this branch means
+        // load order was disrupted. Never duplicate classification locally: log explicitly and keep all records.
+        console.error('[PracticeHistory] PracticeRecordSource not loaded; skipping demo record filter (must match stats/achievements)');
         return list;
     }
     return classifier.filterRecordsForHistoryView(list);
 }
 
-// Phase 3: 练习记录视图更新 - 保留在 main.js（依赖多个组件，暂不迁移）
+// Phase 3: Practice records view update - retained in main.js (depends on multiple components)
 function updatePracticeView(recordsSnapshot = [], examIndexSnapshot = []) {
     const rawRecords = Array.isArray(recordsSnapshot) ? recordsSnapshot : [];
     const examIndex = Array.isArray(examIndexSnapshot) ? examIndexSnapshot : [];
-    // 排除演示/种子记录。判定必须与 practice.stats / achievements.progress 两个投影器
-    // 完全一致，否则会重演“演示记录在列表里看不见，却计入成绩统计和成就解锁”。
-    // 唯一权威定义在 js/data/practiceRecordSource.js（含“dataSource 缺失即真实记录”，
-    // 该语义曾因被收窄导致练习记录页整页空白，不得回退）。
+    // Exclude demo/seed records using the exact same rules as practice.stats and achievements.progress
+    // (defined authoritatively in js/data/practiceRecordSource.js, where missing dataSource means real record).
     const records = filterRealPracticeRecordsForView(rawRecords);
 
     const stats = window.PracticeStats;
@@ -19728,7 +19703,7 @@ function updatePracticeView(recordsSnapshot = [], examIndexSnapshot = []) {
     // --- 4. Render history list ---
     const renderer = window.PracticeHistoryRenderer;
     if (!renderer) {
-        console.warn('[PracticeHistory] Renderer 未加载，跳过渲染');
+        console.warn('[PracticeHistory] Renderer not loaded; skipping render');
         return;
     }
 
@@ -19913,7 +19888,7 @@ function flushPendingBrowseProgressRefresh() {
     const indexSnapshot = pending.index;
     clearPendingBrowseProgressRefresh();
     Promise.resolve(renderBrowseResultsForState(indexSnapshot)).catch((error) => {
-        console.warn('[Browse] 刷新浏览进度列表失败:', error);
+        console.warn('[Browse] Failed to refresh browse progress list:', error);
     });
 }
 
@@ -19990,13 +19965,13 @@ function refreshBrowseProgressFromRecords(
                 Promise.resolve().then(() => {
                     flushPendingBrowseProgressRefresh();
                 }).catch((error) => {
-                    console.warn('[Browse] 刷新浏览进度列表失败:', error);
+                    console.warn('[Browse] Failed to refresh browse progress list:', error);
                 });
             }
         }
         return true;
     } catch (error) {
-        console.warn('[Browse] 刷新浏览进度失败:', error);
+        console.warn('[Browse] Failed to refresh browse progress:', error);
         return false;
     }
 }
@@ -20015,7 +19990,7 @@ function ensurePracticeSessionSyncListener() {
     });
 }
 
-// Phase 3: 练习统计计算 - 保留在 main.js（数据处理逻辑，暂不迁移）
+// Phase 3: Practice statistics calculation - retained in main.js (data processing logic)
 function computePracticeSummaryFallback(records) {
     const normalized = Array.isArray(records) ? records : [];
     const totalPracticed = normalized.length;
@@ -20072,7 +20047,7 @@ function computePracticeSummaryFallback(records) {
     };
 }
 
-// Phase 3: 应用练习统计 - 保留在 main.js（DOM 操作，暂不迁移）
+// Phase 3: Apply practice statistics - retained in main.js (DOM manipulation)
 function applyPracticeSummaryFallback(summary) {
     if (!summary || typeof document === 'undefined') {
         return;
@@ -20108,38 +20083,38 @@ function applyPracticeSummaryFallback(summary) {
 function browseCategory(category, type = 'reading', filterMode = null, path = null) {
 
     requestBrowseAutoScroll(category, type);
-    // 先设置筛选器，确保 App 路径也能获取到筛选参数
+    // Set filter state first so the App path also receives filter parameters
     try {
         setBrowseFilterState(category, type);
 
-        // 设置待处理筛选器，确保组件未初始化时筛选不会丢失
-        // 新增：包含 filterMode 和 path 参数
+        // Set pending browse filter so filter state is not lost before components initialize
+        // Includes filterMode and path parameters
         try {
             window.__pendingBrowseFilter = { category, type, filterMode, path };
         } catch (_) {
-            // 如果全局变量设置失败，继续执行
+            // Continue if setting global variable fails
         }
     } catch (error) {
-        console.warn('[browseCategory] 设置筛选器失败:', error);
+        console.warn('[browseCategory] Failed to set filter state:', error);
     }
 
-    // 优先调用 window.app.browseCategory(category, type, filterMode, path)
+    // Prefer calling window.app.browseCategory(category, type, filterMode, path)
     if (window.app && typeof window.app.browseCategory === 'function') {
         try {
             window.app.browseCategory(category, type, filterMode, path);
             console.log('[browseCategory] Called app.browseCategory with filterMode:', filterMode);
             return;
         } catch (error) {
-            console.warn('[browseCategory] window.app.browseCategory 调用失败，使用降级路径:', error);
+            console.warn('[browseCategory] window.app.browseCategory failed; using fallback path:', error);
         }
     }
 
-    // 降级路径：手动处理浏览筛选
+    // Fallback path: handle browse filtering manually
     try {
-        // 正确更新标题使用中文字符串
+        // Update browse title
         setBrowseTitle(formatBrowseTitle(category, type));
 
-        // 导航到浏览视图
+        // Navigate to browse view
         if (window.app && typeof window.app.navigateToView === 'function') {
             window.app.navigateToView('browse');
         } else if (typeof window.showView === 'function') {
@@ -20152,7 +20127,7 @@ function browseCategory(category, type = 'reading', filterMode = null, path = nu
             } catch (_) { }
         }
 
-        // 尽量沿用统一筛选逻辑
+        // Reuse unified filter logic whenever possible
         if (typeof applyBrowseFilter === 'function') {
             applyBrowseFilter(category, type, filterMode, path);
         } else {
@@ -20160,8 +20135,8 @@ function browseCategory(category, type = 'reading', filterMode = null, path = nu
         }
 
     } catch (error) {
-        console.error('[browseCategory] 处理浏览类别时出错:', error);
-        showMessage('浏览类别时出现错误', 'error');
+        console.error('[browseCategory] Error handling browse category:', error);
+        showMessage('Error browsing category', 'error');
     }
 }
 
@@ -20393,7 +20368,7 @@ async function filterByType(type, examIndexOverride = null, renderRequestId = nu
                 listeningUnavailable = true;
             }
         } catch (error) {
-            console.warn('[Browse] 读取活动题库失败，已取消类型筛选提交:', error);
+            console.warn('[Browse] Failed to read active library; cancelled type filter commit:', error);
             return false;
         }
 
@@ -20402,20 +20377,20 @@ async function filterByType(type, examIndexOverride = null, renderRequestId = nu
             return false;
         }
         if (listeningUnavailable && typeof window.showMessage === 'function') {
-            window.showMessage('听力题库尚未加载', 'warning');
+            window.showMessage('Listening library is not loaded yet', 'warning');
         }
 
-        // 重置筛选器状态
+        // Reset filter state
         browseInitialFilterHydrationConsumed = true;
         setBrowseFilterState('all', type);
         setBrowseTitle(formatBrowseTitle('all', type));
 
-        // 重置浏览模式和路径（清除频率模式残留）
+        // Reset browse mode and path (clear frequency mode leftovers)
         window.__browseFilterMode = 'default';
         window.__browsePath = null;
 
-        // 重置 browseController 到默认模式
-        // 关键修复：仅在当前不是默认模式时才调用 resetToDefault，防止死循环
+        // Reset browseController to default mode
+        // Key fix: only call resetToDefault when not already in default mode to prevent recursion
         // (resetToDefault -> setMode -> applyFilter -> filterByType -> global.filterByType)
         if (window.browseController &&
             window.browseController.currentMode !== 'default' &&
@@ -20423,7 +20398,7 @@ async function filterByType(type, examIndexOverride = null, renderRequestId = nu
             window.browseController.resetToDefault(examIndex, activeRequestId, { skipApply: true });
         }
 
-        // 更新题库浏览筛选按钮的 active 状态
+        // Update active state on browse filter buttons
         var container = document.getElementById('type-filter-buttons');
         if (container) {
             var buttons = container.querySelectorAll('.shui-segmented-btn');
@@ -20439,12 +20414,12 @@ async function filterByType(type, examIndexOverride = null, renderRequestId = nu
             }
         }
 
-        // 触发滑块指示器同步
+        // Sync segmented indicator slider
         if (typeof window.updateSegmentedIndicators === 'function') {
             setTimeout(window.updateSegmentedIndicators, 10);
         }
 
-        // 保留活动搜索与新类型筛选的交集。
+        // Keep intersection of active search query and new type filter.
         return await renderBrowseResultsForState(examIndex, activeRequestId, {
             foregroundEpoch
         });
@@ -20453,7 +20428,7 @@ async function filterByType(type, examIndexOverride = null, renderRequestId = nu
     }
 }
 
-// 应用分类筛选（供 App/总览调用）
+// Apply category filter (called by App/Overview)
 async function applyBrowseFilter(
     category = 'all',
     type = null,
@@ -20500,18 +20475,18 @@ async function applyBrowseFilter(
             filterMode = null;
             path = null;
         }
-        // 归一化输入：兼容 "P1 阅读"/"P2 听力" 这类文案
+        // Normalize input: handle labels such as "P1 Reading" / "P2 Listening"
         const raw = String(category || 'all');
         let normalizedCategory = 'all';
         const m = raw.match(/\bP[1-4]\b/i);
         if (m) normalizedCategory = m[0].toUpperCase();
 
-        // 若未显式给出类型，从文案或题库推断
+        // Infer type from label or active library when not explicitly provided
         if (!type || type === 'all') {
-            if (/阅读/.test(raw)) type = 'reading';
-            else if (/听力/.test(raw)) type = 'listening';
+            if (/reading/i.test(raw)) type = 'reading';
+            else if (/listening/i.test(raw)) type = 'listening';
         }
-        // 若未显式给出类型，则根据当前题库推断（同时存在时不限定类型）
+        // Infer type from active library when still unset (leave unrestricted if both exist)
         if (!type || type === 'all') {
             try {
                 const hasReading = indexSnapshot.some(e => e.category === normalizedCategory && e.type === 'reading');
@@ -20530,7 +20505,7 @@ async function applyBrowseFilter(
         const effectiveFilterMode = listeningAvailable ? filterMode : null;
         const effectiveType = (!listeningAvailable && normalizedType === 'listening') ? 'all' : normalizedType;
 
-        // 1. 先处理模式切换/重置
+        // 1. Handle mode switching/reset first
         if (effectiveFilterMode) {
             const modeConfig = window.BROWSE_MODES && window.BROWSE_MODES[effectiveFilterMode];
             const basePath = normalizedPath || (modeConfig && modeConfig.basePath) || null;
@@ -20548,11 +20523,11 @@ async function applyBrowseFilter(
                         { skipApply: true }
                     );
                 } catch (error) {
-                    console.warn('[Browse] 切换浏览模式失败:', error);
+                    console.warn('[Browse] Failed to switch browse mode:', error);
                 }
             }
         } else {
-            // 默认模式：清除频率模式状态
+            // Default mode: clear frequency mode state
             window.__browseFilterMode = 'default';
             window.__browsePath = normalizedPath;
             if (window.browseController &&
@@ -20572,14 +20547,14 @@ async function applyBrowseFilter(
             return false;
         }
 
-        // 2. 再应用具体的分类和类型筛选（确保不被重置覆盖）
+        // 2. Apply concrete category and type filters (after mode reset)
         browseInitialFilterHydrationConsumed = true;
         setBrowseFilterState(normalizedCategory, effectiveType);
 
 
-        setBrowseTitle(memorizeSelectionActive ? '阅读背题选题' : formatBrowseTitle(normalizedCategory, effectiveType));
+        setBrowseTitle(memorizeSelectionActive ? 'Reading Review Selection' : formatBrowseTitle(normalizedCategory, effectiveType));
 
-        // 3. 统一刷新，确保活动搜索继续约束分类/路径结果。
+        // 3. Refresh uniformly so active search continues constraining category/path results.
         const renderResult = await renderBrowseResultsForState(indexSnapshot, activeRequestId, {
             foregroundEpoch
         });
@@ -20590,7 +20565,7 @@ async function applyBrowseFilter(
             return false;
         }
 
-        // 若未在浏览视图，则尽力切换
+        // Switch to browse view if not already active
         if (typeof window.showView === 'function' && !document.getElementById('browse-view')?.classList.contains('active')) {
             window.showView('browse', false);
         }
@@ -20601,7 +20576,7 @@ async function applyBrowseFilter(
             || !isBrowseForegroundRenderEpochCurrent(foregroundEpoch)) {
             return false;
         }
-        console.warn('[Browse] 应用筛选失败，回退到默认列表:', e);
+        console.warn('[Browse] Failed to apply filter; falling back to default list:', e);
         browseInitialFilterHydrationConsumed = true;
         setBrowseFilterState('all', 'all');
         if (window.browseController && typeof window.browseController.resetToDefault === 'function') {
@@ -20674,7 +20649,7 @@ async function persistAuthoritativeBrowseFilterBeforeHydration(activeRequestId) 
             await window.flushBrowsePreferenceWrites();
             durablePreferences = await window.AppData.preferences.getBrowse();
         } catch (error) {
-            console.warn('[Browse] 持久化权威筛选失败:', error);
+            console.warn('[Browse] Failed to persist authoritative filter:', error);
             return false;
         }
         if (!isBrowseResultsRequestCurrent(activeRequestId)) {
@@ -20720,7 +20695,7 @@ async function initializeBrowseView(options = {}) {
             return null;
         }
 
-        // 初始化 browseController
+        // Initialize browseController
         if (window.browseController && !window.browseController.buttonContainer) {
             window.browseController.initialize('type-filter-buttons', examIndex);
         }
@@ -20738,7 +20713,7 @@ async function initializeBrowseView(options = {}) {
             if (!persistedAuthoritativeFilter
                 || !isBrowseResultsRequestCurrent(activeRequestId)
                 || !isBrowseForegroundRenderEpochCurrent(foregroundEpoch)) {
-                console.warn('[Browse] 权威筛选尚未持久化，已推迟首次 hydration');
+                console.warn('[Browse] Authoritative filter not yet persisted; deferring initial hydration');
                 return null;
             }
             browseInitialFilterHydrationConsumed = true;
@@ -21043,7 +21018,7 @@ function filterByFrequency(filter) {
     refreshBrowseResults({ foreground: true });
 }
 
-// 全局桥接：HTML 按钮 onclick="browseCategory('P1','reading')"
+// Global bridge: HTML button onclick="browseCategory('P1','reading')"
 if (typeof window.browseCategory !== 'function') {
     window.browseCategory = function (category, type, filterMode, path) {
         try {
@@ -21052,7 +21027,7 @@ if (typeof window.browseCategory !== 'function') {
                 return;
             }
         } catch (_) { }
-        // 回退：直接应用筛选（保持 filterMode/path 兼容）
+        // Fallback: apply filter directly (preserve filterMode/path compatibility)
         try {
             applyBrowseFilter(category, type, filterMode, path);
         } catch (_) { }
@@ -21062,7 +21037,7 @@ if (typeof window.browseCategory !== 'function') {
 function filterRecordsByType(type) {
     setBrowseFilterState(getCurrentCategory(), type);
 
-    // 更新练习历史筛选按钮的 active 状态
+    // Update active state on practice history filter buttons
     var container = document.getElementById('record-type-filter-buttons');
     if (container) {
         var buttons = container.querySelectorAll('.shui-segmented-btn');
@@ -21078,7 +21053,7 @@ function filterRecordsByType(type) {
         }
     }
 
-    // 触发滑块指示器同步
+    // Sync segmented indicator slider
     if (typeof window.updateSegmentedIndicators === 'function') {
         setTimeout(window.updateSegmentedIndicators, 10);
     }
@@ -21124,7 +21099,7 @@ async function loadExamList(examIndexOverride = null, renderRequestId = null, op
             recoveryManaged: true
         });
     }
-    console.warn('[main.js] ExamActions.loadExamList 未就绪，尝试加载 browse-view 组');
+    console.warn('[main.js] ExamActions.loadExamList is not ready; loading browse-view group');
     if (window.AppLazyLoader && typeof window.AppLazyLoader.ensureGroup === 'function') {
         return window.AppLazyLoader.ensureGroup('browse-view').then(async function () {
             if (!isCurrent()) {
@@ -21142,18 +21117,18 @@ async function loadExamList(examIndexOverride = null, renderRequestId = null, op
                     recoveryManaged: true
                 });
             } else {
-                // 最终降级：直接 DOM 渲染
+                // Final fallback: direct DOM render
                 return loadExamListFallback(examIndex, options);
             }
         }).catch(function (err) {
             if (!isCurrent()) {
                 return false;
             }
-            console.error('[main.js] browse-view 组加载失败:', err);
+            console.error('[main.js] Failed to load browse-view group:', err);
             return loadExamListFallback(examIndex, options);
         });
     } else {
-        // 无懒加载器，直接降级
+        // No lazy loader available; fall back directly
         return loadExamListFallback(examIndex, options);
     }
 }
@@ -21213,7 +21188,7 @@ async function selectReadingMemorizeExam(examId) {
         : null;
     if (!isReadingMemorizeCandidateFallback(exam)) {
         if (typeof showMessage === 'function') {
-            showMessage('该题目无法使用统一阅读页背题，请选择有 HTML 数据的阅读题。', 'warning');
+            showMessage('This question cannot be opened in unified reading review mode. Please select a reading exam with HTML data.', 'warning');
         }
         return null;
     }
@@ -21248,7 +21223,7 @@ function createFallbackExamCard(exam, options = {}) {
         meta.className = 'exam-meta';
         meta.textContent = typeof window.formatExamMetaText === 'function'
             ? window.formatExamMetaText(exam)
-            : [exam.category || '', exam.type || '', Number.isFinite(Number(exam.difficultyScore)) ? '难度 ' + Number(exam.difficultyScore) : '']
+            : [exam.category || '', exam.type || '', Number.isFinite(Number(exam.difficultyScore)) ? 'Difficulty ' + Number(exam.difficultyScore) : '']
                 .filter(Boolean)
                 .join(' | ');
         info.appendChild(meta);
@@ -21257,7 +21232,7 @@ function createFallbackExamCard(exam, options = {}) {
     if (memorizeSelectionActive) {
         const badge = document.createElement('div');
         badge.className = 'suite-custom-selection-badge';
-        badge.textContent = '背题模式';
+        badge.textContent = 'Review Mode';
         info.appendChild(badge);
     }
 
@@ -21272,7 +21247,7 @@ function createFallbackExamCard(exam, options = {}) {
         if (exam && exam.id) {
             selectBtn.dataset.examId = exam.id;
         }
-        selectBtn.textContent = '选择背题';
+        selectBtn.textContent = 'Review';
         selectBtn.addEventListener('click', function (event) {
             event.preventDefault();
             event.stopPropagation();
@@ -21283,7 +21258,7 @@ function createFallbackExamCard(exam, options = {}) {
         const startBtn = document.createElement('button');
         startBtn.className = 'btn exam-item-action-btn';
         startBtn.type = 'button';
-        startBtn.textContent = '开始练习';
+        startBtn.textContent = 'Start Practice';
         startBtn.addEventListener('click', function () {
             openExam(exam.id);
         });
@@ -21305,27 +21280,27 @@ function createFallbackExamCard(exam, options = {}) {
 }
 
 function loadExamListFallback(examIndexSnapshot = [], options = {}) {
-    console.warn('[main.js] 使用降级渲染逻辑');
+    console.warn('[main.js] Using fallback rendering logic');
     try {
         let examIndex = Array.isArray(examIndexSnapshot) ? examIndexSnapshot : [];
         const container = document.getElementById('exam-list-container');
         if (!container) return false;
 
-        // 清除 loading 指示器
+        // Clear loading indicator
         const loadingEl = document.querySelector('#browse-view .loading');
         if (loadingEl) {
             loadingEl.style.display = 'none';
         }
 
-        container.innerHTML = '<div class="exam-list-empty"><p>题库加载中...</p></div>';
+        container.innerHTML = '<div class="exam-list-empty"><p>Loading exam library...</p></div>';
 
         if (examIndex.length === 0) {
-            container.innerHTML = '<div class="exam-list-empty"><p>暂无题目</p></div>';
+            container.innerHTML = '<div class="exam-list-empty"><p>No questions available</p></div>';
             markBrowseRenderCommitReceipt(options.commitReceipt);
             return [];
         }
 
-        // 应用当前筛选状态（修复 P2 bug）
+        // Apply current filter state (P2 bug fix)
         let currentCategory = typeof getCurrentCategory === 'function' ? getCurrentCategory() : 'all';
         let currentType = typeof getCurrentExamType === 'function' ? getCurrentExamType() : 'all';
         const memorizeSelectionActive = isReadingMemorizeBrowseMode();
@@ -21341,7 +21316,7 @@ function loadExamListFallback(examIndexSnapshot = [], options = {}) {
                 setBrowseFilterState('all', 'reading');
             }
             if (typeof setBrowseTitle === 'function') {
-                setBrowseTitle('阅读背题选题');
+                setBrowseTitle('Reading Review Selection');
             }
         }
         const hasListening = examIndex.some(function (exam) { return exam && exam.type === 'listening'; });
@@ -21389,7 +21364,7 @@ function loadExamListFallback(examIndexSnapshot = [], options = {}) {
         }
 
         if (filtered.length === 0) {
-            container.innerHTML = '<div class="exam-list-empty"><p>未找到匹配的题目</p></div>';
+            container.innerHTML = '<div class="exam-list-empty"><p>No matching questions found</p></div>';
             markBrowseRenderCommitReceipt(options.commitReceipt);
             return filtered;
         }
@@ -21408,16 +21383,15 @@ function loadExamListFallback(examIndexSnapshot = [], options = {}) {
         markBrowseRenderCommitReceipt(options.commitReceipt);
         return filtered;
     } catch (err) {
-        console.error('[main.js] 降级渲染失败:', err);
+        console.error('[main.js] Fallback rendering failed:', err);
         return false;
     }
 }
 
-// resetBrowseViewToAll / displayExams 的唯一实现在 js/app/examActions.js，
-// 由其 IIFE 导出到 window.ExamActions 与 window 上。此处不再重复定义：
-// 两个文件同处 browse.bundle.js，重名的顶层声明会与 examActions 的全局写入
-// 静默互相覆盖（历史上 loadExamList 就因此渲染空白）。
-// 调用方请走 window.ExamActions.*（未加载时有 main-entry.js 的懒加载代理兜底）。
+// resetBrowseViewToAll / displayExams have their sole implementation in js/app/examActions.js,
+// exported by its IIFE onto window.ExamActions and window. Do not redefine them here:
+// both files share browse.bundle.js, and duplicate top-level declarations silently overwrite
+// examActions' globals. Callers should use window.ExamActions.* (backed by main-entry.js lazy proxies).
 
 function getResourceCore() {
     return window.ResourceCore || null;
@@ -21484,19 +21458,19 @@ function openExam(examId, options = {}) {
         try {
             return window.app.openExam(examId, options || {});
         } catch (error) {
-            console.error('[Main] app.openExam 调用失败，已停止原始 HTML 兜底:', error);
-            return showMessage('统一练习入口启动失败：app.openExam 抛出异常，已阻止打开原始题源 HTML。', 'error');
+            console.error('[Main] app.openExam failed; stopped raw HTML fallback:', error);
+            return showMessage('Failed to launch unified practice entry: app.openExam threw an error; raw HTML fallback blocked.', 'error');
         }
     }
 
-    console.error('[Main] 统一练习入口未就绪，已阻止打开原始题源 HTML:', { examId });
-    return showMessage('统一练习入口未就绪：app.openExam 不可用，已阻止打开原始题源 HTML。', 'error');
+    console.error('[Main] Unified practice entry not ready; blocked raw source HTML:', { examId });
+    return showMessage('Unified practice entry not ready: app.openExam is unavailable; raw HTML fallback blocked.', 'error');
 }
 
 async function viewPDF(examId) {
     const list = await resolveActiveExamIndex();
     const exam = list.find(e => e.id === examId);
-    if (!exam || !exam.pdfFilename) return showMessage('未找到PDF文件', 'error');
+    if (!exam || !exam.pdfFilename) return showMessage('PDF file not found', 'error');
 
     const fullPath = window.buildResourcePath(exam, 'pdf');
     openPDFSafely(fullPath, exam.title);
@@ -21513,13 +21487,13 @@ function showRecordDetails(recordId) {
             window.practiceRecordModal.showById(recordId);
             return;
         }
-        alert('无法显示记录详情：组件未加载');
+        alert('Unable to display record details: component not loaded');
     }).catch((error) => {
-        console.error('[Practice] 记录详情组件加载失败:', error);
+        console.error('[Practice] Failed to load record details component:', error);
         if (typeof showMessage === 'function') {
-            showMessage('记录详情模块加载失败', 'error');
+            showMessage('Failed to load record details module', 'error');
         } else {
-            alert('记录详情模块加载失败');
+            alert('Failed to load record details module');
         }
     });
 }
@@ -21536,19 +21510,19 @@ function openPDFSafely(pdfPath, examTitle = 'PDF') {
         } catch (_) { }
         if (!pdfWindow) {
             try {
-                // 降级：当前窗口打开
+                // Fallback: open in current window
                 window.location.href = pdfPath;
                 return window;
             } catch (e) {
-                showMessage('无法打开PDF窗口，请检查弹窗设置', 'error');
+                showMessage('Unable to open PDF window; please check pop-up settings', 'error');
                 return null;
             }
         }
-        showMessage('正在打开PDF...', 'info');
+        showMessage('Opening PDF...', 'info');
         return pdfWindow;
     } catch (error) {
-        console.error('[PDF] 打开失败:', error);
-        showMessage('打开PDF失败', 'error');
+        console.error('[PDF] Open failed:', error);
+        showMessage('Failed to open PDF', 'error');
         return null;
     }
 }
@@ -21556,10 +21530,10 @@ function openPDFSafely(pdfPath, examTitle = 'PDF') {
 // --- Helper Functions ---
 function getViewName(viewName) {
     switch (viewName) {
-        case 'overview': return '总览';
-        case 'browse': return '题库浏览';
-        case 'practice': return '练习记录';
-        case 'settings': return '设置';
+        case 'overview': return 'Overview';
+        case 'browse': return 'Browse Library';
+        case 'practice': return 'Practice History';
+        case 'settings': return 'Settings';
         default: return '';
     }
 }
@@ -21624,11 +21598,11 @@ function requestLibraryConfigDeleteConfirmation(configLabel) {
         const title = document.createElement('h3');
         title.id = 'library-config-confirm-title';
         title.className = 'library-config-confirm-title';
-        title.textContent = '删除题库配置';
+        title.textContent = 'Delete Library Configuration';
 
         const body = document.createElement('p');
         body.className = 'library-config-confirm-body';
-        body.textContent = `将删除配置“${configLabel || '未命名题库'}”及其题库路径映射。练习记录不会被删除。`;
+        body.textContent = `This will delete configuration "${configLabel || 'Untitled Library'}" and its path mapping. Practice records will not be deleted.`;
 
         const actions = document.createElement('div');
         actions.className = 'library-config-confirm-actions';
@@ -21637,13 +21611,13 @@ function requestLibraryConfigDeleteConfirmation(configLabel) {
         cancel.type = 'button';
         cancel.className = 'btn btn-secondary';
         cancel.dataset.confirmAction = 'cancel';
-        cancel.textContent = '取消';
+        cancel.textContent = 'Cancel';
 
         const confirm = document.createElement('button');
         confirm.type = 'button';
         confirm.className = 'btn btn-warning';
         confirm.dataset.confirmAction = 'confirm';
-        confirm.textContent = '删除';
+        confirm.textContent = 'Delete';
 
         actions.appendChild(cancel);
         actions.appendChild(confirm);
@@ -21744,7 +21718,7 @@ function searchExams(query, renderRequestId = null) {
     const foregroundEpoch = captureBrowseForegroundRenderEpoch();
     toggleSearchClearButton(query);
     if (window.performanceOptimizer && typeof window.performanceOptimizer.debounce === 'function') {
-        // 跨 input 事件复用同一个 debounce 闭包，避免每个字符都排队一次搜索。
+        // Reuse a single debounce closure across input events instead of queueing a search per keystroke.
         if (!debouncedExamSearch) {
             debouncedExamSearch = window.performanceOptimizer.debounce((
                 nextQuery,
@@ -21761,7 +21735,7 @@ function searchExams(query, renderRequestId = null) {
                     foregroundEpoch: intentEpoch,
                     query: nextQuery
                 })).catch((error) => {
-                    console.warn('[Search] 搜索结果刷新失败:', error);
+                    console.warn('[Search] Failed to refresh search results:', error);
                 }).finally(() => {
                     endBrowseUserResultsRequest(retainedRequestId);
                 });
@@ -21785,7 +21759,7 @@ function searchExams(query, renderRequestId = null) {
             foregroundEpoch,
             query
         })).catch((error) => {
-            console.warn('[Search] 搜索结果刷新失败:', error);
+            console.warn('[Search] Failed to refresh search results:', error);
         }).finally(() => {
             endBrowseUserResultsRequest(userRequestId);
         });
@@ -21905,8 +21879,8 @@ async function performSearch(
         return loadExamList(examIndexOverride, activeRequestId, { isCurrent });
     }
 
-    // 调试日志
-    console.log('[Search] 执行搜索，查询词:', normalizedQuery);
+    // Debug log
+    console.log('[Search] Executing search with query:', normalizedQuery);
     const examIndexSnapshot = Array.isArray(examIndexOverride)
         ? examIndexOverride
         : await resolveActiveExamIndex();
@@ -21914,17 +21888,17 @@ async function performSearch(
         return false;
     }
     const searchBase = getBrowseFilteredExamBase(examIndexSnapshot);
-    console.log('[Search] 当前筛选后索引数量:', searchBase.length);
+    console.log('[Search] Filtered index count:', searchBase.length);
     const searchResults = searchBase.filter(exam => {
         if (exam.searchText) {
             return exam.searchText.includes(normalizedQuery);
         }
-        // Fallback 匹配
+        // Fallback matching
         return (exam.title && exam.title.toLowerCase().includes(normalizedQuery)) ||
             (exam.category && exam.category.toLowerCase().includes(normalizedQuery));
     });
 
-    console.log('[Search] 搜索结果数量:', searchResults.length);
+    console.log('[Search] Search result count:', searchResults.length);
     if (!isCurrent()) {
         return false;
     }
@@ -21948,7 +21922,7 @@ async function toggleBulkDelete() {
         clearSelectedRecordsState();
         refreshBulkDeleteButton();
         if (typeof showMessage === 'function') {
-            showMessage('批量管理模式已开启，点击记录进行选择', 'info');
+            showMessage('Bulk manage mode enabled; click records to select', 'info');
         }
         await syncPracticeRecords({ forceRender: true });
         return;
@@ -21957,13 +21931,13 @@ async function toggleBulkDelete() {
     refreshBulkDeleteButton();
     const selected = getSelectedRecordsState();
     if (selected.size > 0) {
-        const confirmMessage = `确定要删除选中的 ${selected.size} 条记录吗？此操作不可恢复。`;
+        const confirmMessage = `Are you sure you want to delete the ${selected.size} selected records? This action cannot be undone.`;
         if (confirm(confirmMessage)) {
             try {
                 await bulkDeleteRecords(selected);
             } catch (error) {
-                console.error('[System] 批量删除失败:', error);
-                showMessage('批量删除失败：' + (error && error.message ? error.message : '未知错误'), 'error');
+                console.error('[System] Bulk delete failed:', error);
+                showMessage('Bulk delete failed: ' + (error && error.message ? error.message : 'Unknown error'), 'error');
             }
         }
     }
@@ -21976,7 +21950,7 @@ async function toggleBulkDelete() {
 async function bulkDeleteRecords(selectedSnapshot = getSelectedRecordsState()) {
     const normalizedIds = Array.from(selectedSnapshot, (id) => normalizeRecordId(id)).filter(Boolean);
     if (normalizedIds.length === 0) {
-        showMessage('请选择要删除的记录', 'warning');
+        showMessage('Please select records to delete', 'warning');
         return;
     }
 
@@ -21985,15 +21959,15 @@ async function bulkDeleteRecords(selectedSnapshot = getSelectedRecordsState()) {
     const recordIds = new Set(baseList.map((record) => normalizeRecordId(record && record.id)).filter(Boolean));
     const deletedCount = normalizedIds.filter((id) => recordIds.has(id)).length;
     if (deletedCount === 0) {
-        showMessage('未找到可删除的记录', 'warning');
+        showMessage('No deletable records found', 'warning');
         return;
     }
 
     await window.AppData.practice.deleteMany({ recordIds: normalizedIds });
     await syncPracticeRecords({ forceRender: true, trigger: 'bulk-delete' });
 
-    showMessage(`已删除 ${deletedCount} 条记录`, 'success');
-    console.log(`[System] 批量删除了 ${deletedCount} 条练习记录`);
+    showMessage(`Deleted ${deletedCount} records`, 'success');
+    console.log(`[System] Bulk deleted ${deletedCount} practice records`);
 }
 
 async function toggleRecordSelection(recordId) {
@@ -22016,7 +21990,7 @@ async function toggleRecordSelection(recordId) {
 
 async function deleteRecord(recordId) {
     if (!recordId) {
-        showMessage('记录ID无效', 'error');
+        showMessage('Invalid record ID', 'error');
         return;
     }
 
@@ -22024,22 +21998,22 @@ async function deleteRecord(recordId) {
     const recordIndex = records.findIndex(record => String(record.id) === String(recordId));
 
     if (recordIndex === -1) {
-        showMessage('未找到记录', 'error');
+        showMessage('Record not found', 'error');
         return;
     }
 
     const record = records[recordIndex];
-    const confirmMessage = `确定要删除这条练习记录吗？\n\n题目: ${record.title}\n时间: ${new Date(record.date).toLocaleString()}\n\n此操作不可恢复。`;
+    const confirmMessage = `Are you sure you want to delete this practice record?\n\nTitle: ${record.title}\nDate: ${new Date(record.date).toLocaleString()}\n\nThis action cannot be undone.`;
 
     if (confirm(confirmMessage)) {
         await window.AppData.practice.delete({ recordId });
         await syncPracticeRecords({ forceRender: true, trigger: 'single-delete' });
-        showMessage('记录已删除', 'success');
+        showMessage('Record deleted', 'success');
     }
 }
 
 async function clearPracticeData() {
-    if (confirm('确定要清除所有练习记录吗？此操作不可恢复。')) {
+    if (confirm('Are you sure you want to clear all practice records? This action cannot be undone.')) {
         await window.AppData.practice.clear();
         await syncPracticeRecords({ forceRender: true, trigger: 'clear-all' });
         if (window.AppData && window.AppData.recovery && typeof window.AppData.recovery.clear === 'function') {
@@ -22049,13 +22023,13 @@ async function clearPracticeData() {
         clearSelectedRecordsState();
         setBulkDeleteModeState(false);
         refreshBulkDeleteButton();
-        showMessage('练习记录已清除', 'success');
+        showMessage('Practice records cleared', 'success');
     }
 }
 
 async function clearCache() {
     if (!window.SiteDataReset || typeof window.SiteDataReset.request !== 'function') {
-        showMessage('清除失败：全量重置服务未就绪', 'error');
+        showMessage('Clear failed: full reset service is not ready', 'error');
         return false;
     }
     return window.SiteDataReset.request();
@@ -22214,7 +22188,7 @@ async function resolveLibraryConfigurations() {
 
     if (!configs.some(config => config && config.builtIn === true)) {
         configs.unshift({
-            name: '默认题库',
+            name: 'Default Library',
             key: '',
             id: null,
             builtIn: true,
@@ -22229,7 +22203,7 @@ async function resolveLibraryConfigurations() {
                 if (config && config.key && config.builtIn !== true) await window.AppData.library.updateConfiguration(config);
             }
         } catch (error) {
-            console.warn('[LibraryConfig] 无法同步题库配置记录', error);
+            console.warn('[LibraryConfig] Unable to sync library configurations', error);
         }
     }
 
@@ -22258,7 +22232,7 @@ function resetBrowseStateAfterLibrarySwitch() {
             return;
         }
     } catch (error) {
-        console.warn('[LibraryConfig] 重置 BrowseStateManager 失败:', error);
+        console.warn('[LibraryConfig] Failed to reset BrowseStateManager:', error);
     }
     setBrowseFilterState('all', 'all');
     setFilteredExamsState([]);
@@ -22323,10 +22297,10 @@ async function debugCompareActiveIndexWithDefault() {
             }
         });
 
-        console.log('[LibraryDebug] Active key:', activeKey, '命中/总', hit, '/', activeIndex.length, '未命中示例前5:', misses.slice(0, 5));
+        console.log('[LibraryDebug] Active key:', activeKey, 'matched/total:', hit, '/', activeIndex.length, 'first 5 misses:', misses.slice(0, 5));
         return { activeKey, hit, miss, sampleMisses: misses.slice(0, 10) };
     } catch (error) {
-        console.warn('[LibraryDebug] 比对索引失败:', error);
+        console.warn('[LibraryDebug] Index comparison failed:', error);
         return null;
     }
 }
@@ -22339,18 +22313,18 @@ function renderLibraryConfigFallback(container, configs, options) {
         try {
             parts.push(new Date(config.timestamp).toLocaleString());
         } catch (_) {
-            parts.push('未知时间');
+            parts.push('Unknown time');
         }
-        parts.push(total + ' 个题目');
+        parts.push(total + ' items');
         if (Number.isFinite(Number(counts.reading)) || Number.isFinite(Number(counts.listening))) {
-            parts.push('阅读 ' + (Number(counts.reading) || 0));
-            parts.push('听力 ' + (Number(counts.listening) || 0));
+            parts.push('Reading ' + (Number(counts.reading) || 0));
+            parts.push('Listening ' + (Number(counts.listening) || 0));
         }
         const lastImport = config && config.lastImport && typeof config.lastImport === 'object' ? config.lastImport : null;
         if (lastImport && (lastImport.type || lastImport.mode)) {
-            const typeLabel = lastImport.type === 'reading' ? '阅读' : (lastImport.type === 'listening' ? '听力' : '题库');
-            const modeLabel = lastImport.mode === 'incremental' ? '增量' : (lastImport.mode === 'full' ? '全量' : '导入');
-            parts.push(typeLabel + modeLabel);
+            const typeLabel = lastImport.type === 'reading' ? 'Reading' : (lastImport.type === 'listening' ? 'Listening' : 'Library');
+            const modeLabel = lastImport.mode === 'incremental' ? 'Incremental' : (lastImport.mode === 'full' ? 'Full' : 'Import');
+            parts.push(typeLabel + ' ' + modeLabel);
         }
         return parts.join(' · ');
     };
@@ -22374,7 +22348,7 @@ function renderLibraryConfigFallback(container, configs, options) {
     header.className = 'library-config-panel__header';
     const title = document.createElement('h3');
     title.className = 'library-config-panel__title';
-    title.textContent = '📚 题库配置列表';
+    title.textContent = '📚 Library Configurations';
     header.appendChild(title);
     panel.appendChild(header);
 
@@ -22396,7 +22370,7 @@ function renderLibraryConfigFallback(container, configs, options) {
         info.className = 'library-config-panel__info';
 
         const titleLine = document.createElement('div');
-        titleLine.textContent = config.name || config.key || '未命名题库';
+        titleLine.textContent = config.name || config.key || 'Untitled Library';
         info.appendChild(titleLine);
 
         const meta = document.createElement('div');
@@ -22415,7 +22389,7 @@ function renderLibraryConfigFallback(container, configs, options) {
         if (isActive) {
             switchBtn.dataset.configActive = '1';
         }
-        switchBtn.textContent = '切换';
+        switchBtn.textContent = 'Switch';
         actions.appendChild(switchBtn);
 
         if (!isDefault) {
@@ -22427,7 +22401,7 @@ function renderLibraryConfigFallback(container, configs, options) {
             if (isActive) {
                 deleteBtn.dataset.configActive = '1';
             }
-            deleteBtn.textContent = '删除';
+            deleteBtn.textContent = 'Delete';
             actions.appendChild(deleteBtn);
 
             if (typeof deleteBtn.addEventListener === 'function') {
@@ -22467,7 +22441,7 @@ function renderLibraryConfigFallback(container, configs, options) {
     if (!list.childElementCount) {
         const empty = document.createElement('div');
         empty.className = 'library-config-panel__empty';
-        empty.textContent = options && options.emptyMessage ? options.emptyMessage : '暂无题库配置记录';
+        empty.textContent = options && options.emptyMessage ? options.emptyMessage : 'No library configurations found';
         panel.appendChild(empty);
     } else {
         panel.appendChild(list);
@@ -22479,7 +22453,7 @@ function renderLibraryConfigFallback(container, configs, options) {
     close.type = 'button';
     close.className = 'btn btn-secondary library-config-panel__close';
     close.dataset.configAction = 'close';
-    close.textContent = '关闭';
+    close.textContent = 'Close';
     footer.appendChild(close);
     panel.appendChild(footer);
 
@@ -22551,7 +22525,7 @@ async function renderLibraryConfigList(options = {}) {
                 existingHost.remove();
             }
         } else if (typeof showMessage === 'function') {
-            showMessage('暂无题库配置记录', 'info');
+            showMessage('No library configurations found', 'info');
         }
         return null;
     }
@@ -22581,31 +22555,31 @@ async function showLibraryConfigListV2(options) {
     return renderLibraryConfigList(Object.assign({ allowDelete: true }, options || {}));
 }
 
-// 切换题库配置
+// Switch library configuration
 async function switchLibraryConfig(configKey) {
     const key = typeof configKey === 'string' && configKey.trim() ? configKey.trim() : null;
     try {
         const activeKey = await getActiveLibraryConfigurationKey();
         if (activeKey === key) {
-            showMessage('当前题库已激活', 'info');
+            showMessage('This library is already active', 'info');
             return;
         }
     } catch (error) {
-        console.warn('[LibraryConfig] 无法读取当前题库配置', error);
+        console.warn('[LibraryConfig] Unable to read active library configuration', error);
     }
     const dataset = await fetchLibraryDataset(key);
     if (!Array.isArray(dataset) || dataset.length === 0) {
-        showMessage('目标题库没有题目，请先加载该题库数据', 'warning');
+        showMessage('Target library has no items; please load its data first', 'warning');
         return;
     }
-    showMessage('正在切换题库配置...', 'info');
+    showMessage('Switching library configuration...', 'info');
     const applied = await applyLibraryConfiguration(key, dataset, { skipConfigRefresh: false });
     if (applied) {
-        showMessage('题库配置已切换', 'success');
+        showMessage('Library configuration switched', 'success');
     }
 }
 
-// 删除题库配置
+// Delete library configuration
 async function deleteLibraryConfig(configKey) {
     const key = typeof configKey === 'string' ? configKey.trim() : '';
     if (!key) {
@@ -22614,11 +22588,11 @@ async function deleteLibraryConfig(configKey) {
     try {
         const activeKey = await getActiveLibraryConfigurationKey();
         if (activeKey === key) {
-            showMessage('当前正在使用此题库，请先切换到其他配置', 'warning');
+            showMessage('This library is currently active; switch to another configuration first', 'warning');
             return;
         }
     } catch (error) {
-        console.warn('[LibraryConfig] 无法读取当前题库配置', error);
+        console.warn('[LibraryConfig] Unable to read active library configuration', error);
     }
 
     let configLabel = key;
@@ -22639,7 +22613,7 @@ async function deleteLibraryConfig(configKey) {
             configLabel = config.name;
         }
     } catch (error) {
-        console.warn('[LibraryConfig] 无法读取题库配置名称', error);
+        console.warn('[LibraryConfig] Unable to read library configuration name', error);
     }
 
     const confirmed = await requestLibraryConfigDeleteConfirmation(configLabel);
@@ -22650,24 +22624,24 @@ async function deleteLibraryConfig(configKey) {
     try {
         const result = await deleteLibraryConfiguration(key);
         if (result && result.deleted) {
-            showMessage('题库配置已删除，练习记录已保留', 'success');
+            showMessage('Library configuration deleted; practice records preserved', 'success');
             await renderLibraryConfigList({ silentEmpty: true });
             return;
         }
 
         const reason = result && result.reason;
         if (reason === 'default-config') {
-            showMessage('默认题库不可删除', 'warning');
+            showMessage('The default library cannot be deleted', 'warning');
         } else if (reason === 'active-config') {
-            showMessage('当前正在使用此题库，请先切换到其他配置', 'warning');
+            showMessage('This library is currently active; switch to another configuration first', 'warning');
         } else if (reason === 'not-found') {
-            showMessage('未找到这个题库配置', 'warning');
+            showMessage('Library configuration not found', 'warning');
         } else {
-            showMessage('题库配置删除失败', 'error');
+            showMessage('Failed to delete library configuration', 'error');
         }
     } catch (error) {
-        console.warn('[LibraryConfig] 删除题库配置失败', error);
-        showMessage('题库配置删除失败：' + (error && error.message ? error.message : '未知错误'), 'error');
+        console.warn('[LibraryConfig] Failed to delete library configuration', error);
+        showMessage('Failed to delete library configuration: ' + (error && error.message ? error.message : 'Unknown error'), 'error');
     }
 }
 
@@ -22688,38 +22662,38 @@ function hideDeveloperTeam() {
     if (modal) modal.classList.remove('show');
 }
 
-// Phase 3: 套题模式 - 已迁移到 app-actions.js
+// Phase 3: Suite mode - migrated to app-actions.js
 function startSuitePractice(options = {}) {
     if (window.AppActions && typeof window.AppActions.startSuitePractice === 'function') {
         return window.AppActions.startSuitePractice(options);
     }
-    // 降级：直接调用 app
+    // Fallback: call app directly
     const appInstance = window.app;
     if (appInstance && typeof appInstance.startSuitePractice === 'function') {
         try {
             return appInstance.startSuitePractice(options);
         } catch (error) {
-            console.error('[main.js] 套题模式启动失败', error);
+            console.error('[main.js] Suite mode startup failed', error);
             if (typeof showMessage === 'function') {
-                showMessage('套题模式启动失败，请稍后重试', 'error');
+                showMessage('Failed to start Suite Mode. Please try again later.', 'error');
             }
         }
     } else {
         if (typeof showMessage === 'function') {
-            showMessage('套题模式尚未初始化', 'warning');
+            showMessage('Suite Mode is not initialized yet', 'warning');
         }
     }
 }
 
-// Phase 3: 打开题目 - 已迁移到 app-actions.js
+// Phase 3: Open exam - migrated to app-actions.js
 function openExamWithFallback(exam, delay = 600) {
     if (window.AppActions && typeof window.AppActions.openExamWithFallback === 'function') {
         return window.AppActions.openExamWithFallback(exam, delay);
     }
-    // 降级：直接执行
+    // Fallback: execute directly
     if (!exam) {
         if (typeof showMessage === 'function') {
-            showMessage('未找到可用题目', 'error');
+            showMessage('No available question found', 'error');
         }
         return;
     }
@@ -22731,9 +22705,9 @@ function openExamWithFallback(exam, delay = 600) {
                 viewPDF(exam.id);
             }
         } catch (error) {
-            console.error('[main.js] 启动题目失败:', error);
+            console.error('[main.js] Failed to launch question:', error);
             if (typeof showMessage === 'function') {
-                showMessage('无法打开题目，请检查题库路径', 'error');
+                showMessage('Unable to open question; please check library paths', 'error');
             }
         }
     };
@@ -22744,12 +22718,12 @@ function openExamWithFallback(exam, delay = 600) {
     }
 }
 
-// Phase 3: 随机练习 - 已迁移到 app-actions.js
+// Phase 3: Random practice - migrated to app-actions.js
 async function startRandomPractice(category, type = 'reading', filterMode = null, path = null) {
     if (window.AppActions && typeof window.AppActions.startRandomPractice === 'function') {
         return window.AppActions.startRandomPractice(category, type, filterMode, path);
     }
-    // 降级：直接执行
+    // Fallback: execute directly
     const list = await resolveActiveExamIndex();
     const normalizedType = (!type || type === 'all') ? null : type;
     const normalizedPath = (typeof path === 'string' && path.trim()) ? path.trim() : null;
@@ -22774,20 +22748,20 @@ async function startRandomPractice(category, type = 'reading', filterMode = null
     }
     if (pool.length === 0) {
         if (typeof showMessage === 'function') {
-            const typeLabel = normalizedType === 'listening' ? '听力' : (normalizedType === 'reading' ? '阅读' : '题库');
-            showMessage(`${category} ${typeLabel} 分类暂无可用题目`, 'error');
+            const typeLabel = normalizedType === 'listening' ? 'Listening' : (normalizedType === 'reading' ? 'Reading' : 'Library');
+            showMessage(`No available questions in ${category} ${typeLabel}`, 'error');
         }
         return;
     }
     const randomExam = pool[Math.floor(Math.random() * pool.length)];
     if (typeof showMessage === 'function') {
-        showMessage(`随机选择: ${randomExam.title}`, 'info');
+        showMessage(`Randomly selected: ${randomExam.title}`, 'info');
     }
     openExamWithFallback(randomExam);
 }
 
-// Phase 4: 清理重复事件绑定
-// setupExamActionHandlers 已在 examActions.js 的 displayExams 中调用，此处移除重复调用
+// Phase 4: Clean up duplicate event bindings
+// setupExamActionHandlers is already called in examActions.js displayExams; duplicate call removed here
 ensurePracticeSessionSyncListener();
 
 

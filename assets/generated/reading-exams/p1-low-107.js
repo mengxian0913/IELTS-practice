@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-107",
   "meta": {
-    "title": "The life of Beatrix Potter 彼得兔作家",
+    "title": "The life of Beatrix Potter",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "21. P1 - The life of Beatrix Potter 彼得兔作家.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/21. P1 - The life of Beatrix Potter 彼得兔作家/",
-    "legacyFilename": "21. P1 - The life of Beatrix Potter 彼得兔作家.html",
+    "pdfFilename": "21. P1 - The life of Beatrix Potter.pdf",
+    "legacyPath": "",
+    "legacyFilename": "21. P1 - The life of Beatrix Potter.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "NOT GIVEN"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/21. P1 - The life of Beatrix Potter 彼得兔作家/21. P1 - The life of Beatrix Potter 彼得兔作家.html",
-    "pdf": "ReadingPractice/PDF/21. P1 - The life of Beatrix Potter 彼得兔作家.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/21. P1 - The life of Beatrix Potter/21. P1 - The life of Beatrix Potter.html",
+    "pdf": "ReadingPractice/PDF/21. P1 - The life of Beatrix Potter.pdf",
     "ieltsHtml": "IELTS/P1/The life of Beatrix Potter.html",
     "passageRelease": {
       "passageId": "passage.b010.p1-079.the-life-of-beatrix-potter",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-158",
   "meta": {
-    "title": "Game theory 博弈论",
+    "title": "Game theory",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "68. P3 - Game theory 博弈论.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/68. P3 - Game theory 博弈论/",
-    "legacyFilename": "68. P3 - Game theory 博弈论.html",
+    "pdfFilename": "68. P3 - Game theory.pdf",
+    "legacyPath": "",
+    "legacyFilename": "68. P3 - Game theory.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -79,8 +79,8 @@
     "q14": "B"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/68. P3 - Game theory 博弈论/68. P3 - Game theory 博弈论.html",
-    "pdf": "ReadingPractice/PDF/68. P3 - Game theory 博弈论.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/68. P3 - Game theory/68. P3 - Game theory.html",
+    "pdf": "ReadingPractice/PDF/68. P3 - Game theory.pdf",
     "ieltsHtml": null
   },
   "audit": {

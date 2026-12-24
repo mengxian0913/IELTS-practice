@@ -15,14 +15,14 @@ class PracticeRecordModal {
 
     show(record) {
         try {
-            // 详情展示用 medium；回顾时再按 id 拉 full，避免把注解灌进 modal 缓存。
+            // Use detail projection for display; fetch full by id on replay to avoid hydrating annotations into modal cache.
             const displayRecord = record;
             let processedRecord = record;
 
             if (window.DataConsistencyManager) {
                 const manager = new window.DataConsistencyManager();
                 processedRecord = manager.ensureConsistency(record);
-                console.log('[PracticeRecordModal] \u6570\u636e\u4e00\u81f4\u6027\u68c0\u67e5\u5b8c\u6210');
+                console.log('[PracticeRecordModal] Data consistency check complete');
             }
 
             processedRecord = this.prepareRecordForDisplay(processedRecord);
@@ -44,9 +44,9 @@ class PracticeRecordModal {
                 }
             }, 10);
         } catch (error) {
-            console.error('[PracticeRecordModal] \u663e\u793a\u5931\u8d25:', error);
+            console.error('[PracticeRecordModal] Failed to show modal:', error);
             if (typeof window.showMessage === 'function') {
-                window.showMessage('\u65e0\u6cd5\u663e\u793a\u7ec3\u4e60\u8bb0\u5f55', 'error');
+                window.showMessage('Unable to display practice record', 'error');
             }
         }
     }
@@ -132,21 +132,21 @@ class PracticeRecordModal {
                     || null;
                 if (!recordId && !this.currentRecord) {
                     if (typeof window.showMessage === 'function') {
-                        window.showMessage('未找到可回放记录', 'error');
+                        window.showMessage('No replayable record found', 'error');
                     }
                     return;
                 }
                 if (!window.app || typeof window.app.openPracticeRecordReplay !== 'function') {
                     if (typeof window.showMessage === 'function') {
-                        window.showMessage('当前版本不支持记录回放', 'error');
+                        window.showMessage('Record replay is not supported in this version', 'error');
                     }
                     return;
                 }
 
                 closeModal();
                 try {
-                    // 回顾必须 full：重新按 id 拉取含 highlights/notes 的完整记录。
-                    // 当前详情多为 medium，full 失败时不得回退 detail（缺注解）。
+                    // Replay requires full projection: refetch by id with highlights/notes.
+                    // Current details are usually detail-level; do not fall back to detail when full fails (missing annotations).
                     let replayRecord = null;
                     if (window.AppData && recordId) {
                         replayRecord = await window.AppData.practice.get(recordId, { projection: 'full' });
@@ -156,17 +156,17 @@ class PracticeRecordModal {
                         || this.currentRecord.realData
                         || this.currentRecord.rawData
                     )) {
-                        // 无 API 时仅允许已是 full 形态的 currentRecord。
+                        // Without API, only allow currentRecord if it already has full shape.
                         replayRecord = this.currentRecord;
                     }
                     if (!replayRecord) {
-                        throw new Error('无法加载完整记录用于回顾');
+                        throw new Error('Unable to load full record for replay');
                     }
                     await window.app.openPracticeRecordReplay(replayRecord);
                 } catch (error) {
-                    console.error('[PracticeRecordModal] 启动回放失败:', error);
+                    console.error('[PracticeRecordModal] Failed to launch replay:', error);
                     if (typeof window.showMessage === 'function') {
-                        window.showMessage(`无法回放该记录：${error.message || '未知错误'}`, 'error');
+                        window.showMessage(`Unable to replay this record: ${error.message || 'Unknown error'}`, 'error');
                     }
                 }
             };
@@ -189,8 +189,8 @@ class PracticeRecordModal {
 
     createModalHtml(record) {
         const metadata = record.metadata || {};
-        const examTitle = metadata.examTitle || record.title || record.examId || '\u672a\u77e5\u9898\u76ee';
-        const category = record.category || metadata.category || '\u672a\u77e5\u5206\u7c7b';
+        const examTitle = metadata.examTitle || record.title || record.examId || 'Unknown Exam';
+        const category = record.category || metadata.category || 'Unknown Category';
         const frequencyLabel = this.getFrequencyLabel(record);
         const startTimestamp = record.startTime || record.date;
         const formattedStart = this.formatDate(startTimestamp);
@@ -203,14 +203,14 @@ class PracticeRecordModal {
         const incorrectCount = summaryCounts.incorrect || 0;
         const unansweredCount = summaryCounts.unanswered || 0;
 
-        // 多套题模式的额外信息
+        // Additional info for multi-suite mode
         let multiSuiteInfo = '';
         if (record.multiSuite === true && record.suiteEntries && record.suiteEntries.length > 0) {
             const suiteCount = record.suiteEntries.length;
             const expectedCount = record.metadata?.expectedSuiteCount || suiteCount;
             multiSuiteInfo = `
                 <div class="meta-item">
-                    <span class="meta-label">\u5b8c\u6210\u5957\u9898\uff1a</span>
+                    <span class="meta-label">Suites Completed:</span>
                     <span class="meta-value">${suiteCount}/${expectedCount}</span>
                 </div>
             `;
@@ -222,46 +222,46 @@ class PracticeRecordModal {
             <div id="${this.modalId}" class="modal-overlay">
                 <div class="modal-container">
                     <div class="modal-header">
-                        <h3 class="modal-title">\u7ec3\u4e60\u8bb0\u5f55\u8be6\u60c5</h3>
-                        <button class="modal-close" aria-label="\u5173\u95ed\u5f39\u7a97">
+                        <h3 class="modal-title">Practice Record Details</h3>
+                        <button class="modal-close" aria-label="Close modal">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
                     <div class="modal-body">
                         <div class="record-summary">
-                            <h4 class="record-summary-replay-trigger" role="button" tabindex="0" aria-label="打开该练习记录回放">
+                            <h4 class="record-summary-replay-trigger" role="button" tabindex="0" aria-label="Open replay for this practice record">
                                 ${this.escapeHtml(category)} - ${this.escapeHtml(frequencyLabel)} - ${this.escapeHtml(examTitle)}
                             </h4>
                             <div class="record-meta">
                                 <div class="meta-item">
-                                    <span class="meta-label">\u7ec3\u4e60\u65f6\u95f4\uff1a</span>
+                                    <span class="meta-label">Practice Time:</span>
                                     <span class="meta-value">${this.escapeHtml(formattedStart)}</span>
                                 </div>
                                 <div class="meta-item">
-                                    <span class="meta-label">\u7528\u65f6\uff1a</span>
+                                    <span class="meta-label">Duration:</span>
                                     <span class="meta-value">${this.escapeHtml(formattedDuration)}</span>
                                 </div>
                                 <div class="meta-item">
-                                    <span class="meta-label">\u5f97\u5206\uff1a</span>
+                                    <span class="meta-label">Score:</span>
                                     <span class="meta-value score-highlight">${this.escapeHtml(score)}</span>
                                 </div>
                                 <div class="meta-item">
-                                    <span class="meta-label">\u51c6\u786e\u7387\uff1a</span>
-                                    <span class="meta-value">${accuracyPercent != null ? `${accuracyPercent}%` : '\u672a\u77e5'}</span>
+                                    <span class="meta-label">Accuracy:</span>
+                                    <span class="meta-value">${accuracyPercent != null ? `${accuracyPercent}%` : 'Unknown'}</span>
                                 </div>
                                 <div class="meta-item">
-                                    <span class="meta-label">\u9519\u9898\u6570\uff1a</span>
+                                    <span class="meta-label">Incorrect:</span>
                                     <span class="meta-value error-count">${incorrectCount}</span>
                                 </div>
                                 <div class="meta-item">
-                                    <span class="meta-label">\u672a\u4f5c\u7b54\uff1a</span>
+                                    <span class="meta-label">Unanswered:</span>
                                     <span class="meta-value unanswered-count">${unansweredCount}</span>
                                 </div>
                                 ${multiSuiteInfo}
                             </div>
                         </div>
                         <div class="answer-details">
-                            <h5>\u7b54\u9898\u8be6\u60c5</h5>
+                            <h5>Answer Details</h5>
                             ${answerSection}
                         </div>
                     </div>
@@ -285,15 +285,15 @@ class PracticeRecordModal {
         const frequency = record.frequency || metadata.frequency || 'unknown';
         const suiteEntries = this.getSuiteEntries(record);
 
-        // 检查是否为多套题模式
+        // Check if multi-suite mode
         if (record.multiSuite === true) {
             const source = metadata.source || 'listening';
             const sourceLabel = source.toUpperCase();
-            return `${sourceLabel} 多套题练习`;
+            return `${sourceLabel} Multi-Suite Practice`;
         }
 
         if (suiteEntries.length > 0) {
-            return '\u5957\u9898\u7ec3\u4e60';
+            return 'Suite Practice';
         }
         return this.formatFrequencyLabel(frequency);
     }
@@ -327,7 +327,7 @@ class PracticeRecordModal {
         if (typeof record.score === 'number' && typeof record.total === 'number') {
             return `${record.score}/${record.total}`;
         }
-        return '\u672a\u77e5';
+        return 'Unknown';
     }
 
     resolveAccuracy(record) {
@@ -345,7 +345,7 @@ class PracticeRecordModal {
 
     formatDate(value, format = 'YYYY-MM-DD HH:mm:ss') {
         if (!value) {
-            return '\u672a\u77e5';
+            return 'Unknown';
         }
         try {
             if (window.Utils && typeof window.Utils.formatDate === 'function') {
@@ -356,21 +356,21 @@ class PracticeRecordModal {
                 return parsed.toLocaleString();
             }
         } catch (error) {
-            console.warn('[PracticeRecordModal] \u65e5\u671f\u683c\u5f0f\u5316\u5931\u8d25:', error);
+            console.warn('[PracticeRecordModal] Date formatting failed:', error);
         }
-        return '\u672a\u77e5';
+        return 'Unknown';
     }
 
     formatDuration(seconds) {
         if (!Number.isFinite(seconds) || seconds < 0) {
-            return '\u672a\u77e5';
+            return 'Unknown';
         }
         const mins = Math.floor(seconds / 60);
         const remainingSeconds = seconds % 60;
         if (mins > 0) {
-            return `${mins}\u5206${remainingSeconds}\u79d2`;
+            return `${mins}m ${remainingSeconds}s`;
         }
-        return `${remainingSeconds}\u79d2`;
+        return `${remainingSeconds}s`;
     }
 
     getSuiteEntries(record) {
@@ -382,40 +382,40 @@ class PracticeRecordModal {
 
     formatSuiteEntryTitle(entry, index) {
         if (!entry) {
-            return `\u5957\u9898\u7b2c${index + 1}\u7bc7`;
+            return `Suite Passage ${index + 1}`;
         }
 
-        // 优先使用 suiteId 作为标题（对于多套题模式）
+        // Prefer suiteId as title for multi-suite mode
         if (entry.suiteId) {
             const suiteId = String(entry.suiteId).replace(/^(set|suite)/i, '');
-            return `套题 ${suiteId}`;
+            return `Suite ${suiteId}`;
         }
 
         const metadata = entry.metadata || {};
-        return metadata.examTitle || entry.title || entry.examTitle || `\u5957\u9898\u7b2c${index + 1}\u7bc7`;
+        return metadata.examTitle || entry.title || entry.examTitle || `Suite Passage ${index + 1}`;
     }
 
     formatFrequencyLabel(frequency) {
         const normalized = typeof frequency === 'string' ? frequency.trim().toLowerCase() : '';
         if (normalized === 'suite') {
-            return '\u5957\u9898\u7ec3\u4e60';
+            return 'Suite Practice';
         }
-        if (normalized === 'high' || normalized === '\u9ad8\u9891') {
-            return '\u9ad8\u9891';
+        if (normalized === 'high' || normalized === 'high frequency') {
+            return 'High Frequency';
         }
-        if (normalized === 'mid' || normalized === 'medium' || normalized === '\u4e2d\u9891') {
-            return '\u4e2d\u9891';
+        if (normalized === 'mid' || normalized === 'medium' || normalized === 'medium frequency') {
+            return 'Medium Frequency';
         }
-        if (normalized === 'low' || normalized === '\u4f4e\u9891') {
-            return '\u4f4e\u9891';
+        if (normalized === 'low' || normalized === 'low frequency') {
+            return 'Low Frequency';
         }
-        if (normalized === '\u6b21\u9ad8\u9891') {
-            return '\u6b21\u9ad8\u9891';
+        if (normalized === 'sub-high' || normalized === 'sub-high frequency') {
+            return 'Sub-High Frequency';
         }
-        if (normalized === '\u672a\u77e5\u9891\u7387') {
-            return '\u672a\u77e5\u9891\u7387';
+        if (normalized === 'unknown' || normalized === 'unknown frequency') {
+            return 'Unknown Frequency';
         }
-        return '\u672a\u77e5\u9891\u7387';
+        return 'Unknown Frequency';
     }
 
     generateAnswerTable(record) {
@@ -428,7 +428,7 @@ class PracticeRecordModal {
                     const entryRecord = this.prepareRecordForDisplay(entry);
                     const title = this.formatSuiteEntryTitle(entryRecord, index);
 
-                    // 为多套题模式添加套题得分信息
+                    // Add suite score info for multi-suite mode
                     let scoreInfo = '';
                     if (record.multiSuite === true && entry.scoreInfo) {
                         const correct = entry.scoreInfo.correct || 0;
@@ -437,7 +437,7 @@ class PracticeRecordModal {
                         const percentage = Number.isFinite(rawPercentage)
                             ? (Math.round(rawPercentage * 10) / 10).toFixed(1)
                             : '0.0';
-                        scoreInfo = `<div class="suite-score-info">得分: ${correct}/${total} (${percentage}%)</div>`;
+                        scoreInfo = `<div class="suite-score-info">Score: ${correct}/${total} (${percentage}%)</div>`;
                     }
 
                     const normalizedEntries = this.getNormalizedEntries(entryRecord);
@@ -450,7 +450,7 @@ class PracticeRecordModal {
                     }
 
                     if (!content || !String(content).trim()) {
-                        content = '<div class="no-answers-message"><p>\u6682\u65e0\u8be6\u7ec6\u7b54\u9898\u6570\u636e</p></div>';
+                        content = '<div class="no-answers-message"><p>No detailed answer data available</p></div>';
                     }
 
                     return `
@@ -501,7 +501,7 @@ class PracticeRecordModal {
         const hasSuites = Array.isArray(suites) && suites.length > 0;
         let entries = [];
 
-        // 套题详情优先使用分篇数据，避免顶层聚合数据导致错题数固定或重复统计。
+        // Prefer per-passage data for suite details to avoid fixed or duplicate error counts from top-level aggregates.
         if (!hasSuites) {
             entries = utils.getNormalizedEntries(record) || [];
         }
@@ -550,7 +550,7 @@ class PracticeRecordModal {
     renderAnswersSection(entries, options = {}) {
         const normalizedEntries = Array.isArray(entries) ? entries : [];
         if (normalizedEntries.length === 0) {
-            return '<div class="no-answers-message"><p>\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="no-answers-message"><p>No answer data available</p></div>';
         }
 
         const tableHtml = this.renderEntriesTable(normalizedEntries);
@@ -572,14 +572,14 @@ class PracticeRecordModal {
 
     renderEntriesTable(entries) {
         if (!Array.isArray(entries) || entries.length === 0) {
-            return '<div class="answers-table-container"><p class="no-details">\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="answers-table-container"><p class="no-details">No answer data available</p></div>';
         }
 
         const rows = entries
             .map((entry) => {
                 const questionLabel = this.escapeHtml(entry.displayNumber || '');
-                const userDisplay = this.escapeHtml(entry.userAnswer || '\u672a\u4f5c\u7b54');
-                const correctDisplay = this.escapeHtml(entry.correctAnswer || '\u65e0');
+                const userDisplay = this.escapeHtml(entry.userAnswer || 'Unanswered');
+                const correctDisplay = this.escapeHtml(entry.correctAnswer || 'None');
 
                 let resultIcon = '\u2753';
                 let resultClass = 'unknown';
@@ -608,10 +608,10 @@ class PracticeRecordModal {
                 <table class="answer-table">
                     <thead>
                         <tr>
-                            <th>\u9898\u53f7</th>
-                            <th>\u6b63\u786e\u7b54\u6848</th>
-                            <th>\u6211\u7684\u7b54\u6848</th>
-                            <th>\u5bf9\u9519</th>
+                            <th>No.</th>
+                            <th>Correct Answer</th>
+                            <th>Your Answer</th>
+                            <th>Result</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -624,7 +624,7 @@ class PracticeRecordModal {
 
     generateLegacyAnswerTableForSingle(record) {
         if (!record) {
-            return '<div class="no-answers-message"><p>\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="no-answers-message"><p>No answer data available</p></div>';
         }
 
         if (record.answerComparison && Object.keys(record.answerComparison).length > 0) {
@@ -637,7 +637,7 @@ class PracticeRecordModal {
         const questionNumbers = this.extractLegacyQuestionNumbers(answers, correctAnswers);
 
         if (questionNumbers.length === 0) {
-            return '<div class="no-answers-message"><p>\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="no-answers-message"><p>No answer data available</p></div>';
         }
 
         const rows = questionNumbers
@@ -647,8 +647,8 @@ class PracticeRecordModal {
                 const isCorrect = this.compareLegacyAnswers(userAnswer, correctAnswer);
                 const resultClass = isCorrect ? 'correct' : 'incorrect';
                 const resultIcon = isCorrect ? '&#10003;' : '&#10005;';
-                const safeUser = userAnswer != null ? this.truncateAnswer(userAnswer) : '\u672a\u4f5c\u7b54';
-                const safeCorrect = correctAnswer != null ? this.truncateAnswer(correctAnswer) : '\u65e0';
+                const safeUser = userAnswer != null ? this.truncateAnswer(userAnswer) : 'Unanswered';
+                const safeCorrect = correctAnswer != null ? this.truncateAnswer(correctAnswer) : 'None';
 
                 return `
                     <tr class="answer-row ${resultClass}">
@@ -670,10 +670,10 @@ class PracticeRecordModal {
                 <table class="answer-table">
                     <thead>
                         <tr>
-                            <th>\u9898\u53f7</th>
-                            <th>\u6b63\u786e\u7b54\u6848</th>
-                            <th>\u6211\u7684\u7b54\u6848</th>
-                            <th>\u5bf9\u9519</th>
+                            <th>No.</th>
+                            <th>Correct Answer</th>
+                            <th>Your Answer</th>
+                            <th>Result</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -686,7 +686,7 @@ class PracticeRecordModal {
 
     generateLegacyTableFromComparison(answerComparison) {
         if (!answerComparison || Object.keys(answerComparison).length === 0) {
-            return '<div class="no-answers-message"><p>\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="no-answers-message"><p>No answer data available</p></div>';
         }
 
         const cloneDeep = (data) => JSON.parse(JSON.stringify(data || {}));
@@ -782,7 +782,7 @@ class PracticeRecordModal {
             .filter(Boolean);
 
         if (sanitizedRows.length === 0) {
-            return '<div class="no-answers-message"><p>\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="no-answers-message"><p>No answer data available</p></div>';
         }
 
         const rows = sanitizedRows
@@ -794,10 +794,10 @@ class PracticeRecordModal {
 
                 const userDisplay = entry.userAnswer
                     ? this.truncateAnswer(entry.userAnswer)
-                    : '\u672a\u4f5c\u7b54';
+                    : 'Unanswered';
                 const correctDisplay = entry.correctAnswer
                     ? this.truncateAnswer(entry.correctAnswer)
-                    : '\u65e0';
+                    : 'None';
 
                 return `
                     <tr class="answer-row ${resultClass}">
@@ -819,10 +819,10 @@ class PracticeRecordModal {
                 <table class="answer-table">
                     <thead>
                         <tr>
-                            <th>\u9898\u53f7</th>
-                            <th>\u6b63\u786e\u7b54\u6848</th>
-                            <th>\u6211\u7684\u7b54\u6848</th>
-                            <th>\u5bf9\u9519</th>
+                            <th>No.</th>
+                            <th>Correct Answer</th>
+                            <th>Your Answer</th>
+                            <th>Result</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -880,7 +880,7 @@ class PracticeRecordModal {
             return false;
         }
         const lowered = text.toLowerCase();
-        if (lowered === 'n/a' || lowered === 'no answer' || lowered === '未作答' || lowered === '无' || lowered === 'none') {
+        if (lowered === 'n/a' || lowered === 'no answer' || lowered === 'unanswered' || lowered === 'none') {
             return false;
         }
         if (/^\[object\s[^\]]+\]$/i.test(text)) {
@@ -1163,7 +1163,7 @@ class PracticeRecordModal {
             record = await window.AppData.practice.get(targetId, { projection: 'full' });
 
             if (!record) {
-                throw new Error('\u8bb0\u5f55\u4e0d\u5b58\u5728');
+                throw new Error('Record not found');
             }
 
             const exporter = new MarkdownExporter();
@@ -1174,9 +1174,9 @@ class PracticeRecordModal {
             const enrichedRecord = this.prepareRecordForDisplay({
                 ...record,
                 examInfo: exam || {},
-                title: record.title || record.metadata?.examTitle || exam?.title || record.examId || '\u672a\u77e5\u9898\u76ee',
-                category: record.category || record.metadata?.category || exam?.category || '\u672a\u77e5\u5206\u7c7b',
-                frequency: record.frequency || record.metadata?.frequency || exam?.frequency || '\u672a\u77e5\u9891\u7387'
+                title: record.title || record.metadata?.examTitle || exam?.title || record.examId || 'Unknown Exam',
+                category: record.category || record.metadata?.category || exam?.category || 'Unknown Category',
+                frequency: record.frequency || record.metadata?.frequency || exam?.frequency || 'Unknown Frequency'
             }, exam);
 
             const markdown = exporter.generateRecordMarkdown(enrichedRecord);
@@ -1192,12 +1192,12 @@ class PracticeRecordModal {
             URL.revokeObjectURL(url);
 
             if (typeof window.showMessage === 'function') {
-                window.showMessage('\u7ec3\u4e60\u8bb0\u5f55\u5df2\u5bfc\u51fa', 'success');
+                window.showMessage('Practice record exported', 'success');
             }
         } catch (error) {
-            console.error('[PracticeRecordModal] \u5bfc\u51fa\u5931\u8d25:', error);
+            console.error('[PracticeRecordModal] Export failed:', error);
             if (typeof window.showMessage === 'function') {
-                window.showMessage(`\u5bfc\u51fa\u5931\u8d25\uff1a${error.message}`, 'error');
+                window.showMessage(`Export failed: ${error.message}`, 'error');
             }
         }
     }
@@ -1215,14 +1215,14 @@ if (!window.practiceRecordModal.showById) {
             record = await window.AppData.practice.get(targetId, { projection: 'detail' });
 
             if (!record) {
-                throw new Error('\u8bb0\u5f55\u4e0d\u5b58\u5728');
+                throw new Error('Record not found');
             }
 
             this.show(record);
         } catch (error) {
-            console.error('[PracticeRecordModal] showById \u5931\u8d25:', error);
+            console.error('[PracticeRecordModal] showById failed:', error);
             if (typeof window.showMessage === 'function') {
-                window.showMessage(`\u65e0\u6cd5\u663e\u793a\u7ec3\u4e60\u8bb0\u5f55\uff1a${error.message}`, 'error');
+                window.showMessage(`Unable to display practice record: ${error.message}`, 'error');
             }
         }
     };

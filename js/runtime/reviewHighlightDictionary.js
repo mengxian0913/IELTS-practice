@@ -241,8 +241,8 @@
             <div class="vocab-part">
                 <div class="vocab-term">${escapeHtml(part.term || part.lemma || part.requested)}</div>
                 ${meta ? `<div class="vocab-meta">${escapeHtml(meta)}</div>` : ''}
-                ${part.zh ? `<div class="vocab-section"><div class="vocab-label">中文释义</div><div class="vocab-text">${escapeHtml(part.zh)}</div></div>` : ''}
-                ${part.en ? `<div class="vocab-section"><div class="vocab-label">英文释义</div><div class="vocab-text">${escapeHtml(part.en)}</div></div>` : ''}
+                ${part.zh ? `<div class="vocab-section"><div class="vocab-label">Meaning</div><div class="vocab-text">${escapeHtml(part.zh)}</div></div>` : ''}
+                ${part.en ? `<div class="vocab-section"><div class="vocab-label">English Definition</div><div class="vocab-text">${escapeHtml(part.en)}</div></div>` : ''}
             </div>
         `;
     }
@@ -251,7 +251,7 @@
         const found = lookup && lookup.found;
         const term = cleanText((lookup && (lookup.term || lookup.requested)) || '');
         const meta = found && !Array.isArray(lookup.parts)
-            ? [lookup.phonetic ? `/${lookup.phonetic}/` : '', lookup.pos || '', lookup.sourceLabel || '本地词典']
+            ? [lookup.phonetic ? `/${lookup.phonetic}/` : '', lookup.pos || '', lookup.sourceLabel || 'Local Dictionary']
                 .filter(Boolean)
                 .join(' · ')
             : '';
@@ -261,30 +261,30 @@
         const body = !found
             ? `
                 <div class="vocab-section">
-                    <div class="vocab-label">本地词典</div>
-                    <div class="vocab-text">未收录该高亮内容。可先加入阅读高亮生词，后续手动补充释义。</div>
+                    <div class="vocab-label">Local Dictionary</div>
+                    <div class="vocab-text">This highlighted term was not found. You can still add it to your reading vocabulary list and fill in the definition later.</div>
                 </div>
             `
             : (Array.isArray(lookup.parts) && lookup.parts.length
                 ? lookup.parts.map(renderPart).join('')
                 : `
-                    ${lookup.zh ? `<div class="vocab-section"><div class="vocab-label">中文释义</div><div class="vocab-text">${escapeHtml(lookup.zh)}</div></div>` : ''}
-                    ${lookup.en ? `<div class="vocab-section"><div class="vocab-label">英文释义</div><div class="vocab-text">${escapeHtml(lookup.en)}</div></div>` : ''}
-                    ${lookup.example ? `<div class="vocab-section"><div class="vocab-label">例句</div><div class="vocab-text">${escapeHtml(lookup.example)}</div></div>` : ''}
-                    ${sourceLine ? `<div class="vocab-section"><div class="vocab-label">来源</div><div class="vocab-text">${escapeHtml(sourceLine)}</div></div>` : ''}
+                    ${lookup.zh ? `<div class="vocab-section"><div class="vocab-label">Meaning</div><div class="vocab-text">${escapeHtml(lookup.zh)}</div></div>` : ''}
+                    ${lookup.en ? `<div class="vocab-section"><div class="vocab-label">English Definition</div><div class="vocab-text">${escapeHtml(lookup.en)}</div></div>` : ''}
+                    ${lookup.example ? `<div class="vocab-section"><div class="vocab-label">Example</div><div class="vocab-text">${escapeHtml(lookup.example)}</div></div>` : ''}
+                    ${sourceLine ? `<div class="vocab-section"><div class="vocab-label">Source</div><div class="vocab-text">${escapeHtml(sourceLine)}</div></div>` : ''}
                 `);
 
         return `
             <div class="vocab-bubble-head">
                 <div>
-                    <h4 class="vocab-term">${escapeHtml(term || lookup.requested || '高亮词')}</h4>
+                    <h4 class="vocab-term">${escapeHtml(term || lookup.requested || 'Highlighted Term')}</h4>
                     ${meta ? `<div class="vocab-meta">${escapeHtml(meta)}</div>` : ''}
                 </div>
-                <button class="vocab-close" type="button" data-vocab-close aria-label="关闭">×</button>
+                <button class="vocab-close" type="button" data-vocab-close aria-label="Close">×</button>
             </div>
             ${body}
             <div class="vocab-actions">
-                <button class="vocab-add" type="button" data-vocab-add>加入生词本</button>
+                <button class="vocab-add" type="button" data-vocab-add>Add to Vocabulary</button>
             </div>
         `;
     }
@@ -437,7 +437,7 @@
             phonetic: cleanText(lookup.phonetic || ''),
             partOfSpeech: cleanText(lookup.pos || ''),
             source: lookup.source || 'local',
-            sourceLabel: lookup.sourceLabel || '本地词典',
+            sourceLabel: lookup.sourceLabel || 'Local Dictionary',
             license: lookup.license || '',
             example: cleanText(lookup.example || ''),
             tags: Array.isArray(lookup.tags) ? lookup.tags.slice() : [],
@@ -453,13 +453,13 @@
         const word = {
             id: `reading-highlight-${key.replace(/[^a-z0-9]+/g, '-')}`,
             word: payload.word,
-            meaning: payload.meaning || payload.definition || '待补充释义',
+            meaning: payload.meaning || payload.definition || 'Definition pending',
             example: payload.example || '',
             note: [
-                payload.partOfSpeech ? `词性: ${payload.partOfSpeech}` : '',
-                payload.selectedText && payload.selectedText !== payload.word ? `原高亮: ${payload.selectedText}` : '',
-                payload.sourceLabel ? `来源: ${payload.sourceLabel}` : ''
-            ].filter(Boolean).join('；'),
+                payload.partOfSpeech ? `POS: ${payload.partOfSpeech}` : '',
+                payload.selectedText && payload.selectedText !== payload.word ? `Highlighted: ${payload.selectedText}` : '',
+                payload.sourceLabel ? `Source: ${payload.sourceLabel}` : ''
+            ].filter(Boolean).join('; '),
             source: 'reading-highlight',
             updatedAt: now
         };
@@ -467,7 +467,7 @@
             word.phonetic = payload.phonetic;
         }
         if (typeof global.AppData.vocab.mergeListWords === 'function') {
-            // mergeListWords 对已有词条只更新词典字段，保留用户笔记与学习进度。
+            // mergeListWords updates only dictionary fields for existing entries, preserving user notes and study progress.
             await global.AppData.vocab.mergeListWords({
                 listId: 'reading-highlights',
                 words: [word]
@@ -539,7 +539,7 @@
             try { persisted = await writeAppDataVocab(payload); } catch (_) { persisted = false; }
         }
         if (button instanceof HTMLButtonElement) {
-            button.textContent = persisted ? '已加入' : '保存失败';
+            button.textContent = persisted ? 'Added' : 'Save Failed';
             button.disabled = persisted;
         }
     }
@@ -558,7 +558,7 @@
                 if (enabled) {
                     node.setAttribute('tabindex', '0');
                     node.setAttribute('role', 'button');
-                    node.setAttribute('aria-label', `查看释义：${cleanText(node.textContent)}`);
+                    node.setAttribute('aria-label', `View definition: ${cleanText(node.textContent)}`);
                 } else {
                     node.removeAttribute('tabindex');
                     node.removeAttribute('role');

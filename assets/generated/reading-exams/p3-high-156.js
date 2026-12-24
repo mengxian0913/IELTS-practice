@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-156",
   "meta": {
-    "title": "Elephant Communication 大象交流",
+    "title": "Elephant Communication",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "66. P3 - Elephant Communication 大象交流【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/66. P3 - Elephant Communication 大象交流【高】/",
-    "legacyFilename": "66. P3 - Elephant Communication 大象交流【高】.html",
+    "pdfFilename": "66. P3 - Elephant Communication.pdf",
+    "legacyPath": "",
+    "legacyFilename": "66. P3 - Elephant Communication.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -80,8 +80,8 @@
     "q13": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/66. P3 - Elephant Communication 大象交流【高】/66. P3 - Elephant Communication 大象交流【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/66. P3 - Elephant Communication 大象交流【高】/66. P3 - Elephant Communication 大象交流【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/66. P3 - Elephant Communication/66. P3 - Elephant Communication.html",
+    "pdf": "/2. (11.20)[192 ]/66. P3 - Elephant Communication/66. P3 - Elephant Communication.pdf",
     "ieltsHtml": "IELTS/P3/Elephant Communication.html"
   },
   "audit": {

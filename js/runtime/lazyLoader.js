@@ -54,7 +54,7 @@
             'js/bundles/browse.bundle.js'
         ];
 
-        // 向后兼容旧组名
+        // Backward compatibility for legacy group name
         manifest['browse-view'] = manifest['browse-runtime'].slice();
 
         manifest['session-suite'] = [
@@ -189,7 +189,7 @@
                         script.parentNode.removeChild(script);
                     }
                 } catch (_) { }
-                reject(new Error('加载脚本失败: ' + url + ' => ' + (error?.message || error)));
+                reject(new Error('Failed to load script: ' + url + ' => ' + (error?.message || error)));
             };
             document.head.appendChild(script);
         });
@@ -203,7 +203,7 @@
         }).catch(function onOptionalFailed(error) {
             scriptStatus[url] = null;
             try {
-                console.warn('[LazyLoader] 可选脚本未加载，已跳过:', label || url, error && error.message ? error.message : error);
+                console.warn('[LazyLoader] Optional script not loaded, skipped:', label || url, error && error.message ? error.message : error);
             } catch (_) { }
             return false;
         });
@@ -325,7 +325,7 @@
                 global.ExamSystemAppMixins.__applyToApp();
             }
         } catch (error) {
-            console.warn('[LazyLoader] 重新挂载 mixins 失败:', groupName, error);
+            console.warn('[LazyLoader] Failed to re-attach mixins:', groupName, error);
         }
     }
 
@@ -353,7 +353,7 @@
                 groupStatus[groupName] = 'loaded';
                 mirrorAliasStatus(groupName, 'loaded');
             }).catch(function onGroupFailed(error) {
-                console.error('[LazyLoader] 组加载失败:', groupName, error);
+                console.error('[LazyLoader] Failed to load group:', groupName, error);
                 groupStatus[groupName] = null;
                 mirrorAliasStatus(groupName, null);
                 throw error;

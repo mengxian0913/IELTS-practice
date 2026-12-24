@@ -2,12 +2,12 @@
  * Library manager panel component.
  *
  * Unifies the three legacy settings buttons (#load-library-btn,
- * #library-config-btn, #force-refresh-btn) into a single "题库管理" entry.
+ * #library-config-btn, #force-refresh-btn) into a single "Library Manager" entry.
  * Clicking the entry opens a theme-style modal that hosts:
  *   - the library configuration list (previously rendered inline into
  *     #settings-view, now mounted into the modal body),
- *   - the "加载题库" action (delegates to showLibraryLoaderModal / loadLibrary),
- *   - the "强制刷新题库" action (delegates to loadLibrary(true)).
+ *   - the "Load Library" action (delegates to showLibraryLoaderModal / loadLibrary),
+ *   - the "Force Refresh Library" action (delegates to loadLibrary(true)).
  *
  * Follows the same modal pattern as practiceSettingsPanel.js: the component
  * owns its markup, appends the modal to document.body at load time, and
@@ -38,26 +38,26 @@
             '        <div class="theme-modal-header shui-secondary-modal__header">',
             '            <div class="shui-secondary-modal__title-group">',
             '                <div class="shui-secondary-modal__eyebrow">LIBRARY</div>',
-            '                <h3 id="library-manager-title">题库管理</h3>',
+            '                <h3 id="library-manager-title">Library Manager</h3>',
             '            </div>',
-            '            <button class="theme-modal-close" type="button" aria-label="关闭">&times;</button>',
+            '            <button class="theme-modal-close" type="button" aria-label="Close">&times;</button>',
             '        </div>',
             '        <div class="theme-modal-body library-manager-modal__body shui-secondary-modal__body">',
             '            <div class="library-manager-modal__section">',
             '                <div class="library-manager-modal__section-head">',
-            '                    <h4>题库配置列表</h4>',
-            '                    <p class="library-manager-modal__hint">在下方切换或删除已导入的题库配置。</p>',
+            '                    <h4>Library Configurations</h4>',
+            '                    <p class="library-manager-modal__hint">Switch or delete imported library configurations below.</p>',
             '                </div>',
             '                <div id="' + BODY_ID + '" class="library-manager-modal__config-host"></div>',
             '            </div>',
             '            <div class="library-manager-modal__section library-manager-modal__actions">',
             '                <div class="library-manager-modal__section-head">',
-            '                    <h4>题库操作</h4>',
-            '                    <p class="library-manager-modal__hint">加载新题库或强制刷新当前题库索引。</p>',
+            '                    <h4>Library Actions</h4>',
+            '                    <p class="library-manager-modal__hint">Load a new library or force-refresh the current library index.</p>',
             '                </div>',
             '                <div class="library-manager-modal__action-row">',
-            '                    <button class="btn data-mgmt-btn" id="load-library-btn" type="button">📂 加载题库</button>',
-            '                    <button class="btn data-mgmt-btn" id="force-refresh-btn" type="button">🔄 强制刷新题库</button>',
+            '                    <button class="btn data-mgmt-btn" id="load-library-btn" type="button">📂 Load Library</button>',
+            '                    <button class="btn data-mgmt-btn" id="force-refresh-btn" type="button">🔄 Force Refresh Library</button>',
             '                </div>',
             '            </div>',
             '        </div>',
@@ -98,7 +98,7 @@
                 return;
             }
         } catch (error) {
-            console.warn('[LibraryManagerPanel] showLibraryConfigListV2 调用失败:', error);
+            console.warn('[LibraryManagerPanel] showLibraryConfigListV2 call failed:', error);
         }
 
         // Direct fallback if the boot-fallback shim is somehow absent.
@@ -107,7 +107,7 @@
                 global.renderLibraryConfigList({ containerId: BODY_ID, allowDelete: true });
             }
         } catch (error) {
-            console.warn('[LibraryManagerPanel] renderLibraryConfigList 调用失败:', error);
+            console.warn('[LibraryManagerPanel] renderLibraryConfigList call failed:', error);
         }
     }
 

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-53",
   "meta": {
-    "title": "The Early History of Olive Oil 橄榄油的历史",
+    "title": "The Early History of Olive Oil",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "146. P1 - The Early History of Olive Oil 橄榄油的历史.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/146. P1 - The Early History of Olive Oil 橄榄油的历史/",
-    "legacyFilename": "146. P1 - The Early History of Olive Oil 橄榄油的历史.html",
+    "pdfFilename": "146. P1 - The Early History of Olive Oil.pdf",
+    "legacyPath": "",
+    "legacyFilename": "146. P1 - The Early History of Olive Oil.html",
     "questionIntroHtml": "<h3>Questions 1–6</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -78,8 +78,8 @@
     "q13": "pesticide"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/146. P1 - The Early History of Olive Oil 橄榄油的历史/146. P1 - The Early History of Olive Oil 橄榄油的历史.html",
-    "pdf": "ReadingPractice/PDF/146. P1 - The Early History of Olive Oil 橄榄油的历史.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/146. P1 - The Early History of Olive Oil/146. P1 - The Early History of Olive Oil.html",
+    "pdf": "ReadingPractice/PDF/146. P1 - The Early History of Olive Oil.pdf",
     "ieltsHtml": "IELTS/P1/The Early History of Olive Oil.html",
     "passageRelease": {
       "passageId": "passage.olive-oil",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-127",
   "meta": {
-    "title": "Ambergris 龙涎香",
+    "title": "Ambergris",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "4. P1 - Ambergris 龙涎香.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/4. P1 - Ambergris 龙涎香/",
-    "legacyFilename": "4. P1 - Ambergris 龙涎香.html",
+    "pdfFilename": "4. P1 - Ambergris.pdf",
+    "legacyPath": "",
+    "legacyFilename": "4. P1 - Ambergris.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "NOT GIVEN"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/4. P1 - Ambergris 龙涎香/4. P1 - Ambergris 龙涎香.html",
-    "pdf": "ReadingPractice/PDF/4. P1 - Ambergris 龙涎香.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/4. P1 - Ambergris/4. P1 - Ambergris.html",
+    "pdf": "ReadingPractice/PDF/4. P1 - Ambergris.pdf",
     "ieltsHtml": "IELTS/P1/Ambergris.html",
     "passageRelease": {
       "passageId": "passage.matching-variants.features-main.ambergris",

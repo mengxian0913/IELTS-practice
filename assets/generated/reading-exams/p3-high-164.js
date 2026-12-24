@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-164",
   "meta": {
-    "title": "Language Strategy in Multinational Companies 跨国公司语言策略",
+    "title": "Language Strategy in Multinational Companies",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "73. P3 - Language Strategy in Multinational Companies 跨国公司语言策略【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/73. P3 - Language Strategy in Multinational Companies 跨国公司语言策略【高】/",
-    "legacyFilename": "73. P3 - Language Strategy in Multinational Companies 跨国公司语言策略【高】.html",
+    "pdfFilename": "73. P3 - Language Strategy in Multinational Companies.pdf",
+    "legacyPath": "",
+    "legacyFilename": "73. P3 - Language Strategy in Multinational Companies.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -80,8 +80,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/73. P3 - Language Strategy in Multinational Companies 跨国公司语言策略【高】/73. P3 - Language Strategy in Multinational Companies 跨国公司语言策略【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/73. P3 - Language Strategy in Multinational Companies 跨国公司语言策略【高】/73. P3 - Language Strategy in Multinational Companies 跨国公司语言策略【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/73. P3 - Language Strategy in Multinational Companies/73. P3 - Language Strategy in Multinational Companies.html",
+    "pdf": "/2. (11.20)[192 ]/73. P3 - Language Strategy in Multinational Companies/73. P3 - Language Strategy in Multinational Companies.pdf",
     "ieltsHtml": null
   },
   "audit": {

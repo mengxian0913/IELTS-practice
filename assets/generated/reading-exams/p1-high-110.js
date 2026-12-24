@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-110",
   "meta": {
-    "title": "The Pearls 珍珠",
+    "title": "The Pearls",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "24. P1 - The Pearls 珍珠【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/24. P1 - The Pearls 珍珠【高】/",
-    "legacyFilename": "24. P1 - The Pearls 珍珠【高】.html",
+    "pdfFilename": "24. P1 - The Pearls.pdf",
+    "legacyPath": "",
+    "legacyFilename": "24. P1 - The Pearls.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -78,8 +78,8 @@
     "q13": "NOT GIVEN"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/24. P1 - The Pearls 珍珠【高】/24. P1 - The Pearls 珍珠【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/24. P1 - The Pearls 珍珠【高】/24. P1 - The Pearls 珍珠【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/24. P1 - The Pearls/24. P1 - The Pearls.html",
+    "pdf": "/2. (11.20)[192 ]/24. P1 - The Pearls/24. P1 - The Pearls.pdf",
     "ieltsHtml": "IELTS/P1/The Pearls.html"
   },
   "audit": {

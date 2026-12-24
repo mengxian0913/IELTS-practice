@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-64",
   "meta": {
-    "title": "New filter promises clean water for millions 新型泥土净水器",
+    "title": "New filter promises clean water for millions",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "156. P2 - New filter promises clean water for millions 新型泥土净水器.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/156. P2 - New filter promises clean water for millions 新型泥土净水器/",
-    "legacyFilename": "156. P2 - New filter promises clean water for millions 新型泥土净水器.html",
+    "pdfFilename": "156. P2 - New filter promises clean water for millions.pdf",
+    "legacyPath": "",
+    "legacyFilename": "156. P2 - New filter promises clean water for millions.html",
     "questionIntroHtml": "",
     "frequencyMonth": "2026-12"
   },
@@ -77,8 +77,8 @@
     "q13": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/156. P2 - New filter promises clean water for millions 新型泥土净水器/156. P2 - New filter promises clean water for millions 新型泥土净水器.html",
-    "pdf": "ReadingPractice/PDF/156. P2 - New filter promises clean water for millions 新型泥土净水器.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/156. P2 - New filter promises clean water for millions/156. P2 - New filter promises clean water for millions.html",
+    "pdf": "ReadingPractice/PDF/156. P2 - New filter promises clean water for millions.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.filter",

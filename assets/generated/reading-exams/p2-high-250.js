@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-250",
   "meta": {
-    "title": "Seeing in the Sea 海中视觉",
+    "title": "Seeing in the Sea",
     "category": "P2",
     "frequency": "low",
     "frequencyMonth": "2026-12",

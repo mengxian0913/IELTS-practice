@@ -444,7 +444,7 @@
             if (locks && typeof locks.request === 'function') {
                 return await locks.request('ielts-atlas-external-backup-write', { mode: 'exclusive' }, callback);
             }
-            throw new Error('当前环境缺少跨标签页安全锁，已停止本地磁盘备份操作');
+            throw new Error('Cross-tab lock is unavailable in this environment; local disk backup stopped');
         } finally {
             releaseCurrent();
         }
@@ -595,36 +595,36 @@
         ensureResetCoordination();
         await ensureReady();
         var pickerEpoch = await withDiskWriteLock(async function () {
-            if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+            if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
             return readResetEpochUnlocked({ initialize: true });
         });
-        if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+        if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
         if (!supportsFileSystemAccess()) {
-            throw new Error('当前浏览器不支持绑定本地文件夹（请使用 Chrome/Edge 并通过 http(s) 或 localhost 打开）');
+            throw new Error('This browser does not support linking a local folder (use Chrome or Edge over http(s) or localhost)');
         }
         var handle = await global.showDirectoryPicker({
             id: 'ielts-atlas-external-backup',
             mode: 'readwrite',
             startIn: 'documents'
         });
-        if (!handle) throw new Error('未选择文件夹');
+        if (!handle) throw new Error('No folder selected');
         var afterPickerEpoch = await withDiskWriteLock(function () {
             return readResetEpochUnlocked();
         });
         if (afterPickerEpoch !== pickerEpoch || state.resetEpoch !== pickerEpoch) {
-            throw new Error('本地备份服务刚刚开始重置，请重新选择文件夹');
+            throw new Error('Local backup service started resetting; please select the folder again');
         }
-        if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
-        if (!await ensurePermission(handle, true)) throw new Error('未获得文件夹读写权限');
+        if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
+        if (!await ensurePermission(handle, true)) throw new Error('Folder read/write permission was not granted');
 
         var existingBackupFound = false;
         var meta = null;
         await withDiskWriteLock(async function () {
             var lockedEpoch = await readResetEpochUnlocked();
             if (lockedEpoch !== pickerEpoch || state.resetEpoch !== pickerEpoch) {
-                throw new Error('本地备份服务刚刚开始重置，请重新选择文件夹');
+                throw new Error('Local backup service started resetting; please select the folder again');
             }
-            if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+            if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
             // An unreadable or unsupported latest file must remain protected even
             // when this version cannot restore it and no valid generation exists.
             var existingLatestFound = await fileExists(handle, LATEST_FILENAME);
@@ -692,7 +692,7 @@
         var result = {
             success: false,
             reason: reason,
-            error: error || new Error('外部备份未能在清理前完成'),
+            error: error || new Error('External backup could not finish before reset'),
             writeResult: writeResult || null,
             diskFilesPreserved: true,
             bindingCleared: false,
@@ -831,7 +831,7 @@
             return {
                 success: false,
                 reason: 'no_reset_preparation',
-                error: new Error('当前没有可提交的清理准备状态'),
+                error: new Error('No pending reset preparation to commit'),
                 retryable: false
             };
         }
@@ -873,7 +873,7 @@
         if (state.resetPreparing || state.resetPreparation) {
             return resetFailure(
                 'reset_pending',
-                new Error('本地备份服务正在准备清理')
+                new Error('Local backup service is preparing for reset')
             );
         }
 
@@ -952,7 +952,7 @@
                         return resetFailure(
                             'external_backup_write_failed',
                             (writeResult && writeResult.error)
-                                || new Error('外部备份未能在清理前完成写盘'),
+                                || new Error('External backup did not finish writing before reset'),
                             writeResult,
                             writeRecovery.success ? null : writeRecovery.error
                         );
@@ -997,7 +997,7 @@
                 var changedRecovery = await rollbackFullResetPreparationUnlocked();
                 return resetFailure(
                     'external_backup_changed_during_reset',
-                    new Error('清理过程中数据发生变化，请重试以先完成外部备份'),
+                    new Error('Data changed during reset; please retry to complete external backup first'),
                     null,
                     changedRecovery.success ? null : changedRecovery.error
                 );
@@ -1021,7 +1021,7 @@
             if (!recovery.success) {
                 error = new Error(
                     (error && error.message ? error.message : String(error))
-                        + '；且无法恢复本地备份绑定：'
+                        + '; and failed to restore local backup link: '
                         + (recovery.error && recovery.error.message
                             ? recovery.error.message
                             : String(recovery.error))
@@ -1055,9 +1055,9 @@
 
     async function readLatestPayload(interactive) {
         await ensureReady();
-        if (!state.directoryHandle) throw new Error('请先绑定备份文件夹');
+        if (!state.directoryHandle) throw new Error('Please link a backup folder first');
         if (!await ensurePermission(state.directoryHandle, interactive === true)) {
-            throw new Error('需要允许文件夹访问权限');
+            throw new Error('Folder access permission is required');
         }
         var latest = await readValidatedV2File(
             state.directoryHandle,
@@ -1068,7 +1068,7 @@
 
         var generation = await findLatestDatedGeneration(state.directoryHandle);
         if (generation) return generation;
-        throw new Error('未找到有效的 v2 本地备份文件');
+        throw new Error('No valid v2 local backup file found');
     }
 
     function summarizePreview(preview) {
@@ -1076,30 +1076,30 @@
         var cleared = Array.isArray(preview.clearedKeys) ? preview.clearedKeys : [];
         var practice = preview.practice || {};
         var lines = [
-            '将从本地磁盘备份覆盖恢复当前数据。',
-            '格式：' + (preview.format || 'unknown') + (preview.scope ? ' / ' + preview.scope : ''),
-            '数据域：' + (keys.length ? keys.join('、') : '无')
+            'Current data will be overwritten with the local disk backup.',
+            'Format: ' + (preview.format || 'unknown') + (preview.scope ? ' / ' + preview.scope : ''),
+            'Domains: ' + (keys.length ? keys.join(', ') : 'None')
         ];
-        if (cleared.length) lines.push('将清空：' + cleared.join('、'));
+        if (cleared.length) lines.push('Will clear: ' + cleared.join(', '));
         if (practice && Number.isFinite(Number(practice.finalCount))) {
-            lines.push('练习记录：现有 ' + (Number(practice.existingCount) || 0)
-                + ' 条 → 恢复后 ' + Number(practice.finalCount) + ' 条'
-                + '（删除 ' + (Number(practice.removedCount) || 0) + ' 条）');
+            lines.push('Practice records: ' + (Number(practice.existingCount) || 0)
+                + ' existing -> ' + Number(practice.finalCount) + ' after restore'
+                + ' (' + (Number(practice.removedCount) || 0) + ' removed)');
         }
         var diagnostics = preview.diagnostics || {};
         if (Array.isArray(diagnostics.missingKeys) && diagnostics.missingKeys.length) {
-            lines.push('备份缺失且将保留现状：' + diagnostics.missingKeys.join('、'));
+            lines.push('Missing in backup (keeping current): ' + diagnostics.missingKeys.join(', '));
         }
         if (Array.isArray(diagnostics.repairedKeys) && diagnostics.repairedKeys.length) {
-            lines.push('已修复旧格式数据：' + diagnostics.repairedKeys.join('、'));
+            lines.push('Repaired legacy data: ' + diagnostics.repairedKeys.join(', '));
         }
         if (Array.isArray(diagnostics.ignoredKeys) && diagnostics.ignoredKeys.length) {
-            lines.push('已隔离不安全数据：' + diagnostics.ignoredKeys.join('、'));
+            lines.push('Quarantined unsafe data: ' + diagnostics.ignoredKeys.join(', '));
         }
         if (Array.isArray(preview.warnings) && preview.warnings.length) {
-            lines.push('警告：' + preview.warnings.join('；'));
+            lines.push('Warnings: ' + preview.warnings.join('; '));
         }
-        lines.push('', '恢复前会创建一个应用内安全快照。是否继续？');
+        lines.push('', 'An in-app safety snapshot will be created before restoring. Continue?');
         return lines.join('\n');
     }
 
@@ -1157,16 +1157,16 @@
 
     async function restorePayload(payload, options) {
         return withDiskWriteLock(function () {
-            if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+            if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
             return restorePayloadUnlocked(payload, options);
         });
     }
 
     async function restoreFromLatest(options) {
-        if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+        if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
         await ensureReady();
         return withDiskWriteLock(async function () {
-            if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+            if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
             await refreshStoredBindingForWrite();
             var payload = await readLatestPayload(true);
             var result = await restorePayloadUnlocked(payload, options);
@@ -1285,16 +1285,16 @@
     }
 
     function formatStatusText(status) {
-        if (!status.supported) return '当前环境不支持文件夹绑定，请使用「导出到下载」和「导入数据」。';
-        if (!status.bound) return '未绑定本地备份文件夹。';
-        var parts = ['已绑定：' + (status.directoryName || '文件夹')];
-        if (status.awaitingRestore) parts.push('检测到已有备份，请先恢复');
-        if (!status.permissionGranted) parts.push('需要重新授权');
-        if (status.writing) parts.push('正在写入');
-        else if (status.lastWriteAt) parts.push('上次写入 ' + formatTime(status.lastWriteAt));
-        else parts.push('尚未写入');
-        if (status.dirty) parts.push('有未备份的新数据');
-        if (status.lastWriteError) parts.push('最近错误：' + status.lastWriteError);
+        if (!status.supported) return 'Folder linking is not supported in this environment. Use "Export to Downloads" and "Import Data" instead.';
+        if (!status.bound) return 'No local backup folder linked.';
+        var parts = ['Linked: ' + (status.directoryName || 'Folder')];
+        if (status.awaitingRestore) parts.push('Existing backup detected — restore first');
+        if (!status.permissionGranted) parts.push('Permission needed');
+        if (status.writing) parts.push('Writing...');
+        else if (status.lastWriteAt) parts.push('Last written ' + formatTime(status.lastWriteAt));
+        else parts.push('Not written yet');
+        if (status.dirty) parts.push('Unsaved changes pending');
+        if (status.lastWriteError) parts.push('Last error: ' + status.lastWriteError);
         return parts.join(' · ');
     }
 
@@ -1337,11 +1337,11 @@
         header.className = 'theme-modal-header external-backup-modal__header shui-secondary-modal__header';
         var title = global.document.createElement('h3');
         title.id = 'external-backup-title';
-        title.textContent = '本地磁盘备份';
+        title.textContent = 'Local Disk Backup';
         var closeButton = global.document.createElement('button');
         closeButton.type = 'button';
         closeButton.className = 'theme-modal-close';
-        closeButton.setAttribute('aria-label', '关闭');
+        closeButton.setAttribute('aria-label', 'Close');
         closeButton.innerHTML = '&times;';
         header.appendChild(title);
         header.appendChild(closeButton);
@@ -1353,25 +1353,25 @@
         panel.className = 'external-backup-panel external-backup-panel--modal';
         var description = global.document.createElement('p');
         description.className = 'external-backup-panel__desc';
-        description.textContent = '绑定本地文件夹后，IELTS Atlas 会写入完整的 v2 数据快照。磁盘文件不会因清理浏览器站点数据而删除；后台写入不会主动请求权限。';
+        description.textContent = 'After linking a local folder, IELTS Atlas writes complete v2 data snapshots to disk. Files on disk survive clearing browser site data; background writes will not prompt for permission.';
         var statusCard = global.document.createElement('div');
         statusCard.className = 'external-backup-status-card';
         var statusLabel = global.document.createElement('div');
         statusLabel.className = 'external-backup-status-card__label';
-        statusLabel.textContent = '当前状态';
+        statusLabel.textContent = 'Current Status';
         var statusText = global.document.createElement('div');
         statusText.id = 'external-backup-status';
         statusText.className = 'external-backup-panel__status';
-        statusText.textContent = '状态加载中…';
+        statusText.textContent = 'Loading status...';
         statusCard.appendChild(statusLabel);
         statusCard.appendChild(statusText);
 
         var tips = global.document.createElement('ul');
         tips.className = 'external-backup-panel__tips';
         [
-            '支持 Chrome / Edge 的安全上下文；其他环境继续使用手动导出',
-            '备份文件包含练习、设置、词汇、题库配置等可迁移数据',
-            '磁盘 JSON 为明文文件，请妥善保管'
+            'Supported in Chrome / Edge secure contexts; use manual export in other environments',
+            'Backup files include practice records, settings, vocabulary, and library configurations',
+            'JSON files on disk are stored in plain text — keep them in a safe location'
         ].forEach(function (text) {
             var item = global.document.createElement('li');
             item.textContent = text;
@@ -1380,10 +1380,10 @@
 
         var actions = global.document.createElement('div');
         actions.className = 'external-backup-panel__actions';
-        var bindButton = makeButton('external-backup-bind-btn', '📁 绑定备份文件夹');
-        var writeButton = makeButton('external-backup-write-btn', '💾 立即写入备份');
-        var restoreButton = makeButton('external-backup-restore-btn', '♻️ 从文件夹恢复');
-        var unbindButton = makeButton('external-backup-unbind-btn', '🔓 解除绑定');
+        var bindButton = makeButton('external-backup-bind-btn', '📁 Link Backup Folder');
+        var writeButton = makeButton('external-backup-write-btn', '💾 Back Up Now');
+        var restoreButton = makeButton('external-backup-restore-btn', '♻️ Restore from Folder');
+        var unbindButton = makeButton('external-backup-unbind-btn', '🔓 Unlink Folder');
         unbindButton.classList.add('external-backup-btn--ghost');
         actions.appendChild(bindButton);
         actions.appendChild(writeButton);
@@ -1408,60 +1408,60 @@
             try {
                 var bound = await bindDirectory({ writeNow: true });
                 if (bound.existingBackupFound) {
-                    notify('已绑定并检测到现有备份；为防止覆盖，请先从文件夹恢复', 'warning');
+                    notify('Folder linked and existing backup detected; restore from folder first to avoid overwriting', 'warning');
                 } else if (bound.writeResult && !bound.writeResult.success) {
-                    notify('文件夹已绑定，但首次写入失败', 'warning');
+                    notify('Folder linked, but the initial backup write failed', 'warning');
                 } else {
-                    notify('已绑定并写入：' + bound.directoryName, 'success');
+                    notify('Linked and backed up to: ' + bound.directoryName, 'success');
                 }
             } catch (error) {
-                notify(error && error.name === 'AbortError' ? '已取消选择文件夹' : (error.message || '绑定失败'), error && error.name === 'AbortError' ? 'info' : 'error');
+                notify(error && error.name === 'AbortError' ? 'Folder selection cancelled' : (error.message || 'Failed to link folder'), error && error.name === 'AbortError' ? 'info' : 'error');
             }
             refreshPanel();
         });
         writeButton.addEventListener('click', async function () {
             try {
                 var result = await writeToBoundDirectory({ interactive: true, force: true });
-                if (result.success) notify(result.skipped ? '备份内容无变化' : '已写入 ' + result.filename, 'success');
-                else if (result.reason === 'unbound') notify('请先绑定备份文件夹', 'warning');
-                else if (result.reason === 'restore_required') notify('检测到现有备份，请先从文件夹恢复，避免覆盖', 'warning');
-                else if (result.reason === 'permission_denied') notify('需要允许文件夹访问权限', 'warning');
-                else notify('写入失败：' + (result.error && result.error.message || result.reason), 'error');
+                if (result.success) notify(result.skipped ? 'Backup is already up to date' : 'Written to ' + result.filename, 'success');
+                else if (result.reason === 'unbound') notify('Please link a backup folder first', 'warning');
+                else if (result.reason === 'restore_required') notify('Existing backup detected; please restore from folder first to avoid overwriting', 'warning');
+                else if (result.reason === 'permission_denied') notify('Folder access permission is required', 'warning');
+                else notify('Write failed: ' + (result.error && result.error.message || result.reason), 'error');
             } catch (error) {
-                notify('写入失败：' + (error && error.message ? error.message : String(error)), 'error');
+                notify('Write failed: ' + (error && error.message ? error.message : String(error)), 'error');
             }
         });
         restoreButton.addEventListener('click', async function () {
             try {
                 var restored = await restoreFromLatest();
                 if (restored.success) {
-                    notify('已从本地磁盘备份恢复', 'success');
+                    notify('Restored from local disk backup', 'success');
                     if (typeof global.syncPracticeRecords === 'function') {
                         Promise.resolve(global.syncPracticeRecords({ forceRender: true })).catch(function () {});
                     }
                 } else if (restored.reason === 'metadata_persistence_failed' && restored.restored) {
-                    notify('数据已恢复，但备份安全状态保存失败；请保持页面开启并重试恢复', 'error');
+                    notify('Data restored, but backup safety state failed to save; keep this page open and retry restore', 'error');
                     if (typeof global.syncPracticeRecords === 'function') {
                         Promise.resolve(global.syncPracticeRecords({ forceRender: true })).catch(function () {});
                     }
                 } else if (restored.reason === 'cancelled') {
-                    notify('已取消恢复', 'info');
+                    notify('Restore cancelled', 'info');
                 }
             } catch (error) {
-                notify(error && error.message ? error.message : '恢复失败', 'error');
+                notify(error && error.message ? error.message : 'Restore failed', 'error');
             }
         });
         unbindButton.addEventListener('click', async function () {
             var confirmed = true;
             try {
-                confirmed = global.confirm('解除绑定后将停止自动写入；磁盘上的 JSON 文件不会删除。确定？');
+                confirmed = global.confirm('Unlinking stops automatic writes; JSON files on disk will not be deleted. Continue?');
             } catch (_) { /* ignore */ }
             if (!confirmed) return;
             try {
                 await unbindDirectory();
-                notify('已解除本地备份文件夹绑定', 'info');
+                notify('Local backup folder unlinked', 'info');
             } catch (error) {
-                notify(error && error.message ? error.message : '解除绑定失败', 'error');
+                notify(error && error.message ? error.message : 'Failed to unlink folder', 'error');
             }
         });
         return modal;
@@ -1480,9 +1480,9 @@
         }
         var entry = global.document.getElementById(ENTRY_ID);
         if (entry) {
-            entry.textContent = !status.bound ? '📁 本地磁盘备份'
-                : !status.permissionGranted ? '📁 本地备份 · 需授权'
-                    : status.dirty ? '📁 本地备份 · 待更新' : '📁 本地备份 · 已就绪';
+            entry.textContent = !status.bound ? '📁 Local Disk Backup'
+                : !status.permissionGranted ? '📁 Local Backup · Auth Needed'
+                    : status.dirty ? '📁 Local Backup · Pending' : '📁 Local Backup · Ready';
             entry.dataset.state = statusElement && statusElement.dataset.state || 'unbound';
         }
         var bindButton = global.document.getElementById('external-backup-bind-btn');

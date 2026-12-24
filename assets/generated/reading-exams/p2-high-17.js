@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-17",
   "meta": {
-    "title": "Herbal Medicines 新西兰草药",
+    "title": "Herbal Medicines",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "113. P2 - Herbal Medicines 新西兰草药【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/113. P2 - Herbal Medicines 新西兰草药【高】/",
-    "legacyFilename": "113. P2 - Herbal Medicines 新西兰草药【高】.html",
+    "pdfFilename": "113. P2 - Herbal Medicines.pdf",
+    "legacyPath": "",
+    "legacyFilename": "113. P2 - Herbal Medicines.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/113. P2 - Herbal Medicines 新西兰草药【高】/113. P2 - Herbal Medicines 新西兰草药【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/113. P2 - Herbal Medicines 新西兰草药【高】/113. P2 - Herbal Medicines 新西兰草药【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/113. P2 - Herbal Medicines/113. P2 - Herbal Medicines.html",
+    "pdf": "/2. (11.20)[192 ]/113. P2 - Herbal Medicines/113. P2 - Herbal Medicines.pdf",
     "ieltsHtml": "IELTS/P2/Herbal Medicines.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-039.herbal-medicines",

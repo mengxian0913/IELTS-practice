@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-147",
   "meta": {
-    "title": "Who wrote Shakespeare's plays 莎士比亚",
+    "title": "Who wrote Shakespeare's plays",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "58. P2 - Who wrote Shakespeare's plays 莎士比亚.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/58. P2 - Who wrote Shakespeare's plays 莎士比亚/",
-    "legacyFilename": "58. P2 - Who wrote Shakespeare's plays 莎士比亚.html",
+    "pdfFilename": "58. P2 - Who wrote Shakespeare's plays.pdf",
+    "legacyPath": "",
+    "legacyFilename": "58. P2 - Who wrote Shakespeare's plays.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -78,8 +78,8 @@
     "q13": "B"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/58. P2 - Who wrote Shakespeare's plays 莎士比亚/58. P2 - Who wrote Shakespeare's plays 莎士比亚.html",
-    "pdf": "ReadingPractice/PDF/58. P2 - Who wrote Shakespeare's plays 莎士比亚.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/58. P2 - Who wrote Shakespeare's plays/58. P2 - Who wrote Shakespeare's plays.html",
+    "pdf": "ReadingPractice/PDF/58. P2 - Who wrote Shakespeare's plays.pdf",
     "ieltsHtml": "IELTS/P2/Who wrote Shakespeare's plays.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-041.who-wrote-shakespeare",

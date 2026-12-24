@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-80",
   "meta": {
-    "title": "The unsung sense 被低估的嗅觉",
+    "title": "The unsung sense",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "170. P1 - The unsung sense 被低估的嗅觉.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/170. P1 - The unsung sense 被低估的嗅觉/",
-    "legacyFilename": "170. P1 - The unsung sense 被低估的嗅觉.html",
+    "pdfFilename": "170. P1 - The unsung sense.pdf",
+    "legacyPath": "",
+    "legacyFilename": "170. P1 - The unsung sense.html",
     "questionIntroHtml": "<h3>Questions 1–6</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "TRUE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/170. P1 - The unsung sense 被低估的嗅觉/170. P1 - The unsung sense 被低估的嗅觉.html",
-    "pdf": "ReadingPractice/PDF/170. P1 - The unsung sense 被低估的嗅觉.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/170. P1 - The unsung sense/170. P1 - The unsung sense.html",
+    "pdf": "ReadingPractice/PDF/170. P1 - The unsung sense.pdf",
     "ieltsHtml": "IELTS/P1/The unsung sense.html",
     "passageRelease": {
       "passageId": "passage.b003.p1-048.unsung-sense",

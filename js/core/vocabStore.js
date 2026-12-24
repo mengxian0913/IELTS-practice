@@ -1,39 +1,39 @@
 (function(window) {
-    // 词表元数据配置
+    // Vocabulary list metadata configuration
     const VOCAB_LISTS = Object.freeze({
         'default': {
             id: 'default',
-            name: 'IELTS 核心词表',
+            name: 'IELTS Core Wordlist',
             icon: '📚',
             source: 'builtin'
         },
         'spelling-errors-p1': {
             id: 'spelling-errors-p1',
-            name: 'P1 拼写错误',
+            name: 'P1 Spelling Errors',
             icon: '📝',
             source: 'p1'
         },
         'spelling-errors-p4': {
             id: 'spelling-errors-p4',
-            name: 'P4 拼写错误',
+            name: 'P4 Spelling Errors',
             icon: '📝',
             source: 'p4'
         },
         'spelling-errors-master': {
             id: 'spelling-errors-master',
-            name: '综合错误词表',
+            name: 'All Spelling Errors',
             icon: '📚',
             source: 'all'
         },
         'custom': {
             id: 'custom',
-            name: '自定义词表',
+            name: 'Custom Wordlist',
             icon: '✏️',
             source: 'user'
         },
         'reading-highlights': {
             id: 'reading-highlights',
-            name: '阅读高亮生词',
+            name: 'Reading Highlights',
             icon: '📖',
             source: 'reading-highlight'
         }
@@ -186,10 +186,10 @@
         const phonetic = normalizePhoneticValue(entry.phonetic);
         const freq = typeof entry.freq === 'number' && Number.isFinite(entry.freq) ? Math.min(1, Math.max(0, entry.freq)) : null;
         
-        // SM-2 字段
+        // SM-2 fields
         const easeFactor = typeof entry.easeFactor === 'number' && Number.isFinite(entry.easeFactor)
             ? Math.min(3.0, Math.max(1.3, entry.easeFactor))
-            : null; // 新词没有EF
+            : null; // New words have no EF yet
         
         const interval = typeof entry.interval === 'number' && Number.isFinite(entry.interval) && entry.interval >= 0
             ? Math.floor(entry.interval)
@@ -199,7 +199,7 @@
             ? Math.floor(entry.repetitions)
             : 0;
 
-        // 轮内循环次数
+        // Intra-session cycle count
         const intraCycles = typeof entry.intraCycles === 'number' && Number.isFinite(entry.intraCycles) && entry.intraCycles >= 0
             ? Math.floor(entry.intraCycles)
             : 0;
@@ -227,7 +227,7 @@
             example,
             note,
             
-            // SM-2 字段
+            // SM-2 fields
             easeFactor,
             interval,
             repetitions,
@@ -275,7 +275,7 @@
     }
 
     function isSpellingFallbackMeaning(meaning) {
-        return typeof meaning === 'string' && meaning.trim().startsWith('你曾拼写为:');
+        return typeof meaning === 'string' && meaning.trim().startsWith('You spelled:');
     }
 
     function isUsableLexiconEntry(entry) {
@@ -405,7 +405,7 @@
                 state.lastLoadSource = 'appData-v2-commit';
             })
             .catch((error) => {
-                console.error('[VocabStore] 提交后刷新激活词表失败:', error);
+                console.error('[VocabStore] Failed to refresh active wordlist after commit:', error);
             });
     }
 
@@ -454,7 +454,7 @@
             return entry;
         }
         const note = typeof entry.note === 'string' ? entry.note.trim() : '';
-        const match = /^音标[:：]\s*([^；]+)(?:；|$)/.exec(note);
+        const match = /^Phonetic:\s*([^;]+)(?:;|$)/i.exec(note);
         const phonetic = normalizePhoneticValue(match && match[1]);
         return phonetic ? { ...entry, phonetic } : entry;
     }
@@ -555,7 +555,7 @@
         let taggedCount = 0;
         words.forEach((entry) => {
             const meaning = typeof entry?.meaning === 'string' ? entry.meaning : '';
-            if (meaning.startsWith('你曾拼写为:')) {
+            if (meaning.startsWith('You spelled:')) {
                 taggedCount += 1;
             }
         });
@@ -616,7 +616,7 @@
             state.config = mergeConfig(storedConfig);
         })()
             .catch((error) => {
-                console.error('[VocabStore] 初始化加载失败:', error);
+                console.error('[VocabStore] Initialization load failed:', error);
                 throw error;
             })
             .finally(() => {
@@ -657,10 +657,10 @@
                             backfilled = normalizeStoredListWords(receipt.words, DEFAULT_LIST_ID);
                             backfillPersisted = true;
                         } catch (error) {
-                            console.warn('[VocabStore] 默认词表音标持久化回填失败，当前会话继续使用内存补全:', error);
+                            console.warn('[VocabStore] Failed to persist phonetic backfill for default wordlist; using in-memory data for this session:', error);
                         }
                     } else {
-                        console.warn('[VocabStore] AppData 音标回填接口不可用，当前会话仅使用内存补全');
+                        console.warn('[VocabStore] AppData phonetic backfill API unavailable; using in-memory data only for this session');
                     }
                     state.listCache.delete(DEFAULT_LIST_ID);
                 }
@@ -675,12 +675,12 @@
                 return backfilled;
             }
             if (pollutedBySpellingList) {
-                console.warn('[VocabStore] 检测到默认词表被错词快照污染，正在恢复 IELTS 核心词表');
+                console.warn('[VocabStore] Detected spelling-error snapshot in default wordlist; restoring IELTS Core Wordlist');
             }
 
             const normalized = await loadBundledDefaultLexicon();
             if (!normalized.length) {
-                console.warn('[VocabStore] 默认词库为空');
+                console.warn('[VocabStore] Default lexicon is empty');
                 return [];
             }
             await saveListData(DEFAULT_LIST_ID, normalized);
@@ -705,7 +705,7 @@
             });
             return normalized;
         } catch (error) {
-            console.error('[VocabStore] 默认词库加载失败:', error);
+            console.error('[VocabStore] Failed to load default lexicon:', error);
             throw error;
         }
     }
@@ -775,11 +775,11 @@
 
     async function replaceProgress(words, config, listId) {
         if (!config || typeof config !== 'object' || Array.isArray(config)) {
-            throw new Error('进度备份缺少有效配置');
+            throw new Error('Progress backup is missing valid configuration');
         }
         const requestedListId = typeof listId === 'string' ? listId.trim() : '';
         if (!requestedListId || !VOCAB_LISTS[requestedListId]) {
-            throw new Error('进度备份包含未知词表');
+            throw new Error('Progress backup references an unknown wordlist');
         }
         const normalized = Array.isArray(words)
             ? words.map((word) => normalizeMutationInputWord(word, requestedListId)).filter(Boolean)
@@ -824,18 +824,18 @@
 
     function sourceForSpellingList(errorSource, listId) {
         if (errorSource === 'p1' || listId === 'spelling-errors-p1') {
-            return 'P1 听力练习';
+            return 'P1 Listening Practice';
         }
         if (errorSource === 'p4' || listId === 'spelling-errors-p4') {
-            return 'P4 听力练习';
+            return 'P4 Listening Practice';
         }
         if (errorSource === 'all' || errorSource === 'master' || listId === 'spelling-errors-master') {
-            return '综合练习';
+            return 'Combined Practice';
         }
         if (typeof errorSource === 'string' && errorSource.trim()) {
             return errorSource.trim();
         }
-        return '听力练习';
+        return 'Listening Practice';
     }
 
     function convertSpellingErrorToWord(error, listId) {
@@ -843,39 +843,39 @@
             return null;
         }
 
-        // 拼写错误词表格式: { word, userInput, questionId, examId, timestamp, errorCount, source }
-        // VocabStore 格式: { id, word, meaning, example, note, easeFactor, interval, repetitions, ... }
+        // Spelling-error list format: { word, userInput, questionId, examId, timestamp, errorCount, source }
+        // VocabStore format: { id, word, meaning, example, note, easeFactor, interval, repetitions, ... }
         
         const word = typeof error.word === 'string' ? error.word.trim() : '';
         if (!word) {
             return null;
         }
 
-        const userInput = error.userInput || '(未记录)';
+        const userInput = error.userInput || '(not recorded)';
         const examId = error.examId || '';
         const questionId = error.questionId || '';
         const errorCount = error.errorCount || 1;
 
         const lexiconEntry = findLexiconEntry(word);
-        let spellingNote = `你曾拼写为: ${userInput}`;
+        let spellingNote = `You spelled: ${userInput}`;
         if (errorCount > 1) {
-            spellingNote += ` (错误${errorCount}次)`;
+            spellingNote += ` (${errorCount} errors)`;
         }
         
         const sourceParts = [];
         if (examId) {
-            sourceParts.push(`来源: ${examId}`);
+            sourceParts.push(`Source: ${examId}`);
         }
         if (questionId) {
-            sourceParts.push(`题目 ${questionId}`);
+            sourceParts.push(`Question ${questionId}`);
         }
         const sourceNote = sourceParts.join(' - ');
-        const note = [spellingNote, sourceNote].filter(Boolean).join('；');
+        const note = [spellingNote, sourceNote].filter(Boolean).join('; ');
 
         const existingMeaning = typeof error.meaning === 'string' && error.meaning.trim() && !isSpellingFallbackMeaning(error.meaning)
             ? error.meaning.trim()
             : '';
-        const fallbackMeaning = '暂无中文释义';
+        const fallbackMeaning = 'No definition available';
         const meaning = lexiconEntry && typeof lexiconEntry.meaning === 'string' && lexiconEntry.meaning.trim()
             ? lexiconEntry.meaning.trim()
             : (existingMeaning || fallbackMeaning);
@@ -883,7 +883,7 @@
             ? lexiconEntry.example.trim()
             : (error.example || sourceNote);
 
-        // 生成ID
+        // Generate ID
         const id = typeof error.id === 'string' && error.id.trim() ? error.id.trim() : generateId(word);
         const source = sourceForSpellingList(error.source, listId);
 
@@ -900,7 +900,7 @@
             questionId,
             errorCount,
             spellingNote,
-            // 新词，没有复习记录
+            // New word without prior review history
             easeFactor: error.easeFactor ?? null,
             interval: error.interval ?? 1,
             repetitions: error.repetitions ?? 0,
@@ -915,20 +915,20 @@
 
     async function loadList(listId) {
         if (!listId || typeof listId !== 'string') {
-            console.warn('[VocabStore] loadList: 无效的 listId');
+            console.warn('[VocabStore] loadList: invalid listId');
             return null;
         }
 
         const listConfig = VOCAB_LISTS[listId];
         if (!listConfig) {
-            console.warn('[VocabStore] loadList: 未知的词表 ID:', listId);
+            console.warn('[VocabStore] loadList: unknown wordlist ID:', listId);
             return null;
         }
 
-        // 检查缓存（带TTL）
+        // Check cache (with TTL)
         const cached = getFreshCachedList(listId);
         if (cached) {
-            console.log(`[VocabStore] 从缓存加载词表: ${listId}`);
+            console.log(`[VocabStore] Loaded wordlist from cache: ${listId}`);
             return cached;
         }
 
@@ -943,7 +943,7 @@
                 normalizedWords = await ensureDefaultLexicon();
             }
             if (!normalizedWords.length) {
-                console.log(`[VocabStore] 词表为空或格式未知: ${listId}`);
+                console.log(`[VocabStore] Wordlist is empty or has unknown format: ${listId}`);
             }
 
             const listData = {
@@ -959,15 +959,15 @@
                 }
             };
 
-            // 缓存词表数据（带时间戳）
+            // Cache wordlist data with timestamp
             state.listCache.set(listId, {
                 data: listData,
                 timestamp: Date.now()
             });
-            console.log(`[VocabStore] 加载词表成功: ${listId}, 单词数: ${normalizedWords.length}`);
+            console.log(`[VocabStore] Loaded wordlist: ${listId}, word count: ${normalizedWords.length}`);
             return listData;
         } catch (error) {
-            console.error('[VocabStore] loadList 失败:', error);
+            console.error('[VocabStore] loadList failed:', error);
             throw error;
         }
     }
@@ -983,12 +983,12 @@
             listData = listIdOrData;
             listId = listData.id;
         } else {
-            console.warn('[VocabStore] setActiveList: 无效的参数');
+            console.warn('[VocabStore] setActiveList: invalid arguments');
             return false;
         }
 
         if (!listData || !VOCAB_LISTS[listId]) {
-            console.warn('[VocabStore] setActiveList: 词表不存在:', listId);
+            console.warn('[VocabStore] setActiveList: wordlist does not exist:', listId);
             return false;
         }
 
@@ -1001,7 +1001,7 @@
 
             return true;
         } catch (error) {
-            console.error('[VocabStore] setActiveList 失败:', error);
+            console.error('[VocabStore] setActiveList failed:', error);
             return false;
         }
     }
@@ -1011,22 +1011,22 @@
             return 0;
         }
 
-        // 如果是当前激活的词表，直接返回
+        // Return immediately if this is the active wordlist
         if (listId === state.activeListId) {
             return state.words.length;
         }
 
-        // 尝试从缓存获取
+        // Try reading from cache
         const cached = getFreshCachedList(listId);
         if (cached) {
             return cached.words ? cached.words.length : 0;
         }
 
-        // 从存储读取
+        // Read from storage
         try {
             const storedData = await readListData(listId);
             
-            // 检查是否为拼写错误词表格式
+            // Check whether stored data uses the spelling-error list shape
             if (storedData && typeof storedData === 'object' && Array.isArray(storedData.words)) {
                 return storedData.words.length;
             } else if (Array.isArray(storedData)) {
@@ -1035,7 +1035,7 @@
             
             return 0;
         } catch (error) {
-            console.error('[VocabStore] getListWordCount 失败:', error);
+            console.error('[VocabStore] getListWordCount failed:', error);
             throw error;
         }
     }
@@ -1064,19 +1064,19 @@
         const selectedText = typeof payload.selectedText === 'string' ? payload.selectedText.trim() : '';
         const meaning = typeof payload.meaning === 'string' && payload.meaning.trim()
             ? payload.meaning.trim()
-            : (typeof payload.definition === 'string' && payload.definition.trim() ? payload.definition.trim() : '待补充释义');
+            : (typeof payload.definition === 'string' && payload.definition.trim() ? payload.definition.trim() : 'Definition pending');
         const noteParts = [
-            payload.partOfSpeech ? `词性: ${String(payload.partOfSpeech).trim()}` : '',
-            selectedText && selectedText !== word ? `原高亮: ${selectedText}` : '',
-            payload.sourceLabel ? `来源: ${String(payload.sourceLabel).trim()}` : '',
-            payload.license ? `许可: ${String(payload.license).trim()}` : ''
+            payload.partOfSpeech ? `POS: ${String(payload.partOfSpeech).trim()}` : '',
+            selectedText && selectedText !== word ? `Highlight: ${selectedText}` : '',
+            payload.sourceLabel ? `Source: ${String(payload.sourceLabel).trim()}` : '',
+            payload.license ? `License: ${String(payload.license).trim()}` : ''
         ].filter(Boolean);
         const context = payload.context && typeof payload.context === 'object' ? payload.context : {};
         if (context.title) {
-            noteParts.push(`文章: ${String(context.title).trim()}`);
+            noteParts.push(`Passage: ${String(context.title).trim()}`);
         }
         if (context.examId) {
-            noteParts.push(`题目: ${String(context.examId).trim()}`);
+            noteParts.push(`Exam: ${String(context.examId).trim()}`);
         }
         return normalizeWordRecord({
             id: generateId(`reading-highlight:${word}`),
@@ -1084,7 +1084,7 @@
             meaning,
             phonetic: normalizePhoneticValue(payload.phonetic),
             example: typeof payload.example === 'string' ? payload.example.trim() : '',
-            note: noteParts.join('；'),
+            note: noteParts.join('; '),
             easeFactor: null,
             interval: 1,
             repetitions: 0,
@@ -1140,7 +1140,7 @@
 
     async function init() {
         ensureReadyPromise();
-        // 先订阅再读取，避免初始化读取与外部提交之间出现丢失更新窗口。
+        // Subscribe before reading to avoid a lost-update window between initial read and external commits.
         ensureCommitSubscription();
         if (!state.ready) {
             await bootstrap();

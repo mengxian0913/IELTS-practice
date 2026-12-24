@@ -316,9 +316,10 @@
             percentage: Number(source.percentage ?? scoreInfo.percentage ?? realScoreInfo.percentage ?? (accuracy * 100)) || 0,
             score: source.score ?? scoreInfo.score ?? realScoreInfo.score ?? null,
             questionTypeErrorCounts: questionTypeErrorCounts(source),
-            // 缺失时必须留空而不是写 null：消费方按 `dataSource === 'real' || === undefined`
-            // 过滤记录（js/main.js updatePracticeView），null 两者都不匹配会让记录整条消失。
-            // jsonValue 走 JSON.stringify，undefined 字段会被丢弃，读取时即为 undefined。
+            // Must stay omitted rather than null when absent: consumers filter by
+            // `dataSource === 'real' || === undefined` (js/main.js updatePracticeView), and null
+            // matches neither, hiding the record. jsonValue uses JSON.stringify, which drops
+            // undefined fields so they read back as undefined.
             dataSource,
             // Summaries are list indexes.  Keep only the metadata needed to filter, show a
             // source label, or locate the originating library; details stay in their entity.
@@ -449,10 +450,10 @@
     }
     function projectDetail(record) { return joinPracticeRecord(splitPracticeRecord(record).summary, splitPracticeRecord(record).detail, null, 'detail'); }
 
-    // “什么算真实练习记录”只有一份定义（js/data/practiceRecordSource.js）。
-    // 这里必须硬性依赖而不是本地兜底：曾经投影器与 js/main.js 各写一套判定，
-    // 导致演示/种子记录在列表里看不见却计入统计与成就。缺失即启动失败，
-    // 让漏配 bundle 在开发期就暴露，而不是运行时静默退回旧语义。
+    // Single source of truth for "what counts as a real practice record" (js/data/practiceRecordSource.js).
+    // Hard dependency rather than local fallback: divergent rules between projectors and js/main.js
+    // previously hid demo/seed records from the list while still counting them in stats and achievements.
+    // Fail fast at startup so missing bundle entries surface immediately instead of reverting silently.
     const practiceRecordSource = global.PracticeRecordSource;
     if (!practiceRecordSource || typeof practiceRecordSource.isRealPracticeRecord !== 'function') {
         throw new Error('AppData v2 requires PracticeRecordSource (js/data/practiceRecordSource.js)');
@@ -2606,7 +2607,7 @@
             if (!configurations.has(id)) configurations.set(id, {
                 id,
                 key: id,
-                name: `迁移的自定义题库 (${oldId})`,
+                name: `Migrated Custom Library (${oldId})`,
                 examCount: indexes[id].length,
                 sourceType: 'legacy-import'
             });

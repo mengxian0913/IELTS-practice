@@ -159,35 +159,27 @@ function readSource(relativePath) {
 }
 
 // ============================================================================
-// 全局符号冲突检查
+// Global symbol conflict check
 //
-// bundle 是多个源文件的纯文本拼接，没有模块作用域隔离：两个文件写入同一个全局名字
-// 时，后者会静默覆盖前者。历史事故：js/app/examActions.js 内 IIFE 导出的
-// loadExamList 覆盖了 js/main.js 的同名顶层函数（两者语义不同），导致用户切换
-// 筛选/排序后题库渲染成空白。
+// Bundles concatenate multiple source files without module scope isolation.
+// If two files write to the same global symbol, the later one silently
+// overwrites the earlier one.
 //
-// 真正的冲突面是"对全局命名空间的写入"，共两条路径：
+// Two write paths are inspected:
 //   1. `global.X = ...` / `window.X = ...` / `Object.defineProperty(global|window, 'X', ...)`
-//      —— 允许任意缩进，因为这类写入通常发生在 IIFE 内部。
-//   2. 非 IIFE 包裹的"裸文件"（如 js/main.js）中缩进为 0 的顶层声明：
-//      `function X` / `async function X` / `var|let|const X` / `class X`
-//      —— 裸文件的顶层声明会直接落进 bundle 的顶层作用域，等价于全局写入。
-//      IIFE 包裹的文件里这类声明是局部的，不算冲突（否则会漏掉上面那个真实 bug，
-//      同时把大量私有函数误报成冲突）。
+//      at any indentation level (commonly inside IIFEs).
+//   2. Top-level (column 0) declarations in non-IIFE files:
+//      `function X` / `async function X` / `var|let|const X` / `class X`.
 //
-// 只做正则词法分析，不引入任何解析器依赖；先屏蔽注释/字符串/模板/正则字面量，
-// 以规避把这些内容里的文本误判成代码。不追求 100% 精确。
+// Comments, strings, template literals, and regex literals are masked first
+// so text inside them is not mistaken for code.
 // ============================================================================
 
 /**
- * 存量符号冲突白名单 —— 历史技术债务，待逐项清理。
+ * Legacy known symbol conflicts whitelist.
  *
- * - 白名单内的冲突：打印警告，不阻断构建。
- * - 白名单外的新增冲突：打印错误并以退出码 1 失败。
- *
- * 每行一项且互不影响：清理掉某处冲突后，把对应的那一行删掉即可。
- * 判定为"已知"要求实际冲突文件是这里所列文件的子集；若有新文件加入同名符号，
- * 说明冲突范围扩大了，会按新增冲突报错。
+ * - Whitelisted conflicts emit warnings and do not block builds.
+ * - Any newly introduced conflict exits with code 1.
  */
 const KNOWN_SYMBOL_CONFLICTS = {
     'js/bundles/browse.bundle.js': {
@@ -204,15 +196,15 @@ const KNOWN_SYMBOL_CONFLICTS = {
     }
 };
 
-// `/` 出现在这些关键字之后只能是正则字面量，不可能是除法。
+// Keywords after which `/` starts a regex literal rather than division.
 const REGEX_ALLOWED_AFTER_KEYWORDS = new Set([
     'return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete',
     'void', 'throw', 'case', 'do', 'else', 'yield', 'await'
 ]);
 
 /**
- * 把注释、字符串、模板字面量文本和正则字面量的内容替换成空格（保留换行与长度），
- * 这样后续正则就不会把它们里面的文本误判成真实代码。
+ * Replace contents of comments, strings, template chunks, and regex literals
+ * with spaces (preserving newlines and length) so regex scans ignore them.
  */
 function maskSource(source) {
     const out = source.split('');
@@ -223,7 +215,7 @@ function maskSource(source) {
         }
     };
 
-    // 模板插值 `${...}` 内可能出现对象字面量的 `{}`，需要按大括号深度判断插值结束位置。
+    // Track brace depth inside template `${...}` interpolations.
     const templateBraceDepth = [];
     const readTemplateChunk = (from) => {
         let index = from;
@@ -302,7 +294,7 @@ function maskSource(source) {
             if (templateBraceDepth[templateBraceDepth.length - 1] > 0) {
                 templateBraceDepth[templateBraceDepth.length - 1] -= 1;
             } else {
-                // 插值结束，回到模板文本继续屏蔽。
+                // Interpolation ended; resume masking template text.
                 templateBraceDepth.pop();
                 const chunk = readTemplateChunk(cursor + 1);
                 blank(cursor + 1, chunk.end);
@@ -361,14 +353,14 @@ function maskSource(source) {
     return out.join('');
 }
 
-// 路径 1：对 global/window 属性的直接赋值，允许任意缩进（多在 IIFE 内部）。
+// Path 1: direct assignment to global/window properties at any indentation.
 const GLOBAL_PROPERTY_WRITE = /(?:^|[^\w$.])(?:global|window)\s*\.\s*([A-Za-z_$][\w$]*)\s*=(?!=)/g;
-// 路径 1 的补充形式：Object.defineProperty(global|window, 'X', ...) 同样是全局写入。
+// Path 1 supplement: Object.defineProperty(global|window, 'X', ...).
 const GLOBAL_DEFINE_PROPERTY = /Object\s*\.\s*defineProperty\s*\(\s*(?:global|window)\s*,\s*['"]([A-Za-z_$][\w$]*)['"]/g;
-// 路径 2：裸文件里缩进为 0 的顶层声明（行首即声明关键字）。
+// Path 2: top-level declarations at column 0 in non-IIFE files.
 const TOP_LEVEL_DECLARATION = /^(?:async[ \t]+)?(?:function\b[ \t*]*|var[ \t]+|let[ \t]+|const[ \t]+|class[ \t]+)([A-Za-z_$][\w$]*)/;
 
-/** 判断整个文件是否被 IIFE 包裹（首个有效 token 就进入 `(function` / `((` 形态）。 */
+/** Check whether a file is wrapped in an IIFE. */
 function isIifeWrapped(maskedSource) {
     const head = maskedSource.replace(/\s+/g, ' ').trim();
     return /^[!+~;]*\s*\(\s*(?:async\s+)?function\b/.test(head) || /^[!+~;]*\s*\(\s*\(/.test(head);
@@ -376,7 +368,7 @@ function isIifeWrapped(maskedSource) {
 
 const globalSymbolCache = new Map();
 
-/** 提取单个源文件写入的全局符号名集合（同一文件在多个 bundle 中复用，带缓存）。 */
+/** Collect global symbol names written by a single source file (cached). */
 function collectGlobalSymbols(relativePath) {
     if (globalSymbolCache.has(relativePath)) return globalSymbolCache.get(relativePath);
 
@@ -387,7 +379,7 @@ function collectGlobalSymbols(relativePath) {
     GLOBAL_PROPERTY_WRITE.lastIndex = 0;
     while ((match = GLOBAL_PROPERTY_WRITE.exec(masked)) !== null) {
         symbols.add(match[1]);
-        // 前缀里可能吃掉了下一处匹配的起始字符，回退一位避免漏检相邻写入。
+        // Step back one char in case the leading delimiter overlaps the next match.
         GLOBAL_PROPERTY_WRITE.lastIndex = match.index + match[0].length - 1;
     }
 
@@ -407,7 +399,7 @@ function collectGlobalSymbols(relativePath) {
     return symbols;
 }
 
-/** 扫描所有 bundle，区分出"存量已知冲突"和"新增冲突"。 */
+/** Scan all bundles and classify known vs newly introduced conflicts. */
 function findSymbolConflicts(bundleMap) {
     const known = [];
     const introduced = [];
@@ -445,34 +437,34 @@ function findSymbolConflicts(bundleMap) {
 
 function formatConflict({ outputPath, symbol, owners }) {
     return [
-        `符号冲突: ${outputPath}`,
-        `  "${symbol}" 同时写入于:`,
+        `Symbol conflict: ${outputPath}`,
+        `  "${symbol}" written in:`,
         ...owners.map((owner) => `    - ${owner}`)
     ].join('\n');
 }
 
-/** 构建与 --check 模式下都会执行；出现新增冲突时直接失败。 */
+/** Runs in both build and --check modes; exits with code 1 on new conflicts. */
 function assertNoNewSymbolConflicts(bundleMap) {
     const { known, introduced, staleWhitelistEntries } = findSymbolConflicts(bundleMap);
 
     if (known.length) {
-        console.warn(`存量符号冲突 ${known.length} 处（历史债务，暂不阻断构建）:`);
+        console.warn(`Known legacy symbol conflicts (${known.length}, non-blocking):`);
         for (const conflict of known) console.warn(formatConflict(conflict));
     }
 
     if (staleWhitelistEntries.length) {
-        console.warn('以下白名单条目已不再冲突，可从 KNOWN_SYMBOL_CONFLICTS 中删除:');
+        console.warn('Stale whitelist entries can be removed from KNOWN_SYMBOL_CONFLICTS:');
         for (const entry of staleWhitelistEntries) console.warn(`  - ${entry.outputPath} :: ${entry.symbol}`);
     }
 
     if (introduced.length) {
-        console.error(`检测到 ${introduced.length} 处新增符号冲突（不在白名单内）:`);
+        console.error(`Detected ${introduced.length} new symbol conflict(s) outside the whitelist:`);
         for (const conflict of introduced) console.error(formatConflict(conflict));
-        console.error('同一 bundle 内多个文件写入同名全局符号会静默互相覆盖，请改名或收敛到单一来源。');
+        console.error('Multiple files writing the same global symbol in one bundle will overwrite each other.');
         process.exit(1);
     }
 
-    if (!known.length) console.log('符号冲突检查通过: 未发现同一 bundle 内的重复全局写入。');
+    if (!known.length) console.log('Symbol conflict check passed: no duplicate global writes found.');
 }
 
 function renderBundle(outputPath, inputs) {

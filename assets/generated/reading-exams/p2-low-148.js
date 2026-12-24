@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-148",
   "meta": {
-    "title": "Why do we need the arts_ 艺术的意义",
+    "title": "Why do we need the arts_",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "59. P2 - Why do we need the arts_ 艺术的意义.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/59. P2 - Why do we need the arts_ 艺术的意义/",
-    "legacyFilename": "59. P2 - Why do we need the arts_ 艺术的意义.html",
+    "pdfFilename": "59. P2 - Why do we need the arts_.pdf",
+    "legacyPath": "",
+    "legacyFilename": "59. P2 - Why do we need the arts_.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -84,8 +84,8 @@
     "q13": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/59. P2 - Why do we need the arts_ 艺术的意义/59. P2 - Why do we need the arts_ 艺术的意义.html",
-    "pdf": "ReadingPractice/PDF/59. P2 - Why do we need the arts_ 艺术的意义.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/59. P2 - Why do we need the arts_/59. P2 - Why do we need the arts_.html",
+    "pdf": "ReadingPractice/PDF/59. P2 - Why do we need the arts_.pdf",
     "ieltsHtml": null
   },
   "audit": {

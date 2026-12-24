@@ -173,7 +173,7 @@
 
     function triggerDownload(blob, filename) {
         if (!(blob instanceof Blob)) {
-            throw new Error('导出内容为空');
+            throw new Error('Export content is empty');
         }
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
@@ -232,10 +232,10 @@
             <header class="vocab-topbar" data-vocab-role="topbar">
                 <div class="vocab-topbar__container">
                     <div class="vocab-topbar__section vocab-topbar__section--left">
-                        <button class="btn btn-icon" type="button" data-action="return-more" aria-label="返回更多工具">←</button>
+                        <button class="btn btn-icon" type="button" data-action="return-more" aria-label="Back to More Tools">←</button>
                         <div class="vocab-topbar__titles">
-                            <h2 class="vocab-topbar__heading">背单词</h2>
-                            <p class="vocab-topbar__subtitle">Leitner + 艾宾浩斯调度</p>
+                            <h2 class="vocab-topbar__heading">Vocabulary</h2>
+                            <p class="vocab-topbar__subtitle">Leitner + Spaced Repetition</p>
                         </div>
                     </div>
                     <div class="vocab-topbar__section vocab-topbar__section--center" data-vocab-role="progress">
@@ -245,25 +245,25 @@
                             </div>
                         </div>
                         <div class="vocab-progress__chips" data-vocab-role="progress-stats">
-                            <span class="chip" data-chip="new">新词 0</span>
-                            <span class="chip" data-chip="review">复习 0</span>
-                            <span class="chip" data-chip="accuracy">正确率 0%</span>
+                            <span class="chip" data-chip="new">New 0</span>
+                            <span class="chip" data-chip="review">Review 0</span>
+                            <span class="chip" data-chip="accuracy">Accuracy 0%</span>
                         </div>
                     </div>
                     <div class="vocab-topbar__section vocab-topbar__section--right">
-                        <button class="btn btn-primary" type="button" data-action="primary-cta">开始复习</button>
+                        <button class="btn btn-primary" type="button" data-action="primary-cta">Start Review</button>
                         <div class="vocab-topbar__menu">
                             <button class="btn btn-ghost btn-icon" type="button" data-action="toggle-menu" aria-haspopup="true" aria-expanded="false">⋮</button>
                             <div class="vocab-menu" data-vocab-role="menu" hidden>
                                 <div class="vocab-menu__panel" data-vocab-role="menu-panel-main">
-                                    <button type="button" data-action="menu-lists">切换词表</button>
-                                    <button type="button" data-action="menu-view-list">查看词表</button>
-                                    <button type="button" data-action="menu-import">导入词表</button>
-                                    <button type="button" data-action="menu-export">导出进度</button>
-                                    <button type="button" data-action="menu-settings">学习设置</button>
+                                    <button type="button" data-action="menu-lists">Switch Wordlist</button>
+                                    <button type="button" data-action="menu-view-list">View Wordlist</button>
+                                    <button type="button" data-action="menu-import">Import Wordlist</button>
+                                    <button type="button" data-action="menu-export">Export Progress</button>
+                                    <button type="button" data-action="menu-settings">Study Settings</button>
                                 </div>
                                 <div class="vocab-menu__panel" data-vocab-role="menu-panel-lists" hidden>
-                                    <button type="button" data-action="menu-back-lists">← 返回菜单</button>
+                                    <button type="button" data-action="menu-back-lists">← Back to Menu</button>
                                     <div class="vocab-menu__list-switcher" data-vocab-role="list-switcher"></div>
                                 </div>
                             </div>
@@ -276,9 +276,9 @@
                 <div class="vocab-due-banner__container">
                     <div class="vocab-due-banner__content">
                         <span class="vocab-due-banner__icon" aria-hidden="true">⏰</span>
-                        <p class="vocab-due-banner__text" data-vocab-role="due-text">你有 0 个到期复习，建议先复习。</p>
+                        <p class="vocab-due-banner__text" data-vocab-role="due-text">You have 0 words due for review. We recommend reviewing first.</p>
                     </div>
-                    <button class="btn btn-sm btn-outline" type="button" data-action="start-review">开始复习</button>
+                    <button class="btn btn-sm btn-outline" type="button" data-action="start-review">Start Review</button>
                 </div>
             </section>
             <main class="vocab-body" data-vocab-role="main">
@@ -286,25 +286,25 @@
                     <div class="vocab-body__grid">
                         <article class="vocab-session-card" data-vocab-role="session-card"></article>
                         <aside class="vocab-side-panel" data-vocab-role="side-panel" data-expanded="false">
-                            <button class="vocab-side-panel__toggle" type="button" data-action="toggle-side-panel" aria-expanded="false">词汇详情</button>
+                            <button class="vocab-side-panel__toggle" type="button" data-action="toggle-side-panel" aria-expanded="false">Word Details</button>
                             <div class="vocab-side-panel__surface" data-vocab-role="side-surface">
                                 <section class="vocab-side-panel__section">
-                                    <h3>释义</h3>
+                                    <h3>Meaning</h3>
                                     <p data-field="meaning" class="vocab-side-panel__meaning">—</p>
                                 </section>
                                 <section class="vocab-side-panel__section">
-                                    <h3>例句</h3>
-                                    <p data-field="example" class="vocab-side-panel__example">暂无例句</p>
+                                    <h3>Example</h3>
+                                    <p data-field="example" class="vocab-side-panel__example">No example yet</p>
                                 </section>
                                 <section class="vocab-side-panel__section vocab-side-panel__meta">
-                                    <h3>来源与标签</h3>
-                                    <p data-field="meta">内置 IELTS 核心词表</p>
+                                    <h3>Source & Tags</h3>
+                                    <p data-field="meta">Built-in IELTS Core Wordlist</p>
                                 </section>
                                 <section class="vocab-side-panel__section">
-                                    <h3>笔记</h3>
-                                    <textarea data-field="note" rows="4" placeholder="记录你的记忆技巧…"></textarea>
+                                    <h3>Notes</h3>
+                                    <textarea data-field="note" rows="4" placeholder="Write your memory tips..."></textarea>
                                     <div class="vocab-side-panel__note-actions">
-                                        <button class="btn btn-sm btn-primary" type="button" data-action="save-note">保存笔记</button>
+                                        <button class="btn btn-sm btn-primary" type="button" data-action="save-note">Save Note</button>
                                         <span class="vocab-side-panel__note-status" data-field="note-status"></span>
                                     </div>
                                 </section>
@@ -320,18 +320,18 @@
                 <div class="vocab-list-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="vocab-list-title" data-vocab-role="list-dialog" tabindex="-1">
                     <header class="vocab-list-modal__header">
                         <div>
-                            <h3 id="vocab-list-title">词表</h3>
-                            <p class="vocab-list-modal__subtitle" data-vocab-role="list-subtitle">当前词表 0 个词</p>
+                            <h3 id="vocab-list-title">Wordlist</h3>
+                            <p class="vocab-list-modal__subtitle" data-vocab-role="list-subtitle">Current wordlist: 0 words</p>
                         </div>
-                        <button class="btn btn-icon" type="button" data-action="close-list-modal" aria-label="关闭词表">×</button>
+                        <button class="btn btn-icon" type="button" data-action="close-list-modal" aria-label="Close wordlist">×</button>
                     </header>
                     <div class="vocab-list-modal__toolbar">
-                        <input type="search" data-vocab-role="list-search" placeholder="搜索单词、释义、笔记">
+                        <input type="search" data-vocab-role="list-search" placeholder="Search words, meanings, notes">
                         <label class="vocab-list-modal__filter">
                             <input type="checkbox" data-vocab-role="list-learned-only">
-                            <span>只看已学</span>
+                            <span>Learned only</span>
                         </label>
-                        <button class="btn btn-sm btn-outline" type="button" data-action="export-current-list">导出可分享词表</button>
+                        <button class="btn btn-sm btn-outline" type="button" data-action="export-current-list">Export Shareable List</button>
                     </div>
                     <div class="vocab-list-modal__stats" data-vocab-role="list-stats"></div>
                     <div class="vocab-list-modal__body" data-vocab-role="list-body"></div>
@@ -342,36 +342,36 @@
                 <div class="vocab-settings-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="vocab-settings-title" data-vocab-role="settings-dialog" tabindex="-1">
                     <header class="vocab-settings-modal__header">
                         <div>
-                            <h3 id="vocab-settings-title">学习设置</h3>
-                            <p class="vocab-settings-modal__subtitle">自定义每日任务与复习策略</p>
+                            <h3 id="vocab-settings-title">Study Settings</h3>
+                            <p class="vocab-settings-modal__subtitle">Customize daily targets and review strategy</p>
                         </div>
-                        <button class="btn btn-icon" type="button" data-action="close-settings" aria-label="关闭设置">×</button>
+                        <button class="btn btn-icon" type="button" data-action="close-settings" aria-label="Close settings">×</button>
                     </header>
                     <form class="vocab-settings-form" data-vocab-role="settings-form">
                         <div class="vocab-settings-form__group">
-                            <label for="vocab-setting-daily-new">每日新词目标</label>
+                            <label for="vocab-setting-daily-new">Daily New Word Goal</label>
                             <input type="number" id="vocab-setting-daily-new" name="dailyNew" min="0" max="200" step="1" required>
-                            <p class="vocab-settings-form__hint">设置为 0 时，仅安排复习任务。</p>
+                            <p class="vocab-settings-form__hint">Set to 0 to schedule review tasks only.</p>
                         </div>
                         <div class="vocab-settings-form__group">
-                            <label for="vocab-setting-review-limit">每日复习上限</label>
+                            <label for="vocab-setting-review-limit">Daily Review Limit</label>
                             <input type="number" id="vocab-setting-review-limit" name="reviewLimit" min="1" max="300" step="1" required>
-                            <p class="vocab-settings-form__hint">建议 20-150，系统会按批次自动拆分。</p>
+                            <p class="vocab-settings-form__hint">Recommended 20-150; sessions are split into batches automatically.</p>
                         </div>
                         <div class="vocab-settings-form__group">
-                            <label for="vocab-setting-mastery">掌握判定（连续正确次数）</label>
+                            <label for="vocab-setting-mastery">Mastery Threshold (consecutive correct)</label>
                             <input type="number" id="vocab-setting-mastery" name="masteryCount" min="1" max="10" step="1" required>
                         </div>
                         <div class="vocab-settings-form__group vocab-settings-form__group--inline">
                             <label class="vocab-settings-form__checkbox">
                                 <input type="checkbox" name="notify" value="1">
-                                <span>进入时提醒待复习任务</span>
+                                <span>Remind about due reviews on entry</span>
                             </label>
                         </div>
                         <div class="vocab-settings-form__error" data-vocab-role="settings-error" aria-live="assertive"></div>
                         <div class="vocab-settings-modal__actions">
-                            <button class="btn btn-outline" type="button" data-action="cancel-settings">取消</button>
-                            <button class="btn btn-primary" type="submit">保存设置</button>
+                            <button class="btn btn-outline" type="button" data-action="cancel-settings">Cancel</button>
+                            <button class="btn btn-primary" type="submit">Save Settings</button>
                         </div>
                     </form>
                 </div>
@@ -448,7 +448,7 @@
                 state.ui.listSwitcher = new Switcher(state.store);
                 state.ui.listSwitcher.render(container);
             } catch (error) {
-                console.warn('[VocabSessionView] 词表切换器初始化失败:', error);
+                console.warn('[VocabSessionView] Failed to initialize wordlist switcher:', error);
                 state.ui.listSwitcher = null;
             }
         }
@@ -474,7 +474,7 @@
             try {
                 window.app.navigateToView('more');
             } catch (error) {
-                console.warn('[VocabSessionView] navigateToView("more") 失败:', error);
+                console.warn('[VocabSessionView] navigateToView("more") failed:', error);
             }
         }
         if (vocabView) {
@@ -813,7 +813,7 @@
 
     function handleImportRequest() {
         if (!state.store || typeof state.store.init !== 'function') {
-            showFeedbackMessage('词汇数据尚未准备就绪', 'warning');
+            showFeedbackMessage('Vocabulary data is not ready yet', 'warning');
             return;
         }
         if (state.ui.importing) {
@@ -850,7 +850,7 @@
 
     function openSettingsModal(restoreFocus = document.activeElement) {
         if (!state.elements.settingsModal) {
-            showFeedbackMessage('设置面板未加载', 'warning');
+            showFeedbackMessage('Settings panel is not loaded', 'warning');
             return;
         }
         let restoreTarget = restoreFocus;
@@ -899,7 +899,7 @@
     async function handleSettingsSubmit(event) {
         event.preventDefault();
         if (!state.store || typeof state.store.setConfig !== 'function') {
-            showFeedbackMessage('词汇存储未准备就绪', 'error');
+            showFeedbackMessage('Vocabulary storage is not ready', 'error');
             return;
         }
         const form = event.currentTarget;
@@ -915,9 +915,9 @@
 
         if (dailyNew === null || reviewLimit === null || masteryCount === null) {
             if (state.elements.settingsError) {
-                state.elements.settingsError.textContent = '请输入有效的数字范围。';
+                state.elements.settingsError.textContent = 'Please enter values within the valid numeric range.';
             }
-            showFeedbackMessage('请输入有效的数字范围', 'warning');
+            showFeedbackMessage('Please enter values within the valid numeric range', 'warning');
             return;
         }
 
@@ -939,18 +939,18 @@
             closeSettingsModal();
             refreshDashboard();
             render();
-            showFeedbackMessage('学习设置已更新', 'success');
+            showFeedbackMessage('Study settings updated', 'success');
         } catch (error) {
             if (saveToken !== state.ui.settingsSaveToken
                 || modalToken !== state.ui.modalEpoch
                 || state.ui.modalOwner !== 'settings') {
                 return;
             }
-            console.error('[VocabSessionView] 设置保存失败:', error);
+            console.error('[VocabSessionView] Failed to save settings:', error);
             if (state.elements.settingsError) {
-                state.elements.settingsError.textContent = error.message || '保存失败，请稍后再试。';
+                state.elements.settingsError.textContent = error.message || 'Save failed. Please try again later.';
             }
-            showFeedbackMessage(`保存失败：${error.message || error}`, 'error');
+            showFeedbackMessage(`Save failed: ${error.message || error}`, 'error');
         }
     }
 
@@ -960,7 +960,7 @@
         }
         const io = window.VocabDataIO;
         if (!io || typeof io.importWordList !== 'function') {
-            showFeedbackMessage('未找到导入模块，请刷新后重试', 'error');
+            showFeedbackMessage('Import module not found. Please refresh and try again.', 'error');
             return;
         }
         try {
@@ -972,7 +972,7 @@
                 : (payload || {});
             const entries = Array.isArray(result.entries) ? result.entries : [];
             if (!entries.length) {
-                showFeedbackMessage('未在文件中发现有效词汇', 'warning');
+                showFeedbackMessage('No valid vocabulary entries found in file', 'warning');
                 return;
             }
             const meta = result.meta || {};
@@ -999,21 +999,21 @@
                 } else {
                     render();
                 }
-                const categoryLabel = meta.category === 'user' ? '自设备份' : '学习备份';
-                const suffix = sourceLabel ? `「${sourceLabel}」` : '';
-                showFeedbackMessage(`${categoryLabel}${suffix}导入完成，已同步 ${entries.length} 条词汇`, 'success');
+                const categoryLabel = meta.category === 'user' ? 'Custom backup' : 'Study backup';
+                const suffix = sourceLabel ? ` "${sourceLabel}"` : '';
+                showFeedbackMessage(`${categoryLabel}${suffix} imported: synced ${entries.length} entries`, 'success');
                 return;
             }
             const mergeResult = await state.store.mergeWords(entries);
             const insertedCount = Number(mergeResult && mergeResult.addedCount) || 0;
             const updatedCount = Number(mergeResult && mergeResult.updatedCount) || 0;
             if (!insertedCount && !updatedCount) {
-                showFeedbackMessage('所有词条均已存在，无需更新', 'info');
+                showFeedbackMessage('All entries already exist; nothing to update', 'info');
                 return;
             }
-            const categoryLabel = meta.category === 'user' ? '自设词表' : '外部词表';
-            const suffix = sourceLabel ? `「${sourceLabel}」` : '';
-            showFeedbackMessage(`${categoryLabel}${suffix}导入完成：新增 ${insertedCount} 条，更新 ${updatedCount} 条`, 'success');
+            const categoryLabel = meta.category === 'user' ? 'Custom wordlist' : 'External wordlist';
+            const suffix = sourceLabel ? ` "${sourceLabel}"` : '';
+            showFeedbackMessage(`${categoryLabel}${suffix} imported: ${insertedCount} added, ${updatedCount} updated`, 'success');
             refreshDashboard();
             if (state.session.stage === 'empty' || state.session.stage === 'loading') {
                 prepareSessionQueue();
@@ -1026,8 +1026,8 @@
                 render();
             }
         } catch (error) {
-            console.error('[VocabSessionView] 导入失败:', error);
-            showFeedbackMessage(`导入失败：${error.message || error}`, 'error');
+            console.error('[VocabSessionView] Import failed:', error);
+            showFeedbackMessage(`Import failed: ${error.message || error}`, 'error');
         } finally {
             state.ui.importing = false;
         }
@@ -1044,7 +1044,7 @@
 
     async function handleExportRequest() {
         if (!state.store || typeof state.store.init !== 'function') {
-            showFeedbackMessage('词汇数据尚未加载', 'warning');
+            showFeedbackMessage('Vocabulary data is not loaded yet', 'warning');
             return;
         }
         if (state.ui.exporting) {
@@ -1052,7 +1052,7 @@
         }
         const io = window.VocabDataIO;
         if (!io || typeof io.exportProgress !== 'function') {
-            showFeedbackMessage('导出模块未加载', 'error');
+            showFeedbackMessage('Export module is not loaded', 'error');
             return;
         }
         try {
@@ -1061,10 +1061,10 @@
             const blob = await io.exportProgress(state.store.getWords());
             const filename = `vocab-progress-${formatTimestamp()}.json`;
             triggerDownload(blob, filename);
-            showFeedbackMessage('词汇进度已导出', 'success');
+            showFeedbackMessage('Vocabulary progress exported', 'success');
         } catch (error) {
-            console.error('[VocabSessionView] 导出失败:', error);
-            showFeedbackMessage(`导出失败：${error.message || error}`, 'error');
+            console.error('[VocabSessionView] Export failed:', error);
+            showFeedbackMessage(`Export failed: ${error.message || error}`, 'error');
         } finally {
             state.ui.exporting = false;
         }
@@ -1099,7 +1099,7 @@
             hideDueBanner();
             return;
         }
-        state.elements.dueText.textContent = `你有 ${count} 个待复习，建议先复习。`;
+        state.elements.dueText.textContent = `You have ${count} words due for review. We recommend reviewing first.`;
         state.elements.dueBanner.removeAttribute('hidden');
     }
 
@@ -1198,11 +1198,11 @@
         chips.forEach((chip) => {
             const key = chip.dataset.chip;
             if (key === 'new') {
-                chip.textContent = `新词 ${state.session.newTotal}`;
+                chip.textContent = `New ${state.session.newTotal}`;
             } else if (key === 'review') {
-                chip.textContent = `复习 ${state.session.dueTotal}`;
+                chip.textContent = `Review ${state.session.dueTotal}`;
             } else if (key === 'accuracy') {
-                chip.textContent = `正确率 ${accuracy}%`;
+                chip.textContent = `Accuracy ${accuracy}%`;
             }
         });
         if (state.elements.progressBar) {
@@ -1222,16 +1222,16 @@
         }
         const stats = computeStats();
         let intent = 'import';
-        let label = '导入词表';
+        let label = 'Import Wordlist';
         if (stats) {
             if (stats.dueCount > 0) {
                 intent = 'review';
-                label = `开始复习（${stats.dueCount}）`;
+                label = `Start Review (${stats.dueCount})`;
             } else if (stats.newCandidateCount > 0) {
                 const limit = stats.dailyNew > 0 ? stats.dailyNew : stats.newCandidateCount;
                 const displayCount = Math.min(stats.newCandidateCount, limit);
                 intent = 'new';
-                label = `新词起步（${displayCount}）`;
+                label = `Learn New (${displayCount})`;
             }
         }
         button.dataset.intent = intent;
@@ -1284,8 +1284,8 @@
         const noteStatus = state.elements.sideBody.querySelector('[data-field="note-status"]');
         if (!word) {
             meaning.textContent = '—';
-            example.textContent = '暂无词条';
-            meta.textContent = '无可用信息';
+            example.textContent = 'No word selected';
+            meta.textContent = 'No information available';
             if (noteInput) {
                 noteInput.value = '';
             }
@@ -1295,8 +1295,8 @@
             return;
         }
         meaning.textContent = word.meaning || '—';
-        example.textContent = word.example || '暂无例句';
-        meta.textContent = word.source || '内置 IELTS 核心词表';
+        example.textContent = word.example || 'No example yet';
+        meta.textContent = word.source || 'Built-in IELTS Core Wordlist';
         if (noteInput) {
             noteInput.value = word.note || '';
         }
@@ -1337,11 +1337,11 @@
 
     function getActiveListLabel() {
         if (!state.store || typeof state.store.getActiveListId !== 'function') {
-            return '当前词表';
+            return 'Current Wordlist';
         }
         const listId = state.store.getActiveListId();
         const lists = state.store.VOCAB_LISTS || {};
-        return lists[listId]?.name || '当前词表';
+        return lists[listId]?.name || 'Current Wordlist';
     }
 
     function getWordStatus(word, config) {
@@ -1350,19 +1350,19 @@
         if (word?.nextReview) {
             const next = new Date(word.nextReview);
             if (!Number.isNaN(next.getTime()) && next <= new Date()) {
-                return { label: '待复习', tone: 'due' };
+                return { label: 'Due', tone: 'due' };
             }
         }
         if (correctCount >= masteredTarget) {
-            return { label: '已掌握', tone: 'mastered' };
+            return { label: 'Mastered', tone: 'mastered' };
         }
         if (word?.nextReview) {
-            return { label: '学习中', tone: 'reviewing' };
+            return { label: 'Learning', tone: 'reviewing' };
         }
         if (word?.lastReviewed || correctCount > 0) {
-            return { label: '学习中', tone: 'reviewing' };
+            return { label: 'Learning', tone: 'reviewing' };
         }
-        return { label: '未学习', tone: 'new' };
+        return { label: 'New', tone: 'new' };
     }
 
     function isLearnedWord(word) {
@@ -1426,19 +1426,19 @@
         const pageWords = analysis.visible.slice(pageStart, pageStart + LIST_PAGE_SIZE);
 
         if (state.elements.listSubtitle) {
-            state.elements.listSubtitle.textContent = `${getActiveListLabel()} · 共 ${analysis.words.length} 个词`;
+            state.elements.listSubtitle.textContent = `${getActiveListLabel()} · ${analysis.words.length} words total`;
         }
         if (state.elements.listStats) {
             state.elements.listStats.innerHTML = `
-                <span>已学 ${analysis.learnedCount}</span>
-                <span>待复习 ${analysis.dueCount}</span>
-                <span>已掌握 ${analysis.masteredCount}</span>
-                <span>当前显示 ${analysis.visible.length}</span>
+                <span>Learned ${analysis.learnedCount}</span>
+                <span>Due ${analysis.dueCount}</span>
+                <span>Mastered ${analysis.masteredCount}</span>
+                <span>Showing ${analysis.visible.length}</span>
             `;
         }
 
         if (!analysis.visible.length) {
-            state.elements.listBody.innerHTML = '<div class="vocab-list-empty">没有匹配的词条</div>';
+            state.elements.listBody.innerHTML = '<div class="vocab-list-empty">No matching entries found</div>';
             return;
         }
 
@@ -1460,23 +1460,23 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>单词</th>
-                            <th>释义</th>
-                            <th>状态</th>
-                            <th>正确</th>
-                            <th>上次复习</th>
-                            <th>下次复习</th>
-                            <th>笔记/来源</th>
+                            <th>Word</th>
+                            <th>Meaning</th>
+                            <th>Status</th>
+                            <th>Correct</th>
+                            <th>Last Reviewed</th>
+                            <th>Next Review</th>
+                            <th>Notes / Source</th>
                         </tr>
                     </thead>
                     <tbody>${rows}</tbody>
                 </table>
             </div>
             ${totalPages > 1 ? `
-                <div class="vocab-list-pagination" aria-label="词表分页">
-                    <button class="btn btn-icon" type="button" data-action="list-page-prev" aria-label="上一页" ${state.ui.listBrowserPage === 1 ? 'disabled' : ''}>‹</button>
-                    <span>第 ${state.ui.listBrowserPage} / ${totalPages} 页</span>
-                    <button class="btn btn-icon" type="button" data-action="list-page-next" aria-label="下一页" ${state.ui.listBrowserPage === totalPages ? 'disabled' : ''}>›</button>
+                <div class="vocab-list-pagination" aria-label="Wordlist pagination">
+                    <button class="btn btn-icon" type="button" data-action="list-page-prev" aria-label="Previous page" ${state.ui.listBrowserPage === 1 ? 'disabled' : ''}>‹</button>
+                    <span>Page ${state.ui.listBrowserPage} / ${totalPages}</span>
+                    <button class="btn btn-icon" type="button" data-action="list-page-next" aria-label="Next page" ${state.ui.listBrowserPage === totalPages ? 'disabled' : ''}>›</button>
                 </div>
             ` : ''}
         `;
@@ -1484,7 +1484,7 @@
 
     async function openListModal(restoreFocus = document.activeElement) {
         if (!state.store || typeof state.store.init !== 'function') {
-            showFeedbackMessage('词汇数据尚未准备就绪', 'warning');
+            showFeedbackMessage('Vocabulary data is not ready yet', 'warning');
             return;
         }
         let restoreTarget = restoreFocus;
@@ -1504,8 +1504,8 @@
             if (openToken !== state.ui.modalEpoch || state.ui.modalOwner !== 'list-pending') {
                 return;
             }
-            console.error('[VocabSessionView] 词表加载失败:', error);
-            showFeedbackMessage('词表加载失败，请刷新后重试', 'error');
+            console.error('[VocabSessionView] Failed to load wordlist:', error);
+            showFeedbackMessage('Failed to load wordlist. Please refresh and try again.', 'error');
             closeListModal();
             return;
         }
@@ -1513,7 +1513,7 @@
             return;
         }
         if (!state.elements.listModal) {
-            showFeedbackMessage('词表面板未加载', 'warning');
+            showFeedbackMessage('Wordlist panel is not loaded', 'warning');
             closeListModal();
             return;
         }
@@ -1554,7 +1554,7 @@
 
     function exportCurrentList() {
         if (!state.store || typeof state.store.getWords !== 'function') {
-            showFeedbackMessage('词汇数据尚未加载', 'warning');
+            showFeedbackMessage('Vocabulary data is not loaded yet', 'warning');
             return;
         }
         const entries = state.store.getWords().map((word) => {
@@ -1582,26 +1582,26 @@
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         triggerDownload(blob, `vocab-list-${formatTimestamp()}.json`);
-        showFeedbackMessage('可分享词表已导出', 'success');
+        showFeedbackMessage('Shareable wordlist exported', 'success');
     }
 
     function buildFeedbackSummary(status, word) {
-        const nextReview = word.nextReview ? new Date(word.nextReview).toLocaleString() : '稍后安排';
+        const nextReview = word.nextReview ? new Date(word.nextReview).toLocaleString() : 'Scheduled later';
         if (status === 'correct') {
             return {
-                title: '太棒了！',
-                message: `将于 ${nextReview} 再次复习。`
+                title: 'Great job!',
+                message: `Next review scheduled for ${nextReview}.`
             };
         }
         if (status === 'near') {
             return {
-                title: '接近正确',
-                message: `拼写差一点：${word.word}`
+                title: 'Almost there',
+                message: `Close spelling: ${word.word}`
             };
         }
         return {
-            title: '别急',
-            message: `正确是：${word.word}`
+            title: 'Keep going',
+            message: `Correct spelling: ${word.word}`
         };
     }
 
@@ -1654,7 +1654,7 @@
             return;
         }
         if (action === 'skip-spelling') {
-            // 跳过拼写，应用跳过惩罚
+            // Skip spelling and apply skip penalty
             applyResult(null, { skipped: true });
             return;
         }
@@ -1779,33 +1779,33 @@
         
         state.session.typedAnswer = answer;
         
-        // 检查拼写是否正确
+        // Check spelling accuracy
         const isCorrect = answer.toLowerCase() === word.word.toLowerCase();
         
         if (isCorrect) {
-            // 拼写正确，使用认识质量
+            // Spelling correct; use recognition quality
             const recognitionQuality = state.session.recognitionQuality || 'good';
             applyResult(recognitionQuality, { answer, spellingCorrect: true });
             return;
         }
         
-        // 拼写错误，增加尝试次数
+        // Incorrect spelling; increment attempts
         state.session.spellingAttempts = (state.session.spellingAttempts || 0) + 1;
         const maxAttempts = 3;
         
         if (state.session.spellingAttempts >= maxAttempts) {
-            // 达到最大尝试次数，标记为错误
+            // Maximum attempts reached; mark as wrong
             applyResult('wrong', { answer, spellingCorrect: false, attemptsExhausted: true });
             return;
         }
         
-        // 还有机会，重新渲染
+        // Remaining attempts available; re-render
         state.session.typedAnswer = '';
         render();
         
-        // 显示错误提示
+        // Show warning toast
         if (typeof window.showToast === 'function') {
-            window.showToast(`拼写错误，还有 ${maxAttempts - state.session.spellingAttempts} 次机会`, 'warning');
+            window.showToast(`Incorrect spelling; ${maxAttempts - state.session.spellingAttempts} attempt(s) left`, 'warning');
         }
     }
 
@@ -1820,45 +1820,45 @@
         }
         const now = new Date();
         
-        // 基础质量评分（来自认识判断）
+        // Base quality rating (from recognition step)
         const recognitionQuality = session.recognitionQuality || 'good';
         const spellingAttempts = session.spellingAttempts || 0;
         const skipped = options.skipped || false;
         const isIntraReview = word.__intraReview === true;
         const cycleType = word.__cycleType || 'normal';
         
-        // 确定最终质量（考虑拼写错误）
+        // Determine final quality (accounting for spelling mistakes)
         let finalQuality = recognitionQuality;
         if (qualityOrStatus === 'wrong' || options.attemptsExhausted || skipped) {
-            // 拼写失败和跳过都必须按遗忘处理，不能增加正确次数或拉长复习间隔。
+            // Spelling failure and skips must be treated as forgotten so correct counts and intervals do not increase.
             finalQuality = 'wrong';
         } else if (spellingAttempts >= 2) {
-            finalQuality = 'hard'; // 多次拼写错误视为困难
+            finalQuality = 'hard'; // Multiple spelling errors count as hard
         } else if (spellingAttempts === 1 && recognitionQuality === 'easy') {
-            finalQuality = 'good'; // 简单但拼写错误降为一般
+            finalQuality = 'good'; // Downgrade easy with one spelling mistake to good
         }
         
-        // 处理新词或轮内循环
+        // Handle new word or intra-session cycle
         let patch;
         if (!word.easeFactor) {
-            // 新词先建立 EF；遗忘结果还要继续走失败调度，避免只初始化却未记录复习。
+            // Establish initial EF for new words; forgotten items also run failure scheduling so review is recorded.
             const initialQuality = finalQuality === 'wrong' ? 'hard' : finalQuality;
             patch = state.scheduler.setInitialEaseFactor(word, initialQuality);
             if (finalQuality === 'wrong') {
                 patch = state.scheduler.scheduleAfterResult(patch, 'wrong', now);
             }
         } else if (isIntraReview) {
-            // 轮内循环：调整难度因子
+            // Intra-session cycle: adjust ease factor
             patch = state.scheduler.adjustIntraCycleEF(
                 word,
                 finalQuality === 'wrong' ? 'hard' : finalQuality
             );
         } else {
-            // 正常复习：使用标准SM-2算法
+            // Normal review: use standard SM-2 scheduling
             patch = state.scheduler.scheduleAfterResult(word, finalQuality, now);
         }
         
-        // 判断是否需要继续轮内循环或安排验证
+        // Decide whether to continue intra-session cycling or schedule verification
         const intraCycles = patch.intraCycles || 0;
         const maxCycles = state.scheduler.SM2_CONSTANTS.MAX_INTRA_CYCLES;
         
@@ -1866,47 +1866,47 @@
         let needsEasyVerification = false;
         
         if (cycleType === 'easy_verification') {
-            // easy验证阶段
+            // Easy verification stage
             if (finalQuality === 'easy') {
-                // 验证通过，正式进入复习队列
+                // Verification passed; graduate into main review queue
                 patch = state.scheduler.scheduleAfterResult(patch, 'easy', now);
             } else {
-                // 验证失败，重新进入轮内循环
+                // Verification failed; re-enter intra-session cycle
                 patch.intraCycles = 1;
                 needsContinueIntra = true;
             }
         } else if (!isIntraReview) {
-            // 首次接触
+            // First encounter
             if (finalQuality === 'easy') {
-                // easy直接进入复习队列，不需要验证
+                // Easy graduates straight into review queue without verification
                 patch = state.scheduler.scheduleAfterResult(patch, 'easy', now);
             } else if (finalQuality === 'good' || finalQuality === 'hard') {
-                // good/hard进入轮内循环
+                // Good/hard enters intra-session cycle
                 needsContinueIntra = true;
             }
         } else {
-            // 轮内循环中
+            // Inside intra-session cycle
             if (finalQuality === 'easy') {
-                // 任何一次easy都要验证
+                // Any easy inside cycle requires verification
                 needsEasyVerification = true;
-                patch.intraCycles = 0; // 重置循环计数
+                patch.intraCycles = 0; // Reset cycle count
             } else if (intraCycles < maxCycles) {
-                // good/hard继续循环
+                // Continue cycling on good/hard
                 needsContinueIntra = true;
             } else {
-                // 达到最大循环次数，强制毕业
+                // Max cycles reached; force graduation
                 patch = state.scheduler.scheduleAfterResult(patch, finalQuality, now);
             }
         }
         
-        // 安排后续复习
+        // Schedule follow-up intra-session review
         if (needsEasyVerification) {
             scheduleIntraReview(patch, 'easy_verification');
         } else if (needsContinueIntra) {
             scheduleIntraReview(patch, 'normal');
         }
         
-        // 保存到数据库（除非是临时的轮内状态）
+        // Persist to database (unless temporary intra-session state)
         const shouldSave = !needsContinueIntra && !needsEasyVerification;
         let updated = patch;
         
@@ -1934,7 +1934,7 @@
         state.ui.sidePanelManual = null;
         session.typedAnswer = '';
         
-        // 更新统计（只有正式完成的才计入）
+        // Update stats (only finalized items count)
         if (shouldSave) {
             if (finalQuality === 'wrong') {
                 session.progress.wrong += 1;
@@ -1953,16 +1953,16 @@
         let insertPosition;
         
         if (cycleType === 'easy_verification') {
-            // easy验证：插入到第 20-30 个位置
+            // Easy verification: insert at position 20-30
             insertPosition = Math.min(
                 state.session.activeQueue.length,
-                Math.floor(Math.random() * 11) + 20  // 20-30 随机
+                Math.floor(Math.random() * 11) + 20  // Random 20-30
             );
         } else {
-            // 正常轮内循环：插入到第 3-8 个位置
+            // Normal intra-session cycle: insert at position 3-8
             insertPosition = Math.min(
                 state.session.activeQueue.length,
-                Math.floor(Math.random() * 6) + 3  // 3-8 随机
+                Math.floor(Math.random() * 6) + 3  // Random 3-8
             );
         }
         
@@ -1977,7 +1977,7 @@
     }
 
     function requeueForRetry(word, status) {
-        // 错题重测：插入到队列末尾，当天内再次复习
+        // Requeue missed word at the end of the active queue for same-day retry
         const clone = { ...word, __retry: true };
         clone.__retryDue = Date.now() + (RETRY_DELAYS[status] || RETRY_DELAYS.wrong);
         state.session.activeQueue.push(clone);
@@ -1990,19 +1990,19 @@
             return;
         }
         
-        // 如果用户重新评分，更新调度
+        // Update schedule if the user changes their rating
         if (session.lastAnswer && session.lastAnswer.quality !== quality) {
             const now = new Date();
             const patch = state.scheduler.scheduleAfterResult(word, quality, now);
             try {
                 const committedWord = await state.store.updateWord(word.id, patch);
                 if (!committedWord) {
-                    throw new Error('词汇记录不存在');
+                    throw new Error('Vocabulary record not found');
                 }
                 session.currentWord = committedWord;
                 session.lastAnswer.quality = quality;
             } catch (error) {
-                showFeedbackMessage(`评分保存失败：${error.message || error}`, 'error');
+                showFeedbackMessage(`Failed to save rating: ${error.message || error}`, 'error');
                 return;
             }
         }
@@ -2046,18 +2046,18 @@
         try {
             committedWord = await state.store.updateWord(word.id, { note });
             if (!committedWord) {
-                throw new Error('词汇记录不存在');
+                throw new Error('Vocabulary record not found');
             }
         } catch (error) {
             if (state.elements.noteStatus) {
-                state.elements.noteStatus.textContent = '保存失败';
+                state.elements.noteStatus.textContent = 'Save failed';
             }
-            showFeedbackMessage(`笔记保存失败：${error.message || error}`, 'error');
+            showFeedbackMessage(`Failed to save note: ${error.message || error}`, 'error');
             return false;
         }
         state.session.currentWord = committedWord;
         if (state.elements.noteStatus) {
-            state.elements.noteStatus.textContent = '已保存';
+            state.elements.noteStatus.textContent = 'Saved';
             setTimeout(() => {
                 if (state.elements.noteStatus) {
                     state.elements.noteStatus.textContent = '';
@@ -2110,7 +2110,7 @@
             card.innerHTML = `
                 <div class="vocab-card vocab-card--loading">
                     <div class="spinner"></div>
-                    <p>正在加载词汇数据…</p>
+                    <p>Loading vocabulary data...</p>
                 </div>
             `;
             return;
@@ -2119,11 +2119,11 @@
             card.innerHTML = `
                 <div class="vocab-card vocab-card--empty">
                     <div class="vocab-card__illustration" aria-hidden="true">📭</div>
-                    <h3 class="vocab-card__empty-title">暂无学习任务</h3>
-                    <p class="vocab-card__empty-text">请导入词表或开启新词学习。</p>
+                    <h3 class="vocab-card__empty-title">No study tasks right now</h3>
+                    <p class="vocab-card__empty-text">Import a wordlist or start learning new words.</p>
                     <div class="vocab-card__actions vocab-card__actions--stack">
-                        <button class="btn btn-primary" type="button" data-action="empty-import">导入词表</button>
-                        <button class="btn btn-outline" type="button" data-action="empty-new">新词起步 (N)</button>
+                        <button class="btn btn-primary" type="button" data-action="empty-import">Import Wordlist</button>
+                        <button class="btn btn-outline" type="button" data-action="empty-new">Learn New (N)</button>
                     </div>
                 </div>
             `;
@@ -2132,18 +2132,18 @@
         if (session.stage === 'batch-finished') {
             const remaining = state.session.backlog.length;
             const nextMarkup = remaining > 0
-                ? '<button class="btn btn-primary" type="button" data-action="next-batch">下一批</button>'
+                ? '<button class="btn btn-primary" type="button" data-action="next-batch">Next Batch</button>'
                 : '';
             card.innerHTML = `
                 <div class="vocab-card vocab-card--summary">
                     <div class="vocab-card__summary-head">
-                        <h3>本批完成</h3>
-                        <p>正确 ${session.progress.correct} · 近似 ${session.progress.near} · 错误 ${session.progress.wrong}</p>
-                        <p class="vocab-card__summary-queue">剩余批次 ${remaining}</p>
+                        <h3>Batch Complete</h3>
+                        <p>Correct ${session.progress.correct} · Close ${session.progress.near} · Missed ${session.progress.wrong}</p>
+                        <p class="vocab-card__summary-queue">Remaining in queue: ${remaining}</p>
                     </div>
                     <div class="vocab-card__actions vocab-card__actions--inline">
                         ${nextMarkup}
-                        <button class="btn btn-outline" type="button" data-action="end-session">结束本轮</button>
+                        <button class="btn btn-outline" type="button" data-action="end-session">End Session</button>
                     </div>
                 </div>
             `;
@@ -2153,11 +2153,11 @@
             card.innerHTML = `
                 <div class="vocab-card vocab-card--complete">
                     <div class="vocab-card__summary-head">
-                        <h3>今日任务完成</h3>
-                        <p>恭喜坚持完成所有单词复习！</p>
+                        <h3>Today's Tasks Complete</h3>
+                        <p>Great work finishing all vocabulary reviews!</p>
                     </div>
                     <div class="vocab-card__actions vocab-card__actions--center">
-                        <button class="btn btn-primary" type="button" data-action="end-session">返回更多</button>
+                        <button class="btn btn-primary" type="button" data-action="end-session">Back to More</button>
                     </div>
                 </div>
             `;
@@ -2166,24 +2166,24 @@
         if (!word) {
             card.innerHTML = `
                 <div class="vocab-card vocab-card--placeholder">
-                    <p>准备下一条词汇…</p>
+                    <p>Preparing next word...</p>
                 </div>
             `;
             return;
         }
         if (session.stage === 'recognition') {
             const safeWord = escapeHtml(word.word);
-            const safeMeaning = escapeHtml(word.meaning || '暂无释义');
+            const safeMeaning = escapeHtml(word.meaning || 'No meaning available');
             const phonetic = normalizePhoneticValue(word.phonetic);
             const phoneticBlock = phonetic
-                ? `<div class="vocab-card__phonetic"><span class="visually-hidden">音标：</span><span aria-hidden="true">/</span><span>${escapeHtml(phonetic)}</span><span aria-hidden="true">/</span></div>`
+                ? `<div class="vocab-card__phonetic"><span class="visually-hidden">Phonetic:</span><span aria-hidden="true">/</span><span>${escapeHtml(phonetic)}</span><span aria-hidden="true">/</span></div>`
                 : '';
             const meaningBlock = session.meaningVisible
                 ? `<div class="vocab-card__meaning" data-visible="true">${safeMeaning}</div>`
                 : '';
             const revealControl = session.meaningVisible
                 ? ''
-                : '<div class="vocab-card__reveal"><button class="btn btn-soft" type="button" data-action="reveal-meaning">看释义 (F)</button></div>';
+                : '<div class="vocab-card__reveal"><button class="btn btn-soft" type="button" data-action="reveal-meaning">Show Meaning (F)</button></div>';
             card.innerHTML = `
                 <div class="vocab-card vocab-card--recognition">
                     <div class="vocab-card__wordline">
@@ -2192,11 +2192,11 @@
                     </div>
                     ${meaningBlock}
                     ${revealControl}
-                    <p class="vocab-card__instruction">评估你对这个单词的熟悉程度</p>
+                    <p class="vocab-card__instruction">Rate how familiar you are with this word</p>
                     <div class="vocab-card__actions vocab-card__actions--inline">
-                        <button class="btn btn-soft" type="button" data-action="recognize-easy">简单</button>
-                        <button class="btn btn-primary" type="button" data-action="recognize-good">一般</button>
-                        <button class="btn btn-outline" type="button" data-action="recognize-hard">困难</button>
+                        <button class="btn btn-soft" type="button" data-action="recognize-easy">Easy</button>
+                        <button class="btn btn-primary" type="button" data-action="recognize-good">Good</button>
+                        <button class="btn btn-outline" type="button" data-action="recognize-hard">Hard</button>
                     </div>
                 </div>
             `;
@@ -2208,14 +2208,14 @@
             const remainingAttempts = maxAttempts - attempts;
             
             const attemptsHint = attempts > 0 
-                ? `<p class="vocab-card__attempts" style="color: #ed8936; font-size: 0.875rem;">已尝试 ${attempts} 次，剩余 ${remainingAttempts} 次机会</p>`
+                ? `<p class="vocab-card__attempts" style="color: #ed8936; font-size: 0.875rem;">${attempts} attempt(s) used, ${remainingAttempts} remaining</p>`
                 : '';
             
             const instructionText = attempts === 0
-                ? '根据释义，拼写出这个单词'
-                : '再试一次，注意拼写细节';
+                ? 'Spell the word based on its meaning'
+                : 'Try again and check spelling details';
             
-            const safeMeaning = escapeHtml(word.meaning || '暂无释义');
+            const safeMeaning = escapeHtml(word.meaning || 'No meaning available');
             card.innerHTML = `
                 <div class="vocab-card vocab-card--spelling">
                     <div class="vocab-card__meaning" data-visible="true" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">
@@ -2224,10 +2224,10 @@
                     <p class="vocab-card__instruction">${instructionText}</p>
                     ${attemptsHint}
                     <div class="vocab-card__input-block">
-                        <input type="text" name="answer" autocomplete="off" placeholder="在此输入拼写" value="${escapeHtml(session.typedAnswer)}" autofocus>
+                        <input type="text" name="answer" autocomplete="off" placeholder="Type the spelling here" value="${escapeHtml(session.typedAnswer)}" autofocus>
                         <div class="vocab-card__input-actions">
-                            <button class="btn btn-ghost" type="button" data-action="skip-spelling">跳过</button>
-                            <button class="btn btn-primary" type="button" data-action="submit-spelling">提交 (Enter)</button>
+                            <button class="btn btn-ghost" type="button" data-action="skip-spelling">Skip</button>
+                            <button class="btn btn-primary" type="button" data-action="submit-spelling">Submit (Enter)</button>
                         </div>
                     </div>
                 </div>
@@ -2257,34 +2257,34 @@
             
             const icon = feedbackKind === 'wrong' ? '❌' : (feedbackKind === 'near' ? '🟡' : '✅');
             const title = skipped
-                ? '已跳过，需要加强'
-                : (feedbackKind === 'wrong' ? '需要加强' : (feedbackKind === 'near' ? '接近了' : '太棒了！'));
+                ? 'Skipped - Needs Practice'
+                : (feedbackKind === 'wrong' ? 'Needs Practice' : (feedbackKind === 'near' ? 'Almost There' : 'Great Job!'));
             
-            const nextReview = word.nextReview ? new Date(word.nextReview).toLocaleString() : '待安排';
+            const nextReview = word.nextReview ? new Date(word.nextReview).toLocaleString() : 'Pending';
             const typedAnswer = session.lastAnswer?.typed ? escapeHtml(session.lastAnswer.typed) : '';
             
-            // SM-2 信息展示
+            // SM-2 metrics display
             const intervalDays = word.interval || 1;
             const easeFactor = finalEF.toFixed(2);
             const repetitions = word.repetitions || 0;
             
-            // 拼写结果提示
+            // Spelling feedback summary
             let spellingFeedback = '';
             if (!skipped) {
                 if (spellingCorrect) {
-                    spellingFeedback = '<p style="color: #48bb78; font-size: 0.875rem; margin: 0.25rem 0;">✓ 拼写正确</p>';
+                    spellingFeedback = '<p style="color: #48bb78; font-size: 0.875rem; margin: 0.25rem 0;">✓ Spelling correct</p>';
                 } else if (spellingAttempts > 0) {
-                    spellingFeedback = `<p style="color: #f56565; font-size: 0.875rem; margin: 0.25rem 0;">✗ 拼写错误 ${spellingAttempts} 次 (EF -${(penalty).toFixed(2)})</p>`;
+                    spellingFeedback = `<p style="color: #f56565; font-size: 0.875rem; margin: 0.25rem 0;">✗ Spelling missed ${spellingAttempts} time(s) (EF -${(penalty).toFixed(2)})</p>`;
                 }
             } else {
-                spellingFeedback = `<p style="color: #718096; font-size: 0.875rem; margin: 0.25rem 0;">已跳过拼写 (EF -${(penalty).toFixed(2)})</p>`;
+                spellingFeedback = `<p style="color: #718096; font-size: 0.875rem; margin: 0.25rem 0;">Spelling skipped (EF -${(penalty).toFixed(2)})</p>`;
             }
             
-            // 认识质量标签
-            const recognitionLabel = recognitionQuality === 'easy' ? '简单' : recognitionQuality === 'good' ? '一般' : '困难';
+            // Recognition quality label
+            const recognitionLabel = recognitionQuality === 'easy' ? 'Easy' : recognitionQuality === 'good' ? 'Good' : 'Hard';
             const recognitionChange = baseEF > word.easeFactor ? `(EF +${(baseEF - (word.easeFactor || 2.5)).toFixed(2)})` : '';
             
-            // 质量分解
+            // Quality breakdown
             const isIntraReview = session.lastAnswer?.isIntraReview || false;
             const cycleType = session.lastAnswer?.cycleType || 'normal';
             const intraCycles = session.lastAnswer?.intraCycles || 0;
@@ -2295,87 +2295,87 @@
             let qualityBreakdown = '';
             
             if (needsEasyVerification) {
-                // 安排easy验证
+                // Scheduled easy verification
                 qualityBreakdown = `
                     <div style="margin: 1rem 0; padding: 0.75rem; background: rgba(76, 175, 80, 0.1); border-left: 4px solid #4caf50; border-radius: 8px; font-size: 0.875rem;">
-                        <p style="margin: 0 0 0.5rem; font-weight: 600; color: #2e7d32;">✨ 表现优秀！</p>
-                        <p style="margin: 0.25rem 0; color: #2e7d32;">这个单词将在 20-30 个单词后再次出现进行验证。</p>
-                        <p style="margin: 0.5rem 0 0; font-size: 0.8125rem; color: #2e7d32;">当前 EF：${easeFactor} | 轮内循环：${intraCycles} 次</p>
+                        <p style="margin: 0 0 0.5rem; font-weight: 600; color: #2e7d32;">✨ Excellent recall!</p>
+                        <p style="margin: 0.25rem 0; color: #2e7d32;">This word will reappear after 20-30 words for verification.</p>
+                        <p style="margin: 0.5rem 0 0; font-size: 0.8125rem; color: #2e7d32;">Current EF: ${easeFactor} | Intra-session cycles: ${intraCycles}</p>
                     </div>
                 `;
             } else if (needsContinueIntra) {
-                // 继续轮内循环
+                // Continue intra-session cycling
                 const maxCycles = 12;
                 const remaining = maxCycles - intraCycles;
                 qualityBreakdown = `
                     <div style="margin: 1rem 0; padding: 0.75rem; background: rgba(255, 193, 7, 0.1); border-left: 4px solid #ffc107; border-radius: 8px; font-size: 0.875rem;">
-                        <p style="margin: 0 0 0.5rem; font-weight: 600; color: #856404;">🔄 继续轮内学习</p>
-                        <p style="margin: 0.25rem 0; color: #856404;">这个单词将在 3-8 个单词后再次出现。</p>
-                        <p style="margin: 0.5rem 0 0; font-size: 0.8125rem; color: #856404;">当前 EF：${easeFactor} | 已循环：${intraCycles}/${maxCycles} 次</p>
+                        <p style="margin: 0 0 0.5rem; font-weight: 600; color: #856404;">🔄 Continuing Intra-Session Study</p>
+                        <p style="margin: 0.25rem 0; color: #856404;">This word will reappear after 3-8 words.</p>
+                        <p style="margin: 0.5rem 0 0; font-size: 0.8125rem; color: #856404;">Current EF: ${easeFactor} | Cycles: ${intraCycles}/${maxCycles}</p>
                     </div>
                 `;
             } else if (cycleType === 'easy_verification') {
-                // easy验证结果
+                // Easy verification result
                 if (finalQuality === 'easy') {
                     qualityBreakdown = `
                         <div style="margin: 1rem 0; padding: 0.75rem; background: rgba(76, 175, 80, 0.1); border-left: 4px solid #4caf50; border-radius: 8px; font-size: 0.875rem;">
-                            <p style="margin: 0 0 0.5rem; font-weight: 600; color: #2e7d32;">🎉 验证通过！</p>
-                            <p style="margin: 0.25rem 0; color: #2e7d32;">单词已正式进入复习队列。</p>
-                            <p style="margin: 0.5rem 0 0; font-size: 0.8125rem; color: #2e7d32;">最终 EF：${easeFactor}</p>
+                            <p style="margin: 0 0 0.5rem; font-weight: 600; color: #2e7d32;">🎉 Verification Passed!</p>
+                            <p style="margin: 0.25rem 0; color: #2e7d32;">This word has graduated into the review queue.</p>
+                            <p style="margin: 0.5rem 0 0; font-size: 0.8125rem; color: #2e7d32;">Final EF: ${easeFactor}</p>
                         </div>
                     `;
                 } else {
                     qualityBreakdown = `
                         <div style="margin: 1rem 0; padding: 0.75rem; background: rgba(255, 152, 0, 0.1); border-left: 4px solid #ff9800; border-radius: 8px; font-size: 0.875rem;">
-                            <p style="margin: 0 0 0.5rem; font-weight: 600; color: #e65100;">⚠️ 验证未通过</p>
-                            <p style="margin: 0.25rem 0; color: #e65100;">需要重新进入轮内学习。</p>
-                            <p style="margin: 0.5rem 0 0; font-size: 0.8125rem; color: #e65100;">调整后 EF：${easeFactor}</p>
+                            <p style="margin: 0 0 0.5rem; font-weight: 600; color: #e65100;">⚠️ Verification Not Passed</p>
+                            <p style="margin: 0.25rem 0; color: #e65100;">Returning to intra-session practice.</p>
+                            <p style="margin: 0.5rem 0 0; font-size: 0.8125rem; color: #e65100;">Adjusted EF: ${easeFactor}</p>
                         </div>
                     `;
                 }
             } else if (isIntraReview) {
-                // 轮内循环中的调整
+                // Intra-session adjustment
                 const adjustment = session.lastAnswer?.finalQuality === 'easy' ? '+0.15' : 
                                  session.lastAnswer?.finalQuality === 'good' ? '+0.05' : '-0.10';
                 qualityBreakdown = `
                     <div style="margin: 1rem 0; padding: 0.75rem; background: rgba(0,0,0,0.02); border-radius: 8px; font-size: 0.875rem;">
-                        <p style="margin: 0 0 0.5rem; font-weight: 600;">🔄 轮内循环调整：</p>
-                        <p style="margin: 0.25rem 0;">认识判断：${recognitionLabel}</p>
+                        <p style="margin: 0 0 0.5rem; font-weight: 600;">🔄 Intra-Session Adjustment:</p>
+                        <p style="margin: 0.25rem 0;">Recognition: ${recognitionLabel}</p>
                         ${spellingFeedback}
-                        <p style="margin: 0.25rem 0;">EF 调整：${adjustment}</p>
-                        <p style="margin: 0.5rem 0 0; font-weight: 600; color: #667eea;">当前 EF：${easeFactor} | 循环次数：${intraCycles}</p>
+                        <p style="margin: 0.25rem 0;">EF Adjustment: ${adjustment}</p>
+                        <p style="margin: 0.5rem 0 0; font-weight: 600; color: #667eea;">Current EF: ${easeFactor} | Cycles: ${intraCycles}</p>
                     </div>
                 `;
             } else {
-                // 正常流程或新词
+                // Standard review or new word
                 const isNewWord = !word.lastReviewed;
                 if (isNewWord) {
                     const initialEF = state.scheduler.INITIAL_EASE_FACTORS[finalQuality] || 2.5;
                     qualityBreakdown = `
                         <div style="margin: 1rem 0; padding: 0.75rem; background: rgba(33, 150, 243, 0.1); border-left: 4px solid #2196f3; border-radius: 8px; font-size: 0.875rem;">
-                            <p style="margin: 0 0 0.5rem; font-weight: 600; color: #1565c0;">🆕 新词学习</p>
-                            <p style="margin: 0.25rem 0; color: #1565c0;">认识判断：${recognitionLabel}</p>
+                            <p style="margin: 0 0 0.5rem; font-weight: 600; color: #1565c0;">🆕 New Word</p>
+                            <p style="margin: 0.25rem 0; color: #1565c0;">Recognition: ${recognitionLabel}</p>
                             ${spellingFeedback}
-                            <p style="margin: 0.5rem 0 0; font-weight: 600; color: #1565c0;">起始难度因子：${initialEF}</p>
+                            <p style="margin: 0.5rem 0 0; font-weight: 600; color: #1565c0;">Initial Ease Factor: ${initialEF}</p>
                         </div>
                     `;
                 } else {
                     qualityBreakdown = `
                         <div style="margin: 1rem 0; padding: 0.75rem; background: rgba(0,0,0,0.02); border-radius: 8px; font-size: 0.875rem;">
-                            <p style="margin: 0 0 0.5rem; font-weight: 600;">📈 复习完成：</p>
-                            <p style="margin: 0.25rem 0;">认识判断：${recognitionLabel}</p>
+                            <p style="margin: 0 0 0.5rem; font-weight: 600;">📈 Review Complete:</p>
+                            <p style="margin: 0.25rem 0;">Recognition: ${recognitionLabel}</p>
                             ${spellingFeedback}
-                            <p style="margin: 0.5rem 0 0; font-weight: 600; color: #667eea;">最终难度因子：${easeFactor}</p>
+                            <p style="margin: 0.5rem 0 0; font-weight: 600; color: #667eea;">Final Ease Factor: ${easeFactor}</p>
                         </div>
                     `;
                 }
             }
             
             const safeWord = escapeHtml(word.word);
-            const safeMeaning = escapeHtml(word.meaning || '暂无释义');
+            const safeMeaning = escapeHtml(word.meaning || 'No meaning available');
             const phonetic = normalizePhoneticValue(word.phonetic);
             const phoneticDetail = phonetic
-                ? `<div><dt>音标</dt><dd class="vocab-feedback__phonetic"><span aria-hidden="true">/</span><span>${escapeHtml(phonetic)}</span><span aria-hidden="true">/</span></dd></div>`
+                ? `<div><dt>Phonetic</dt><dd class="vocab-feedback__phonetic"><span aria-hidden="true">/</span><span>${escapeHtml(phonetic)}</span><span aria-hidden="true">/</span></dd></div>`
                 : '';
             card.innerHTML = `
                 <div class="vocab-card vocab-card--feedback vocab-card--${feedbackKind}">
@@ -2383,21 +2383,21 @@
                         <span class="vocab-feedback__icon">${icon}</span>
                         <div>
                             <h3>${title}</h3>
-                            <p>将于 ${nextReview} 再次复习</p>
+                            <p>Next review: ${nextReview}</p>
                         </div>
                     </div>
                     <dl class="vocab-feedback__details">
-                        <div><dt>正确拼写</dt><dd>${safeWord}</dd></div>
+                        <div><dt>Correct Spelling</dt><dd>${safeWord}</dd></div>
                         ${phoneticDetail}
-                        <div><dt>释义</dt><dd>${safeMeaning}</dd></div>
-                        <div><dt>间隔天数</dt><dd>${intervalDays} 天</dd></div>
-                        <div><dt>难度因子</dt><dd>${easeFactor}</dd></div>
-                        <div><dt>连续正确</dt><dd>${repetitions} 次</dd></div>
+                        <div><dt>Meaning</dt><dd>${safeMeaning}</dd></div>
+                        <div><dt>Interval</dt><dd>${intervalDays} ${intervalDays === 1 ? 'day' : 'days'}</dd></div>
+                        <div><dt>Ease Factor</dt><dd>${easeFactor}</dd></div>
+                        <div><dt>Streak</dt><dd>${repetitions}</dd></div>
                     </dl>
-                    ${typedAnswer ? `<p class="vocab-feedback__typed">你的回答：${typedAnswer}</p>` : ''}
+                    ${typedAnswer ? `<p class="vocab-feedback__typed">Your answer: ${typedAnswer}</p>` : ''}
                     ${qualityBreakdown}
                     <div class="vocab-card__actions vocab-card__actions--inline" style="margin-top: 1rem;">
-                        <button class="btn btn-primary" type="button" data-action="next-word">下一词 (Enter)</button>
+                        <button class="btn btn-primary" type="button" data-action="next-word">Next Word (Enter)</button>
                     </div>
                 </div>
             `;
@@ -2406,7 +2406,7 @@
         }
         card.innerHTML = `
             <div class="vocab-card vocab-card--placeholder">
-                <p>准备下一条词汇…</p>
+                <p>Preparing next word...</p>
             </div>
         `;
     }
@@ -2463,7 +2463,7 @@
     async function mount(container) {
         const target = resolveContainer(container || '#vocab-view');
         if (!target) {
-            console.warn('[VocabSessionView] 容器不存在');
+            console.warn('[VocabSessionView] Container not found');
             return;
         }
         target.removeAttribute('hidden');
@@ -2479,7 +2479,7 @@
         state.scheduler = window.VocabScheduler || state.scheduler;
         if (!state.store || typeof state.store.init !== 'function') {
             if (state.elements.sessionCard) {
-                state.elements.sessionCard.innerHTML = '<p class="vocab-card-error">词汇模块未加载，请稍后重试。</p>';
+                state.elements.sessionCard.innerHTML = '<p class="vocab-card-error">Vocabulary module is not loaded. Please try again later.</p>';
             }
             return;
         }
@@ -2488,9 +2488,9 @@
         try {
             await state.store.init();
         } catch (error) {
-            console.error('[VocabSessionView] 初始化失败:', error);
+            console.error('[VocabSessionView] Initialization failed:', error);
             if (state.elements.sessionCard) {
-                state.elements.sessionCard.innerHTML = `<div class="vocab-card-error">初始化失败：${error.message || error}</div>`;
+                state.elements.sessionCard.innerHTML = `<div class="vocab-card-error">Initialization failed: ${error.message || error}</div>`;
             }
             return;
         }

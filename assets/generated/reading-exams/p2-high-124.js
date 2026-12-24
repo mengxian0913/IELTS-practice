@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-124",
   "meta": {
-    "title": "Corporate Social Responsibility  企业社会责任",
+    "title": "Corporate Social Responsibility",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "37. P2 - Corporate Social Responsibility  企业社会责任【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/37. P2 - Corporate Social Responsibility  企业社会责任【高】/",
-    "legacyFilename": "37. P2 - Corporate Social Responsibility  企业社会责任【高】.html",
+    "pdfFilename": "37. P2 - Corporate Social Responsibility.pdf",
+    "legacyPath": "",
+    "legacyFilename": "37. P2 - Corporate Social Responsibility.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q13": "B"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/37. P2 - Corporate Social Responsibility  企业社会责任【高】/37. P2 - Corporate Social Responsibility  企业社会责任【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/37. P2 - Corporate Social Responsibility  企业社会责任【高】/37. P2 - Corporate Social Responsibility  企业社会责任【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/37. P2 - Corporate Social Responsibility/37. P2 - Corporate Social Responsibility.html",
+    "pdf": "/2. (11.20)[192 ]/37. P2 - Corporate Social Responsibility/37. P2 - Corporate Social Responsibility.pdf",
     "ieltsHtml": "IELTS/P2/Corporate Social Responsibility.html",
     "passageRelease": {
       "passageId": "passage.b007.p2-008.corporate-social-responsibility",

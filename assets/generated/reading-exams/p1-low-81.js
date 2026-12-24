@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-81",
   "meta": {
-    "title": "Salt  盐的历史",
+    "title": "Salt",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "171. P1 - Salt  盐的历史.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/171. P1 - Salt  盐的历史/",
-    "legacyFilename": "171. P1 - Salt  盐的历史.html",
+    "pdfFilename": "171. P1 - Salt.pdf",
+    "legacyPath": "",
+    "legacyFilename": "171. P1 - Salt.html",
     "questionIntroHtml": "<h3>Questions 1–5</h3>"
   },
   "passage": {
@@ -77,8 +77,8 @@
     "q13": "screens"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/171. P1 - Salt  盐的历史/171. P1 - Salt  盐的历史.html",
-    "pdf": "ReadingPractice/PDF/171. P1 - Salt  盐的历史.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/171. P1 - Salt/171. P1 - Salt.html",
+    "pdf": "ReadingPractice/PDF/171. P1 - Salt.pdf",
     "ieltsHtml": null
   },
   "audit": {

@@ -123,7 +123,7 @@
                     categories: { ...this.config.categories, ...(storedConfig.categories || {}) }
                 };
             } catch (error) {
-                this.nativeConsole.warn('[AppLogger] 无法读取日志配置:', error);
+                this.nativeConsole.warn('[AppLogger] Failed to read log config:', error);
             }
         }
 
@@ -138,7 +138,7 @@
                     categories: this.config.categories
                 })
             ).then(() => true).catch((error) => {
-                this.nativeConsole.warn('[AppLogger] 无法保存日志配置:', error);
+                this.nativeConsole.warn('[AppLogger] Failed to save log config:', error);
                 return false;
             });
         }
@@ -333,58 +333,64 @@
 
 /* ===== js/data/practiceRecordSource.js ===== */
 /**
- * 练习记录来源判定 —— “什么算真实练习记录”的唯一权威定义。
+ * Practice record source classifier -- single authoritative definition of
+ * "what counts as a real practice record".
  *
- * 背景（本文件存在的理由）：
- * 这条规则历史上被复制成了两套互不相通的实现，语义还不一样：
- *   - UI 侧 js/main.js `updatePracticeView` 只看顶层 `dataSource`；
- *   - 投影器侧 js/data/v2/appData.js `computeStats` / `computeAchievementProgress`
- *     只看 `metadata.source === 'onboarding-demo'`。
- * 结果是 `demo` / `e2e-seed` 这类记录“在练习记录页看不见，却计入成绩统计和成就解锁”，
- * 用户会看到自己没做过的题影响了正确率与成就。
+ * Background (why this file exists):
+ * This rule was historically duplicated across two disconnected implementations
+ * with divergent semantics:
+ *   - UI side: js/main.js `updatePracticeView` only checked top-level `dataSource`;
+ *   - Projector side: js/data/v2/appData.js `computeStats` / `computeAchievementProgress`
+ *     only checked `metadata.source === 'onboarding-demo'`.
+ * As a result, `demo` / `e2e-seed` records were hidden in the practice history page
+ * yet still counted toward accuracy statistics and achievement unlocks.
  *
- * 因此判定必须只有一份实现，并被所有消费方共享。本文件同时被打进
- * core-foundation / reading-page / practice-page-enhancer / listening-record-bridge /
- * listening-wrapper（供 appData.js 的投影器使用）和 browse（供 js/main.js 的渲染过滤使用）
- * 等 bundle；appData.js 在启动时硬性要求本模块存在，缺失即抛错，杜绝“再退回本地副本”。
+ * Therefore there must be only one implementation shared by all consumers. This file
+ * is bundled into core-foundation / reading-page / practice-page-enhancer /
+ * listening-record-bridge / listening-wrapper (for appData.js projectors) and browse
+ * (for js/main.js view filtering). appData.js requires this module at startup and
+ * throws if missing to prevent falling back to a local copy.
  *
  * ---------------------------------------------------------------------------
- * 语义（两个维度，任一命中即判为非真实）
+ * Semantics (two dimensions; hitting either marks a record as non-real)
  *
- * 1) dataSource（顶层，回退 metadata.dataSource）
- *    - 缺失 / null / 空串  => **真实记录**
- *    - 'real'              => 真实记录
- *    - 其它任何显式值      => 非真实（演示 / 种子 / 占位）
+ * 1) dataSource (top-level, falling back to metadata.dataSource)
+ *    - missing / null / empty string => **real record**
+ *    - 'real'                        => real record
+ *    - any other explicit value      => non-real (demo / seed / placeholder)
  *
- *    “缺失即真实”是硬性约束，不得收窄：生产代码只在 practiceRecorder / examSessionMixin
- *    三处写过该字段且都写 'real'，套题聚合、听力桥接、legacy 迁移记录从来不写。
- *    曾经有一版把“没标注”当成“非真实”，直接导致练习记录页整页空白（线上 P0）。
+ *    "Missing means real" is a hard invariant and must not be narrowed: production
+ *    code only writes 'real' in a few places (practiceRecorder / examSessionMixin),
+ *    while suite aggregates, listening bridge, and legacy migrated records never set it.
+ *    Treating unset values as non-real previously caused the entire history page to go blank.
  *
  * 2) metadata.source
- *    只精确匹配已知的演示/种子标记，**绝不做包含匹配**。
- *    这个字段是被复用的：套题记录会写 'listening' / 'reading'（内容类型标签，见
- *    js/app/suitePracticeMixin.js），消息通道会写 'practice_page' / 'inline_collector'
- *    / 'suite_placeholder' / 'listening_record_bridge' / 'data_collector'（采集方式标签）。
- *    任何模糊匹配都可能把真实记录判成演示数据，属于同一类 P0。
+ *    Exact match against known demo/seed markers only; **never substring match**.
+ *    This field is overloaded: suite records write 'listening' / 'reading' (content type
+ *    tags in js/app/suitePracticeMixin.js), and messaging channels write 'practice_page' /
+ *    'inline_collector' / 'suite_placeholder' / 'listening_record_bridge' / 'data_collector'
+ *    (collection channel tags). Any fuzzy match risks misclassifying real records as demos.
  *
- * 注意：`record.source` 与 `realData.source` 是采集方式标签而非来源标注，故不参与判定。
+ * Note: `record.source` and `realData.source` are collection-channel tags, not source
+ * labels, so they are excluded from classification.
  */
 (function initPracticeRecordSource(global) {
     'use strict';
 
-    // 同一份源码会被多个 bundle 内联（浏览器里 core-foundation 与 browse 都会执行一次），
-    // 重复赋值本身无害，但仍按仓库惯例做幂等保护，避免任何形态的静默覆盖。
+    // The same source is inlined into multiple bundles (both core-foundation and browse run
+    // in the browser); guard idempotently so repeated loads never silently overwrite.
     if (global.PracticeRecordSource && global.PracticeRecordSource.__stable === true) {
         return;
     }
 
-    /** 被认可为“真实用户练习”的显式 dataSource 取值。 */
+    /** Explicit dataSource values recognized as real user practice. */
     const REAL_DATA_SOURCES = Object.freeze(['real']);
 
     /**
-     * 被认定为“演示 / 种子 / 夹具数据”的 metadata.source 取值（精确匹配，大小写与首尾空白无关）。
-     * 目前生产代码只会写出 'onboarding-demo'（js/components/onboardingTour.js）；
-     * 其余是历史与测试夹具里出现过的等价写法，一并显式列出而不是靠模糊匹配推断。
+     * metadata.source values classified as demo / seed / fixture data (exact match,
+     * case- and whitespace-insensitive). Production code only writes 'onboarding-demo'
+     * (js/components/onboardingTour.js); the others are legacy and test fixture equivalents
+     * listed explicitly instead of inferred via fuzzy matching.
      */
     const DEMO_SOURCE_MARKERS = Object.freeze([
         'onboarding-demo',
@@ -395,7 +401,7 @@
         'e2e_seed'
     ]);
 
-    /** 只有新手引导自己的 marker 才有资格申请临时历史列表预览。 */
+    /** Only onboarding tour markers may request temporary history-list preview. */
     const ONBOARDING_PREVIEW_MARKERS = Object.freeze([
         'onboarding-demo',
         'onboarding_demo',
@@ -419,7 +425,7 @@
         return Object.prototype.hasOwnProperty.call(object, field);
     }
 
-    /** 读取记录的来源标注：顶层优先，回退 metadata（light 投影同样走这条回退链）。 */
+    /** Read record dataSource label: top-level first, falling back to metadata (also used by light projections). */
     function readDataSource(record) {
         if (hasOwn(record, 'dataSource')) return normalize(record.dataSource);
         const metadata = asObject(record.metadata);
@@ -431,15 +437,15 @@
     }
 
     /**
-     * 唯一判定入口：该记录是否算作用户的真实练习。
-     * 练习记录列表渲染、practice.stats 投影、achievements.progress 投影三者必须都用它，
-     * 三处结论一致是本模块的核心契约。
+     * Single classification entry point: whether a record counts as real user practice.
+     * History list rendering, practice.stats projection, and achievements.progress projection
+     * must all use this so all three agree.
      */
     function isRealPracticeRecord(record) {
         if (!record || typeof record !== 'object') return false;
 
         const dataSource = readDataSource(record);
-        // 缺失/空值一律按真实记录对待（见文件头“缺失即真实”）。
+        // Missing/empty always counts as real (see "missing means real" in file header).
         if (dataSource !== '' && !realDataSourceSet.has(dataSource)) return false;
 
         if (demoSourceSet.has(readMetadataSource(record))) return false;
@@ -447,7 +453,7 @@
         return true;
     }
 
-    /** isRealPracticeRecord 的补集，仅对合法记录对象成立（非对象既不真也不演示）。 */
+    /** Complement of isRealPracticeRecord for valid record objects (non-objects are neither real nor demo). */
     function isDemoPracticeRecord(record) {
         if (!record || typeof record !== 'object') return false;
         return !isRealPracticeRecord(record);
@@ -458,19 +464,18 @@
     }
 
     // -----------------------------------------------------------------------
-    // 引导预览白名单（仅影响渲染，永不影响统计与成就）
+    // Onboarding preview allowlist (affects rendering only, never stats or achievements)
     //
-    // 新手引导的"回顾模式"步骤会先把一条演示记录写进权威 practice records，
-    // 再等待它在练习记录列表里出现（js/components/onboardingTour.js
-    // `_injectDemoRecord` -> `_waitForSelector`），演示完成后立即删除。
+    // The onboarding tour's "review mode" step writes a demo record into authoritative
+    // practice records, waits for it to appear in the history list (js/components/onboardingTour.js
+    // `_injectDemoRecord` -> `_waitForSelector`), and deletes it immediately afterward.
     //
-    // 这条记录按上面的判定确实是演示数据（metadata.source = 'onboarding-demo'），
-    // 所以它必须继续被 practice.stats / achievements.progress 排除。但引导要教用户
-    // 认识这一行 UI，因此需要一个**显式、按 id 限定、临时**的渲染例外。
+    // By the rules above, that record is demo data (metadata.source = 'onboarding-demo'),
+    // so it stays excluded from practice.stats / achievements.progress. To show that row
+    // during the tour, we maintain an explicit, ID-scoped, temporary rendering exception.
     //
-    // 关键设计：例外只存在于视图层白名单，投影器根本读不到它——
-    // 于是"是否真实"仍然只有一份判定，不会退回"UI 与统计各写一套"的老 bug。
-    // 历史上引导记录之所以能显示，只是因为没人给它写 dataSource（巧合而非设计）。
+    // Key design: this exception exists only in the view-layer allowlist and is invisible
+    // to projectors, preserving a single source of truth for real-vs-demo classification.
     // -----------------------------------------------------------------------
     const previewRecordIds = new Set();
 
@@ -479,14 +484,14 @@
         return String(value).trim();
     }
 
-    /** 登记一条允许在练习记录列表中预览的演示记录 id（引导步骤开始时调用）。 */
+    /** Register a demo record ID allowed to preview in the practice history list (called when the tour step starts). */
     function allowPreviewRecordId(recordId) {
         const id = normalizeId(recordId);
         if (id) previewRecordIds.add(id);
         return id !== '';
     }
 
-    /** 撤销预览许可（引导结束/跳过/清理演示记录时调用）。 */
+    /** Revoke preview permission (called when the tour finishes, is skipped, or cleans up demo records). */
     function clearPreviewRecordId(recordId) {
         if (recordId === undefined) {
             previewRecordIds.clear();
@@ -503,8 +508,8 @@
     }
 
     /**
-     * 练习记录列表的渲染过滤：真实记录 + 已显式登记的引导预览记录。
-     * 统计/成就一律用 filterRealPracticeRecords，绝不用这个函数。
+     * Render filter for the practice history list: real records + explicitly registered
+     * onboarding preview records. Stats and achievements must always use filterRealPracticeRecords.
      */
     function filterRecordsForHistoryView(records) {
         return (Array.isArray(records) ? records : [])
@@ -2375,9 +2380,10 @@
             percentage: Number(source.percentage ?? scoreInfo.percentage ?? realScoreInfo.percentage ?? (accuracy * 100)) || 0,
             score: source.score ?? scoreInfo.score ?? realScoreInfo.score ?? null,
             questionTypeErrorCounts: questionTypeErrorCounts(source),
-            // 缺失时必须留空而不是写 null：消费方按 `dataSource === 'real' || === undefined`
-            // 过滤记录（js/main.js updatePracticeView），null 两者都不匹配会让记录整条消失。
-            // jsonValue 走 JSON.stringify，undefined 字段会被丢弃，读取时即为 undefined。
+            // Must stay omitted rather than null when absent: consumers filter by
+            // `dataSource === 'real' || === undefined` (js/main.js updatePracticeView), and null
+            // matches neither, hiding the record. jsonValue uses JSON.stringify, which drops
+            // undefined fields so they read back as undefined.
             dataSource,
             // Summaries are list indexes.  Keep only the metadata needed to filter, show a
             // source label, or locate the originating library; details stay in their entity.
@@ -2508,10 +2514,10 @@
     }
     function projectDetail(record) { return joinPracticeRecord(splitPracticeRecord(record).summary, splitPracticeRecord(record).detail, null, 'detail'); }
 
-    // “什么算真实练习记录”只有一份定义（js/data/practiceRecordSource.js）。
-    // 这里必须硬性依赖而不是本地兜底：曾经投影器与 js/main.js 各写一套判定，
-    // 导致演示/种子记录在列表里看不见却计入统计与成就。缺失即启动失败，
-    // 让漏配 bundle 在开发期就暴露，而不是运行时静默退回旧语义。
+    // Single source of truth for "what counts as a real practice record" (js/data/practiceRecordSource.js).
+    // Hard dependency rather than local fallback: divergent rules between projectors and js/main.js
+    // previously hid demo/seed records from the list while still counting them in stats and achievements.
+    // Fail fast at startup so missing bundle entries surface immediately instead of reverting silently.
     const practiceRecordSource = global.PracticeRecordSource;
     if (!practiceRecordSource || typeof practiceRecordSource.isRealPracticeRecord !== 'function') {
         throw new Error('AppData v2 requires PracticeRecordSource (js/data/practiceRecordSource.js)');
@@ -4665,7 +4671,7 @@
             if (!configurations.has(id)) configurations.set(id, {
                 id,
                 key: id,
-                name: `迁移的自定义题库 (${oldId})`,
+                name: `Migrated Custom Library (${oldId})`,
                 examCount: indexes[id].length,
                 sourceType: 'legacy-import'
             });
@@ -5307,7 +5313,7 @@
             if (locks && typeof locks.request === 'function') {
                 return await locks.request('ielts-atlas-external-backup-write', { mode: 'exclusive' }, callback);
             }
-            throw new Error('当前环境缺少跨标签页安全锁，已停止本地磁盘备份操作');
+            throw new Error('Cross-tab lock is unavailable in this environment; local disk backup stopped');
         } finally {
             releaseCurrent();
         }
@@ -5458,36 +5464,36 @@
         ensureResetCoordination();
         await ensureReady();
         var pickerEpoch = await withDiskWriteLock(async function () {
-            if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+            if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
             return readResetEpochUnlocked({ initialize: true });
         });
-        if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+        if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
         if (!supportsFileSystemAccess()) {
-            throw new Error('当前浏览器不支持绑定本地文件夹（请使用 Chrome/Edge 并通过 http(s) 或 localhost 打开）');
+            throw new Error('This browser does not support linking a local folder (use Chrome or Edge over http(s) or localhost)');
         }
         var handle = await global.showDirectoryPicker({
             id: 'ielts-atlas-external-backup',
             mode: 'readwrite',
             startIn: 'documents'
         });
-        if (!handle) throw new Error('未选择文件夹');
+        if (!handle) throw new Error('No folder selected');
         var afterPickerEpoch = await withDiskWriteLock(function () {
             return readResetEpochUnlocked();
         });
         if (afterPickerEpoch !== pickerEpoch || state.resetEpoch !== pickerEpoch) {
-            throw new Error('本地备份服务刚刚开始重置，请重新选择文件夹');
+            throw new Error('Local backup service started resetting; please select the folder again');
         }
-        if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
-        if (!await ensurePermission(handle, true)) throw new Error('未获得文件夹读写权限');
+        if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
+        if (!await ensurePermission(handle, true)) throw new Error('Folder read/write permission was not granted');
 
         var existingBackupFound = false;
         var meta = null;
         await withDiskWriteLock(async function () {
             var lockedEpoch = await readResetEpochUnlocked();
             if (lockedEpoch !== pickerEpoch || state.resetEpoch !== pickerEpoch) {
-                throw new Error('本地备份服务刚刚开始重置，请重新选择文件夹');
+                throw new Error('Local backup service started resetting; please select the folder again');
             }
-            if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+            if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
             // An unreadable or unsupported latest file must remain protected even
             // when this version cannot restore it and no valid generation exists.
             var existingLatestFound = await fileExists(handle, LATEST_FILENAME);
@@ -5555,7 +5561,7 @@
         var result = {
             success: false,
             reason: reason,
-            error: error || new Error('外部备份未能在清理前完成'),
+            error: error || new Error('External backup could not finish before reset'),
             writeResult: writeResult || null,
             diskFilesPreserved: true,
             bindingCleared: false,
@@ -5694,7 +5700,7 @@
             return {
                 success: false,
                 reason: 'no_reset_preparation',
-                error: new Error('当前没有可提交的清理准备状态'),
+                error: new Error('No pending reset preparation to commit'),
                 retryable: false
             };
         }
@@ -5736,7 +5742,7 @@
         if (state.resetPreparing || state.resetPreparation) {
             return resetFailure(
                 'reset_pending',
-                new Error('本地备份服务正在准备清理')
+                new Error('Local backup service is preparing for reset')
             );
         }
 
@@ -5815,7 +5821,7 @@
                         return resetFailure(
                             'external_backup_write_failed',
                             (writeResult && writeResult.error)
-                                || new Error('外部备份未能在清理前完成写盘'),
+                                || new Error('External backup did not finish writing before reset'),
                             writeResult,
                             writeRecovery.success ? null : writeRecovery.error
                         );
@@ -5860,7 +5866,7 @@
                 var changedRecovery = await rollbackFullResetPreparationUnlocked();
                 return resetFailure(
                     'external_backup_changed_during_reset',
-                    new Error('清理过程中数据发生变化，请重试以先完成外部备份'),
+                    new Error('Data changed during reset; please retry to complete external backup first'),
                     null,
                     changedRecovery.success ? null : changedRecovery.error
                 );
@@ -5884,7 +5890,7 @@
             if (!recovery.success) {
                 error = new Error(
                     (error && error.message ? error.message : String(error))
-                        + '；且无法恢复本地备份绑定：'
+                        + '; and failed to restore local backup link: '
                         + (recovery.error && recovery.error.message
                             ? recovery.error.message
                             : String(recovery.error))
@@ -5918,9 +5924,9 @@
 
     async function readLatestPayload(interactive) {
         await ensureReady();
-        if (!state.directoryHandle) throw new Error('请先绑定备份文件夹');
+        if (!state.directoryHandle) throw new Error('Please link a backup folder first');
         if (!await ensurePermission(state.directoryHandle, interactive === true)) {
-            throw new Error('需要允许文件夹访问权限');
+            throw new Error('Folder access permission is required');
         }
         var latest = await readValidatedV2File(
             state.directoryHandle,
@@ -5931,7 +5937,7 @@
 
         var generation = await findLatestDatedGeneration(state.directoryHandle);
         if (generation) return generation;
-        throw new Error('未找到有效的 v2 本地备份文件');
+        throw new Error('No valid v2 local backup file found');
     }
 
     function summarizePreview(preview) {
@@ -5939,30 +5945,30 @@
         var cleared = Array.isArray(preview.clearedKeys) ? preview.clearedKeys : [];
         var practice = preview.practice || {};
         var lines = [
-            '将从本地磁盘备份覆盖恢复当前数据。',
-            '格式：' + (preview.format || 'unknown') + (preview.scope ? ' / ' + preview.scope : ''),
-            '数据域：' + (keys.length ? keys.join('、') : '无')
+            'Current data will be overwritten with the local disk backup.',
+            'Format: ' + (preview.format || 'unknown') + (preview.scope ? ' / ' + preview.scope : ''),
+            'Domains: ' + (keys.length ? keys.join(', ') : 'None')
         ];
-        if (cleared.length) lines.push('将清空：' + cleared.join('、'));
+        if (cleared.length) lines.push('Will clear: ' + cleared.join(', '));
         if (practice && Number.isFinite(Number(practice.finalCount))) {
-            lines.push('练习记录：现有 ' + (Number(practice.existingCount) || 0)
-                + ' 条 → 恢复后 ' + Number(practice.finalCount) + ' 条'
-                + '（删除 ' + (Number(practice.removedCount) || 0) + ' 条）');
+            lines.push('Practice records: ' + (Number(practice.existingCount) || 0)
+                + ' existing -> ' + Number(practice.finalCount) + ' after restore'
+                + ' (' + (Number(practice.removedCount) || 0) + ' removed)');
         }
         var diagnostics = preview.diagnostics || {};
         if (Array.isArray(diagnostics.missingKeys) && diagnostics.missingKeys.length) {
-            lines.push('备份缺失且将保留现状：' + diagnostics.missingKeys.join('、'));
+            lines.push('Missing in backup (keeping current): ' + diagnostics.missingKeys.join(', '));
         }
         if (Array.isArray(diagnostics.repairedKeys) && diagnostics.repairedKeys.length) {
-            lines.push('已修复旧格式数据：' + diagnostics.repairedKeys.join('、'));
+            lines.push('Repaired legacy data: ' + diagnostics.repairedKeys.join(', '));
         }
         if (Array.isArray(diagnostics.ignoredKeys) && diagnostics.ignoredKeys.length) {
-            lines.push('已隔离不安全数据：' + diagnostics.ignoredKeys.join('、'));
+            lines.push('Quarantined unsafe data: ' + diagnostics.ignoredKeys.join(', '));
         }
         if (Array.isArray(preview.warnings) && preview.warnings.length) {
-            lines.push('警告：' + preview.warnings.join('；'));
+            lines.push('Warnings: ' + preview.warnings.join('; '));
         }
-        lines.push('', '恢复前会创建一个应用内安全快照。是否继续？');
+        lines.push('', 'An in-app safety snapshot will be created before restoring. Continue?');
         return lines.join('\n');
     }
 
@@ -6020,16 +6026,16 @@
 
     async function restorePayload(payload, options) {
         return withDiskWriteLock(function () {
-            if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+            if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
             return restorePayloadUnlocked(payload, options);
         });
     }
 
     async function restoreFromLatest(options) {
-        if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+        if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
         await ensureReady();
         return withDiskWriteLock(async function () {
-            if (state.suspended || state.resetPreparing) throw new Error('本地备份服务正在重置');
+            if (state.suspended || state.resetPreparing) throw new Error('Local backup service is resetting');
             await refreshStoredBindingForWrite();
             var payload = await readLatestPayload(true);
             var result = await restorePayloadUnlocked(payload, options);
@@ -6148,16 +6154,16 @@
     }
 
     function formatStatusText(status) {
-        if (!status.supported) return '当前环境不支持文件夹绑定，请使用「导出到下载」和「导入数据」。';
-        if (!status.bound) return '未绑定本地备份文件夹。';
-        var parts = ['已绑定：' + (status.directoryName || '文件夹')];
-        if (status.awaitingRestore) parts.push('检测到已有备份，请先恢复');
-        if (!status.permissionGranted) parts.push('需要重新授权');
-        if (status.writing) parts.push('正在写入');
-        else if (status.lastWriteAt) parts.push('上次写入 ' + formatTime(status.lastWriteAt));
-        else parts.push('尚未写入');
-        if (status.dirty) parts.push('有未备份的新数据');
-        if (status.lastWriteError) parts.push('最近错误：' + status.lastWriteError);
+        if (!status.supported) return 'Folder linking is not supported in this environment. Use "Export to Downloads" and "Import Data" instead.';
+        if (!status.bound) return 'No local backup folder linked.';
+        var parts = ['Linked: ' + (status.directoryName || 'Folder')];
+        if (status.awaitingRestore) parts.push('Existing backup detected — restore first');
+        if (!status.permissionGranted) parts.push('Permission needed');
+        if (status.writing) parts.push('Writing...');
+        else if (status.lastWriteAt) parts.push('Last written ' + formatTime(status.lastWriteAt));
+        else parts.push('Not written yet');
+        if (status.dirty) parts.push('Unsaved changes pending');
+        if (status.lastWriteError) parts.push('Last error: ' + status.lastWriteError);
         return parts.join(' · ');
     }
 
@@ -6200,11 +6206,11 @@
         header.className = 'theme-modal-header external-backup-modal__header shui-secondary-modal__header';
         var title = global.document.createElement('h3');
         title.id = 'external-backup-title';
-        title.textContent = '本地磁盘备份';
+        title.textContent = 'Local Disk Backup';
         var closeButton = global.document.createElement('button');
         closeButton.type = 'button';
         closeButton.className = 'theme-modal-close';
-        closeButton.setAttribute('aria-label', '关闭');
+        closeButton.setAttribute('aria-label', 'Close');
         closeButton.innerHTML = '&times;';
         header.appendChild(title);
         header.appendChild(closeButton);
@@ -6216,25 +6222,25 @@
         panel.className = 'external-backup-panel external-backup-panel--modal';
         var description = global.document.createElement('p');
         description.className = 'external-backup-panel__desc';
-        description.textContent = '绑定本地文件夹后，IELTS Atlas 会写入完整的 v2 数据快照。磁盘文件不会因清理浏览器站点数据而删除；后台写入不会主动请求权限。';
+        description.textContent = 'After linking a local folder, IELTS Atlas writes complete v2 data snapshots to disk. Files on disk survive clearing browser site data; background writes will not prompt for permission.';
         var statusCard = global.document.createElement('div');
         statusCard.className = 'external-backup-status-card';
         var statusLabel = global.document.createElement('div');
         statusLabel.className = 'external-backup-status-card__label';
-        statusLabel.textContent = '当前状态';
+        statusLabel.textContent = 'Current Status';
         var statusText = global.document.createElement('div');
         statusText.id = 'external-backup-status';
         statusText.className = 'external-backup-panel__status';
-        statusText.textContent = '状态加载中…';
+        statusText.textContent = 'Loading status...';
         statusCard.appendChild(statusLabel);
         statusCard.appendChild(statusText);
 
         var tips = global.document.createElement('ul');
         tips.className = 'external-backup-panel__tips';
         [
-            '支持 Chrome / Edge 的安全上下文；其他环境继续使用手动导出',
-            '备份文件包含练习、设置、词汇、题库配置等可迁移数据',
-            '磁盘 JSON 为明文文件，请妥善保管'
+            'Supported in Chrome / Edge secure contexts; use manual export in other environments',
+            'Backup files include practice records, settings, vocabulary, and library configurations',
+            'JSON files on disk are stored in plain text — keep them in a safe location'
         ].forEach(function (text) {
             var item = global.document.createElement('li');
             item.textContent = text;
@@ -6243,10 +6249,10 @@
 
         var actions = global.document.createElement('div');
         actions.className = 'external-backup-panel__actions';
-        var bindButton = makeButton('external-backup-bind-btn', '📁 绑定备份文件夹');
-        var writeButton = makeButton('external-backup-write-btn', '💾 立即写入备份');
-        var restoreButton = makeButton('external-backup-restore-btn', '♻️ 从文件夹恢复');
-        var unbindButton = makeButton('external-backup-unbind-btn', '🔓 解除绑定');
+        var bindButton = makeButton('external-backup-bind-btn', '📁 Link Backup Folder');
+        var writeButton = makeButton('external-backup-write-btn', '💾 Back Up Now');
+        var restoreButton = makeButton('external-backup-restore-btn', '♻️ Restore from Folder');
+        var unbindButton = makeButton('external-backup-unbind-btn', '🔓 Unlink Folder');
         unbindButton.classList.add('external-backup-btn--ghost');
         actions.appendChild(bindButton);
         actions.appendChild(writeButton);
@@ -6271,60 +6277,60 @@
             try {
                 var bound = await bindDirectory({ writeNow: true });
                 if (bound.existingBackupFound) {
-                    notify('已绑定并检测到现有备份；为防止覆盖，请先从文件夹恢复', 'warning');
+                    notify('Folder linked and existing backup detected; restore from folder first to avoid overwriting', 'warning');
                 } else if (bound.writeResult && !bound.writeResult.success) {
-                    notify('文件夹已绑定，但首次写入失败', 'warning');
+                    notify('Folder linked, but the initial backup write failed', 'warning');
                 } else {
-                    notify('已绑定并写入：' + bound.directoryName, 'success');
+                    notify('Linked and backed up to: ' + bound.directoryName, 'success');
                 }
             } catch (error) {
-                notify(error && error.name === 'AbortError' ? '已取消选择文件夹' : (error.message || '绑定失败'), error && error.name === 'AbortError' ? 'info' : 'error');
+                notify(error && error.name === 'AbortError' ? 'Folder selection cancelled' : (error.message || 'Failed to link folder'), error && error.name === 'AbortError' ? 'info' : 'error');
             }
             refreshPanel();
         });
         writeButton.addEventListener('click', async function () {
             try {
                 var result = await writeToBoundDirectory({ interactive: true, force: true });
-                if (result.success) notify(result.skipped ? '备份内容无变化' : '已写入 ' + result.filename, 'success');
-                else if (result.reason === 'unbound') notify('请先绑定备份文件夹', 'warning');
-                else if (result.reason === 'restore_required') notify('检测到现有备份，请先从文件夹恢复，避免覆盖', 'warning');
-                else if (result.reason === 'permission_denied') notify('需要允许文件夹访问权限', 'warning');
-                else notify('写入失败：' + (result.error && result.error.message || result.reason), 'error');
+                if (result.success) notify(result.skipped ? 'Backup is already up to date' : 'Written to ' + result.filename, 'success');
+                else if (result.reason === 'unbound') notify('Please link a backup folder first', 'warning');
+                else if (result.reason === 'restore_required') notify('Existing backup detected; please restore from folder first to avoid overwriting', 'warning');
+                else if (result.reason === 'permission_denied') notify('Folder access permission is required', 'warning');
+                else notify('Write failed: ' + (result.error && result.error.message || result.reason), 'error');
             } catch (error) {
-                notify('写入失败：' + (error && error.message ? error.message : String(error)), 'error');
+                notify('Write failed: ' + (error && error.message ? error.message : String(error)), 'error');
             }
         });
         restoreButton.addEventListener('click', async function () {
             try {
                 var restored = await restoreFromLatest();
                 if (restored.success) {
-                    notify('已从本地磁盘备份恢复', 'success');
+                    notify('Restored from local disk backup', 'success');
                     if (typeof global.syncPracticeRecords === 'function') {
                         Promise.resolve(global.syncPracticeRecords({ forceRender: true })).catch(function () {});
                     }
                 } else if (restored.reason === 'metadata_persistence_failed' && restored.restored) {
-                    notify('数据已恢复，但备份安全状态保存失败；请保持页面开启并重试恢复', 'error');
+                    notify('Data restored, but backup safety state failed to save; keep this page open and retry restore', 'error');
                     if (typeof global.syncPracticeRecords === 'function') {
                         Promise.resolve(global.syncPracticeRecords({ forceRender: true })).catch(function () {});
                     }
                 } else if (restored.reason === 'cancelled') {
-                    notify('已取消恢复', 'info');
+                    notify('Restore cancelled', 'info');
                 }
             } catch (error) {
-                notify(error && error.message ? error.message : '恢复失败', 'error');
+                notify(error && error.message ? error.message : 'Restore failed', 'error');
             }
         });
         unbindButton.addEventListener('click', async function () {
             var confirmed = true;
             try {
-                confirmed = global.confirm('解除绑定后将停止自动写入；磁盘上的 JSON 文件不会删除。确定？');
+                confirmed = global.confirm('Unlinking stops automatic writes; JSON files on disk will not be deleted. Continue?');
             } catch (_) { /* ignore */ }
             if (!confirmed) return;
             try {
                 await unbindDirectory();
-                notify('已解除本地备份文件夹绑定', 'info');
+                notify('Local backup folder unlinked', 'info');
             } catch (error) {
-                notify(error && error.message ? error.message : '解除绑定失败', 'error');
+                notify(error && error.message ? error.message : 'Failed to unlink folder', 'error');
             }
         });
         return modal;
@@ -6343,9 +6349,9 @@
         }
         var entry = global.document.getElementById(ENTRY_ID);
         if (entry) {
-            entry.textContent = !status.bound ? '📁 本地磁盘备份'
-                : !status.permissionGranted ? '📁 本地备份 · 需授权'
-                    : status.dirty ? '📁 本地备份 · 待更新' : '📁 本地备份 · 已就绪';
+            entry.textContent = !status.bound ? '📁 Local Disk Backup'
+                : !status.permissionGranted ? '📁 Local Backup · Auth Needed'
+                    : status.dirty ? '📁 Local Backup · Pending' : '📁 Local Backup · Ready';
             entry.dataset.state = statusElement && statusElement.dataset.state || 'unbound';
         }
         var bindButton = global.document.getElementById('external-backup-bind-btn');
@@ -6501,7 +6507,7 @@
     if (!global.document || !document.querySelector('meta[name="ielts-backend"][content="1"]')) return;
     const app = global.AppData;
     const lockName = 'ielts-practice-cloud-sync';
-    const state = { phase: 'loading', user: null, message: '正在连接账号服务…', conflicts: [], lastSyncedAt: null };
+    const state = { phase: 'loading', user: null, message: 'Connecting to account service...', conflicts: [], lastSyncedAt: null };
     let csrfToken = null;
     let generation = 0;
     let running = null;
@@ -6547,8 +6553,8 @@
             headers: { ...(options.body ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken || '' } : {}), ...options.headers }
         });
         let data;
-        try { data = await response.json(); } catch (_) { throw new Error('服务器返回了无法识别的响应，请检查部署。'); }
-        if (!response.ok) throw Object.assign(new Error(data.error || `请求失败 (${response.status})`), { status: response.status, data });
+        try { data = await response.json(); } catch (_) { throw new Error('The server returned an unrecognized response. Please check the deployment.'); }
+        if (!response.ok) throw Object.assign(new Error(data.error || `Request failed (${response.status})`), { status: response.status, data });
         return data;
     }
     function withLock(task) {
@@ -6556,7 +6562,7 @@
     }
     function checkOwner(captured, userId) {
         if (captured.state.userId && captured.state.userId !== userId) {
-            throw new Error('此浏览器的记录已关联其他账号。请登录原账号，或在独立浏览器中使用当前账号。');
+            throw new Error('This browser\'s records are linked to another account. Sign in to the original account, or use this account in a separate browser profile.');
         }
     }
     function schedule() {
@@ -6585,19 +6591,19 @@
                 const captured = await app.cloudSync.capture();
                 checkOwner(captured, userId);
                 if (!captured.state.enabled) {
-                    setState('unbound', `此浏览器有 ${captured.records.length} 条本地记录。确认后会先创建本地备份，再与当前账号合并并启用自动同步。`);
+                    setState('unbound', `This browser has ${captured.records.length} local record(s). Confirming will create a local backup first, then merge with your account and enable automatic sync.`);
                     return;
                 }
-                setState('syncing', '正在同步完整练习记录…');
+                setState('syncing', 'Syncing full practice records...');
                 const remote = await request('/api/practice-records/sync');
                 if (!current()) return;
-                if (remote.userId !== userId) throw Object.assign(new Error('账号会话已改变，请重新登录。'), { status: 401 });
+                if (remote.userId !== userId) throw Object.assign(new Error('Account session changed. Please sign in again.'), { status: 401 });
                 if (syncRequested) continue;
                 const remoteRecords = app.cloudSync.normalize(remote.records);
                 const merged = merge(captured.state.baseline || [], captured.records, remoteRecords, choices);
                 if (merged.conflicts.length) {
                     state.conflicts = merged.conflicts;
-                    setState('conflict', `${merged.conflicts.length} 条记录在两台设备上有不同修改，已暂停同步。请选择保留哪个版本，双方数据在选择前都会保留。`);
+                    setState('conflict', `${merged.conflicts.length} record(s) have conflicting edits across devices. Sync is paused; choose which version to keep (both versions are preserved until you choose).`);
                     return;
                 }
                 let accepted = remote;
@@ -6622,23 +6628,23 @@
                 if (syncRequested) continue;
                 state.conflicts = [];
                 state.lastSyncedAt = nextState.lastSyncedAt;
-                setState('ready', `已同步 ${records.length} 条记录。新练习、答案、笔记、套题及删除操作会自动同步。`);
+                setState('ready', `Synced ${records.length} record(s). New practices, answers, notes, suites, and deletions will sync automatically.`);
                 return;
             }
-            if (current()) setState('offline', '记录正在被其他窗口修改，稍后自动重试；本地数据已保留。');
+            if (current()) setState('offline', 'Records are being modified in another window. Will retry automatically; local data is preserved.');
         }).catch(error => {
             if (!current()) return;
             if (error.status === 401 || error.status === 403) {
                 state.user = null; csrfToken = null; generation += 1;
-                setState('signed-out', '登录已失效或账号已改变，请重新登录。未同步的本地记录已保留。');
+                setState('signed-out', 'Session expired or account changed. Please sign in again. Unsynced local records are preserved.');
             } else {
-                setState('offline', `同步未完成：${error.message}。本地记录已保留，可重试。`);
+                setState('offline', `Sync incomplete: ${error.message}. Local records are preserved; you can retry.`);
             }
         }).finally(() => { running = null; render(); });
         return running;
     }
     async function connect() {
-        if (!state.user) throw new Error('请先登录。');
+        if (!state.user) throw new Error('Please sign in first.');
         const userId = state.user.id;
         const started = generation;
         await withLock(async () => {
@@ -6665,7 +6671,7 @@
         csrfToken = me.csrfToken;
         state.user = me.user;
         registrationAllowed = (await request('/api/auth/registration')).allowed;
-        if (!state.user) { setState('signed-out', '请登录同一账号以同步设备间的练习记录。未登录时仍可使用本地练习。'); return; }
+        if (!state.user) { setState('signed-out', 'Sign in with the same account to sync practice records across devices. You can still practice locally without signing in.'); return; }
         const captured = await app.cloudSync.capture();
         checkOwner(captured, state.user.id);
         if (!captured.state.userId && captured.records.length === 0) return connect();
@@ -6684,7 +6690,7 @@
         csrfToken = (await request('/api/auth/csrf')).csrfToken;
         await request('/api/auth/logout', { method: 'POST', body: '{}' });
         state.user = null; csrfToken = null; state.conflicts = [];
-        setState('signed-out', '已退出登录。此浏览器保留本地记录；再次登录原账号后继续同步。');
+        setState('signed-out', 'Signed out. Local records remain in this browser; sign in with the same account to resume syncing.');
     }
     function refreshViews() {
         if (typeof global.syncPracticeRecords === 'function') Promise.resolve(global.syncPracticeRecords()).catch(() => {});
@@ -6695,15 +6701,15 @@
         if (!panel) return;
         panel.hidden = false;
         panel.querySelector('[data-cloud-status]').textContent = state.message;
-        panel.querySelector('[data-cloud-user]').textContent = state.user ? `当前账号：${state.user.username}` : '尚未登录';
+        panel.querySelector('[data-cloud-user]').textContent = state.user ? `Signed in as: ${state.user.username}` : 'Not signed in';
         panel.querySelector('[data-cloud-login]').hidden = Boolean(state.user);
         panel.querySelector('[data-cloud-register]').hidden = !registrationAllowed;
         panel.querySelector('[data-cloud-connect]').hidden = state.phase !== 'unbound';
         panel.querySelector('[data-cloud-sync]').hidden = !state.user || state.phase === 'unbound';
         panel.querySelector('[data-cloud-logout]').hidden = !state.user;
         panel.querySelector('[data-cloud-conflicts]').hidden = state.phase !== 'conflict';
-        panel.querySelector('[data-cloud-conflict-list]').textContent = state.conflicts.map(item => item.title).join('、');
-        panel.querySelector('[data-cloud-time]').textContent = state.lastSyncedAt ? `最近同步：${new Date(state.lastSyncedAt).toLocaleString()}` : '';
+        panel.querySelector('[data-cloud-conflict-list]').textContent = state.conflicts.map(item => item.title).join(', ');
+        panel.querySelector('[data-cloud-time]').textContent = state.lastSyncedAt ? `Last synced: ${new Date(state.lastSyncedAt).toLocaleString()}` : '';
         for (const button of panel.querySelectorAll('button')) button.disabled = uiBusy || state.phase === 'syncing';
     }
     async function action(task) {
@@ -6790,9 +6796,9 @@
             catch (error) { reject(error); return; }
 
             request.onsuccess = () => resolve({ name, deleted: true });
-            request.onerror = () => reject(request.error || new Error(`删除数据库失败：${name}`));
+            request.onerror = () => reject(request.error || new Error(`Failed to delete database: ${name}`));
             request.onblocked = () => notify(
-                `数据库 ${name} 正被其他 IELTS Atlas 标签页占用。请关闭其他标签页，清理会自动继续。`,
+                `Database ${name} is in use by another IELTS Atlas tab. Please close other tabs and the reset will continue automatically.`,
                 'warning'
             );
         });
@@ -6806,7 +6812,7 @@
         if (!service) {
             return {
                 service: null,
-                error: new Error('外部备份服务不可用，无法建立跨标签安全锁')
+                error: new Error('External backup service is unavailable; cannot acquire cross-tab reset lock')
             };
         }
 
@@ -6822,7 +6828,7 @@
             if (typeof implementation !== 'function') {
                 return {
                     service: null,
-                    error: new Error(`外部备份服务缺少全量清理接口：${method}`)
+                    error: new Error(`External backup service is missing full-reset method: ${method}`)
                 };
             }
         }
@@ -6861,7 +6867,7 @@
             if (isExplicitFailure(result)) {
                 return [{
                     stage: 'rollback-full-reset-preparation',
-                    error: resultError(result, '外部备份清理准备回滚失败')
+                    error: resultError(result, 'Failed to roll back external backup reset preparation')
                 }];
             }
         } catch (error) {
@@ -6879,7 +6885,7 @@
                     errors.push({
                         stage: 'clear-web-storage',
                         storage: name,
-                        error: new Error(`无法清理 ${name}：Storage 接口不可用`)
+                        error: new Error(`Cannot clear ${name}: Storage API is unavailable`)
                     });
                     continue;
                 }
@@ -6906,7 +6912,7 @@
             const rollbackErrors = await rollbackFullResetPreparation(service);
             const result = externalBackupFailure(
                 error,
-                '外部备份未能安全落盘，本次清理已取消。'
+                'External backup could not be safely flushed to disk. Reset cancelled.'
             );
             if (rollbackErrors.length) result.errors = rollbackErrors;
             return result;
@@ -6915,8 +6921,8 @@
         if (!isSuccessfulPreparation(preparation)) {
             const rollbackErrors = await rollbackFullResetPreparation(service);
             const result = externalBackupFailure(
-                resultError(preparation, '外部备份未能在清理前完成写盘'),
-                '外部备份未能安全落盘，本次清理已取消。'
+                resultError(preparation, 'External backup did not finish writing before reset'),
+                'External backup could not be safely flushed to disk. Reset cancelled.'
             );
             if (rollbackErrors.length) result.errors = rollbackErrors;
             return result;
@@ -6948,7 +6954,7 @@
                         database: DATABASE_NAMES[index],
                         skipped: true,
                         error: deletion.error || new Error(
-                            `IndexedDB 删除已跳过：${DATABASE_NAMES[index]}`
+                            `IndexedDB deletion skipped: ${DATABASE_NAMES[index]}`
                         )
                     });
                     return;
@@ -6957,7 +6963,7 @@
                     errors.push({
                         stage: 'delete-database',
                         database: DATABASE_NAMES[index],
-                        error: new Error(`IndexedDB 未确认删除：${DATABASE_NAMES[index]}`)
+                        error: new Error(`IndexedDB deletion unconfirmed: ${DATABASE_NAMES[index]}`)
                     });
                 }
             });
@@ -6971,8 +6977,8 @@
         if (errors.length) {
             const rollbackErrors = await rollbackFullResetPreparation(service);
             notify(
-                '本地数据仅部分清除（数据库删除失败或被跳过，或 web storage 清理失败），'
-                + '请关闭其他标签页后重试。',
+                'Local data was only partially cleared (database deletion failed or skipped, or web storage could not be cleared). '
+                + 'Please close other tabs and try again.',
                 'error'
             );
             return {
@@ -6989,11 +6995,11 @@
         try {
             const commitResult = await service.commitFullResetPreparation();
             if (isExplicitFailure(commitResult)) {
-                throw resultError(commitResult, '外部备份清理准备提交失败');
+                throw resultError(commitResult, 'Failed to commit external backup reset preparation');
             }
         } catch (error) {
             const rollbackErrors = await rollbackFullResetPreparation(service);
-            notify('外部备份清理提交失败，本次清理需要重试。', 'error');
+            notify('Failed to finalize external backup reset. Please retry.', 'error');
             return {
                 success: false,
                 reason: 'partial_reset',
@@ -7020,7 +7026,7 @@
             if (!serviceInfo.service) {
                 return externalBackupFailure(
                     serviceInfo.error,
-                    '外部备份服务或跨标签安全锁不可用，本次清理已取消。'
+                    'External backup service or cross-tab lock is unavailable. Reset cancelled.'
                 );
             }
 
@@ -7034,14 +7040,14 @@
             } catch (error) {
                 return externalBackupFailure(
                     error,
-                    '外部备份跨标签安全锁不可用，本次清理已取消。'
+                    'External backup cross-tab lock is unavailable. Reset cancelled.'
                 );
             }
 
             if (!callbackEntered || typeof result === 'undefined') {
                 return externalBackupFailure(
-                    new Error('外部备份服务未能提供跨标签安全锁'),
-                    '外部备份跨标签安全锁不可用，本次清理已取消。'
+                    new Error('External backup service could not provide cross-tab reset lock'),
+                    'External backup cross-tab lock is unavailable. Reset cancelled.'
                 );
             }
 
@@ -7061,21 +7067,21 @@
         if (!confirmed) {
             try {
                 confirmed = global.confirm(
-                    '确定要清除全部浏览器本地数据并返回首次启动状态吗？\n\n'
-                    + '练习记录、题库、词汇、设置、应用内备份和本地文件夹绑定都会清除；'
-                    + '外部文件夹中的 JSON 备份不会删除。'
+                    'Are you sure you want to clear all browser-local data and return to first-launch state?\n\n'
+                    + 'Practice records, exam libraries, vocabulary, settings, in-app backups, and local folder links will be cleared. '
+                    + 'JSON backup files in your external folder will not be deleted.'
                 );
             } catch (_) { confirmed = false; }
         }
         if (!confirmed) return { success: false, reason: 'cancelled', terminal: false };
 
-        notify('正在清除全部本地数据...', 'info');
+        notify('Clearing all local data...', 'info');
         try { return await perform(options); }
         catch (error) {
             if (global.console && typeof global.console.error === 'function') {
                 global.console.error('[SiteDataReset] full reset failed:', error);
             }
-            notify(`清除失败：${error && error.message ? error.message : '浏览器存储不可用'}`, 'error');
+            notify(`Reset failed: ${error && error.message ? error.message : 'Browser storage unavailable'}`, 'error');
             return { success: false, reason: 'reset_failed', terminal: false, error };
         }
     }
@@ -8016,17 +8022,16 @@
                 }
                 return map;
             }, {});
-            // 旧/导入的套题条目可能只在 entry.metadata.markedQuestions 保留标记题，
-            // 与顶层 standardizeRecord（见下方 resolveAnnotationState(recordData, [recordData.metadata])）
-            // 保持一致，将 entry.metadata 作为兜底来源传入，避免根级 markedQuestions: [] 被回放
-            // 逻辑视作权威而丢弃已保存的标记题。
+            // Legacy or imported suite entries may store marked questions only in entry.metadata.markedQuestions.
+            // Match top-level standardizeRecord (resolveAnnotationState(recordData, [recordData.metadata]) below)
+            // by passing entry.metadata as a fallback so a root-level markedQuestions: [] does not discard saved marks.
             const metadata = entry.metadata ? Object.assign({}, entry.metadata) : {};
             const annotations = resolveAnnotationState(entry, [entry.metadata], { preferNonEmptyArrays: true });
             metadata.markedQuestions = clonePlainObject(annotations.markedQuestions);
             return {
                 examId: entry.examId || null,
-                title: entry.title || entry.examTitle || `套题第${index + 1}篇`,
-                category: entry.category || (entry.metadata && entry.metadata.category) || '套题',
+                title: entry.title || entry.examTitle || `Suite Passage ${index + 1}`,
+                category: entry.category || (entry.metadata && entry.metadata.category) || 'Suite',
                 duration: ensureNumber(entry.duration, 0),
                 scoreInfo: entry.scoreInfo ? clonePlainObject(entry.scoreInfo) : null,
                 answers: answerMap,
@@ -8191,7 +8196,7 @@
             || recordData.examName
             || recordData.name
             || recordData.examId
-            || '未命名练习';
+            || 'Untitled Practice';
         const normalizedSuiteEntries = standardizeSuiteEntries(recordData.suiteEntries || []);
         const normalizedComparison = comparisonSource && typeof comparisonSource === 'object'
             ? clonePlainObject(comparisonSource)
@@ -8458,7 +8463,7 @@
             || metadata.title
             || (examEntry && examEntry.title)
             || resolvedExamId
-            || '未命名练习';
+            || 'Untitled Practice';
         const annotations = resolveAnnotationState(rawPayload, [sessionContext]);
         const resolvedQuestionTypeMap = isPlainObject(rawPayload.questionTypeMap)
             ? clonePlainObject(rawPayload.questionTypeMap)
@@ -8597,7 +8602,7 @@
     const PATH_FALLBACK_ORDER = ['map', 'fallback', 'raw', 'relative-up', 'relative-design'];
     const RAW_DEFAULT_PATH_MAP = {
         reading: {
-            root: '睡着过项目组/2. 所有文章(11.20)[192篇]/',
+            root: 'ReadingPractice/',
             exceptions: {}
         },
         listening: {
@@ -8783,7 +8788,7 @@
             const index = await global.AppData.library.getIndex(key);
             return index.length ? derivePathMapFromIndex(index, DEFAULT_PATH_MAP) : clonePathMap(DEFAULT_PATH_MAP);
         } catch (error) {
-            console.warn('[ResourceCore] 读取路径映射失败:', error);
+            console.warn('[ResourceCore] Failed to load path map:', error);
         }
         return clonePathMap(DEFAULT_PATH_MAP);
     }
@@ -8817,7 +8822,7 @@
             const next = await loadPathMapForConfiguration(key);
             return setActivePathMap(next);
         } catch (error) {
-            console.warn('[ResourceCore] 刷新路径映射失败:', error);
+            console.warn('[ResourceCore] Failed to refresh path map:', error);
             return setActivePathMap(getPathMap());
         }
     }
@@ -9207,7 +9212,7 @@
                     return { url: entry.path, attempts };
                 }
             } catch (error) {
-                console.warn('[ResourceCore] 资源探测失败:', entry, error);
+                console.warn('[ResourceCore] Resource probe failed:', entry, error);
             }
         }
         return { url: '', attempts };
@@ -9248,23 +9253,23 @@
 (function registerReadingExamManifest(global) {
   'use strict';
   const PATH_ROOT = {
-    "reading": "三月/",
-    "listening": "ListeningPractice/"
-  };
+  "reading": "reading/",
+  "listening": "ListeningPractice/"
+};
   const manifest = {
   "p1-high-01": {
     "examId": "p1-high-01",
     "dataKey": "p1-high-01",
     "script": "./p1-high-01.js",
-    "title": "A Brief History of Tea 茶叶简史",
+    "title": "A Brief History of Tea",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/1. P1 - A Brief History of Tea 茶叶简史【高】/",
-    "filename": "1. P1 - A Brief History of Tea 茶叶简史【高】.html",
+    "path": "reading/P1/p1-high-01/",
+    "filename": "p1-high-01.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/1. P1 - A Brief History of Tea 茶叶简史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-01.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b011.new-005.a-brief-history-of-tea",
@@ -9285,15 +9290,15 @@
     "examId": "p1-low-02",
     "dataKey": "p1-low-02",
     "script": "./p1-low-02.js",
-    "title": "Maori Fish Hooks 毛利鱼钩",
+    "title": "Maori Fish Hooks",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/10. P1 - Maori Fish Hooks 毛利鱼钩/",
-    "filename": "10. P1 - Maori Fish Hooks 毛利鱼钩.html",
+    "path": "reading/P1/p1-low-02/",
+    "filename": "p1-low-02.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/10. P1 - Maori Fish Hooks 毛利鱼钩.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-02.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -9312,15 +9317,15 @@
     "examId": "p3-high-03",
     "dataKey": "p3-high-03",
     "script": "./p3-high-03.js",
-    "title": "What makes a musical expert_ 音乐天赋",
+    "title": "What makes a musical expert_",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/100. P3 - What makes a musical expert_ 音乐天赋【高】/",
-    "filename": "100. P3 - What makes a musical expert_ 音乐天赋【高】.html",
+    "path": "reading/P3/p3-high-03/",
+    "filename": "p3-high-03.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/100. P3 - What makes a musical expert_ 音乐天赋.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-03.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-015.musical-expert",
@@ -9345,15 +9350,15 @@
     "examId": "p3-high-04",
     "dataKey": "p3-high-04",
     "script": "./p3-high-04.js",
-    "title": "Yawning 打呵欠",
+    "title": "Yawning",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/101. P3 - Yawning 打呵欠【高】/",
-    "filename": "101. P3 - Yawning 打呵欠【高】.html",
+    "path": "reading/P3/p3-high-04/",
+    "filename": "p3-high-04.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/101. P3 - Yawning 打哈欠.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-04.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p3-068.yawning",
@@ -9378,15 +9383,15 @@
     "examId": "p1-high-05",
     "dataKey": "p1-high-05",
     "script": "./p1-high-05.js",
-    "title": "Katherine Mansfield 新西兰作家",
+    "title": "Katherine Mansfield",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/102. P1 - Katherine Mansfield 新西兰作家【高】/",
-    "filename": "102. P1 - Katherine Mansfield 新西兰作家【高】.html",
+    "path": "reading/P1/p1-high-05/",
+    "filename": "p1-high-05.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/102. P1 - Katherine Mansfield 新西兰作家.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-05.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-006.katherine-mansfield",
@@ -9407,15 +9412,15 @@
     "examId": "p2-low-06",
     "dataKey": "p2-low-06",
     "script": "./p2-low-06.js",
-    "title": "Biomimicry 仿生学",
+    "title": "Biomimicry",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/103. P2 - Biomimicry 仿生学/",
-    "filename": "103. P2 - Biomimicry 仿生学.html",
+    "path": "reading/P2/p2-low-06/",
+    "filename": "p2-low-06.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/103. P2 - Biomimicry 仿生学.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-06.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-052.biomimicry",
@@ -9440,15 +9445,15 @@
     "examId": "p3-low-07",
     "dataKey": "p3-low-07",
     "script": "./p3-low-07.js",
-    "title": "Star Performers 明星员工",
+    "title": "Star Performers",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/104. P3 - Star Performers 明星员工/",
-    "filename": "104. P3 - Star Performers 明星员工.html",
+    "path": "reading/P3/p3-low-07/",
+    "filename": "p3-low-07.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/104. P3 - Star Performers 明星员工.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-07.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-038.star-performers",
@@ -9473,15 +9478,15 @@
     "examId": "p2-low-08",
     "dataKey": "p2-low-08",
     "script": "./p2-low-08.js",
-    "title": "How the Petri dish supports scientific advances 培养皿",
+    "title": "How the Petri dish supports scientific advances",
     "category": "P2",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/105. P2 - How the Petri dish supports scientific advances 培养皿/",
-    "filename": "105. P2 - How the Petri dish supports scientific advances 培养皿.html",
+    "path": "reading/P2/p2-low-08/",
+    "filename": "p2-low-08.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/105. P2 - How the Petri dish supports scientific advances 培养皿.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-08.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -9504,15 +9509,15 @@
     "examId": "p2-high-09",
     "dataKey": "p2-high-09",
     "script": "./p2-high-09.js",
-    "title": "Early Approaches to Organisational Design 组织设计",
+    "title": "Early Approaches to Organisational Design",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/106. P2 - Early Approaches to Organisational Design 组织设计【高】/",
-    "filename": "106. P2 - Early Approaches to Organisational Design 组织设计【高】.html",
+    "path": "reading/P2/p2-high-09/",
+    "filename": "p2-high-09.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/106. P2 - Early Approaches to Organisational Design 组织设计.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-09.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-029.organisational-design",
@@ -9533,15 +9538,15 @@
     "examId": "p2-medium-10",
     "dataKey": "p2-medium-10",
     "script": "./p2-medium-10.js",
-    "title": "A study of western celebrity 西方名人",
+    "title": "A study of western celebrity",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/107. P2 - A study of western celebrity 西方名人【次】/",
-    "filename": "107. P2 - A study of western celebrity 西方名人【次】.html",
+    "path": "reading/P2/p2-medium-10/",
+    "filename": "p2-medium-10.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/107. P2 - A study of western celebrity 西方名人.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-10.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-017.western-celebrity",
@@ -9566,15 +9571,15 @@
     "examId": "p1-low-11",
     "dataKey": "p1-low-11",
     "script": "./p1-low-11.js",
-    "title": "Bovids 牛科动物",
+    "title": "Bovids",
     "category": "P1",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/108. P1 - Bovids 牛科动物/",
-    "filename": "108. P1 - Bovids 牛科动物.html",
+    "path": "reading/P1/p1-low-11/",
+    "filename": "p1-low-11.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/108. P1 - Bovids 牛科动物.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-11.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "multiple-choice",
@@ -9597,15 +9602,15 @@
     "examId": "p3-low-12",
     "dataKey": "p3-low-12",
     "script": "./p3-low-12.js",
-    "title": "Humanities and the health professional 人文医学",
+    "title": "Humanities and the health professional",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/109. P3 - Humanities and the health professional 人文医学/",
-    "filename": "109. P3 - Humanities and the health professional 人文医学.html",
+    "path": "reading/P3/p3-low-12/",
+    "filename": "p3-low-12.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/109. P3 - Humanities and the health professional 人文医学.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-12.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "yes-no-not-given",
@@ -9628,16 +9633,16 @@
     "examId": "p1-low-13",
     "dataKey": "p1-low-13",
     "script": "./p1-low-13.js",
-    "title": "Report on a university drama project 大学戏剧项目报告",
+    "title": "Report on a university drama project",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-11",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/11. P1 - Report on a university drama project 大学戏剧项目报告/",
-    "filename": "11. P1 - Report on a university drama project 大学戏剧项目报告.html",
+    "path": "reading/P1/p1-low-13/",
+    "filename": "p1-low-13.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/11. P1 - Report on a university drama project 大学戏剧项目报告.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-13.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "diagram-labelling",
@@ -9656,16 +9661,16 @@
     "examId": "p2-high-14",
     "dataKey": "p2-high-14",
     "script": "./p2-high-14.js",
-    "title": "Should space be explored by robots or by humans 人机太空探索",
+    "title": "Should space be explored by robots or by humans",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-11",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/110. P2 - Should space be explored by robots or by humans 人机太空探索【高】/",
-    "filename": "110. P2 - Should space be explored by robots or by humans 人机太空探索【高】.html",
+    "path": "reading/P2/p2-high-14/",
+    "filename": "p2-high-14.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/110. P2 - Should space be explored by robots or by humans 人机太空探索.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-14.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "heading-matching",
@@ -9688,15 +9693,15 @@
     "examId": "p3-high-15",
     "dataKey": "p3-high-15",
     "script": "./p3-high-15.js",
-    "title": "Whale Culture 鲸鱼文化",
+    "title": "Whale Culture",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/111. P3 - Whale Culture 鲸鱼文化【高】/",
-    "filename": "111. P3 - Whale Culture 鲸鱼文化【高】.html",
+    "path": "reading/P3/p3-high-15/",
+    "filename": "p3-high-15.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/111. P3 - Whale Culture 鲸鱼文化.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-15.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-033.whale-culture",
@@ -9725,15 +9730,15 @@
     "examId": "p2-high-16",
     "dataKey": "p2-high-16",
     "script": "./p2-high-16.js",
-    "title": "The Importance of Law 法律的意义",
+    "title": "The Importance of Law",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/112. P2 - The Importance of Law 法律的意义【高】/",
-    "filename": "112. P2 - The Importance of Law 法律的意义【高】.html",
+    "path": "reading/P2/p2-high-16/",
+    "filename": "p2-high-16.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/112. P2 - The Importance of Law 法律的意义.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-16.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-015.the-importance-of-law",
@@ -9758,15 +9763,15 @@
     "examId": "p2-high-17",
     "dataKey": "p2-high-17",
     "script": "./p2-high-17.js",
-    "title": "Herbal Medicines 新西兰草药",
+    "title": "Herbal Medicines",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/113. P2 - Herbal Medicines 新西兰草药【高】/",
-    "filename": "113. P2 - Herbal Medicines 新西兰草药【高】.html",
+    "path": "reading/P2/p2-high-17/",
+    "filename": "p2-high-17.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/113. P2 - Herbal Medicines 新西兰草药.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-17.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-039.herbal-medicines",
@@ -9791,15 +9796,15 @@
     "examId": "p3-medium-18",
     "dataKey": "p3-medium-18",
     "script": "./p3-medium-18.js",
-    "title": "Unlocking the mystery of dreams 梦的解析",
+    "title": "Unlocking the mystery of dreams",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/114. P3 - Unlocking the mystery of dreams 梦的解析【次】/",
-    "filename": "114. P3 - Unlocking the mystery of dreams 梦的解析【次】.html",
+    "path": "reading/P3/p3-medium-18/",
+    "filename": "p3-medium-18.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/114. P3 - Unlocking the mystery of dreams 梦的解析.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-18.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -9822,15 +9827,15 @@
     "examId": "p2-high-19",
     "dataKey": "p2-high-19",
     "script": "./p2-high-19.js",
-    "title": "Mind Music 脑海中的音乐(心灵音乐)",
+    "title": "Mind Music",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/115. P2 - Mind Music 脑海中的音乐(心灵音乐)【高】/",
-    "filename": "115. P2 - Mind Music 脑海中的音乐(心灵音乐)【高】.html",
+    "path": "reading/P2/p2-high-19/",
+    "filename": "p2-high-19.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/115. P2 - Mind Music 脑海中的音乐(心灵音乐).pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-19.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-021.mind-music",
@@ -9855,15 +9860,15 @@
     "examId": "p1-medium-20",
     "dataKey": "p1-medium-20",
     "script": "./p1-medium-20.js",
-    "title": "The Development of Plastics 塑料的发展史",
+    "title": "The Development of Plastics",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/116. P1 - The Development of Plastics 塑料的发展史【次】/",
-    "filename": "116. P1 - The Development of Plastics 塑料的发展史【次】.html",
+    "path": "reading/P1/p1-medium-20/",
+    "filename": "p1-medium-20.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/116. P1 - The Development of Plastics 塑料的发展史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-medium-20.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.plastics",
@@ -9884,15 +9889,15 @@
     "examId": "p2-high-21",
     "dataKey": "p2-high-21",
     "script": "./p2-high-21.js",
-    "title": "Stress Less 工作压力",
+    "title": "Stress Less",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/117. P2 - Stress Less 工作压力【高】/",
-    "filename": "117. P2 - Stress Less 工作压力【高】.html",
+    "path": "reading/P2/p2-high-21/",
+    "filename": "p2-high-21.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/117. P2 - Stress Less 工作压力.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-21.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p2-061.stress-less",
@@ -9917,15 +9922,15 @@
     "examId": "p3-medium-22",
     "dataKey": "p3-medium-22",
     "script": "./p3-medium-22.js",
-    "title": "Neanderthal Technology 尼安德特人的生存技艺",
+    "title": "Neanderthal Technology",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/118. P3 - Neanderthal Technology 尼安德特人的生存技艺【次】/",
-    "filename": "118. P3 - Neanderthal Technology 尼安德特人的生存技艺【次】.html",
+    "path": "reading/P3/p3-medium-22/",
+    "filename": "p3-medium-22.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/118. P3 - Neanderthal Technology 尼安德特人的生存技艺.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-22.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-034.neanderthal-technology",
@@ -9954,15 +9959,15 @@
     "examId": "p2-high-23",
     "dataKey": "p2-high-23",
     "script": "./p2-high-23.js",
-    "title": "The Constant Evolution of the Humble Tomato 番茄的演化",
+    "title": "The Constant Evolution of the Humble Tomato",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/119. P2 - The Constant Evolution of the Humble Tomato 番茄的演化【高】/",
-    "filename": "119. P2 - The Constant Evolution of the Humble Tomato 番茄的演化【高】.html",
+    "path": "reading/P2/p2-high-23/",
+    "filename": "p2-high-23.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/119. P2 - The Constant Evolution of the Humble Tomato 番茄的演化.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-23.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p2-030.the-constant-evolution-of-the-humble-tomato",
@@ -9987,15 +9992,15 @@
     "examId": "p1-high-24",
     "dataKey": "p1-high-24",
     "script": "./p1-high-24.js",
-    "title": "Rubber 橡胶",
+    "title": "Rubber",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/12. P1 - Rubber 橡胶【高】/",
-    "filename": "12. P1 - Rubber 橡胶【高】.html",
+    "path": "reading/P1/p1-high-24/",
+    "filename": "p1-high-24.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/12. P1 - Rubber 橡胶.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-24.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b011.new-006.rubber",
@@ -10016,15 +10021,15 @@
     "examId": "p2-high-25",
     "dataKey": "p2-high-25",
     "script": "./p2-high-25.js",
-    "title": "Will Eating Less Make You Live Longer 节食与长寿",
+    "title": "Will Eating Less Make You Live Longer",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/120. P2 - Will Eating Less Make You Live Longer 节食与长寿【高】/",
-    "filename": "120. P2 - Will Eating Less Make You Live Longer 节食与长寿【高】.html",
+    "path": "reading/P2/p2-high-25/",
+    "filename": "p2-high-25.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/120. P2 - Will Eating Less Make You Live Longer 节食与长寿.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-25.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-004.eating-less",
@@ -10049,15 +10054,15 @@
     "examId": "p1-high-27",
     "dataKey": "p1-high-27",
     "script": "./p1-high-27.js",
-    "title": "Footprints in the Mud 恐龙脚印",
+    "title": "Footprints in the Mud",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/122. P1 - Footprints in the Mud 恐龙脚印【高】/",
-    "filename": "122. P1 - Footprints in the Mud 恐龙脚印【高】.html",
+    "path": "reading/P1/p1-high-27/",
+    "filename": "p1-high-27.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/122. P1 - Footprints in the Mud 恐龙脚印.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-27.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p1-033.footprints-in-the-mud",
@@ -10078,15 +10083,15 @@
     "examId": "p3-low-28",
     "dataKey": "p3-low-28",
     "script": "./p3-low-28.js",
-    "title": "Images and Places 风景与印记",
+    "title": "Images and Places",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/123. P3 - Images and Places 风景与印记/",
-    "filename": "123. P3 - Images and Places 风景与印记.html",
+    "path": "reading/P3/p3-low-28/",
+    "filename": "p3-low-28.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/123. P3 - Images and Places 风景与印记.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-28.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-051.images-and-places",
@@ -10111,15 +10116,15 @@
     "examId": "p1-medium-29",
     "dataKey": "p1-medium-29",
     "script": "./p1-medium-29.js",
-    "title": "The extinction of the cave bear 洞熊的灭绝",
+    "title": "The extinction of the cave bear",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/124. P1 - The extinction of the cave bear 洞熊的灭绝【次】/",
-    "filename": "124. P1 - The extinction of the cave bear 洞熊的灭绝【次】.html",
+    "path": "reading/P1/p1-medium-29/",
+    "filename": "p1-medium-29.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/124. P1 - The extinction of the cave bear 洞熊的灭绝.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-medium-29.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p1-037.extinction-cave-bear",
@@ -10140,15 +10145,15 @@
     "examId": "p1-low-30",
     "dataKey": "p1-low-30",
     "script": "./p1-low-30.js",
-    "title": "Investing in the Future 投资未来",
+    "title": "Investing in the Future",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/125. P1 - Investing in the Future 投资未来/",
-    "filename": "125. P1 - Investing in the Future 投资未来.html",
+    "path": "reading/P1/p1-low-30/",
+    "filename": "p1-low-30.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/125. P1 - Investing in the Future 投资未来.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-30.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-034.investing-in-the-future",
@@ -10169,16 +10174,16 @@
     "examId": "p1-high-31",
     "dataKey": "p1-high-31",
     "script": "./p1-high-31.js",
-    "title": "Dolls through the ages 玩偶的变迁史",
+    "title": "Dolls through the ages",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-11",
     "difficultyScore": 2,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/126. P1 - Dolls through the ages 玩偶的变迁史【高】/",
-    "filename": "126. P1 - Dolls through the ages 玩偶的变迁史【高】.html",
+    "path": "reading/P1/p1-high-31/",
+    "filename": "p1-high-31.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/126. P1 - Dolls through the ages 玩偶的变迁史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-31.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "short-answer",
@@ -10197,15 +10202,15 @@
     "examId": "p3-high-32",
     "dataKey": "p3-high-32",
     "script": "./p3-high-32.js",
-    "title": "Science and Filmmaking 电影科学(CGI)",
+    "title": "Science and Filmmaking (CGI)",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/127. P3 - Science and Filmmaking 电影科学(CGI)【高】/",
-    "filename": "127. P3 - Science and Filmmaking 电影科学(CGI)【高】.html",
+    "path": "reading/P3/p3-high-32/",
+    "filename": "p3-high-32.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/127. P3 - Science and Filmmaking 电影科学(CGI).pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-32.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "multiple-choice",
@@ -10228,15 +10233,15 @@
     "examId": "p1-medium-33",
     "dataKey": "p1-medium-33",
     "script": "./p1-medium-33.js",
-    "title": "The Pyramid of Cestius 罗马金字塔",
+    "title": "The Pyramid of Cestius",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/128. P1 - The Pyramid of Cestius 罗马金字塔【次】/",
-    "filename": "128. P1 - The Pyramid of Cestius 罗马金字塔【次】.html",
+    "path": "reading/P1/p1-medium-33/",
+    "filename": "p1-medium-33.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/128. P1 - The Pyramid of Cestius 罗马金字塔.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-medium-33.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p1-028.the-pyramid-of-cestius",
@@ -10257,15 +10262,15 @@
     "examId": "p1-low-34",
     "dataKey": "p1-low-34",
     "script": "./p1-low-34.js",
-    "title": "The Slow Food Organization 慢食运动组织",
+    "title": "The Slow Food Organization",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/129. P1 - The Slow Food Organization 慢食运动组织/",
-    "filename": "129. P1 - The Slow Food Organization 慢食运动组织.html",
+    "path": "reading/P1/p1-low-34/",
+    "filename": "p1-low-34.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/129. P1 - The Slow Food Organization 慢食运动组织.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-34.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-040.slow-food-organization",
@@ -10290,15 +10295,15 @@
     "examId": "p1-low-35",
     "dataKey": "p1-low-35",
     "script": "./p1-low-35.js",
-    "title": "Sweet Trouble 澳洲制糖产业",
+    "title": "Sweet Trouble",
     "category": "P1",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/13. P1 - Sweet Trouble 澳洲制糖产业/",
-    "filename": "13. P1 - Sweet Trouble 澳洲制糖产业.html",
+    "path": "reading/P1/p1-low-35/",
+    "filename": "p1-low-35.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/13. P1 - Sweet Trouble 澳洲制糖产业.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-35.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "matching-features",
@@ -10321,15 +10326,15 @@
     "examId": "p3-low-36",
     "dataKey": "p3-low-36",
     "script": "./p3-low-36.js",
-    "title": "Tasmania’s Museum of Old and New Art 塔斯马尼亚古今艺术博物馆 MONA",
+    "title": "Tasmania’s Museum of Old and New Art MONA",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/130. P3 - Tasmania’s Museum of Old and New Art 塔斯马尼亚古今艺术博物馆 MONA/",
-    "filename": "130. P3 - Tasmania’s Museum of Old and New Art 塔斯马尼亚古今艺术博物馆 MONA.html",
+    "path": "reading/P3/p3-low-36/",
+    "filename": "p3-low-36.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/130. P3 - Tasmania’s Museum of Old and New Art 塔斯马尼亚古今艺术博物馆 MONA.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-36.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-007.mona",
@@ -10354,15 +10359,15 @@
     "examId": "p2-low-37",
     "dataKey": "p2-low-37",
     "script": "./p2-low-37.js",
-    "title": "Keeping the water away 洪水防控",
+    "title": "Keeping the water away",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/131. P2 - Keeping the water away 洪水防控/",
-    "filename": "131. P2 - Keeping the water away 洪水防控.html",
+    "path": "reading/P2/p2-low-37/",
+    "filename": "p2-low-37.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/131. P2 - Keeping the water away 洪水防控.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-37.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p2-012.keeping-the-water-away",
@@ -10387,15 +10392,15 @@
     "examId": "p3-low-38",
     "dataKey": "p3-low-38",
     "script": "./p3-low-38.js",
-    "title": "Research into the effects of different teaching styles 教学风格研究",
+    "title": "Research into the effects of different teaching styles",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/132. P3 - Research into the effects of different teaching styles 教学风格研究/",
-    "filename": "132. P3 - Research into the effects of different teaching styles 教学风格研究.html",
+    "path": "reading/P3/p3-low-38/",
+    "filename": "p3-low-38.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/132. P3 - Research into the effects of different teaching styles 教学风格研究.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-38.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-027.research-teaching-styles",
@@ -10420,15 +10425,15 @@
     "examId": "p2-low-39",
     "dataKey": "p2-low-39",
     "script": "./p2-low-39.js",
-    "title": "How to be Happy 如何获得幸福",
+    "title": "How to be Happy",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/133. P2 - How to be Happy 如何获得幸福/",
-    "filename": "133. P2 - How to be Happy 如何获得幸福.html",
+    "path": "reading/P2/p2-low-39/",
+    "filename": "p2-low-39.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/133. P2 - How to be Happy 如何获得幸福.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-39.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-042.how-to-be-happy",
@@ -10453,15 +10458,15 @@
     "examId": "p1-low-40",
     "dataKey": "p1-low-40",
     "script": "./p1-low-40.js",
-    "title": "Dyes and fabric dyeing 染料的历史",
+    "title": "Dyes and fabric dyeing",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/134. P1 - Dyes and fabric dyeing 染料的历史/",
-    "filename": "134. P1 - Dyes and fabric dyeing 染料的历史.html",
+    "path": "reading/P1/p1-low-40/",
+    "filename": "p1-low-40.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/134. P1 - Dyes and fabric dyeing 染料的历史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-40.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-054.dyes-fabric-dyeing",
@@ -10482,15 +10487,15 @@
     "examId": "p2-low-41",
     "dataKey": "p2-low-41",
     "script": "./p2-low-41.js",
-    "title": "The Myth of the Eight-hour Sleep 八小时睡眠",
+    "title": "The Myth of the Eight-hour Sleep",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/135. P2 - The Myth of the Eight-hour Sleep 八小时睡眠/",
-    "filename": "135. P2 - The Myth of the Eight-hour Sleep 八小时睡眠.html",
+    "path": "reading/P2/p2-low-41/",
+    "filename": "p2-low-41.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/135. P2 - The Myth of the Eight-hour Sleep 八小时睡眠.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-41.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-043.myth-eight-hour-sleep",
@@ -10515,15 +10520,15 @@
     "examId": "p3-low-42",
     "dataKey": "p3-low-42",
     "script": "./p3-low-42.js",
-    "title": "The peopling of Patagonia 巴塔哥尼亚的人类迁徙",
+    "title": "The peopling of Patagonia",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/136. P3 - The peopling of Patagonia 巴塔哥尼亚的人类迁徙/",
-    "filename": "136. P3 - The peopling of Patagonia 巴塔哥尼亚的人类迁徙.html",
+    "path": "reading/P3/p3-low-42/",
+    "filename": "p3-low-42.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/136. P3 - The peopling of Patagonia 巴塔哥尼亚的人类迁徙.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-42.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-047.peopling-patagonia",
@@ -10548,15 +10553,15 @@
     "examId": "p3-low-43",
     "dataKey": "p3-low-43",
     "script": "./p3-low-43.js",
-    "title": "What is social history 社会史",
+    "title": "What is social history",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/137. P3 - What is social history 社会史/",
-    "filename": "137. P3 - What is social history 社会史.html",
+    "path": "reading/P3/p3-low-43/",
+    "filename": "p3-low-43.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/137. P3 - What is social history 社会史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-43.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-039.social-history",
@@ -10581,15 +10586,15 @@
     "examId": "p3-low-44",
     "dataKey": "p3-low-44",
     "script": "./p3-low-44.js",
-    "title": "Conformity 从众心理",
+    "title": "Conformity",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/138. P3 - Conformity 从众心理/",
-    "filename": "138. P3 - Conformity 从众心理.html",
+    "path": "reading/P3/p3-low-44/",
+    "filename": "p3-low-44.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/138. P3 - Conformity 从众心理.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-44.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "yes-no-not-given",
@@ -10612,15 +10617,15 @@
     "examId": "p1-low-45",
     "dataKey": "p1-low-45",
     "script": "./p1-low-45.js",
-    "title": "Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions 部落睡眠研究",
+    "title": "Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions 部落睡眠研究/",
-    "filename": "139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions 部落睡眠研究.html",
+    "path": "reading/P1/p1-low-45/",
+    "filename": "p1-low-45.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/139. P1 - Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions 部落睡眠研究.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-45.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p1-011.sleep-study",
@@ -10641,15 +10646,15 @@
     "examId": "p1-low-46",
     "dataKey": "p1-low-46",
     "script": "./p1-low-46.js",
-    "title": "Sydney Opera House 悉尼歌剧院",
+    "title": "Sydney Opera House",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/14. P1 - Sydney Opera House 悉尼歌剧院/",
-    "filename": "14. P1 - Sydney Opera House 悉尼歌剧院.html",
+    "path": "reading/P1/p1-low-46/",
+    "filename": "p1-low-46.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/14. P1 - Sydney Opera House 悉尼歌剧院.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-46.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-017.sydney-opera-house",
@@ -10670,15 +10675,15 @@
     "examId": "p1-low-47",
     "dataKey": "p1-low-47",
     "script": "./p1-low-47.js",
-    "title": "The Burgess Shale fossils 伯吉斯页岩",
+    "title": "The Burgess Shale fossils",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/140. P1 - The Burgess Shale fossils 伯吉斯页岩/",
-    "filename": "140. P1 - The Burgess Shale fossils 伯吉斯页岩.html",
+    "path": "reading/P1/p1-low-47/",
+    "filename": "p1-low-47.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/140. P1 - The Burgess Shale fossils 伯吉斯页岩.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-47.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-013.burgess-shale",
@@ -10703,16 +10708,16 @@
     "examId": "p1-low-48",
     "dataKey": "p1-low-48",
     "script": "./p1-low-48.js",
-    "title": "The history of the guitar 吉他的历史",
+    "title": "The history of the guitar",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-11",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/141. P1 - The history of the guitar 吉他的历史/",
-    "filename": "141. P1 - The history of the guitar 吉他的历史.html",
+    "path": "reading/P1/p1-low-48/",
+    "filename": "p1-low-48.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/141. P1 - The history of the guitar 吉他的历史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-48.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "true-false-not-given",
@@ -10731,15 +10736,15 @@
     "examId": "p2-low-49",
     "dataKey": "p2-low-49",
     "script": "./p2-low-49.js",
-    "title": "Born to Trade 交易的本能",
+    "title": "Born to Trade",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/142. P2 - Born to Trade 交易的本能/",
-    "filename": "142. P2 - Born to Trade 交易的本能.html",
+    "path": "reading/P2/p2-low-49/",
+    "filename": "p2-low-49.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/142. P2 - Born to Trade 交易的本能.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-49.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p2-062.born-to-trade",
@@ -10764,15 +10769,15 @@
     "examId": "p2-low-50",
     "dataKey": "p2-low-50",
     "script": "./p2-low-50.js",
-    "title": "Jellyfish – The Dominant Species 水母·海洋中的优势物种",
+    "title": "Jellyfish – The Dominant Species",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/143. P2 - Jellyfish – The Dominant Species 水母·海洋中的优势物种/",
-    "filename": "143. P2 - Jellyfish – The Dominant Species 水母·海洋中的优势物种.html",
+    "path": "reading/P2/p2-low-50/",
+    "filename": "p2-low-50.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/143. P2 - Jellyfish – The Dominant Species 水母·海洋中的优势物种.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-50.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p2-022.jellyfish-dominant-species",
@@ -10797,15 +10802,15 @@
     "examId": "p2-low-51",
     "dataKey": "p2-low-51",
     "script": "./p2-low-51.js",
-    "title": "The gender gap in New Zealand’s high school examination results 新西兰考试成绩的性别差异",
+    "title": "The gender gap in New Zealand’s high school examination results",
     "category": "P2",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/144. P2 - The gender gap in New Zealand’s high school examination results 新西兰考试成绩的性别差异/",
-    "filename": "144. P2 - The gender gap in New Zealand’s high school examination results 新西兰考试成绩的性别差异.html",
+    "path": "reading/P2/p2-low-51/",
+    "filename": "p2-low-51.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/144. P2 - The gender gap in New Zealand’s high school examination results 新西兰考试成绩的性别差异.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-51.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "summary-completion",
@@ -10828,15 +10833,15 @@
     "examId": "p1-low-52",
     "dataKey": "p1-low-52",
     "script": "./p1-low-52.js",
-    "title": "Caral an ancient South American city 卡拉尔古城",
+    "title": "Caral an ancient South American city",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/145. P1 - Caral an ancient South American city 卡拉尔古城/",
-    "filename": "145. P1 - Caral an ancient South American city 卡拉尔古城.html",
+    "path": "reading/P1/p1-low-52/",
+    "filename": "p1-low-52.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/145. P1 - Caral an ancient South American city 卡拉尔古城.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-52.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-047.caral",
@@ -10857,15 +10862,15 @@
     "examId": "p1-low-53",
     "dataKey": "p1-low-53",
     "script": "./p1-low-53.js",
-    "title": "The Early History of Olive Oil 橄榄油的历史",
+    "title": "The Early History of Olive Oil",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/146. P1 - The Early History of Olive Oil 橄榄油的历史/",
-    "filename": "146. P1 - The Early History of Olive Oil 橄榄油的历史.html",
+    "path": "reading/P1/p1-low-53/",
+    "filename": "p1-low-53.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/146. P1 - The Early History of Olive Oil 橄榄油的历史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-53.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.olive-oil",
@@ -10890,16 +10895,16 @@
     "examId": "p3-low-54",
     "dataKey": "p3-low-54",
     "script": "./p3-low-54.js",
-    "title": "Movement Underwater 水下运动",
+    "title": "Movement Underwater",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-11",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/147. P3 - Movement Underwater 水下运动/",
-    "filename": "147. P3 - Movement Underwater 水下运动.html",
+    "path": "reading/P3/p3-low-54/",
+    "filename": "p3-low-54.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/147. P3 - Movement Underwater 水下运动.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-54.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -10919,15 +10924,15 @@
     "examId": "p3-low-55",
     "dataKey": "p3-low-55",
     "script": "./p3-low-55.js",
-    "title": "Improving Patient Safety 药品包装设计",
+    "title": "Improving Patient Safety",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/148. P3 - Improving Patient Safety 药品包装设计/",
-    "filename": "148. P3 - Improving Patient Safety 药品包装设计.html",
+    "path": "reading/P3/p3-low-55/",
+    "filename": "p3-low-55.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/148. P3 - Improving Patient Safety 药品包装设计.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-55.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-032.patient-safety",
@@ -10952,15 +10957,15 @@
     "examId": "p3-low-56",
     "dataKey": "p3-low-56",
     "script": "./p3-low-56.js",
-    "title": "Learning to be bilingual 双语学习",
+    "title": "Learning to be bilingual",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/149. P3 - Learning to be bilingual 双语学习/",
-    "filename": "149. P3 - Learning to be bilingual 双语学习.html",
+    "path": "reading/P3/p3-low-56/",
+    "filename": "p3-low-56.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/149. P3 - Learning to be bilingual 双语学习.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-56.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "multiple-choice",
@@ -10983,15 +10988,15 @@
     "examId": "p1-medium-57",
     "dataKey": "p1-medium-57",
     "script": "./p1-medium-57.js",
-    "title": "The Blockbuster Phenomenon 博物馆爆款现象",
+    "title": "The Blockbuster Phenomenon",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/15. P1 - The Blockbuster Phenomenon 博物馆爆款现象【次】/",
-    "filename": "15. P1 - The Blockbuster Phenomenon 博物馆爆款现象【次】.html",
+    "path": "reading/P1/p1-medium-57/",
+    "filename": "p1-medium-57.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/15. P1 - The Blockbuster Phenomenon 博物馆爆款现象.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-medium-57.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p1-031.blockbuster-phenomenon",
@@ -11016,15 +11021,15 @@
     "examId": "p2-medium-58",
     "dataKey": "p2-medium-58",
     "script": "./p2-medium-58.js",
-    "title": "Insect Decision-Making 昆虫决策",
+    "title": "Insect Decision-Making",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/150. P2 - Insect Decision-Making 昆虫决策【次】/",
-    "filename": "150. P2 - Insect Decision-Making 昆虫决策【次】.html",
+    "path": "reading/P2/p2-medium-58/",
+    "filename": "p2-medium-58.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/150. P2 - Insect Decision-Making 昆虫决策.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-58.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-053.insect-decision-making",
@@ -11049,15 +11054,15 @@
     "examId": "p3-low-59",
     "dataKey": "p3-low-59",
     "script": "./p3-low-59.js",
-    "title": "Inside the mind of a fan 观赛心境",
+    "title": "Inside the mind of a fan",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/151. P3 - Inside the mind of a fan 观赛心境/",
-    "filename": "151. P3 - Inside the mind of a fan 观赛心境.html",
+    "path": "reading/P3/p3-low-59/",
+    "filename": "p3-low-59.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/151. P3 - Inside the mind of a fan 观赛心境.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-59.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p3-048.inside-the-mind-of-a-fan",
@@ -11082,15 +11087,15 @@
     "examId": "p1-medium-60",
     "dataKey": "p1-medium-60",
     "script": "./p1-medium-60.js",
-    "title": "Sorry—who are you 脸盲症",
+    "title": "Sorry—who are you",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/152. P1 - Sorry—who are you 脸盲症【次】/",
-    "filename": "152. P1 - Sorry—who are you 脸盲症【次】.html",
+    "path": "reading/P1/p1-medium-60/",
+    "filename": "p1-medium-60.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/152. P1 - Sorry—who are you 脸盲症.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-medium-60.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p1-024.sorry-who-are-you",
@@ -11111,15 +11116,15 @@
     "examId": "p1-low-61",
     "dataKey": "p1-low-61",
     "script": "./p1-low-61.js",
-    "title": "Carnivorous plants 食虫植物",
+    "title": "Carnivorous plants",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/153. P1 - Carnivorous plants 食虫植物/",
-    "filename": "153. P1 - Carnivorous plants 食虫植物.html",
+    "path": "reading/P1/p1-low-61/",
+    "filename": "p1-low-61.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/153. P1 - Carnivorous plants 食虫植物.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-61.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-041.carnivorous-plants",
@@ -11140,15 +11145,15 @@
     "examId": "p2-low-62",
     "dataKey": "p2-low-62",
     "script": "./p2-low-62.js",
-    "title": "The purpose of facial expressions 面部表情",
+    "title": "The purpose of facial expressions",
     "category": "P2",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/154. P2 - The purpose of facial expressions 面部表情/",
-    "filename": "154. P2 - The purpose of facial expressions 面部表情.html",
+    "path": "reading/P2/p2-low-62/",
+    "filename": "p2-low-62.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/154. P2 - The purpose of facial expressions 面部表情.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-62.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -11171,15 +11176,15 @@
     "examId": "p1-medium-63",
     "dataKey": "p1-medium-63",
     "script": "./p1-medium-63.js",
-    "title": "A Brief History of Humans and Food 人类食物的历史",
+    "title": "A Brief History of Humans and Food",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/155. P1 - A Brief History of Humans and Food 人类食物的历史【次】/",
-    "filename": "155. P1 - A Brief History of Humans and Food 人类食物的历史【次】.html",
+    "path": "reading/P1/p1-medium-63/",
+    "filename": "p1-medium-63.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/155. P1 - A Brief History of Humans and Food 人类食物的历史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-medium-63.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-021.humans-food",
@@ -11200,15 +11205,15 @@
     "examId": "p2-low-64",
     "dataKey": "p2-low-64",
     "script": "./p2-low-64.js",
-    "title": "New filter promises clean water for millions 新型泥土净水器",
+    "title": "New filter promises clean water for millions",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/156. P2 - New filter promises clean water for millions 新型泥土净水器/",
-    "filename": "156. P2 - New filter promises clean water for millions 新型泥土净水器.html",
+    "path": "reading/P2/p2-low-64/",
+    "filename": "p2-low-64.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/156. P2 - New filter promises clean water for millions 新型泥土净水器.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-64.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.filter",
@@ -11233,15 +11238,15 @@
     "examId": "p2-low-65",
     "dataKey": "p2-low-65",
     "script": "./p2-low-65.js",
-    "title": "Boring Buildings 无聊建筑",
+    "title": "Boring Buildings",
     "category": "P2",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/157. P2 - Boring Buildings 无聊建筑/",
-    "filename": "157. P2 - Boring Buildings 无聊建筑.html",
+    "path": "reading/P2/p2-low-65/",
+    "filename": "p2-low-65.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/157. P2 - Boring Buildings 无聊建筑.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-65.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -11264,15 +11269,15 @@
     "examId": "p3-medium-66",
     "dataKey": "p3-medium-66",
     "script": "./p3-medium-66.js",
-    "title": "Mercator - The Map Maker 地理制图师",
+    "title": "Mercator - The Map Maker",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/158. P3 - Mercator - The Map Maker 地理制图师【次】/",
-    "filename": "158. P3 - Mercator - The Map Maker 地理制图师【次】.html",
+    "path": "reading/P3/p3-medium-66/",
+    "filename": "p3-medium-66.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/158. P3 - Mercator - The Map Maker 地理制图师.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-66.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.mercator-the-map-maker",
@@ -11293,15 +11298,15 @@
     "examId": "p1-low-67",
     "dataKey": "p1-low-67",
     "script": "./p1-low-67.js",
-    "title": "Scented Plants 植物的味道",
+    "title": "Scented Plants",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/159. P1 - Scented Plants 植物的味道/",
-    "filename": "159. P1 - Scented Plants 植物的味道.html",
+    "path": "reading/P1/p1-low-67/",
+    "filename": "p1-low-67.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/159. P1 - Scented Plants 植物的味道.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-67.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p1-063.scented-plants",
@@ -11326,15 +11331,15 @@
     "examId": "p1-low-68",
     "dataKey": "p1-low-68",
     "script": "./p1-low-68.js",
-    "title": "The Clipper Races 帆船竞速",
+    "title": "The Clipper Races",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/16. P1 - The Clipper Races 帆船竞速/",
-    "filename": "16. P1 - The Clipper Races 帆船竞速.html",
+    "path": "reading/P1/p1-low-68/",
+    "filename": "p1-low-68.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/16. P1 - The Clipper Races 帆船竞速.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-68.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p1-045.clipper-races",
@@ -11355,15 +11360,15 @@
     "examId": "p1-low-69",
     "dataKey": "p1-low-69",
     "script": "./p1-low-69.js",
-    "title": "An important language development 楔形文字",
+    "title": "An important language development",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 2,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/160. P1 - An important language development 楔形文字/",
-    "filename": "160. P1 - An important language development 楔形文字.html",
+    "path": "reading/P1/p1-low-69/",
+    "filename": "p1-low-69.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/160. P1 - An important language development 楔形文字.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-69.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-043.important-language-development",
@@ -11384,15 +11389,15 @@
     "examId": "p1-low-70",
     "dataKey": "p1-low-70",
     "script": "./p1-low-70.js",
-    "title": "Fluorescence Deep sea discovery深海发光生物研究",
+    "title": "Fluorescence Deep sea discovery",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/161. P1 - Fluorescence Deep sea discovery深海发光生物研究/",
-    "filename": "161. P1 - Fluorescence Deep sea discovery深海发光生物研究.html",
+    "path": "reading/P1/p1-low-70/",
+    "filename": "p1-low-70.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/161. P1 - Deep sea discovery 深海发光生物研究.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-70.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p1-058.deep-sea-discovery",
@@ -11413,15 +11418,15 @@
     "examId": "p3-low-71",
     "dataKey": "p3-low-71",
     "script": "./p3-low-71.js",
-    "title": "Sea Change for Salinity 土地盐碱化",
+    "title": "Sea Change for Salinity",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/162. P3 - Sea Change for Salinity 土地盐碱化/",
-    "filename": "162. P3 - Sea Change for Salinity 土地盐碱化.html",
+    "path": "reading/P3/p3-low-71/",
+    "filename": "p3-low-71.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/162. P3 - Sea Change for Salinity 土地盐碱化.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-71.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-054.sea-change-salinity",
@@ -11446,15 +11451,15 @@
     "examId": "p1-low-72",
     "dataKey": "p1-low-72",
     "script": "./p1-low-72.js",
-    "title": "How to find your way out of a food desert 城市食物荒漠",
+    "title": "How to find your way out of a food desert",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/163. P1 - How to find your way out of a food desert 城市食物荒漠/",
-    "filename": "163. P1 - How to find your way out of a food desert 城市食物荒漠.html",
+    "path": "reading/P1/p1-low-72/",
+    "filename": "p1-low-72.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/163. P1 - How to find your way out of a food desert 城市食物荒漠.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-72.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-042.food-desert",
@@ -11475,15 +11480,15 @@
     "examId": "p2-low-73",
     "dataKey": "p2-low-73",
     "script": "./p2-low-73.js",
-    "title": "The Power of Smell 嗅觉的力量",
+    "title": "The Power of Smell",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/164. P2 - The Power of Smell 嗅觉的力量/",
-    "filename": "164. P2 - The Power of Smell 嗅觉的力量.html",
+    "path": "reading/P2/p2-low-73/",
+    "filename": "p2-low-73.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/164. P2 - The Power of Smell 嗅觉的力量.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-73.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-036.power-of-smell",
@@ -11508,15 +11513,15 @@
     "examId": "p3-low-74",
     "dataKey": "p3-low-74",
     "script": "./p3-low-74.js",
-    "title": "The Placebo Effect5 安慰剂效应",
+    "title": "The Placebo Effect5",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/165. P3 - The Placebo Effect5 安慰剂效应/",
-    "filename": "165. P3 - The Placebo Effect5 安慰剂效应.html",
+    "path": "reading/P3/p3-low-74/",
+    "filename": "p3-low-74.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/165. P3 - The Placebo Effect5 安慰剂效应.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-74.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "short-answer",
@@ -11539,16 +11544,16 @@
     "examId": "p2-low-75",
     "dataKey": "p2-low-75",
     "script": "./p2-low-75.js",
-    "title": "Lean Production Innovation 精益生产",
+    "title": "Lean Production Innovation",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-11",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/166. P2 - Lean Production Innovation 精益生产/",
-    "filename": "166. P2 - Lean Production Innovation 精益生产.html",
+    "path": "reading/P2/p2-low-75/",
+    "filename": "p2-low-75.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/166. P2 - Lean Production Innovation 精益生产.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-75.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "heading-matching",
@@ -11567,15 +11572,15 @@
     "examId": "p3-low-76",
     "dataKey": "p3-low-76",
     "script": "./p3-low-76.js",
-    "title": "Sign, Baby, Sign! 美国手语",
+    "title": "Sign, Baby, Sign!",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/167. P3 - Sign, Baby, Sign! 美国手语/",
-    "filename": "167. P3 - Sign, Baby, Sign! 美国手语.html",
+    "path": "reading/P3/p3-low-76/",
+    "filename": "p3-low-76.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/167. P3 - Sign, Baby, Sign! 美国手语.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-76.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "questionTypes": [
@@ -11596,15 +11601,15 @@
     "examId": "p2-low-77",
     "dataKey": "p2-low-77",
     "script": "./p2-low-77.js",
-    "title": "Mammoth Kill 猛犸象的灭绝",
+    "title": "Mammoth Kill",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/168. P2 - Mammoth Kill 猛犸象的灭绝/",
-    "filename": "168. P2 - Mammoth Kill 猛犸象的灭绝.html",
+    "path": "reading/P2/p2-low-77/",
+    "filename": "p2-low-77.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/168. P2 - Mammoth Kill 猛犸象的灭绝.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-77.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p2-023.mammoth-kill",
@@ -11625,15 +11630,15 @@
     "examId": "p3-low-78",
     "dataKey": "p3-low-78",
     "script": "./p3-low-78.js",
-    "title": "The Costs of Brand Loyalty 品牌忠诚的代价",
+    "title": "The Costs of Brand Loyalty",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/169. P3 - The Costs of Brand Loyalty 品牌忠诚的代价/",
-    "filename": "169. P3 - The Costs of Brand Loyalty 品牌忠诚的代价.html",
+    "path": "reading/P3/p3-low-78/",
+    "filename": "p3-low-78.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/169. P3 - The Costs of Brand Loyalty 品牌忠诚的代价.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-78.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p3-049.the-costs-of-brand-loyalty",
@@ -11658,15 +11663,15 @@
     "examId": "p1-high-79",
     "dataKey": "p1-high-79",
     "script": "./p1-high-79.js",
-    "title": "The Development of The Silk Industry 丝绸产业发展",
+    "title": "The Development of The Silk Industry",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/17. P1 - The Development of The Silk Industry 丝绸产业发展【高】/",
-    "filename": "17. P1 - The Development of The Silk Industry 丝绸产业发展【高】.html",
+    "path": "reading/P1/p1-high-79/",
+    "filename": "p1-high-79.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/17. P1 - The Development of The Silk Industry 丝绸产业发展.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-79.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-038.silk-industry",
@@ -11687,15 +11692,15 @@
     "examId": "p1-low-80",
     "dataKey": "p1-low-80",
     "script": "./p1-low-80.js",
-    "title": "The unsung sense 被低估的嗅觉",
+    "title": "The unsung sense",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/170. P1 - The unsung sense 被低估的嗅觉/",
-    "filename": "170. P1 - The unsung sense 被低估的嗅觉.html",
+    "path": "reading/P1/p1-low-80/",
+    "filename": "p1-low-80.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/170. P1 - The unsung sense 被低估的嗅觉.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-80.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-048.unsung-sense",
@@ -11716,15 +11721,15 @@
     "examId": "p1-low-81",
     "dataKey": "p1-low-81",
     "script": "./p1-low-81.js",
-    "title": "Salt  盐的历史",
+    "title": "Salt",
     "category": "P1",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/171. P1 - Salt  盐的历史/",
-    "filename": "171. P1 - Salt  盐的历史.html",
+    "path": "reading/P1/p1-low-81/",
+    "filename": "p1-low-81.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/171. P1 - Salt  盐的历史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-81.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "true-false-not-given",
@@ -11747,15 +11752,15 @@
     "examId": "p1-high-82",
     "dataKey": "p1-high-82",
     "script": "./p1-high-82.js",
-    "title": "Think Small 微观科学",
+    "title": "Think Small",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/172. P1 - Think Small 微观科学【高】/",
-    "filename": "172. P1 - Think Small 微观科学.html",
+    "path": "reading/P1/p1-high-82/",
+    "filename": "p1-high-82.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/172. P1 - Think Small 微观科学.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-82.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p1-055.think-small",
@@ -11776,15 +11781,15 @@
     "examId": "p3-low-83",
     "dataKey": "p3-low-83",
     "script": "./p3-low-83.js",
-    "title": "1018纸笔 Looking for inspiration 寻找灵感",
+    "title": "1018 Looking for inspiration",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/173. 1018纸笔 P3 - Looking for inspiration 寻找灵感/",
-    "filename": "173. 1018纸笔 P3 - Looking for inspiration 寻找灵感.html",
+    "path": "reading/P3/p3-low-83/",
+    "filename": "p3-low-83.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/173. P3(1018纸笔 ) - Looking for inspiration 寻找灵感.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-83.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "matching-features",
@@ -11807,15 +11812,15 @@
     "examId": "p1-low-84",
     "dataKey": "p1-low-84",
     "script": "./p1-low-84.js",
-    "title": "Why good ideas fail TF公司",
+    "title": "Why good ideas fail TF",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/174. P1 - Why good ideas fail TF公司/",
-    "filename": "174. P1 - Why good ideas fail TF公司.html",
+    "path": "reading/P1/p1-low-84/",
+    "filename": "p1-low-84.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/174. P1 - Why good ideas fail TF公司.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-84.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-049.why-good-ideas-fail",
@@ -11836,15 +11841,15 @@
     "examId": "p3-low-85",
     "dataKey": "p3-low-85",
     "script": "./p3-low-85.js",
-    "title": "Music soothes and awes 音乐疗愈",
+    "title": "Music soothes and awes",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/175. P3 - Music soothes and awes 音乐疗愈/",
-    "filename": "175. P3 - Music soothes and awes 音乐疗愈.html",
+    "path": "reading/P3/p3-low-85/",
+    "filename": "p3-low-85.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/175. P3 - Music soothes and awes 音乐疗愈.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-85.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "yes-no-not-given",
@@ -11867,15 +11872,15 @@
     "examId": "p2-medium-86",
     "dataKey": "p2-medium-86",
     "script": "./p2-medium-86.js",
-    "title": "Urban Regeneration 柏林公园改造",
+    "title": "Urban Regeneration",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/176. P2 - Urban Regeneration 柏林公园改造【次】/",
-    "filename": "176. P2 - Urban Regeneration 柏林公园改造.html",
+    "path": "reading/P2/p2-medium-86/",
+    "filename": "p2-medium-86.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/176. P2 - Urban Regeneration 柏林公园改造.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-86.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-037.urban-regeneration",
@@ -11900,15 +11905,15 @@
     "examId": "p2-low-87",
     "dataKey": "p2-low-87",
     "script": "./p2-low-87.js",
-    "title": "1025纸笔Speaking of Nothing [Pretest] 闲聊的意义",
+    "title": "1025 Speaking of Nothing [Pretest]",
     "category": "P2",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/177. 1025纸笔P2 - Speaking of Nothing [Pretest] 闲聊的意义/",
-    "filename": "177. 1025纸笔P2 - Speaking of Nothing [Pretest] 闲聊的意义.html",
+    "path": "reading/P2/p2-low-87/",
+    "filename": "p2-low-87.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/177. P2（1025纸笔）[Pretest]  - Speaking of Nothing 闲聊的意义.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-87.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "heading-matching",
@@ -11931,15 +11936,15 @@
     "examId": "p3-low-88",
     "dataKey": "p3-low-88",
     "script": "./p3-low-88.js",
-    "title": "1025纸笔Translating a key to international understanding 翻译的艺术",
+    "title": "1025 Translating a key to international understanding",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/178. 1025纸笔P3 - Translating a key to international understanding 翻译的艺术/",
-    "filename": "178. 1025纸笔P3 - Translating a key to international understanding 翻译的艺术.html",
+    "path": "reading/P3/p3-low-88/",
+    "filename": "p3-low-88.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/178. P3（1025纸笔）[Pretest]  - Translating a key to international understanding 翻译的艺术.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-88.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -11966,15 +11971,15 @@
     "examId": "p3-high-89",
     "dataKey": "p3-high-89",
     "script": "./p3-high-89.js",
-    "title": "Looking at daily life in ancient Rome  古罗马的日常",
+    "title": "Looking at daily life in ancient Rome",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/179. P3 - Looking at daily life in ancient Rome  古罗马的日常【高】/",
-    "filename": "179. P3 - Looking at daily life in ancient Rome  古罗马的日常.html",
+    "path": "reading/P3/p3-high-89/",
+    "filename": "p3-high-89.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/179. P3 - Looking at daily life in ancient Rome  古罗马的日常.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-89.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-050.ancient-rome",
@@ -11999,16 +12004,16 @@
     "examId": "p1-high-90",
     "dataKey": "p1-high-90",
     "script": "./p1-high-90.js",
-    "title": "The History of Tea 茶叶的历史",
+    "title": "The History of Tea",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-11",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/18. P1 - The History of Tea 茶叶的历史【高】/",
-    "filename": "18. P1 - The History of Tea 茶叶的历史【高】.html",
+    "path": "reading/P1/p1-high-90/",
+    "filename": "p1-high-90.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/18. P1 - The History of Tea 茶叶的历史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-90.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "short-answer",
@@ -12027,15 +12032,15 @@
     "examId": "p2-high-91",
     "dataKey": "p2-high-91",
     "script": "./p2-high-91.js",
-    "title": "Australia’s camouflaged creatures 澳洲伪装生物",
+    "title": "Australia’s camouflaged creatures",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/180. P2 - Australia’s camouflaged creatures 澳洲伪装生物【高】/",
-    "filename": "180. P2 - Australia’s camouflaged creatures 澳洲伪装生物.html",
+    "path": "reading/P2/p2-high-91/",
+    "filename": "p2-high-91.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/180. P2 - Australia’s camouflaged creatures 澳洲伪装生物.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-91.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-028.camouflaged-creatures",
@@ -12060,15 +12065,15 @@
     "examId": "p1-high-92",
     "dataKey": "p1-high-92",
     "script": "./p1-high-92.js",
-    "title": "Dust and the American West 美国西部尘埃",
+    "title": "Dust and the American West",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/181. P1 - Dust and the American West 美国西部尘埃【高】/",
-    "filename": "181. P1 - Dust and the American West 美国西部尘埃.html",
+    "path": "reading/P1/p1-high-92/",
+    "filename": "p1-high-92.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/181. P1 - Dust and the American West 美国西部尘埃.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-92.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-027.dust-american-west",
@@ -12089,15 +12094,15 @@
     "examId": "p2-medium-93",
     "dataKey": "p2-medium-93",
     "script": "./p2-medium-93.js",
-    "title": "Antarctic research 南极考察",
+    "title": "Antarctic research",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/182. P2 - Antarctic research 南极考察【次】/",
-    "filename": "182. P2 - Antarctic research 南极考察.html",
+    "path": "reading/P2/p2-medium-93/",
+    "filename": "p2-medium-93.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/182. P2 - Antarctic research 南极考察.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-93.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-047.antarctic-research",
@@ -12122,15 +12127,15 @@
     "examId": "p2-low-94",
     "dataKey": "p2-low-94",
     "script": "./p2-low-94.js",
-    "title": "The importance of being playful 玩耍的重要性",
+    "title": "The importance of being playful",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/183. P2 - The importance of being playful 玩耍的重要性/",
-    "filename": "183. P2 - The importance of being playful 玩耍的重要性.html",
+    "path": "reading/P2/p2-low-94/",
+    "filename": "p2-low-94.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/183. P2 - The importance of being playful 玩耍的重要性.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-94.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-048.importance-being-playful",
@@ -12155,15 +12160,15 @@
     "examId": "p3-low-95",
     "dataKey": "p3-low-95",
     "script": "./p3-low-95.js",
-    "title": "The strange world of sight 奇异的视觉世界",
+    "title": "The strange world of sight",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/184. P3 - The strange world of sight 奇异的视觉世界/",
-    "filename": "184. P3 - The strange world of sight 奇异的视觉世界.html",
+    "path": "reading/P3/p3-low-95/",
+    "filename": "p3-low-95.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/184. P3 - The strange world of sight 奇异的视觉世界.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-95.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-006.strange-world-sight",
@@ -12188,15 +12193,15 @@
     "examId": "p2-low-96",
     "dataKey": "p2-low-96",
     "script": "./p2-low-96.js",
-    "title": "[Pretest] Why Do We Need Sleep 睡眠的目的",
+    "title": "[Pretest] Why Do We Need Sleep",
     "category": "P2",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/185. [Pretest] P2 - Why Do We Need Sleep 睡眠的目的/",
-    "filename": "185. [Pretest] P2 - Why Do We Need Sleep 睡眠的目的.html",
+    "path": "reading/P2/p2-low-96/",
+    "filename": "p2-low-96.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/185. [Pretest] P2 - Why Do We Need Sleep 睡眠的目的.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-96.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "short-answer",
@@ -12219,15 +12224,15 @@
     "examId": "p3-low-97",
     "dataKey": "p3-low-97",
     "script": "./p3-low-97.js",
-    "title": "Saving languages 拯救濒危语言",
+    "title": "Saving languages",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/186. P3 - Saving languages 拯救濒危语言/",
-    "filename": "186. P3 - Saving languages 拯救濒危语言.html",
+    "path": "reading/P3/p3-low-97/",
+    "filename": "p3-low-97.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/186. P3 - Saving languages 拯救濒危语言.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-97.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "heading-matching",
@@ -12250,15 +12255,15 @@
     "examId": "p3-low-98",
     "dataKey": "p3-low-98",
     "script": "./p3-low-98.js",
-    "title": "Petrol power an eco-revolution 交通的革命",
+    "title": "Petrol power an eco-revolution",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/187. P3 - Petrol power an eco-revolution 交通的革命/",
-    "filename": "187. P3 - Petrol power an eco-revolution 交通的革命.html",
+    "path": "reading/P3/p3-low-98/",
+    "filename": "p3-low-98.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/187. P3 - Petrol power an eco-revolution 交通的革命.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-98.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-023.petrol-power",
@@ -12283,15 +12288,15 @@
     "examId": "p1-low-99",
     "dataKey": "p1-low-99",
     "script": "./p1-low-99.js",
-    "title": "The history of the bar code 条形码的历史",
+    "title": "The history of the bar code",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/188. P1 - The history of the bar code 条形码的历史/",
-    "filename": "188. P1 - The history of the bar code 条形码的历史.html",
+    "path": "reading/P1/p1-low-99/",
+    "filename": "p1-low-99.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/188. P1 - The history of the bar code 条形码的历史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-99.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-035.history-bar-code",
@@ -12312,15 +12317,15 @@
     "examId": "p3-low-100",
     "dataKey": "p3-low-100",
     "script": "./p3-low-100.js",
-    "title": "Mirror 镜子研究",
+    "title": "Mirror",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/189. P3 - Mirror 镜子研究/",
-    "filename": "189. P3 - Mirror 镜子研究.html",
+    "path": "reading/P3/p3-low-100/",
+    "filename": "p3-low-100.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/189. P3 - Mirror 镜子研究.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-100.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "yes-no-not-given",
@@ -12343,15 +12348,15 @@
     "examId": "p1-high-101",
     "dataKey": "p1-high-101",
     "script": "./p1-high-101.js",
-    "title": "The Impact of the Potato 土豆的影响",
+    "title": "The Impact of the Potato",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 1,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/19. P1 - The Impact of the Potato 土豆的影响【高】/",
-    "filename": "19. P1 - The Impact of the Potato 土豆的影响【高】.html",
+    "path": "reading/P1/p1-high-101/",
+    "filename": "p1-high-101.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/19. P1 - The Impact of the Potato 土豆的影响.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-101.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "true-false-not-given",
@@ -12370,15 +12375,15 @@
     "examId": "p2-low-102",
     "dataKey": "p2-low-102",
     "script": "./p2-low-102.js",
-    "title": "The power of music 音乐的力量",
+    "title": "The power of music",
     "category": "P2",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/190. P2 - The power of music 音乐的力量/",
-    "filename": "190. P2 - The power of music 音乐的力量.html",
+    "path": "reading/P2/p2-low-102/",
+    "filename": "p2-low-102.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/190. P2 - The power of music 音乐的力量.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-102.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -12401,16 +12406,16 @@
     "examId": "p2-low-103",
     "dataKey": "p2-low-103",
     "script": "./p2-low-103.js",
-    "title": "The economic effect of climate 气候对经济的影响",
+    "title": "The economic effect of climate",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-11",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/191. P2 - The economic effect of climate 气候对经济的影响/",
-    "filename": "191. P2 - The economic effect of climate 气候对经济的影响.html",
+    "path": "reading/P2/p2-low-103/",
+    "filename": "p2-low-103.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/191. P2 - The economic effect of climate 气候对经济的影响.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-103.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "heading-matching",
@@ -12429,15 +12434,15 @@
     "examId": "p2-low-104",
     "dataKey": "p2-low-104",
     "script": "./p2-low-104.js",
-    "title": "1115纸笔Should we stop eating meat 是否应该吃素",
+    "title": "1115 Should we stop eating meat",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/192. 1115纸笔P2 - Should we stop eating meat 是否应该吃素/",
-    "filename": "192. 1115纸笔P2 - Should we stop eating meat 是否应该吃素.html",
+    "path": "reading/P2/p2-low-104/",
+    "filename": "p2-low-104.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/192. P2(1115纸笔) - Should we stop eating meat 是否应该吃素.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-104.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-024.stop-eating-meat",
@@ -12462,15 +12467,15 @@
     "examId": "p1-high-105",
     "dataKey": "p1-high-105",
     "script": "./p1-high-105.js",
-    "title": "A survivor’s story 新西兰猫头鹰",
+    "title": "A survivor’s story",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/2. P1 - A survivor’s story 新西兰猫头鹰【高】/",
-    "filename": "2. P1 - A survivor’s story 新西兰猫头鹰【高】.html",
+    "path": "reading/P1/p1-high-105/",
+    "filename": "p1-high-105.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/2. P1 - A survivor’s story 新西兰猫头鹰.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-105.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-003.survivor-story",
@@ -12491,15 +12496,15 @@
     "examId": "p1-low-106",
     "dataKey": "p1-low-106",
     "script": "./p1-low-106.js",
-    "title": "The Importance of Business Cards 名片的重要性",
+    "title": "The Importance of Business Cards",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/20. P1 - The Importance of Business Cards 名片的重要性/",
-    "filename": "20. P1 - The Importance of Business Cards 名片的重要性.html",
+    "path": "reading/P1/p1-low-106/",
+    "filename": "p1-low-106.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/20. P1 - The Importance of Business Cards 名片的重要性.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-106.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-036.business-cards",
@@ -12520,15 +12525,15 @@
     "examId": "p1-low-107",
     "dataKey": "p1-low-107",
     "script": "./p1-low-107.js",
-    "title": "The life of Beatrix Potter 彼得兔作家",
+    "title": "The life of Beatrix Potter",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/21. P1 - The life of Beatrix Potter 彼得兔作家/",
-    "filename": "21. P1 - The life of Beatrix Potter 彼得兔作家.html",
+    "path": "reading/P1/p1-low-107/",
+    "filename": "p1-low-107.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/21. P1 - The life of Beatrix Potter 彼得兔作家.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-107.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b010.p1-079.the-life-of-beatrix-potter",
@@ -12549,15 +12554,15 @@
     "examId": "p1-low-108",
     "dataKey": "p1-low-108",
     "script": "./p1-low-108.js",
-    "title": "The nature of Yawning 打哈欠的本质",
+    "title": "The nature of Yawning",
     "category": "P1",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/22. P1 - The nature of Yawning 打哈欠的本质/",
-    "filename": "22. P1 - The nature of Yawning 打哈欠的本质.html",
+    "path": "reading/P1/p1-low-108/",
+    "filename": "p1-low-108.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/22. P1 - The nature of Yawning 打哈欠的本质.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-108.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -12576,15 +12581,15 @@
     "examId": "p1-low-109",
     "dataKey": "p1-low-109",
     "script": "./p1-low-109.js",
-    "title": "The Origin of Paper 造纸术起源",
+    "title": "The Origin of Paper",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/23. P1 - The Origin of Paper 造纸术起源/",
-    "filename": "23. P1 - The Origin of Paper 造纸术起源.html",
+    "path": "reading/P1/p1-low-109/",
+    "filename": "p1-low-109.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/23. P1 - The Origin of Paper 造纸术起源.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-109.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b011.new-010.the-origin-of-paper",
@@ -12605,15 +12610,15 @@
     "examId": "p1-high-110",
     "dataKey": "p1-high-110",
     "script": "./p1-high-110.js",
-    "title": "The Pearls 珍珠",
+    "title": "The Pearls",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/24. P1 - The Pearls 珍珠【高】/",
-    "filename": "24. P1 - The Pearls 珍珠【高】.html",
+    "path": "reading/P1/p1-high-110/",
+    "filename": "p1-high-110.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/24. P1 - The Pearls 珍珠.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-110.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -12636,15 +12641,15 @@
     "examId": "p1-low-111",
     "dataKey": "p1-low-111",
     "script": "./p1-low-111.js",
-    "title": "The Rise and Fall of Detective Stories 侦探小说的兴衰",
+    "title": "The Rise and Fall of Detective Stories",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/25. P1 - The Rise and Fall of Detective Stories 侦探小说的兴衰/",
-    "filename": "25. P1 - The Rise and Fall of Detective Stories 侦探小说的兴衰.html",
+    "path": "reading/P1/p1-low-111/",
+    "filename": "p1-low-111.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/25. P1 - The Rise and Fall of Detective Stories 侦探小说的兴衰.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-111.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p1-064.rise-fall-detective-stories",
@@ -12665,15 +12670,15 @@
     "examId": "p1-low-112",
     "dataKey": "p1-low-112",
     "script": "./p1-low-112.js",
-    "title": "The Tuatara of New Zealand 新西兰蜥蜴",
+    "title": "The Tuatara of New Zealand",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/26. P1 - The Tuatara of New Zealand 新西兰蜥蜴/",
-    "filename": "26. P1 - The Tuatara of New Zealand 新西兰蜥蜴.html",
+    "path": "reading/P1/p1-low-112/",
+    "filename": "p1-low-112.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/26. P1 - The Tuatara of New Zealand 新西兰蜥蜴.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-112.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p1-065.tuatara-new-zealand",
@@ -12694,15 +12699,15 @@
     "examId": "p1-low-113",
     "dataKey": "p1-low-113",
     "script": "./p1-low-113.js",
-    "title": "Thomas Young The last man who knew everything 托马斯·杨",
+    "title": "Thomas Young The last man who knew everything",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/27. P1 - Thomas Young The last man who knew everything 托马斯·杨/",
-    "filename": "27. P1 - Thomas Young The last man who knew everything 托马斯·杨.html",
+    "path": "reading/P1/p1-low-113/",
+    "filename": "p1-low-113.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/27. P1 - Thomas Young The last man who knew everything 托马斯·杨.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-113.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p1-061.the-last-man-who-knew-everything",
@@ -12723,15 +12728,15 @@
     "examId": "p1-low-114",
     "dataKey": "p1-low-114",
     "script": "./p1-low-114.js",
-    "title": "Triumph of the City 城市的胜利",
+    "title": "Triumph of the City",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/28. P1 - Triumph of the City 城市的胜利/",
-    "filename": "28. P1 - Triumph of the City 城市的胜利.html",
+    "path": "reading/P1/p1-low-114/",
+    "filename": "p1-low-114.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/28. P1 - Triumph of the City 城市的胜利.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-114.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p1-052.triumph-of-the-city",
@@ -12754,13 +12759,13 @@
     "script": "./p1-medium-115.js",
     "title": "Tunnelling under the Thames",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/29. P1 - Tunnelling under the Thames 泰晤士河隧道【次】/",
-    "filename": "29. P1 - Tunnelling under the Thames 泰晤士河隧道【次】.html",
+    "path": "reading/P1/p1-medium-115/",
+    "filename": "p1-medium-115.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/29. P1 - Tunnelling under the Thames 泰晤士河隧道.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-medium-115.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-022.tunnelling-thames",
@@ -12781,15 +12786,15 @@
     "examId": "p1-low-116",
     "dataKey": "p1-low-116",
     "script": "./p1-low-116.js",
-    "title": "Advertising Needs Attention 广告的吸引力",
+    "title": "Advertising Needs Attention",
     "category": "P1",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/3. P1 - Advertising Needs Attention 广告的吸引力/",
-    "filename": "3. P1 - Advertising Needs Attention 广告的吸引力.html",
+    "path": "reading/P1/p1-low-116/",
+    "filename": "p1-low-116.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/3. P1 - Advertising Needs Attention 广告的吸引力.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-116.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "true-false-not-given",
@@ -12808,15 +12813,15 @@
     "examId": "p1-medium-117",
     "dataKey": "p1-medium-117",
     "script": "./p1-medium-117.js",
-    "title": "What Lucy Taught Us 露西化石",
+    "title": "What Lucy Taught Us",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/30. P1 - What Lucy Taught Us 露西化石【次】/",
-    "filename": "30. P1 - What Lucy Taught Us 露西化石【次】.html",
+    "path": "reading/P1/p1-medium-117/",
+    "filename": "p1-medium-117.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/30. P1 - What Lucy Taught Us 露西化石.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-medium-117.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-018.what-lucy-taught-us",
@@ -12837,15 +12842,15 @@
     "examId": "p1-high-118",
     "dataKey": "p1-high-118",
     "script": "./p1-high-118.js",
-    "title": "William Gilbert and Magnetism 电磁学之父",
+    "title": "William Gilbert and Magnetism",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/31. P1 - William Gilbert and Magnetism 电磁学之父【高】/",
-    "filename": "31. P1 - William Gilbert and Magnetism 电磁学之父【高】.html",
+    "path": "reading/P1/p1-high-118/",
+    "filename": "p1-high-118.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/31. P1 - William Gilbert and Magnetism 电磁学之父.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-118.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "heading-matching",
@@ -12870,15 +12875,15 @@
     "examId": "p1-medium-119",
     "dataKey": "p1-medium-119",
     "script": "./p1-medium-119.js",
-    "title": "Wood 新西兰木材产业",
+    "title": "Wood",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/32. P1 - Wood 新西兰木材产业【次】/",
-    "filename": "32. P1 - Wood 新西兰木材产业【次】.html",
+    "path": "reading/P1/p1-medium-119/",
+    "filename": "p1-medium-119.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/32. P1 - Wood 新西兰木材产业.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-medium-119.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-053.wood",
@@ -12899,15 +12904,15 @@
     "examId": "p2-high-120",
     "dataKey": "p2-high-120",
     "script": "./p2-high-120.js",
-    "title": "A new look for Talbot Park 奥克兰社区改造",
+    "title": "A new look for Talbot Park",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/33. P2 - A new look for Talbot Park 奥克兰社区改造【高】/",
-    "filename": "ai_studio_code (9).html",
+    "path": "reading/P2/p2-high-120/",
+    "filename": "p2-high-120.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/33. P2 - A new look for Talbot Park 奥克兰社区改造.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-120.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-014.talbot-park",
@@ -12932,15 +12937,15 @@
     "examId": "p2-medium-121",
     "dataKey": "p2-medium-121",
     "script": "./p2-medium-121.js",
-    "title": "A unique golden textile 蜘蛛丝",
+    "title": "A unique golden textile",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/34. P2 - A unique golden textile 蜘蛛丝【次】/",
-    "filename": "34. P2 - A unique golden textile 蜘蛛丝【次】.html",
+    "path": "reading/P2/p2-medium-121/",
+    "filename": "p2-medium-121.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/34. P2 - A unique golden textile 蜘蛛丝.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-121.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-002.golden-textile",
@@ -12965,15 +12970,15 @@
     "examId": "p2-low-122",
     "dataKey": "p2-low-122",
     "script": "./p2-low-122.js",
-    "title": "Biophilic Design 亲自然设计",
+    "title": "Biophilic Design",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/35. P2 - Biophilic Design 亲自然设计/",
-    "filename": "35. P2 - Biophilic Design 亲自然设计.html",
+    "path": "reading/P2/p2-low-122/",
+    "filename": "p2-low-122.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/35. P2 - Biophilic Design 亲自然设计.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-122.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-040.biophilic-design",
@@ -12998,15 +13003,15 @@
     "examId": "p2-high-123",
     "dataKey": "p2-high-123",
     "script": "./p2-high-123.js",
-    "title": "Bird Migration 鸟类迁徙",
+    "title": "Bird Migration",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/36. P2 - Bird Migration 鸟类迁徙【高】/",
-    "filename": "36. P2 - Bird Migration 鸟类迁徙【高】.html",
+    "path": "reading/P2/p2-high-123/",
+    "filename": "p2-high-123.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/36. P2 - Bird Migration 鸟类迁徙.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-123.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-010.bird-migration",
@@ -13031,15 +13036,15 @@
     "examId": "p2-high-124",
     "dataKey": "p2-high-124",
     "script": "./p2-high-124.js",
-    "title": "Corporate Social Responsibility  企业社会责任",
+    "title": "Corporate Social Responsibility",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/37. P2 - Corporate Social Responsibility  企业社会责任【高】/",
-    "filename": "37. P2 - Corporate Social Responsibility  企业社会责任【高】.html",
+    "path": "reading/P2/p2-high-124/",
+    "filename": "p2-high-124.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/37. P2 - Corporate Social Responsibility  企业社会责任.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-124.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p2-008.corporate-social-responsibility",
@@ -13064,15 +13069,15 @@
     "examId": "p2-low-125",
     "dataKey": "p2-low-125",
     "script": "./p2-low-125.js",
-    "title": "Egypt’s ancient boat-builders 古埃及造船",
+    "title": "Egypt’s ancient boat-builders",
     "category": "P2",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/38. P2 - Egypt’s ancient boat-builders 古埃及造船/",
-    "filename": "38. P2 - Egypt’s ancient boat-builders 古埃及造船.html",
+    "path": "reading/P2/p2-low-125/",
+    "filename": "p2-low-125.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/38. P2 - Egypt’s ancient boat-builders 古埃及造船.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-125.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -13095,16 +13100,16 @@
     "examId": "p2-medium-126",
     "dataKey": "p2-medium-126",
     "script": "./p2-medium-126.js",
-    "title": "How are deserts formed 沙漠成因",
+    "title": "How are deserts formed",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-11",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/39. P2 - How are deserts formed 沙漠成因【次】/",
-    "filename": "39. P2 - How are deserts formed 沙漠成因【次】.html",
+    "path": "reading/P2/p2-medium-126/",
+    "filename": "p2-medium-126.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/39. P2 - How are deserts formed 沙漠成因.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-126.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -13123,15 +13128,15 @@
     "examId": "p1-low-127",
     "dataKey": "p1-low-127",
     "script": "./p1-low-127.js",
-    "title": "Ambergris 龙涎香",
+    "title": "Ambergris",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/4. P1 - Ambergris 龙涎香/",
-    "filename": "4. P1 - Ambergris 龙涎香.html",
+    "path": "reading/P1/p1-low-127/",
+    "filename": "p1-low-127.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/4. P1 - Ambergris 龙涎香.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-127.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.matching-variants.features-main.ambergris",
@@ -13156,15 +13161,15 @@
     "examId": "p2-high-128",
     "dataKey": "p2-high-128",
     "script": "./p2-high-128.js",
-    "title": "How Well Do We Concentrate_  多任务处理",
+    "title": "How Well Do We Concentrate_",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/40. P2 - How Well Do We Concentrate_  多任务处理【高】/",
-    "filename": "40. P2 - How Well Do We Concentrate_  多任务处理【高】.html",
+    "path": "reading/P2/p2-high-128/",
+    "filename": "p2-high-128.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/40. P2 - How Well Do We Concentrate_  多任务处理.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-128.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p2-050.how-well-do-people-concentrate",
@@ -13189,15 +13194,15 @@
     "examId": "p2-medium-129",
     "dataKey": "p2-medium-129",
     "script": "./p2-medium-129.js",
-    "title": "Intelligent behaviour in birds 鸟类智慧行为",
+    "title": "Intelligent behaviour in birds",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/41. P2 - Intelligent behaviour in birds 鸟类智慧行为【次】/",
-    "filename": "41. P2 - Intelligent behaviour in birds 鸟类智慧行为【次】.html",
+    "path": "reading/P2/p2-medium-129/",
+    "filename": "p2-medium-129.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/41. P2 - Intelligent behaviour in birds 鸟类智慧行为.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-129.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p2-058.intelligent-behaviour-in-birds",
@@ -13218,15 +13223,15 @@
     "examId": "p2-high-130",
     "dataKey": "p2-high-130",
     "script": "./p2-high-130.js",
-    "title": "Investment in shares versus investment in other assets 回报数据分析",
+    "title": "Investment in shares versus investment in other assets",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/42. P2 - Investment in shares versus investment in other assets 回报数据分析【高】/",
-    "filename": "42. P2 - Investment in shares versus investment in other assets 回报数据分析【高】.html",
+    "path": "reading/P2/p2-high-130/",
+    "filename": "p2-high-130.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/42. P2 - Investment in shares versus investment in other assets 回报数据分析.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-130.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p2-063.investment-shares-versus-other-assets",
@@ -13251,15 +13256,15 @@
     "examId": "p2-high-131",
     "dataKey": "p2-high-131",
     "script": "./p2-high-131.js",
-    "title": "Learning from the Romans 罗马混凝土",
+    "title": "Learning from the Romans",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/43. P2 - Learning from the Romans 罗马混凝土【高】/",
-    "filename": "43. P2 - Learning from the Romans 罗马混凝土【高】.html",
+    "path": "reading/P2/p2-high-131/",
+    "filename": "p2-high-131.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/43. P2 - Learning from the Romans 罗马混凝土.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-131.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-007.learning-from-the-romans",
@@ -13284,15 +13289,15 @@
     "examId": "p2-low-132",
     "dataKey": "p2-low-132",
     "script": "./p2-low-132.js",
-    "title": "Orientation of Birds 鸟类的定位能力",
+    "title": "Orientation of Birds",
     "category": "P2",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/44. P2 - Orientation of Birds 鸟类的定位能力/",
-    "filename": "44. P2 - Orientation of Birds 鸟类的定位能力.html",
+    "path": "reading/P2/p2-low-132/",
+    "filename": "p2-low-132.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/44. P2 - Orientation of Birds 鸟类的定位能力.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-132.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "summary-completion",
@@ -13315,15 +13320,15 @@
     "examId": "p2-high-133",
     "dataKey": "p2-high-133",
     "script": "./p2-high-133.js",
-    "title": "Playing soccer 街头足球",
+    "title": "Playing soccer",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/45. P2 - Playing soccer 街头足球【高】/",
-    "filename": "45. P2 - Playing soccer 街头足球【高】.html",
+    "path": "reading/P2/p2-high-133/",
+    "filename": "p2-high-133.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/45. P2 - Playing soccer 街头足球.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-133.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-006.playing-soccer",
@@ -13348,15 +13353,15 @@
     "examId": "p2-high-134",
     "dataKey": "p2-high-134",
     "script": "./p2-high-134.js",
-    "title": "Roller coaster 过山车",
+    "title": "Roller coaster",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/46. P2 - Roller coaster 过山车【高】/",
-    "filename": "46. P2 - Roller coaster 过山车【高】.html",
+    "path": "reading/P2/p2-high-134/",
+    "filename": "p2-high-134.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/46. P2 - Roller coaster 过山车.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-134.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.diagram.roller",
@@ -13381,16 +13386,16 @@
     "examId": "p2-low-135",
     "dataKey": "p2-low-135",
     "script": "./p2-low-135.js",
-    "title": "Skyscraper Farming 摩天大楼种植",
+    "title": "Skyscraper Farming",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-11",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/47. P2 - Skyscraper Farming 摩天大楼种植/",
-    "filename": "47. P2 - Skyscraper Farming 摩天大楼种植.html",
+    "path": "reading/P2/p2-low-135/",
+    "filename": "p2-low-135.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/47. P2 - Skyscraper Farming 摩天大楼种植.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-135.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "heading-matching",
@@ -13413,15 +13418,15 @@
     "examId": "p2-high-136",
     "dataKey": "p2-high-136",
     "script": "./p2-high-136.js",
-    "title": "Solving the problem of waste disposal 垃圾处理",
+    "title": "Solving the problem of waste disposal",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/48. P2 - Solving the problem of waste disposal 垃圾处理【高】/",
-    "filename": "48. P2 - Solving the problem of waste disposal 垃圾处理【高】.html",
+    "path": "reading/P2/p2-high-136/",
+    "filename": "p2-high-136.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/48. P2 - Solving the problem of waste disposal 垃圾处理.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-136.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-011.waste-disposal",
@@ -13446,15 +13451,15 @@
     "examId": "p2-high-137",
     "dataKey": "p2-high-137",
     "script": "./p2-high-137.js",
-    "title": "Surviving city life 动物适应城市",
+    "title": "Surviving city life",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/49. P2 - Surviving city life 动物适应城市【高】/",
-    "filename": "49. P2 - Surviving city life 动物适应城市【高】.html",
+    "path": "reading/P2/p2-high-137/",
+    "filename": "p2-high-137.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/49. P2 - Surviving city life 动物适应城市.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-137.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-046.surviving-city-life",
@@ -13479,15 +13484,15 @@
     "examId": "p1-low-138",
     "dataKey": "p1-low-138",
     "script": "./p1-low-138.js",
-    "title": "Australian artist Margaret Preston 澳大利亚艺术家",
+    "title": "Australian artist Margaret Preston",
     "category": "P1",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/5. P1 - Australian artist Margaret Preston 澳大利亚艺术家/",
-    "filename": "5. P1 - Australian artist Margaret Preston 澳大利亚艺术家.html",
+    "path": "reading/P1/p1-low-138/",
+    "filename": "p1-low-138.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/5. P1 - Australian artist Margaret Preston 澳大利亚艺术家.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-138.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "true-false-not-given",
@@ -13506,15 +13511,15 @@
     "examId": "p2-high-139",
     "dataKey": "p2-high-139",
     "script": "./p2-high-139.js",
-    "title": "The conquest of malaria in Italy 意大利疟疾防治",
+    "title": "The conquest of malaria in Italy",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/50. P2 - The conquest of malaria in Italy 意大利疟疾防治【高】/",
-    "filename": "50. P2 - The conquest of malaria in Italy 意大利疟疾防治【高】.html",
+    "path": "reading/P2/p2-high-139/",
+    "filename": "p2-high-139.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/50. P2 - The conquest of malaria in Italy 意大利疟疾防治.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-139.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-033.malaria-italy",
@@ -13539,15 +13544,15 @@
     "examId": "p2-low-140",
     "dataKey": "p2-low-140",
     "script": "./p2-low-140.js",
-    "title": "The dingo debate 澳洲野犬",
+    "title": "The dingo debate",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/51. P2 - The dingo debate 澳洲野犬/",
-    "filename": "51. P2 - The dingo debate 澳洲野犬.html",
+    "path": "reading/P2/p2-low-140/",
+    "filename": "p2-low-140.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/51. P2 - The dingo debate 澳洲野犬_澳洲野狗.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-140.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p2-064.the-dingo-debate",
@@ -13572,15 +13577,15 @@
     "examId": "p2-high-141",
     "dataKey": "p2-high-141",
     "script": "./p2-high-141.js",
-    "title": "The fascinating world of attine ants 切叶蚁",
+    "title": "The fascinating world of attine ants",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/52. P2 - The fascinating world of attine ants 切叶蚁【高】/",
-    "filename": "52. P2 - The fascinating world of attine ants 切叶蚁【高】.html",
+    "path": "reading/P2/p2-high-141/",
+    "filename": "p2-high-141.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/52. P2 - The fascinating world of attine ants 切叶蚁.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-141.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-009.attine-ants",
@@ -13605,15 +13610,15 @@
     "examId": "p2-low-142",
     "dataKey": "p2-low-142",
     "script": "./p2-low-142.js",
-    "title": "The fashion industry 时尚产业",
+    "title": "The fashion industry",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/53. P2 - The fashion industry 时尚产业/",
-    "filename": "53. P2 - The fashion industry 时尚产业.html",
+    "path": "reading/P2/p2-low-142/",
+    "filename": "p2-low-142.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/53. P2 - The fashion industry 时尚产业.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-142.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-018.fashion-industry",
@@ -13638,15 +13643,15 @@
     "examId": "p2-low-143",
     "dataKey": "p2-low-143",
     "script": "./p2-low-143.js",
-    "title": "The impact of invasive species 入侵物种的影响",
+    "title": "The impact of invasive species",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/54. P2 - The impact of invasive species 入侵物种的影响/",
-    "filename": "54. P2 - The impact of invasive species 入侵物种的影响.html",
+    "path": "reading/P2/p2-low-143/",
+    "filename": "p2-low-143.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/54. P2 - The impact of invasive species 入侵物种的影响.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-143.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-051.invasive-species",
@@ -13671,15 +13676,15 @@
     "examId": "p2-medium-144",
     "dataKey": "p2-medium-144",
     "script": "./p2-medium-144.js",
-    "title": "The plan to bring an asteroid to Earth 捕获小行星",
+    "title": "The plan to bring an asteroid to Earth",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/55. P2 - The plan to bring an asteroid to Earth 捕获小行星【次】/",
-    "filename": "55. P2 - The plan to bring an asteroid to Earth 捕获小行星【次】.html",
+    "path": "reading/P2/p2-medium-144/",
+    "filename": "p2-medium-144.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/55. P2 - The plan to bring an asteroid to Earth 捕获小行星.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-144.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-034.asteroid-earth",
@@ -13704,15 +13709,15 @@
     "examId": "p2-high-145",
     "dataKey": "p2-high-145",
     "script": "./p2-high-145.js",
-    "title": "The return of monkey life 猴群回归",
+    "title": "The return of monkey life",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/56. P2 - The return of monkey life 猴群回归【高】/",
-    "filename": "56. P2 - The return of monkey life 猴群回归【高】.html",
+    "path": "reading/P2/p2-high-145/",
+    "filename": "p2-high-145.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/56. P2 - The return of monkey life 猴群回归.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-145.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-035.return-monkey-life",
@@ -13737,15 +13742,15 @@
     "examId": "p2-medium-146",
     "dataKey": "p2-medium-146",
     "script": "./p2-medium-146.js",
-    "title": "The Tasmanian Tiger 袋狼",
+    "title": "The Tasmanian Tiger",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/57. P2 - The Tasmanian Tiger 袋狼【次】/",
-    "filename": "57. P2 - The Tasmanian Tiger 袋狼【次】.html",
+    "path": "reading/P2/p2-medium-146/",
+    "filename": "p2-medium-146.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/57. P2 - The Tasmanian Tiger 袋狼.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-146.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-003.tasmanian-tiger",
@@ -13770,15 +13775,15 @@
     "examId": "p2-low-147",
     "dataKey": "p2-low-147",
     "script": "./p2-low-147.js",
-    "title": "Who wrote Shakespeare's plays 莎士比亚",
+    "title": "Who wrote Shakespeare's plays",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/58. P2 - Who wrote Shakespeare's plays 莎士比亚/",
-    "filename": "58. P2 - Who wrote Shakespeare's plays 莎士比亚.html",
+    "path": "reading/P2/p2-low-147/",
+    "filename": "p2-low-147.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/58. P2 - Who wrote Shakespeare's plays 莎士比亚.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-147.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-041.who-wrote-shakespeare",
@@ -13803,15 +13808,15 @@
     "examId": "p2-low-148",
     "dataKey": "p2-low-148",
     "script": "./p2-low-148.js",
-    "title": "Why do we need the arts_ 艺术的意义",
+    "title": "Why do we need the arts_",
     "category": "P2",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/59. P2 - Why do we need the arts_ 艺术的意义/",
-    "filename": "59. P2 - Why do we need the arts_ 艺术的意义.html",
+    "path": "reading/P2/p2-low-148/",
+    "filename": "p2-low-148.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/59. P2 - Why do we need the arts_ 艺术的意义.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-148.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -13834,15 +13839,15 @@
     "examId": "p1-low-149",
     "dataKey": "p1-low-149",
     "script": "./p1-low-149.js",
-    "title": "Categorizing societies 社会分类",
+    "title": "Categorizing societies",
     "category": "P1",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/6. P1 - Categorizing societies 社会分类/",
-    "filename": "6. P1 - Categorizing societies 社会分类html.html",
+    "path": "reading/P1/p1-low-149/",
+    "filename": "p1-low-149.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/6. P1 - Categorizing societies 社会分类.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-149.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "true-false-not-given",
@@ -13861,15 +13866,15 @@
     "examId": "p3-high-150",
     "dataKey": "p3-high-150",
     "script": "./p3-high-150.js",
-    "title": "A closer examination of a study on verbal and non-verbal messages 语言表达研究",
+    "title": "A closer examination of a study on verbal and non-verbal messages",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/60. P3 - A closer examination of a study on verbal and non-verbal messages 语言表达研究【高】/",
-    "filename": "60. P3 - A closer examination of a study on verbal and non-verbal messages 语言表达研究【高】.html",
+    "path": "reading/P3/p3-high-150/",
+    "filename": "p3-high-150.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/60. P3 - A closer examination of a study on verbal and non-verbal messages 语言表达研究.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-150.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-005.verbal-messages",
@@ -13894,15 +13899,15 @@
     "examId": "p3-low-151",
     "dataKey": "p3-low-151",
     "script": "./p3-low-151.js",
-    "title": "Book Review The Discovery of Slowness 富兰克林(慢的发现)",
+    "title": "Book Review The Discovery of Slowness",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/61. P3 - Book Review The Discovery of Slowness 富兰克林(慢的发现)/",
-    "filename": "61. P3 - Book Review The Discovery of Slowness 富兰克林(慢的发现).html",
+    "path": "reading/P3/p3-low-151/",
+    "filename": "p3-low-151.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/61. P3 - Book Review The Discovery of Slowness 富兰克林(慢的发现).pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-151.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p3-064.book-review-the-discovery-of-slowness",
@@ -13927,15 +13932,15 @@
     "examId": "p3-medium-152",
     "dataKey": "p3-medium-152",
     "script": "./p3-medium-152.js",
-    "title": "Charles Darwin and Evolutionary Psychology 进化心理学",
+    "title": "Charles Darwin and Evolutionary Psychology",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/62. P3 - Charles Darwin and Evolutionary Psychology 进化心理学【次】/",
-    "filename": "62. P3 - Charles Darwin and Evolutionary Psychology 进化心理学【次】.html",
+    "path": "reading/P3/p3-medium-152/",
+    "filename": "p3-medium-152.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/62. P3 - Charles Darwin and Evolutionary Psychology 进化心理学.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-152.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-018.charles-darwin-evolutionary-psychology",
@@ -13960,15 +13965,15 @@
     "examId": "p3-low-153",
     "dataKey": "p3-low-153",
     "script": "./p3-low-153.js",
-    "title": "Crossing the Threshold 奥克兰美术馆",
+    "title": "Crossing the Threshold",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/63. P3 - Crossing the Threshold 奥克兰美术馆/",
-    "filename": "63. P3 - Crossing the Threshold 奥克兰美术馆.html",
+    "path": "reading/P3/p3-low-153/",
+    "filename": "p3-low-153.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/63. P3 - Crossing the Threshold 奥克兰美术馆.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-153.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "multiple-choice",
@@ -13991,15 +13996,15 @@
     "examId": "p3-medium-154",
     "dataKey": "p3-medium-154",
     "script": "./p3-medium-154.js",
-    "title": "Decisions, Decisions 决策之间",
+    "title": "Decisions, Decisions",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/64. P3 - Decisions, Decisions 决策之间【次】/",
-    "filename": "64. P3 - Decisions, Decisions 决策之间【次】.html",
+    "path": "reading/P3/p3-medium-154/",
+    "filename": "p3-medium-154.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/64. P3 - Decisions, Decisions 决策之间.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-154.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "multiple-choice",
@@ -14022,15 +14027,15 @@
     "examId": "p3-medium-155",
     "dataKey": "p3-medium-155",
     "script": "./p3-medium-155.js",
-    "title": "Does class size matter_ 课堂规模",
+    "title": "Does class size matter_",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/65. P3 - Does class size matter_ 课堂规模【次】/",
-    "filename": "65. P3 - Does class size matter_ 课堂规模【次】.html",
+    "path": "reading/P3/p3-medium-155/",
+    "filename": "p3-medium-155.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/65. P3 - Does class size matter 课堂规模.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-155.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-024.class-size",
@@ -14051,15 +14056,15 @@
     "examId": "p3-high-156",
     "dataKey": "p3-high-156",
     "script": "./p3-high-156.js",
-    "title": "Elephant Communication 大象交流",
+    "title": "Elephant Communication",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/66. P3 - Elephant Communication 大象交流【高】/",
-    "filename": "66. P3 - Elephant Communication 大象交流【高】.html",
+    "path": "reading/P3/p3-high-156/",
+    "filename": "p3-high-156.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/66. P3 - Elephant Communication 大象交流.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-156.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "diagram-labelling",
@@ -14082,15 +14087,15 @@
     "examId": "p3-high-157",
     "dataKey": "p3-high-157",
     "script": "./p3-high-157.js",
-    "title": "Flower Power 鲜花的力量(花之力)",
+    "title": "Flower Power",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/67. P3 - Flower Power 鲜花的力量(花之力)【高】/",
-    "filename": "67. P3 - Flower Power 鲜花的力量(花之力)【高】.html",
+    "path": "reading/P3/p3-high-157/",
+    "filename": "p3-high-157.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/67. P3 - Flower Power 鲜花的力量(花之力).pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-157.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-021.flower-power",
@@ -14115,15 +14120,15 @@
     "examId": "p3-low-158",
     "dataKey": "p3-low-158",
     "script": "./p3-low-158.js",
-    "title": "Game theory 博弈论",
+    "title": "Game theory",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/68. P3 - Game theory 博弈论/",
-    "filename": "68. P3 - Game theory 博弈论.html",
+    "path": "reading/P3/p3-low-158/",
+    "filename": "p3-low-158.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/68. P3 - Game theory 博弈论.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-158.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "multiple-choice",
@@ -14142,15 +14147,15 @@
     "examId": "p3-high-159",
     "dataKey": "p3-high-159",
     "script": "./p3-high-159.js",
-    "title": "Grimm’s Fairy Tales 格林童话",
+    "title": "Grimm’s Fairy Tales",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/69. P3 - Grimm’s Fairy Tales 格林童话【高】/",
-    "filename": "69. P3 - Grimm’s Fairy Tales 格林童话【高】.html",
+    "path": "reading/P3/p3-high-159/",
+    "filename": "p3-high-159.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/69. P3 - Grimm’s Fairy Tales 格林童话.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-159.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "yes-no-not-given",
@@ -14175,15 +14180,15 @@
     "examId": "p1-low-160",
     "dataKey": "p1-low-160",
     "script": "./p1-low-160.js",
-    "title": "Chili peppers 辣椒的历史",
+    "title": "Chili peppers",
     "category": "P1",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/7. P1 - Chili peppers 辣椒的历史/",
-    "filename": "7. P1 - Chili peppers 辣椒的历史.html",
+    "path": "reading/P1/p1-low-160/",
+    "filename": "p1-low-160.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/7. P1 - Chili peppers 辣椒的历史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-160.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "true-false-not-given",
@@ -14202,15 +14207,15 @@
     "examId": "p3-high-161",
     "dataKey": "p3-high-161",
     "script": "./p3-high-161.js",
-    "title": "Insect-inspired robots 昆虫机器人",
+    "title": "Insect-inspired robots",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/70. P3 - Insect-inspired robots 昆虫机器人【高】/",
-    "filename": "70. P3 - Insect-inspired robots 昆虫机器人【高】.html",
+    "path": "reading/P3/p3-high-161/",
+    "filename": "p3-high-161.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/70. P3 - Insect-inspired robots 昆虫机器人.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-161.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-044.insect-inspired-robots",
@@ -14235,15 +14240,15 @@
     "examId": "p3-medium-162",
     "dataKey": "p3-medium-162",
     "script": "./p3-medium-162.js",
-    "title": "Jean Piaget (1896–1980) 让·皮亚杰",
+    "title": "Jean Piaget (1896–1980)",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/71. P3 - Jean Piaget (1896–1980) 让·皮亚杰【次】/",
-    "filename": "71. P3 - Jean Piaget (1896–1980) 让·皮亚杰【次】.html",
+    "path": "reading/P3/p3-medium-162/",
+    "filename": "p3-medium-162.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/71. P3 - Jean Piaget (1896–1980) 让·皮亚杰.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-162.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-025.jean-piaget",
@@ -14268,15 +14273,15 @@
     "examId": "p3-low-163",
     "dataKey": "p3-low-163",
     "script": "./p3-low-163.js",
-    "title": "Keeping the Fun in Funfairs 游乐场设计科学",
+    "title": "Keeping the Fun in Funfairs",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/72. P3 - Keeping the Fun in Funfairs 游乐场设计科学/",
-    "filename": "72. P3 - Keeping the Fun in Funfairs 游乐场设计科学.html",
+    "path": "reading/P3/p3-low-163/",
+    "filename": "p3-low-163.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/72. P3 - Keeping the Fun in Funfairs 游乐场设计科学.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-163.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "heading-matching",
@@ -14299,15 +14304,15 @@
     "examId": "p3-high-164",
     "dataKey": "p3-high-164",
     "script": "./p3-high-164.js",
-    "title": "Language Strategy in Multinational Companies 跨国公司语言策略",
+    "title": "Language Strategy in Multinational Companies",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/73. P3 - Language Strategy in Multinational Companies 跨国公司语言策略【高】/",
-    "filename": "73. P3 - Language Strategy in Multinational Companies 跨国公司语言策略【高】.html",
+    "path": "reading/P3/p3-high-164/",
+    "filename": "p3-high-164.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/73. P3 - Language Strategy in Multinational Companies 跨国公司语言策略.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-164.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "summary-completion",
@@ -14330,15 +14335,15 @@
     "examId": "p3-low-165",
     "dataKey": "p3-low-165",
     "script": "./p3-low-165.js",
-    "title": "Let’s teach them how to teach 教他们如何教学",
+    "title": "Let’s teach them how to teach",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/74. P3 - Let’s teach them how to teach 教他们如何教学/",
-    "filename": "74. P3 - Let’s teach them how to teach 教他们如何教学.html",
+    "path": "reading/P3/p3-low-165/",
+    "filename": "p3-low-165.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/74. P3 - Let’s teach them how to teach 教他们如何教学.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-165.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "multiple-choice",
@@ -14361,15 +14366,15 @@
     "examId": "p3-low-166",
     "dataKey": "p3-low-166",
     "script": "./p3-low-166.js",
-    "title": "Life on Mars_ 火星地球化改造",
+    "title": "Life on Mars_",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/75. P3 - Life on Mars_ 火星地球化改造/",
-    "filename": "75. P3 - Life on Mars_ 火星地球化改造.html",
+    "path": "reading/P3/p3-low-166/",
+    "filename": "p3-low-166.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/75. P3 - Life on Mars 火星地球化改造.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-166.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "questionTypes": [
@@ -14394,15 +14399,15 @@
     "examId": "p3-high-167",
     "dataKey": "p3-high-167",
     "script": "./p3-high-167.js",
-    "title": "Living dunes 流动沙丘",
+    "title": "Living dunes",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/76. P3 - Living dunes 流动沙丘【高】/",
-    "filename": "76. P3 - Living dunes 流动沙丘【高】.html",
+    "path": "reading/P3/p3-high-167/",
+    "filename": "p3-high-167.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/76. P3 - Living dunes 流动沙丘.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-167.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-037.living-dunes",
@@ -14427,15 +14432,15 @@
     "examId": "p3-medium-168",
     "dataKey": "p3-medium-168",
     "script": "./p3-medium-168.js",
-    "title": "Marketing and the information age 信息时代营销",
+    "title": "Marketing and the information age",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/77. P3 - Marketing and the information age 信息时代营销【次】/",
-    "filename": "77. P3 - Marketing and the information age 信息时代营销【次】.html",
+    "path": "reading/P3/p3-medium-168/",
+    "filename": "p3-medium-168.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/77. P3 - Marketing and the information age 信息时代营销.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-168.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-045.marketing-information-age",
@@ -14460,15 +14465,15 @@
     "examId": "p3-medium-169",
     "dataKey": "p3-medium-169",
     "script": "./p3-medium-169.js",
-    "title": "（无题目）  Music Language We All Speak 音乐语言",
+    "title": "Music Language We All Speak",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/1.11月高频文章[94篇+18背景]/P3 （29高+6次高）/2. P3次高频 (6篇)/78. P3 (仅原文无题) - Music Language We All Speak 音乐语言【次】/",
-    "filename": "78. P3 (仅原文无题) - Music Language We All Speak 音乐语言【次】.html",
+    "path": "reading/P3/p3-medium-169/",
+    "filename": "p3-medium-169.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/78. P3 (仅原文无题) - Music Language We All Speak 音乐语言.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-169.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-11",
     "questionTypes": [
@@ -14492,15 +14497,15 @@
     "examId": "p3-high-170",
     "dataKey": "p3-high-170",
     "script": "./p3-high-170.js",
-    "title": "Pacific Navigation and Voyaging 太平洋航海",
+    "title": "Pacific Navigation and Voyaging",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/79. P3 - Pacific Navigation and Voyaging 太平洋航海【高】/",
-    "filename": "79. P3 - Pacific Navigation and Voyaging 太平洋航海【高】.html",
+    "path": "reading/P3/p3-high-170/",
+    "filename": "p3-high-170.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/79. P3 - Pacific Navigation and Voyaging 太平洋航海.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-170.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p3-065.pacific-navigation-and-voyaging",
@@ -14525,15 +14530,15 @@
     "examId": "p1-high-171",
     "dataKey": "p1-high-171",
     "script": "./p1-high-171.js",
-    "title": "Fishbourne Roman Palace 罗马宫殿",
+    "title": "Fishbourne Roman Palace",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/8. P1 - Fishbourne Roman Palace 罗马宫殿【高】/",
-    "filename": "8. P1 - Fishbourne Roman Palace 罗马宫殿【高】.html",
+    "path": "reading/P1/p1-high-171/",
+    "filename": "p1-high-171.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/8. P1 - Fishbourne Roman Palace 罗马宫殿.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-171.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-010.fishbourne-roman-palace",
@@ -14554,15 +14559,15 @@
     "examId": "p3-low-172",
     "dataKey": "p3-low-172",
     "script": "./p3-low-172.js",
-    "title": "Rebranding art museums 博物馆品牌重塑",
+    "title": "Rebranding art museums",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/80. P3 - Rebranding art museums 博物馆品牌重塑/",
-    "filename": "80. P3 - Rebranding art museums 博物馆品牌重塑.html",
+    "path": "reading/P3/p3-low-172/",
+    "filename": "p3-low-172.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/80. P3 - Rebranding art museums 博物馆品牌重塑.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-172.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-010.rebranding-art-museums",
@@ -14589,13 +14594,13 @@
     "script": "./p3-high-173.js",
     "title": "Robert Louis Stevenson",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/81. P3 - Robert Louis Stevenson 苏格兰作家【高】/",
-    "filename": "81. P3 - Robert Louis Stevenson 苏格兰作家【高】.html",
+    "path": "reading/P3/p3-high-173/",
+    "filename": "p3-high-173.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/81. P3 - Robert Louis Stevenson 苏格兰作家.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-173.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-008.robert-louis-stevenson",
@@ -14620,15 +14625,15 @@
     "examId": "p3-high-174",
     "dataKey": "p3-high-174",
     "script": "./p3-high-174.js",
-    "title": "Some views on the use of headphones 耳机使用",
+    "title": "Some views on the use of headphones",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/82. P3 - Some views on the use of headphones 耳机使用【高】/",
-    "filename": "82. P3 - Some views on the use of headphones 耳机使用【高】.html",
+    "path": "reading/P3/p3-high-174/",
+    "filename": "p3-high-174.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/82. P3 - Some views on the use of headphones 耳机使用.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-174.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-012.headphones",
@@ -14653,15 +14658,15 @@
     "examId": "p3-low-175",
     "dataKey": "p3-low-175",
     "script": "./p3-low-175.js",
-    "title": "Termite Mounds 白蚁丘",
+    "title": "Termite Mounds",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/83. P3 - Termite Mounds 白蚁丘/",
-    "filename": "83. P3 - Termite Mounds 白蚁丘.html",
+    "path": "reading/P3/p3-low-175/",
+    "filename": "p3-low-175.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/83. P3 - Termite Mounds 白蚁丘.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-175.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-026.termite-mounds",
@@ -14686,16 +14691,16 @@
     "examId": "p3-medium-176",
     "dataKey": "p3-medium-176",
     "script": "./p3-medium-176.js",
-    "title": "The Analysis of Fear 猴子恐惧实验",
+    "title": "The Analysis of Fear",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-11",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/84. P3 - The Analysis of Fear 猴子恐惧实验【次】/",
-    "filename": "84. P3 - The Analysis of Fear 猴子恐惧实验【次】.html",
+    "path": "reading/P3/p3-medium-176/",
+    "filename": "p3-medium-176.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/84. P3 - The Analysis of Fear 猴子恐惧实验.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-176.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "multiple-choice",
@@ -14714,15 +14719,15 @@
     "examId": "p3-medium-177",
     "dataKey": "p3-medium-177",
     "script": "./p3-medium-177.js",
-    "title": "The Art of Deception 欺骗的艺术",
+    "title": "The Art of Deception",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/85. P3 - The Art of Deception 欺骗的艺术【次】/",
-    "filename": "85. P3 - The Art of Deception 欺骗的艺术【次】.html",
+    "path": "reading/P3/p3-medium-177/",
+    "filename": "p3-medium-177.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/85. P3 - The Art of Deception 欺骗的艺术.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-177.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-014.art-of-deception",
@@ -14747,15 +14752,15 @@
     "examId": "p3-high-178",
     "dataKey": "p3-high-178",
     "script": "./p3-high-178.js",
-    "title": "The benefits of learning an instrument 学乐器的好处",
+    "title": "The benefits of learning an instrument",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/86. P3 - The benefits of learning an instrument 学乐器的好处【高】/",
-    "filename": "86. P3 - The benefits of learning an instrument 学乐器的好处【高】.html",
+    "path": "reading/P3/p3-high-178/",
+    "filename": "p3-high-178.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/86. P3 - The benefits of learning an instrument 学乐器的好处.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-178.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "yes-no-not-given",
@@ -14778,15 +14783,15 @@
     "examId": "p3-medium-179",
     "dataKey": "p3-medium-179",
     "script": "./p3-medium-179.js",
-    "title": "The Exploration of Mars 火星探索",
+    "title": "The Exploration of Mars",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/87. P3 - The Exploration of Mars 火星探索【次】/",
-    "filename": "87. P3 - The Exploration of Mars 火星探索【次】.html",
+    "path": "reading/P3/p3-medium-179/",
+    "filename": "p3-medium-179.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/87. P3 - The Exploration of Mars 火星探索.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-179.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "short-answer"
@@ -14801,15 +14806,15 @@
     "examId": "p3-high-180",
     "dataKey": "p3-high-180",
     "script": "./p3-high-180.js",
-    "title": "The fluoridation controversy 氟化水争议",
+    "title": "The fluoridation controversy",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/88. P3 - The fluoridation controversy 氟化水争议【高】/",
-    "filename": "88. P3 - The fluoridation controversy 氟化水争议【高】.html",
+    "path": "reading/P3/p3-high-180/",
+    "filename": "p3-high-180.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/88. P3 - The fluoridation controversy 氟化水争议.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-180.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "multiple-choice",
@@ -14832,15 +14837,15 @@
     "examId": "p3-high-181",
     "dataKey": "p3-high-181",
     "script": "./p3-high-181.js",
-    "title": "The Fruit Book 果实之书",
+    "title": "The Fruit Book",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/89. P3 - The Fruit Book 果实之书【高】/",
-    "filename": "89. P3 - The Fruit Book 果实之书【高】.html",
+    "path": "reading/P3/p3-high-181/",
+    "filename": "p3-high-181.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/89. P3 - The Fruit Book 果实之书.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-181.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "table-completion",
@@ -14859,15 +14864,15 @@
     "examId": "p1-medium-182",
     "dataKey": "p1-medium-182",
     "script": "./p1-medium-182.js",
-    "title": "Listening to the Ocean 海洋探测",
+    "title": "Listening to the Ocean",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/9. P1 - Listening to the Ocean 海洋探测【次】/",
-    "filename": "9. P1 - Listening to the Ocean 海洋探测【次】.html",
+    "path": "reading/P1/p1-medium-182/",
+    "filename": "p1-medium-182.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/9. P1 - Listening to the Ocean 海洋探测.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-medium-182.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p1-039.listening-to-the-ocean",
@@ -14892,15 +14897,15 @@
     "examId": "p3-medium-183",
     "dataKey": "p3-medium-183",
     "script": "./p3-medium-183.js",
-    "title": "The hazards of multitasking 多任务处理",
+    "title": "The hazards of multitasking",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/90. P3 - The hazards of multitasking 多任务处理【次】/",
-    "filename": "90. P3 - The hazards of multitasking 多任务处理【次】.html",
+    "path": "reading/P3/p3-medium-183/",
+    "filename": "p3-medium-183.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/90. P3 - The hazards of multitasking 多任务处理.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-183.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p3-066.the-hazards-of-multitasking",
@@ -14925,15 +14930,15 @@
     "examId": "p3-high-184",
     "dataKey": "p3-high-184",
     "script": "./p3-high-184.js",
-    "title": "The New Zealand writer Margaret Mahy 新西兰女作家",
+    "title": "The New Zealand writer Margaret Mahy",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/91. P3 - The New Zealand writer Margaret Mahy 新西兰女作家【高】/",
-    "filename": "91. P3 - The New Zealand writer Margaret Mahy 新西兰女作家【高】.html",
+    "path": "reading/P3/p3-high-184/",
+    "filename": "p3-high-184.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/91. P3 - The New Zealand writer Margaret Mahy 新西兰女作家.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-184.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.authoring.margaret",
@@ -14958,15 +14963,15 @@
     "examId": "p3-medium-185",
     "dataKey": "p3-medium-185",
     "script": "./p3-medium-185.js",
-    "title": "The Pirahã people of Brazil  巴西皮拉罕部落语言",
+    "title": "The Pirahã people of Brazil",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/92. P3 - The Pirahã people of Brazil  巴西皮拉罕部落语言【次】/",
-    "filename": "92. P3 - The Pirahã people of Brazil  巴西皮拉罕部落语言【次】.html",
+    "path": "reading/P3/p3-medium-185/",
+    "filename": "p3-medium-185.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/92. P3 - The Pirahã people of Brazil  巴西皮拉罕部落语言.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-185.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b008.p3-067.the-piraha-people-of-brazil",
@@ -14991,15 +14996,15 @@
     "examId": "p3-low-186",
     "dataKey": "p3-low-186",
     "script": "./p3-low-186.js",
-    "title": "The Robbers Cave Study (山洞)群体行为实验",
+    "title": "The Robbers Cave Study",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/93. P3 - The Robbers Cave Study (山洞)群体行为实验/",
-    "filename": "93. P3 - The Robbers Cave Study (山洞)群体行为实验.html",
+    "path": "reading/P3/p3-low-186/",
+    "filename": "p3-low-186.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/93. P3 - The Robbers Cave Study (山洞)群体行为实验.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-186.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p3-046.the-robbers-cave-study",
@@ -15024,15 +15029,15 @@
     "examId": "p3-low-187",
     "dataKey": "p3-low-187",
     "script": "./p3-low-187.js",
-    "title": "The science of sleep 睡眠的科学",
+    "title": "The science of sleep",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/94. P3 - The science of sleep 睡眠的科学/",
-    "filename": "94. P3 - The science of sleep 睡眠的科学.pdf.html",
+    "path": "reading/P3/p3-low-187/",
+    "filename": "p3-low-187.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/94. P3 - The science of sleep 睡眠的科学.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-187.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "matching-features",
@@ -15055,15 +15060,15 @@
     "examId": "p3-medium-188",
     "dataKey": "p3-medium-188",
     "script": "./p3-medium-188.js",
-    "title": "The Significant Role of Mother Tongue in Education 母语教育",
+    "title": "The Significant Role of Mother Tongue in Education",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/95. P3 - The Significant Role of Mother Tongue in Education 母语教育【次】/",
-    "filename": "95. P3 - The Significant Role of Mother Tongue in Education 母语教育【次】.html",
+    "path": "reading/P3/p3-medium-188/",
+    "filename": "p3-medium-188.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/95. P3 - The Significant Role of Mother Tongue in Education 母语教育.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-188.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b011.new-018.the-significant-role-of-mother-tongue-in-education",
@@ -15088,15 +15093,15 @@
     "examId": "p3-high-189",
     "dataKey": "p3-high-189",
     "script": "./p3-high-189.js",
-    "title": "The tuatara – past and future 新西兰蜥蜴",
+    "title": "The tuatara – past and future",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/96. P3 - The tuatara – past and future 新西兰蜥蜴【高】/",
-    "filename": "96. P3 - The tuatara – past and future 新西兰蜥蜴【高】.html",
+    "path": "reading/P3/p3-high-189/",
+    "filename": "p3-high-189.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/96. P3 - The tuatara – past and future 新西兰蜥蜴.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-189.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-031.tuatara",
@@ -15121,15 +15126,15 @@
     "examId": "p3-low-190",
     "dataKey": "p3-low-190",
     "script": "./p3-low-190.js",
-    "title": "The value of literary prizes 文学奖项的价值",
+    "title": "The value of literary prizes",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/97. P3 - The value of literary prizes 文学奖项的价值/",
-    "filename": "97. P3 - The value of literary prizes 文学奖项的价值.html",
+    "path": "reading/P3/p3-low-190/",
+    "filename": "p3-low-190.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/97. P3 - The value of literary prizes 文学奖项的价值.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-190.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "multiple-choice",
@@ -15152,15 +15157,15 @@
     "examId": "p3-medium-191",
     "dataKey": "p3-medium-191",
     "script": "./p3-medium-191.js",
-    "title": "Video Games’ Unexpected Benefits to the Human Brain 电子游戏的好处",
+    "title": "Video Games’ Unexpected Benefits to the Human Brain",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/98. P3 - Video Games’ Unexpected Benefits to the Human Brain 电子游戏的好处【次】/",
-    "filename": "98. P3 - Video Games’ Unexpected Benefits to the Human Brain 电子游戏的好处【次】.html",
+    "path": "reading/P3/p3-medium-191/",
+    "filename": "p3-medium-191.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/98. P3 - Video Games’ Unexpected Benefits to the Human Brain 电子游戏的好处.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-191.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "short-answer"
@@ -15175,15 +15180,15 @@
     "examId": "p3-high-192",
     "dataKey": "p3-high-192",
     "script": "./p3-high-192.js",
-    "title": "Voynich Manuscript 伏尼契手稿",
+    "title": "Voynich Manuscript",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4.5,
-    "path": "睡着过项目组/2. 所有文章(11.20)[192篇]/99. P3 - Voynich Manuscript 伏尼契手稿【高】/",
-    "filename": "99. P3 - Voynich Manuscript 伏尼契手稿【高】.html",
+    "path": "reading/P3/p3-high-192/",
+    "filename": "p3-high-192.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/99. P3 - Voynich Manuscript 伏尼契手稿.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-192.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-001.voynich-manuscript",
@@ -15212,15 +15217,15 @@
     "examId": "p1-high-200",
     "dataKey": "p1-high-200",
     "script": "./p1-high-200.js",
-    "title": "Australia’s Airborne Dentists 澳洲飞行牙医",
+    "title": "Australia’s Airborne Dentists",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2,
-    "path": "三月/1.P1 高频/",
-    "filename": "200. P1 - Australia’s Airborne Dentists 澳洲飞行牙医【高】.html",
+    "path": "reading/P1/p1-high-200/",
+    "filename": "p1-high-200.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/200. P1 - Australia’s Airborne Dentists 澳洲飞行牙医.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-200.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-030.airborne-dentists",
@@ -15241,15 +15246,15 @@
     "examId": "p1-high-211",
     "dataKey": "p1-high-211",
     "script": "./p1-high-211.js",
-    "title": "Ahead of its time 新西兰头骨",
+    "title": "Ahead of its time",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 2.5,
-    "path": "三月/1.P1 高频/",
-    "filename": "211. P1 - Ahead of its time 新西兰头骨【高】.html",
+    "path": "reading/P1/p1-high-211/",
+    "filename": "p1-high-211.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/211. P1 - Ahead of its time 新西兰头骨.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-211.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-007.ahead-of-its-time",
@@ -15274,15 +15279,15 @@
     "examId": "p1-high-216",
     "dataKey": "p1-high-216",
     "script": "./p1-high-216.js",
-    "title": "Australia’s cane toad problem 澳洲蟾蜍",
+    "title": "Australia’s cane toad problem",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2.5,
-    "path": "三月/1.P1 高频/",
-    "filename": "216. P1 - Australia’s cane toad problem 澳洲蟾蜍【高】.html",
+    "path": "reading/P1/p1-high-216/",
+    "filename": "p1-high-216.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/216. P1 - Australia’s cane toad problem 澳洲蟾蜍.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-216.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-005.cane-toad",
@@ -15303,15 +15308,15 @@
     "examId": "p1-high-194",
     "dataKey": "p1-high-194",
     "script": "./p1-high-194.js",
-    "title": "The history of the British wool industry 英国羊毛产业的历史",
+    "title": "The history of the British wool industry",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 2.5,
-    "path": "三月/2.P1 次高频/",
-    "filename": "194. P1 - The history of the British wool industry 英国羊毛产业的历史【高】.html",
+    "path": "reading/P1/p1-high-194/",
+    "filename": "p1-high-194.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/194. P1 - The history of the British wool industry 英国羊毛产业的历史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-194.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-050.british-wool-industry",
@@ -15332,15 +15337,15 @@
     "examId": "p2-low-222",
     "dataKey": "p2-low-222",
     "script": "./p2-low-222.js",
-    "title": "Ideal Homes 理想居所",
+    "title": "Ideal Homes",
     "category": "P2",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "三月/",
-    "filename": "222. P2 - Ideal Homes 理想居所.html",
+    "path": "reading/P2/p2-low-222/",
+    "filename": "p2-low-222.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/222. P2 - Ideal Homes 理想居所.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-222.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "short-answer",
@@ -15359,15 +15364,15 @@
     "examId": "p1-low-223",
     "dataKey": "p1-low-223",
     "script": "./p1-low-223.js",
-    "title": "Effect and Cause 湖泊海啸研究",
+    "title": "Effect and Cause",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "三月/",
-    "filename": "223. P1 - Effect and Cause 湖泊海啸研究.html",
+    "path": "reading/P1/p1-low-223/",
+    "filename": "p1-low-223.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/223. P1 - Effect and Cause 湖泊海啸研究.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-low-223.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b003.p1-051.effect-and-cause",
@@ -15388,15 +15393,15 @@
     "examId": "p2-high-201",
     "dataKey": "p2-high-201",
     "script": "./p2-high-201.js",
-    "title": "Multi-tasking and the brain 大脑与多任务处理",
+    "title": "Multi-tasking and the brain",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "三月/3.P2 高频/",
-    "filename": "201. P2 - Multi-tasking and the brain 大脑与多任务处理【高】.html",
+    "path": "reading/P2/p2-high-201/",
+    "filename": "p2-high-201.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/201. P2 - Multi-tasking and the brain 大脑与多任务处理.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-201.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p2-031.multi-tasking-and-the-brain",
@@ -15421,15 +15426,15 @@
     "examId": "p2-medium-217",
     "dataKey": "p2-medium-217",
     "script": "./p2-medium-217.js",
-    "title": "A mechanical friend for children 孩子的机器人朋友",
+    "title": "A mechanical friend for children",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "三月/3.P2 高频/",
-    "filename": "217. P2 - A mechanical friend for children 孩子的机器人朋友【次】.html",
+    "path": "reading/P2/p2-medium-217/",
+    "filename": "p2-medium-217.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/217. P2 - A mechanical friend for children 孩子的机器人朋友.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-217.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b007.p2-055.a-mechanical-friend-for-children",
@@ -15454,15 +15459,15 @@
     "examId": "p2-medium-209",
     "dataKey": "p2-medium-209",
     "script": "./p2-medium-209.js",
-    "title": "Decision Fatigue 决策疲劳",
+    "title": "Decision Fatigue",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "三月/4.P2 次高频/",
-    "filename": "209. P2 - Decision Fatigue 决策疲劳【次】.html",
+    "path": "reading/P2/p2-medium-209/",
+    "filename": "p2-medium-209.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/209. P2 - Decision Fatigue 决策疲劳.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-209.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-049.decision-fatigue",
@@ -15487,15 +15492,15 @@
     "examId": "p2-medium-213",
     "dataKey": "p2-medium-213",
     "script": "./p2-medium-213.js",
-    "title": "Growing more for less 卫星农业",
+    "title": "Growing more for less",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "三月/4.P2 次高频/",
-    "filename": "213. P2 - Growing more for less 卫星农业【次】.html",
+    "path": "reading/P2/p2-medium-213/",
+    "filename": "p2-medium-213.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/213. P2 - Growing more for less 卫星农业.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-213.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-025.growing-more-for-less",
@@ -15520,15 +15525,15 @@
     "examId": "p3-high-204",
     "dataKey": "p3-high-204",
     "script": "./p3-high-204.js",
-    "title": "When people are ‘deaf’ to music 失乐症",
+    "title": "When people are ‘deaf’ to music",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "三月/5.P3 高频/",
-    "filename": "204. P3 - When people are ‘deaf’ to music 失乐症【高】.html",
+    "path": "reading/P3/p3-high-204/",
+    "filename": "p3-high-204.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/204. P3 - When people are ‘deaf’ to music 失乐症.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-204.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-016.deaf-to-music",
@@ -15553,15 +15558,15 @@
     "examId": "p3-high-206",
     "dataKey": "p3-high-206",
     "script": "./p3-high-206.js",
-    "title": "200 Years of Australian Landscapes at the Royal Academy in London 澳洲风景展",
+    "title": "200 Years of Australian Landscapes at the Royal Academy in London",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4.5,
-    "path": "三月/5.P3 高频/",
-    "filename": "206. P3 - 200 Years of Australian Landscapes at the Royal Academy in London 亚洲风景展【高】.html",
+    "path": "reading/P3/p3-high-206/",
+    "filename": "p3-high-206.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/206. P3 - 200 Years of Australian Landscapes at the Royal Academy in London 澳洲风景展.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-206.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-002.australian-landscapes",
@@ -15586,15 +15591,15 @@
     "examId": "p3-high-212",
     "dataKey": "p3-high-212",
     "script": "./p3-high-212.js",
-    "title": "Children’s literature studies today 儿童文学",
+    "title": "Children’s literature studies today",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4.5,
-    "path": "三月/5.P3 高频/",
-    "filename": "212. P3 - Children’s literature studies today 儿童文学【高】.html",
+    "path": "reading/P3/p3-high-212/",
+    "filename": "p3-high-212.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/212. P3 - Children’s literature studies today 儿童文学.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-212.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-009.childrens-literature",
@@ -15619,15 +15624,15 @@
     "examId": "p3-high-218",
     "dataKey": "p3-high-218",
     "script": "./p3-high-218.js",
-    "title": "The Causes of Linguistic Change 语音的演变",
+    "title": "The Causes of Linguistic Change",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4.5,
-    "path": "三月/5.P3 高频/",
-    "filename": "218. P3 - The Causes of Linguistic Change 语音的演变【高】.html",
+    "path": "reading/P3/p3-high-218/",
+    "filename": "p3-high-218.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/218. P3 - The Causes of Linguistic Change 语音的演变.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-218.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-042.causes-linguistic-change",
@@ -15652,15 +15657,15 @@
     "examId": "p3-low-219",
     "dataKey": "p3-low-219",
     "script": "./p3-low-219.js",
-    "title": "The origin of language 语言的起源",
+    "title": "The origin of language",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "三月/5.P3 高频/",
-    "filename": "219. P3 - The origin of language 语言的起源.html",
+    "path": "reading/P3/p3-low-219/",
+    "filename": "p3-low-219.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/219. P3 - The origin of language 语言的起源.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-219.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-020.origin-language",
@@ -15684,13 +15689,13 @@
     "script": "./p3-low-999.js",
     "title": "Risk taking",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "三月/5.P3 高频/",
-    "filename": "P3 - Risk taking.html",
+    "path": "reading/P3/p3-low-999/",
+    "filename": "p3-low-999.html",
     "hasHtml": true,
     "hasPdf": false,
-    "pdfFilename": "ReadingPractice/PDF/P3 - Risk taking.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-999.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-035.risk-taking",
@@ -15715,15 +15720,15 @@
     "examId": "p3-medium-197",
     "dataKey": "p3-medium-197",
     "script": "./p3-medium-197.js",
-    "title": "Australia’s Megafauna Controversy 巨兽灭绝",
+    "title": "Australia’s Megafauna Controversy",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4.5,
-    "path": "三月/6.P3 次高频/",
-    "filename": "197. P3 - Australia’s Megafauna Controversy 巨兽灭绝【次】.html",
+    "path": "reading/P3/p3-medium-197/",
+    "filename": "p3-medium-197.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/197. P3 - Australia’s Megafauna Controversy 巨兽灭绝.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-197.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-040.megafauna",
@@ -15748,15 +15753,15 @@
     "examId": "p3-low-198",
     "dataKey": "p3-low-198",
     "script": "./p3-low-198.js",
-    "title": "Child’s Play in Medieval England 中世纪的游戏",
+    "title": "Child’s Play in Medieval England",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4,
-    "path": "三月/6.P3 次高频/",
-    "filename": "198. P3 - Child’s Play in Medieval England 中世纪的游戏.html",
+    "path": "reading/P3/p3-low-198/",
+    "filename": "p3-low-198.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/198. P3 - Child’s Play in Medieval England 中世纪的游戏.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-198.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.matching-variants.features-main.childs-play",
@@ -15781,15 +15786,15 @@
     "examId": "p3-low-078",
     "dataKey": "p3-low-078",
     "script": "./p3-low-078.js",
-    "title": "P3 (ds做出来的) - Music Language We All Speak 音乐语言",
+    "title": "P3 (ds ) - Music Language We All Speak",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4.5,
-    "path": "三月/6.P3 次高频/",
-    "filename": "78. P3 (ds做出来的) - Music Language We All Speak 音乐语言.html",
+    "path": "reading/P3/p3-low-078/",
+    "filename": "p3-low-078.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/78. P3 (仅原文无题) - Music Language We All Speak 音乐语言.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-078.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-11",
     "questionTypes": [
@@ -15817,15 +15822,15 @@
     "examId": "p1-high-227",
     "dataKey": "p1-high-227",
     "script": "./p1-high-227.js",
-    "title": "The Whale Goes to Court 鲸鱼油",
+    "title": "The Whale Goes to Court",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "ReadingPractice/PDF/",
-    "filename": "227. P1 - The Whale Goes to Court 鲸鱼油.pdf",
+    "path": "reading/P1/p1-high-227/",
+    "filename": "p1-high-227.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/227. P1 - The Whale Goes to Court 鲸鱼油.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-227.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-025.whale-goes-to-court",
@@ -15846,15 +15851,15 @@
     "examId": "p2-high-225",
     "dataKey": "p2-high-225",
     "script": "./p2-high-225.js",
-    "title": "The problem of graffiti 涂鸦之困",
+    "title": "The problem of graffiti",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3.5,
-    "path": "ReadingPractice/PDF/",
-    "filename": "225. P2 - The problem of graffiti 涂鸦之困.pdf",
+    "path": "reading/P2/p2-high-225/",
+    "filename": "p2-high-225.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/225. P2 - The problem of graffiti 涂鸦之困.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-225.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.graffiti",
@@ -15879,15 +15884,15 @@
     "examId": "p3-high-228",
     "dataKey": "p3-high-228",
     "script": "./p3-high-228.js",
-    "title": "On art and artists 艺术与艺术家",
+    "title": "On art and artists",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4.5,
-    "path": "ReadingPractice/PDF/",
-    "filename": "228. P3 - On art and artists 艺术与艺术家.pdf",
+    "path": "reading/P3/p3-high-228/",
+    "filename": "p3-high-228.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/228. P3 - On art and artists 艺术与艺术家.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-228.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-019.on-art-and-artists",
@@ -15912,15 +15917,15 @@
     "examId": "p1-high-229",
     "dataKey": "p1-high-229",
     "script": "./p1-high-229.js",
-    "title": "New Understanding of Giraffes in the Wild 野生长颈鹿",
+    "title": "New Understanding of Giraffes in the Wild",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 2.5,
-    "path": "ReadingPractice/PDF/",
-    "filename": "229. P1 - New Understanding of Giraffes in the Wild 野生长颈鹿.pdf",
+    "path": "reading/P1/p1-high-229/",
+    "filename": "p1-high-229.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/229. P1 - New Understanding of Giraffes in the Wild 野生长颈鹿.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-229.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.giraffe",
@@ -15941,15 +15946,15 @@
     "examId": "p1-high-230",
     "dataKey": "p1-high-230",
     "script": "./p1-high-230.js",
-    "title": "The History of the Pencil 铅笔的历史",
+    "title": "The History of the Pencil",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 1.5,
-    "path": "ReadingPractice/PDF/",
-    "filename": "230. P1 - The History of the Pencil 铅笔的历史.pdf",
+    "path": "reading/P1/p1-high-230/",
+    "filename": "p1-high-230.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/230. P1 - The History of the Pencil 铅笔的历史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-230.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.pencil.standard",
@@ -15970,15 +15975,15 @@
     "examId": "p1-high-231",
     "dataKey": "p1-high-231",
     "script": "./p1-high-231.js",
-    "title": "The History of the Pencil 铅笔的历史（流程图版）",
+    "title": "The History of the Pencil",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2,
-    "path": "ReadingPractice/PDF/",
-    "filename": "231. P1 - The History of the Pencil 铅笔的历史（流程图版）.pdf",
+    "path": "reading/P1/p1-high-231/",
+    "filename": "p1-high-231.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/231. P1 - The History of the Pencil 铅笔的历史（流程图版）.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-231.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.pencil.flow-chart",
@@ -16003,15 +16008,15 @@
     "examId": "p2-high-232",
     "dataKey": "p2-high-232",
     "script": "./p2-high-232.js",
-    "title": "The origin and development of applause 掌声的历史",
+    "title": "The origin and development of applause",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4,
-    "path": "ReadingPractice/PDF/",
-    "filename": "232. P2 - The origin and development of applause 掌声的历史.pdf",
+    "path": "reading/P2/p2-high-232/",
+    "filename": "p2-high-232.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/232. P2 - The origin and development of applause 掌声的历史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-232.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.origin-and-development-of-applause",
@@ -16036,15 +16041,15 @@
     "examId": "p2-high-233",
     "dataKey": "p2-high-233",
     "script": "./p2-high-233.js",
-    "title": "Why don’t we sleep 失眠的原因",
+    "title": "Why don’t we sleep",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "ReadingPractice/PDF/",
-    "filename": "233. P2 - Why don’t we sleep 失眠的原因.pdf",
+    "path": "reading/P2/p2-high-233/",
+    "filename": "p2-high-233.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/233. P2 - Why don’t we sleep 失眠的原因.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-233.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b009.p2-073.why-don-t-we-sleep",
@@ -16069,15 +16074,15 @@
     "examId": "p2-high-234",
     "dataKey": "p2-high-234",
     "script": "./p2-high-234.js",
-    "title": "How do plants talk to each other 植物交流",
+    "title": "How do plants talk to each other",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 4,
-    "path": "ReadingPractice/PDF/",
-    "filename": "234. P2 - The Secret Language of Plants 植物交流.pdf",
+    "path": "reading/P2/p2-high-234/",
+    "filename": "p2-high-234.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/234. P2 - The Secret Language of Plants 植物交流.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-234.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-020.plants-talk",
@@ -16102,15 +16107,15 @@
     "examId": "p3-high-221",
     "dataKey": "p3-high-221",
     "script": "./p3-high-221.js",
-    "title": "The Animal Connection 动物联结",
+    "title": "The Animal Connection",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4,
-    "path": "ReadingPractice/PDF/",
-    "filename": "221. P3 - The Animal Connection 动物联结.pdf",
+    "path": "reading/P3/p3-high-221/",
+    "filename": "p3-high-221.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/221. P3 - The Animal Connection 动物联结.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-221.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-055.animal-connection",
@@ -16135,15 +16140,15 @@
     "examId": "p2-high-235",
     "dataKey": "p2-high-235",
     "script": "./p2-high-235.js",
-    "title": "The return of the black-footed ferret 黑足鼬",
+    "title": "The return of the black-footed ferret",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3,
-    "path": "ReadingPractice/PDF/",
-    "filename": "235. P2 - The return of the black-footed ferret 黑足鼬.pdf",
+    "path": "reading/P2/p2-high-235/",
+    "filename": "p2-high-235.html",
     "hasHtml": true,
     "hasPdf": false,
-    "pdfFilename": "ReadingPractice/PDF/235. P2 - The return of the black-footed ferret 黑足鼬.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-235.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-013.ferret",
@@ -16168,15 +16173,15 @@
     "examId": "p2-high-236",
     "dataKey": "p2-high-236",
     "script": "./p2-high-236.js",
-    "title": "War of the Plants 植物的战争",
+    "title": "War of the Plants",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4,
-    "path": "",
-    "filename": "",
+    "path": "reading/P2/p2-high-236/",
+    "filename": "p2-high-236.html",
     "hasHtml": true,
     "hasPdf": true,
-    "pdfFilename": "ReadingPractice/PDF/P2 - War of the Plants.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-236.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-044.war-of-the-plants",
@@ -16201,15 +16206,15 @@
     "examId": "p3-high-229",
     "dataKey": "p3-high-229",
     "script": "./p3-high-229.js",
-    "title": "All in the family 兄弟姐妹的影响",
+    "title": "All in the family",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4,
-    "path": "ReadingPractice/PDF/",
-    "filename": "237. P3 - All in the family 兄弟姐妹的影响.pdf",
+    "path": "reading/P3/p3-high-229/",
+    "filename": "p3-high-229.html",
     "hasHtml": true,
     "hasPdf": false,
-    "pdfFilename": "ReadingPractice/PDF/237. P3 - All in the family 兄弟姐妹的影响.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-high-229.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-004.all-in-family",
@@ -16234,15 +16239,15 @@
     "examId": "p2-high-239",
     "dataKey": "p2-high-239",
     "script": "./p2-high-239.js",
-    "title": "Nanotechnology: the science of the very small 纳米科技",
+    "title": "Nanotechnology: the science of the very small",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "ReadingPractice/PDF/",
-    "filename": "239. P2 - Nanotechnology the science of the very small 纳米科技.pdf",
+    "path": "reading/P2/p2-high-239/",
+    "filename": "p2-high-239.html",
     "hasHtml": true,
     "hasPdf": false,
-    "pdfFilename": "ReadingPractice/PDF/239. P2 - Nanotechnology the science of the very small 纳米科技.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-high-239.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-038.nanotechnology",
@@ -16267,15 +16272,15 @@
     "examId": "p2-low-240",
     "dataKey": "p2-low-240",
     "script": "./p2-low-240.js",
-    "title": "Coins - the first form of money 硬币起源",
+    "title": "Coins - the first form of money",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "assets/generated/reading-exams/",
-    "filename": "reading-practice-unified.html",
+    "path": "reading/P2/p2-low-240/",
+    "filename": "p2-low-240.html",
     "hasHtml": true,
     "hasPdf": false,
-    "pdfFilename": "ReadingPractice/PDF/P2 - Coins – the first form of money.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-240.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-045.coins-first-money",
@@ -16300,15 +16305,15 @@
     "examId": "p1-high-240",
     "dataKey": "p1-high-240",
     "script": "./p1-high-240.js",
-    "title": "The Origins of Weather Forecasting 天气预报",
+    "title": "The Origins of Weather Forecasting",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 2.5,
-    "path": "ReadingPractice/PDF/",
-    "filename": "240. P1 - The Origins of Weather Forecasting 天气预报.pdf",
+    "path": "reading/P1/p1-high-240/",
+    "filename": "p1-high-240.html",
     "hasHtml": true,
     "hasPdf": false,
-    "pdfFilename": "ReadingPractice/PDF/240. P1 - The Origins of Weather Forecasting 天气预报.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p1-high-240.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b002.p1-026.weather-forecasting",
@@ -16329,15 +16334,15 @@
     "examId": "p2-low-242",
     "dataKey": "p2-low-242",
     "script": "./p2-low-242.js",
-    "title": "Walking and shoes in eighteenth-century London 伦敦鞋子的发展史",
+    "title": "Walking and shoes in eighteenth-century London",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "ReadingPractice/PDF/",
-    "filename": "242. P2 - Walking and shoes in eighteenth-century London 伦敦鞋子的发展史.pdf",
+    "path": "reading/P2/p2-low-242/",
+    "filename": "p2-low-242.html",
     "hasHtml": true,
     "hasPdf": false,
-    "pdfFilename": "ReadingPractice/PDF/242. P2 - Walking and shoes in eighteenth-century London 伦敦鞋子的发展史.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-low-242.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b004.p2-001.walking-and-shoes",
@@ -16362,15 +16367,15 @@
     "examId": "p3-low-240",
     "dataKey": "p3-low-240",
     "script": "./p3-low-240.js",
-    "title": "How a prehistoric predator took to the skies 翼龙飞行",
+    "title": "How a prehistoric predator took to the skies",
     "category": "P3",
     "frequency": "low",
     "difficultyScore": null,
-    "path": "ReadingPractice/PDF/",
-    "filename": "P3 - How a prehistoric predator took to the skies.pdf",
+    "path": "reading/P3/p3-low-240/",
+    "filename": "p3-low-240.html",
     "hasHtml": true,
     "hasPdf": false,
-    "pdfFilename": "ReadingPractice/PDF/P3 - How a prehistoric predator took to the skies.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-low-240.pdf",
     "sourceKind": "generated-reading",
     "questionTypes": [
       "summary-completion",
@@ -16393,15 +16398,15 @@
     "examId": "p3-medium-241",
     "dataKey": "p3-medium-241",
     "script": "./p3-medium-241.js",
-    "title": "Who looks after the children in today's Britain? 育儿分工",
+    "title": "Who looks after the children in today's Britain?",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4.5,
-    "path": "ReadingPractice/PDF/",
-    "filename": "P3 - Who looks after the children in today's Britain.pdf",
+    "path": "reading/P3/p3-medium-241/",
+    "filename": "p3-medium-241.html",
     "hasHtml": true,
     "hasPdf": false,
-    "pdfFilename": "ReadingPractice/PDF/P3 - Who looks after the children in today's Britain.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-241.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-036.who-looks-after-children",
@@ -16426,15 +16431,15 @@
     "examId": "p2-medium-243",
     "dataKey": "p2-medium-243",
     "script": "./p2-medium-243.js",
-    "title": "The internal body clock 生物钟",
+    "title": "The internal body clock",
     "category": "P2",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 3.5,
-    "path": "",
-    "filename": "",
+    "path": "reading/P2/p2-medium-243/",
+    "filename": "p2-medium-243.html",
     "hasHtml": true,
     "hasPdf": false,
-    "pdfFilename": "ReadingPractice/PDF/P2 - The internal body clock 生物钟.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p2-medium-243.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b005.p2-054.internal-body-clock",
@@ -16459,15 +16464,15 @@
     "examId": "p3-medium-244",
     "dataKey": "p3-medium-244",
     "script": "./p3-medium-244.js",
-    "title": "Look who was talking 语言的起源",
+    "title": "Look who was talking",
     "category": "P3",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 4,
-    "path": "",
-    "filename": "",
+    "path": "reading/P3/p3-medium-244/",
+    "filename": "p3-medium-244.html",
     "hasHtml": true,
     "hasPdf": false,
-    "pdfFilename": "ReadingPractice/PDF/P3 - Look who was talking.pdf",
+    "pdfFilename": "ReadingPractice/PDF/p3-medium-244.pdf",
     "sourceKind": "generated-reading",
     "frequencyMonth": "2026-12",
     "zyzPassageId": "passage.b006.p3-053.look-who-was-talking",
@@ -16488,12 +16493,12 @@
     "examId": "p2-medium-245",
     "dataKey": "p2-medium-245",
     "script": "./p2-medium-245.js",
-    "title": "Understanding climate change 理解气候变化",
+    "title": "Understanding climate change",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "",
-    "filename": "",
+    "path": "reading/P2/p2-medium-245/",
+    "filename": "p2-medium-245.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16525,12 +16530,12 @@
     "examId": "p1-medium-246",
     "dataKey": "p1-medium-246",
     "script": "./p1-medium-246.js",
-    "title": "Socotra Island 索科特拉岛",
+    "title": "Socotra Island",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 2.5,
-    "path": "",
-    "filename": "",
+    "path": "reading/P1/p1-medium-246/",
+    "filename": "p1-medium-246.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16554,12 +16559,12 @@
     "examId": "p1-medium-247",
     "dataKey": "p1-medium-247",
     "script": "./p1-medium-247.js",
-    "title": "Building a castle 建造城堡",
+    "title": "Building a castle",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3,
-    "path": "",
-    "filename": "",
+    "path": "reading/P1/p1-medium-247/",
+    "filename": "p1-medium-247.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16587,12 +16592,12 @@
     "examId": "p2-medium-248",
     "dataKey": "p2-medium-248",
     "script": "./p2-medium-248.js",
-    "title": "Introduction to a book about the assessment of carbon footprints 碳足迹",
+    "title": "Introduction to a book about the assessment of carbon footprints",
     "category": "P2",
-    "frequency": "高频",
+    "frequency": "high",
     "difficultyScore": 3.5,
-    "path": "",
-    "filename": "",
+    "path": "reading/P2/p2-medium-248/",
+    "filename": "p2-medium-248.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16620,12 +16625,12 @@
     "examId": "p3-medium-248",
     "dataKey": "p3-medium-248",
     "script": "./p3-medium-248.js",
-    "title": "Marketing and Mind Control 营销心理学",
+    "title": "Marketing and Mind Control",
     "category": "P3",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 4.5,
-    "path": "",
-    "filename": "",
+    "path": "reading/P3/p3-medium-248/",
+    "filename": "p3-medium-248.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16653,12 +16658,12 @@
     "examId": "p1-medium-249",
     "dataKey": "p1-medium-249",
     "script": "./p1-medium-249.js",
-    "title": "Mystery Drawing 达芬奇画作",
+    "title": "Mystery Drawing",
     "category": "P1",
-    "frequency": "中频",
+    "frequency": "medium",
     "difficultyScore": 2.5,
-    "path": "",
-    "filename": "",
+    "path": "reading/P1/p1-medium-249/",
+    "filename": "p1-medium-249.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16682,12 +16687,12 @@
     "examId": "p2-high-250",
     "dataKey": "p2-high-250",
     "script": "./p2-high-250.js",
-    "title": "Seeing in the Sea 海中视觉",
+    "title": "Seeing in the Sea",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3.5,
-    "path": "",
-    "filename": "",
+    "path": "reading/P2/p2-high-250/",
+    "filename": "p2-high-250.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16715,12 +16720,12 @@
     "examId": "p1-medium-251",
     "dataKey": "p1-medium-251",
     "script": "./p1-medium-251.js",
-    "title": "Learning by example 动物学习",
+    "title": "Learning by example",
     "category": "P1",
-    "frequency": "低频",
+    "frequency": "low",
     "difficultyScore": 3,
-    "path": "",
-    "filename": "",
+    "path": "reading/P1/p1-medium-251/",
+    "filename": "p1-medium-251.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16748,13 +16753,13 @@
     "examId": "p2-low-252",
     "dataKey": "p2-low-252",
     "script": "./p2-low-252.js",
-    "title": "Goya's portraits Goya的肖像画",
+    "title": "Goya's portraits Goya",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-12",
     "difficultyScore": 4,
-    "path": "assets/generated/reading-exams/",
-    "filename": "p2-low-252.js",
+    "path": "reading/P2/p2-low-252/",
+    "filename": "p2-low-252.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16781,13 +16786,13 @@
     "examId": "p2-low-253",
     "dataKey": "p2-low-253",
     "script": "./p2-low-253.js",
-    "title": "IQ Scores 智商分数",
+    "title": "IQ Scores",
     "category": "P2",
-    "frequency": "低频",
+    "frequency": "low",
     "frequencyMonth": "2026-12",
     "difficultyScore": 4,
-    "path": "assets/generated/reading-exams/",
-    "filename": "p2-low-253.js",
+    "path": "reading/P2/p2-low-253/",
+    "filename": "p2-low-253.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16814,13 +16819,13 @@
     "examId": "p1-high-254",
     "dataKey": "p1-high-254",
     "script": "./p1-high-254.js",
-    "title": "Traditional Maori Fish Hooks 传统毛利鱼钩",
+    "title": "Traditional Maori Fish Hooks",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "frequencyMonth": "2026-12",
     "difficultyScore": 3,
-    "path": "assets/generated/reading-exams/",
-    "filename": "p1-high-254.js",
+    "path": "reading/P1/p1-high-254/",
+    "filename": "p1-high-254.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16843,13 +16848,13 @@
     "examId": "p3-high-255",
     "dataKey": "p3-high-255",
     "script": "./p3-high-255.js",
-    "title": "Songs of Ourselves 属于我们自己的歌",
+    "title": "Songs of Ourselves",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "frequencyMonth": "2026-12",
     "difficultyScore": 4.5,
-    "path": "assets/generated/reading-exams/",
-    "filename": "p3-high-255.js",
+    "path": "reading/P3/p3-high-255/",
+    "filename": "p3-high-255.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16876,13 +16881,13 @@
     "examId": "p3-high-256",
     "dataKey": "p3-high-256",
     "script": "./p3-high-256.js",
-    "title": "The controversy about the origins of money – did it really originate from bartering? 关于货币起源的争论：货币真的源于物物交换吗？",
+    "title": "The controversy about the origins of money – did it really originate from bartering?",
     "category": "P3",
-    "frequency": "高频",
+    "frequency": "high",
     "frequencyMonth": "2026-12",
     "difficultyScore": 4.5,
-    "path": "assets/generated/reading-exams/",
-    "filename": "p3-high-256.js",
+    "path": "reading/P3/p3-high-256/",
+    "filename": "p3-high-256.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -16909,13 +16914,13 @@
     "examId": "p1-high-257",
     "dataKey": "p1-high-257",
     "script": "./p1-high-257.js",
-    "title": "The Sunlight Soap Story 阳光牌肥皂",
+    "title": "The Sunlight Soap Story",
     "category": "P1",
-    "frequency": "高频",
+    "frequency": "high",
     "frequencyMonth": "2026-12",
     "difficultyScore": 2.5,
-    "path": "assets/generated/reading-exams/",
-    "filename": "p1-high-257.js",
+    "path": "reading/P1/p1-high-257/",
+    "filename": "p1-high-257.html",
     "hasHtml": true,
     "hasPdf": false,
     "pdfFilename": "",
@@ -17839,11 +17844,11 @@
 
     function inferFrequency(path) {
         const text = String(path || '').toLowerCase();
-        if (/超高频|ultra|very\s*high/.test(text)) return '超高频';
-        if (/次高频/.test(text)) return '次高频';
-        if (/高频|high/.test(text)) return '高频';
-        if (/中频|medium|mid/.test(text)) return '中频';
-        if (/低频|low/.test(text)) return '低频';
+        if (/ultra|very\s*high/.test(text)) return 'ultra-high';
+        if (/secondary[\s_-]*high/.test(text)) return 'very-high';
+        if (/high/.test(text)) return 'high';
+        if (/medium|mid/.test(text)) return 'medium';
+        if (/low/.test(text)) return 'low';
         return '';
     }
 
@@ -18476,7 +18481,7 @@
                 global.refreshListeningAvailabilityUI(Array.isArray(index) ? index : []);
                 return;
             } catch (error) {
-                console.warn('[LibraryManager] 刷新听力入口状态失败:', error);
+                console.warn('[LibraryManager] Failed to refresh listening entry state:', error);
             }
         }
         const listeningAvailable = hasActiveListeningLibrary(index);
@@ -18571,7 +18576,7 @@
 
         async getLibraryConfigurations() {
             const configurations = await global.AppData.library.listConfigurations();
-            return [{ name: '默认题库', key: '', id: null, builtIn: true, sourceType: 'built-in-manifest' }]
+            return [{ name: 'Default Library', key: '', id: null, builtIn: true, sourceType: 'built-in-manifest' }]
                 .concat(Array.isArray(configurations) ? configurations : []);
         }
 
@@ -18583,7 +18588,7 @@
                     id: key, key, name, examCount, timestamp: Date.now()
                 }));
             } catch (error) {
-                console.error('[LibraryManager] 保存题库配置失败:', error);
+                console.error('[LibraryManager] Failed to save library configurations:', error);
             }
         }
 
@@ -18595,7 +18600,7 @@
                         return index.map((exam) => Object.assign({}, exam, { type: 'reading' }));
                     }
                 } catch (error) {
-                    console.warn('[LibraryManager] 读取阅读题库 manifest 失败:', error);
+                    console.warn('[LibraryManager] Failed to read reading library manifest:', error);
                 }
             }
             if (Array.isArray(global.__READING_EXAM_INDEX__)) {
@@ -18619,7 +18624,7 @@
 
         resolveScriptPathRoot(type) {
             const defaultRoot = type === 'reading'
-                ? '睡着过项目组/2. 所有文章(11.20)[192篇]/'
+                ? 'ReadingPractice/'
                 : 'ListeningPractice/';
             try {
                 if (type === 'reading') {
@@ -18647,7 +18652,7 @@
 
         defaultPathRoot(type) {
             return type === 'reading'
-                ? '睡着过项目组/2. 所有文章(11.20)[192篇]/'
+                ? 'ReadingPractice/'
                 : 'ListeningPractice/';
         }
 
@@ -18680,7 +18685,7 @@
         finishLibraryLoading(startTime, index) {
             const loadTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() - startTime : 0;
             if (typeof global.reportBootStage === 'function') {
-                global.reportBootStage('题库装载完成', 75);
+                global.reportBootStage('Library loaded', 75);
             }
             try { global.updateOverview && global.updateOverview(index); } catch (_) { }
             refreshListeningAvailabilityUI(index);
@@ -18729,23 +18734,22 @@
 
         async resolveIndexForRecord(record) {
             const provenance = this.getRecordLibraryProvenance(record);
-            // 记录带明确题库来源时严格按来源解析——多题库场景下这能防止同一 examId
-            // 被解析到别的库里的错误题目。
+            // Strictly resolve by library provenance when known so the same examId never
+            // resolves to a different exam across multiple libraries.
             if (provenance.known) {
                 return this.resolveIndexForConfiguration(provenance.configurationId);
             }
-            // 来源未知（几乎都是 v1 迁移来的旧记录：迁移时无法唯一确定来源就不会补
-            // libraryConfigurationId）。条件降级：只有当用户没有任何自定义题库时，
-            // examId 只可能对应默认库里的唯一题目，回退到当前活动题库解析是安全的
-            // （即 v1 一贯行为，修复旧记录回顾/详情/导出全部失败）。一旦存在自定义
-            // 题库，同一 examId 可能在多个库指向不同题目，无来源就无法安全判定，
-            // 保守返回空索引，由调用方按“题目不可用”提示，绝不静默解析到错题。
+            // Unknown provenance (mostly legacy records migrated from v1 without a
+            // libraryConfigurationId): safely fall back to the active library only when no
+            // custom libraries exist (so examId can only map to the default library). Once any
+            // custom library exists, the same examId may point to different exams, so return an
+            // empty index conservatively and let the caller report "exam unavailable".
             let customConfigCount = 0;
             try {
                 const configurations = await global.AppData.library.listConfigurations();
                 customConfigCount = Array.isArray(configurations) ? configurations.length : 0;
             } catch (_) {
-                // 读配置失败时按保守处理，不回退。
+                // Fail conservatively without falling back if reading configurations fails.
                 return [];
             }
             if (customConfigCount === 0) {
@@ -18774,7 +18778,7 @@
         async loadActiveLibrary(forceReload = false) {
             const startTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
             if (typeof global.reportBootStage === 'function') {
-                global.reportBootStage('加载题库索引', 35);
+                global.reportBootStage('Loading library index', 35);
             }
 
             const rawKey = await this.getActiveLibraryConfigurationKey();
@@ -18789,7 +18793,7 @@
                     await global.AppData.library.activate(null);
                 }
             } catch (error) {
-                console.warn('[LibraryManager] 读取题库缓存失败:', error);
+                console.warn('[LibraryManager] Failed to read library cache:', error);
             }
 
             if (!isDefaultConfig && Array.isArray(cachedData) && cachedData.length > 0) {
@@ -18803,7 +18807,7 @@
             if (!isDefaultConfig) {
                 const normalized = Array.isArray(cachedData) ? cachedData : [];
                 if (!normalized.length && typeof global.showMessage === 'function') {
-                    global.showMessage('当前题库配置没有数据，已自动切换至默认题库。', 'warning');
+                    global.showMessage('The selected library configuration has no data; switched back to the default library.', 'warning');
                 }
                 // Continue through the built-in manifest path.  Returning the empty
                 // custom index here used to dispatch examIndexLoaded([]) and left an
@@ -18815,18 +18819,18 @@
                     try {
                         await global.ensureExamDataScripts();
                     } catch (loadError) {
-                        console.warn('[LibraryManager] 默认题库脚本部分加载失败，继续解析已可用数据:', loadError);
+                        console.warn('[LibraryManager] Some default library scripts failed to load; continuing with available data:', loadError);
                     }
                 }
                 if (typeof global.reportBootStage === 'function') {
-                    global.reportBootStage('解析题库数据', 55);
+                    global.reportBootStage('Parsing library data', 55);
                 }
 
                 const readingExams = this.getDefaultReadingIndex();
                 const listeningExams = this.resolveDefaultTypeIndex('listening');
 
                 if (!readingExams.length && !listeningExams.length) {
-                    console.warn('[LibraryManager] 未检测到默认题库脚本中的题源数据');
+                    console.warn('[LibraryManager] No exam sources detected in default library scripts');
                     this.finishLibraryLoading(startTime, []);
                     return [];
                 }
@@ -18862,9 +18866,9 @@
                 this.finishLibraryLoading(startTime, updatedIndex);
                 return updatedIndex;
             } catch (error) {
-                console.error('[LibraryManager] 加载默认题库失败:', error);
+                console.error('[LibraryManager] Failed to load default library:', error);
                 if (typeof global.showMessage === 'function') {
-                    global.showMessage('题库刷新失败: ' + (error && error.message ? error.message : error), 'error');
+                    global.showMessage('Failed to refresh library: ' + (error && error.message ? error.message : error), 'error');
                 }
                 this.finishLibraryLoading(startTime, []);
                 return [];
@@ -18912,7 +18916,7 @@
                     if (target) await global.AppData.library.updateConfiguration(target);
                 }
             } catch (error) {
-                console.warn('[LibraryManager] 无法刷新题库配置元数据', error);
+                console.warn('[LibraryManager] Failed to refresh library configuration metadata', error);
             }
         }
 
@@ -18923,7 +18927,7 @@
                     : await global.AppData.library.getIndex(key);
                 return Array.isArray(dataset) ? dataset : [];
             } catch (error) {
-                console.warn('[LibraryManager] 无法读取题库数据:', key, error);
+                console.warn('[LibraryManager] Failed to read library data:', key, error);
                 return [];
             }
         }
@@ -19002,8 +19006,8 @@
         }
 
         buildImportedConfigName(type, mode, label) {
-            const typeLabel = type === 'reading' ? '阅读' : '听力';
-            const modeLabel = mode === 'incremental' ? '增量' : '全量';
+            const typeLabel = type === 'reading' ? 'Reading' : 'Listening';
+            const modeLabel = mode === 'incremental' ? 'Incremental' : 'Full';
             const suffix = label && String(label).trim()
                 ? ` · ${String(label).trim()}`
                 : '';
@@ -19053,10 +19057,10 @@
             const mode = options.mode === 'incremental' ? 'incremental' : 'full';
             const additions = Array.isArray(options.additions) ? options.additions.slice() : [];
             if (!type) {
-                throw new Error('未知的题库类型');
+                throw new Error('Unknown library type');
             }
             if (!additions.length) {
-                throw new Error('没有可导入的题源');
+                throw new Error('No exam sources available to import');
             }
 
             const activeKey = await this.getActiveLibraryConfigurationKey();
@@ -19123,7 +19127,7 @@
             const exams = Array.isArray(dataset) ? dataset.slice() : await this.fetchLibraryDataset(key);
             if (!Array.isArray(exams) || exams.length === 0) {
                 if (typeof global.showMessage === 'function') {
-                    global.showMessage('目标题库没有题目，请先加载数据', 'warning');
+                    global.showMessage('Target library has no exams; please load data first', 'warning');
                 }
                 return false;
             }
@@ -19156,7 +19160,7 @@
             try {
                 global.dispatchEvent(new CustomEvent('examIndexLoaded', { detail: { key, index: cloneArray(exams) } }));
             } catch (error) {
-                console.warn('[LibraryManager] 题库切换事件派发失败', error);
+                console.warn('[LibraryManager] Failed to dispatch library switch event', error);
             }
             if (typeof global.startPracticeRecordsSyncInBackground === 'function') {
                 global.startPracticeRecordsSyncInBackground('library-loaded', { forceRender: true });
@@ -19170,7 +19174,7 @@
                             activeKey: key
                         });
                     } catch (error) {
-                        console.warn('[LibraryManager] 重渲染题库配置列表失败', error);
+                        console.warn('[LibraryManager] Failed to re-render library configuration list', error);
                     }
                 }, 0);
             }

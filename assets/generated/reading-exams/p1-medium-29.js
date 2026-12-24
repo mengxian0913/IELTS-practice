@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-29",
   "meta": {
-    "title": "The extinction of the cave bear 洞熊的灭绝",
+    "title": "The extinction of the cave bear",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "124. P1 - The extinction of the cave bear洞熊的灭绝【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/124. P1 - The extinction of the cave bear 洞熊的灭绝【次】/",
-    "legacyFilename": "124. P1 - The extinction of the cave bear 洞熊的灭绝【次】.html",
+    "pdfFilename": "124. P1 - The extinction of the cave bear.pdf",
+    "legacyPath": "",
+    "legacyFilename": "124. P1 - The extinction of the cave bear.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -72,8 +72,8 @@
     "q13": "hibernate"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/124. P1 - The extinction of the cave bear 洞熊的灭绝【次】/124. P1 - The extinction of the cave bear 洞熊的灭绝【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/124. P1 - The extinction of the cave bear 洞熊的灭绝【次】/124. P1 - The extinction of the cave bear洞熊的灭绝【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/124. P1 - The extinction of the cave bear/124. P1 - The extinction of the cave bear.html",
+    "pdf": "/2. (11.20)[192 ]/124. P1 - The extinction of the cave bear/124. P1 - The extinction of the cave bear.pdf",
     "ieltsHtml": "IELTS/P1/The extinction of the cave bear.html",
     "passageRelease": {
       "passageId": "passage.b008.p1-037.extinction-cave-bear",

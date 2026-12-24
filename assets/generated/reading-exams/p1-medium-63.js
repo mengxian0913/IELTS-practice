@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-63",
   "meta": {
-    "title": "A Brief History of Humans and Food 人类食物的历史",
+    "title": "A Brief History of Humans and Food",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "155. P1 - A Brief History of Humans and Food 人类食物的历史【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/155. P1 - A Brief History of Humans and Food 人类食物的历史【次】/",
-    "legacyFilename": "155. P1 - A Brief History of Humans and Food 人类食物的历史【次】.html",
+    "pdfFilename": "155. P1 - A Brief History of Humans and Food.pdf",
+    "legacyPath": "",
+    "legacyFilename": "155. P1 - A Brief History of Humans and Food.html",
     "questionIntroHtml": "<h3>Questions 1–5</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -72,8 +72,8 @@
     "q13": "meat"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/155. P1 - A Brief History of Humans and Food 人类食物的历史【次】/155. P1 - A Brief History of Humans and Food 人类食物的历史【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/155. P1 - A Brief History of Humans and Food 人类食物的历史【次】/155. P1 - A Brief History of Humans and Food 人类食物的历史【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/155. P1 - A Brief History of Humans and Food/155. P1 - A Brief History of Humans and Food.html",
+    "pdf": "/2. (11.20)[192 ]/155. P1 - A Brief History of Humans and Food/155. P1 - A Brief History of Humans and Food.pdf",
     "ieltsHtml": "IELTS/P1/A Brief History of Humans and Food.html",
     "passageRelease": {
       "passageId": "passage.b002.p1-021.humans-food",

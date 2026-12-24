@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-136",
   "meta": {
-    "title": "Solving the problem of waste disposal 垃圾处理",
+    "title": "Solving the problem of waste disposal",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "48. P2 - Solving the problem of waste disposal 垃圾处理【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/48. P2 - Solving the problem of waste disposal 垃圾处理【高】/",
-    "legacyFilename": "48. P2 - Solving the problem of waste disposal 垃圾处理【高】.html",
+    "pdfFilename": "48. P2 - Solving the problem of waste disposal.pdf",
+    "legacyPath": "",
+    "legacyFilename": "48. P2 - Solving the problem of waste disposal.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "government"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/48. P2 - Solving the problem of waste disposal 垃圾处理【高】/48. P2 - Solving the problem of waste disposal 垃圾处理【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/48. P2 - Solving the problem of waste disposal 垃圾处理【高】/48. P2 - Solving the problem of waste disposal 垃圾处理【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/48. P2 - Solving the problem of waste disposal/48. P2 - Solving the problem of waste disposal.html",
+    "pdf": "/2. (11.20)[192 ]/48. P2 - Solving the problem of waste disposal/48. P2 - Solving the problem of waste disposal.pdf",
     "ieltsHtml": "IELTS/P2/Solving the problem of waste disposal.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-011.waste-disposal",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-187",
   "meta": {
-    "title": "The science of sleep 睡眠的科学",
+    "title": "The science of sleep",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "94. P3 - The science of sleep 睡眠的科学.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/94. P3 - The science of sleep 睡眠的科学/",
-    "legacyFilename": "94. P3 - The science of sleep 睡眠的科学.pdf.html",
+    "pdfFilename": "94. P3 - The science of sleep.pdf",
+    "legacyPath": "",
+    "legacyFilename": "94. P3 - The science of sleep.pdf.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -83,8 +83,8 @@
     "q14": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/94. P3 - The science of sleep 睡眠的科学/94. P3 - The science of sleep 睡眠的科学.pdf.html",
-    "pdf": "ReadingPractice/PDF/94. P3 - The science of sleep 睡眠的科学.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/94. P3 - The science of sleep/94. P3 - The science of sleep.pdf.html",
+    "pdf": "ReadingPractice/PDF/94. P3 - The science of sleep.pdf",
     "ieltsHtml": null
   },
   "audit": {

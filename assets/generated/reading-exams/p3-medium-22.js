@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-22",
   "meta": {
-    "title": "Neanderthal Technology 尼安德特人的生存技艺",
+    "title": "Neanderthal Technology",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "118. P3 - Neanderthal Technology 尼安德特人的生存技艺【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/118. P3 - Neanderthal Technology 尼安德特人的生存技艺【次】/",
-    "legacyFilename": "118. P3 - Neanderthal Technology 尼安德特人的生存技艺【次】.html",
+    "pdfFilename": "118. P3 - Neanderthal Technology.pdf",
+    "legacyPath": "",
+    "legacyFilename": "118. P3 - Neanderthal Technology.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -89,8 +89,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/118. P3 - Neanderthal Technology 尼安德特人的生存技艺【次】/118. P3 - Neanderthal Technology 尼安德特人的生存技艺【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/118. P3 - Neanderthal Technology 尼安德特人的生存技艺【次】/118. P3 - Neanderthal Technology 尼安德特人的生存技艺【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/118. P3 - Neanderthal Technology/118. P3 - Neanderthal Technology.html",
+    "pdf": "/2. (11.20)[192 ]/118. P3 - Neanderthal Technology/118. P3 - Neanderthal Technology.pdf",
     "ieltsHtml": "IELTS/P3/Neanderthal Technology.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-034.neanderthal-technology",

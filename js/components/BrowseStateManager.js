@@ -1,6 +1,6 @@
 /**
- * 浏览状态管理器
- * 负责管理题库浏览的状态和过滤器，支持完整的状态持久化和回滚
+ * Browse State Manager
+ * Manages question bank browse state and filters with full state persistence and rollback support
  */
 class BrowseStateManager {
     constructor() {
@@ -28,51 +28,51 @@ class BrowseStateManager {
             }
         };
 
-        // 全局引用，供事件委托使用
+        // Global reference for event delegation
         window.browseStateManager = this;
         
-        // 绑定方法上下文
+        // Bind method context
         this.handleBrowseNavigation = this.handleBrowseNavigation.bind(this);
         
-        // 初始化
+        // Initialize
         this.initialize();
     }
 
     /**
-     * 初始化浏览状态管理器
+     * Initialize the browse state manager
      */
     initialize() {
-        console.log('[BrowseStateManager] 初始化浏览状态管理器');
-        // 设置事件监听器
+        console.log('[BrowseStateManager] Initializing browse state manager');
+        // Set up event listeners
         this.setupEventListeners();
         this.ready = this.restorePersistentState().finally(() => this.notifySubscribers());
     }
 
     /**
-     * 设置事件监听器
+     * Set up event listeners
      */
     setupEventListeners() {
-        // 使用事件委托替换独立监听器
+        // Use event delegation instead of standalone listeners
         if (typeof window.DOM !== 'undefined' && window.DOM.delegate) {
-            // 监听导航按钮点击
+            // Listen for navigation button clicks
             window.DOM.delegate('click', '.nav-btn', function(e) {
-                if (this.textContent.includes('题库浏览')) {
+                if (this.dataset?.view === 'browse' || this.textContent.includes('Browse')) {
                     window.browseStateManager.handleBrowseNavigation();
                 }
             });
 
-            console.log('[BrowseStateManager] 使用事件委托设置监听器');
+            console.log('[BrowseStateManager] Listeners set up via event delegation');
         } else {
-            // 降级到传统监听器
+            // Fallback to traditional listener
             document.addEventListener('click', (event) => {
                 const navBtn = event.target.closest('.nav-btn');
-                if (navBtn && navBtn.textContent.includes('题库浏览')) {
+                if (navBtn && (navBtn.dataset?.view === 'browse' || navBtn.textContent.includes('Browse'))) {
                     this.handleBrowseNavigation();
                 }
             });
         }
 
-        // 自定义事件和窗口事件监听（这些事件不能用DOM.delegate处理）
+        // Custom and window event listeners (cannot be handled via DOM.delegate)
         document.addEventListener('categoryBrowse', (event) => {
             window.browseStateManager.setBrowseFilter(event.detail.category);
         });
@@ -83,16 +83,16 @@ class BrowseStateManager {
     }
 
     /**
-     * 处理浏览导航
+     * Handle browse navigation
      */
     handleBrowseNavigation() {
-        console.log('[BrowseStateManager] 记录题库浏览导航');
+        console.log('[BrowseStateManager] Recording browse library navigation');
 
-        // 导航控制器单独区分“进入 Browse”和“重复点击 Browse”。
-        // 普通进入时保留待处理的分类与持久化偏好；重复导航才由
-        // ExamActions.resetBrowseViewToAll 执行原子重置。
+        // The navigation controller distinguishes between entering Browse and re-clicking Browse.
+        // Normal entry preserves pending category and persisted preferences; repeated clicks trigger
+        // an atomic reset via ExamActions.resetBrowseViewToAll.
 
-        // 记录导航历史
+        // Record navigation history
         this.addToHistory({
             action: 'navigate_to_browse',
             filter: this.currentFilter,
@@ -101,31 +101,31 @@ class BrowseStateManager {
     }
 
     /**
-     * 设置浏览过滤器
+     * Set browse filter
      */
     setBrowseFilter(filter) {
-        console.log(`[BrowseStateManager] 设置浏览过滤器: ${filter}`);
+        console.log(`[BrowseStateManager] Setting browse filter: ${filter}`);
         
-        // 保存之前的过滤器
+        // Save previous filter
         this.previousFilter = this.currentFilter;
         
-        // 设置新的过滤器
+        // Set new filter
         this.currentFilter = filter;
         
-        // 更新全局变量（保持向后兼容）
+        // Update global variable (for backward compatibility)
         if (window.currentCategory !== undefined) {
             window.currentCategory = filter;
         }
         
-        // 更新状态
+        // Update state
         this.setState({
             currentCategory: filter === 'all' ? null : filter
         });
         
-        // 更新浏览标题
+        // Update browse title
         this.updateBrowseTitle(filter);
         
-        // 记录状态变更
+        // Record state change
         this.addToHistory({
             action: 'filter_change',
             from: this.previousFilter,
@@ -133,18 +133,18 @@ class BrowseStateManager {
             timestamp: Date.now()
         });
         
-        // 保存状态
+        // Save state
         this.saveBrowseState();
         
-        // 触发过滤器变更事件
+        // Dispatch filter change event
         this.dispatchFilterChangeEvent(filter);
     }
 
     /**
-     * 设置状态并通知订阅者
+     * Update state and notify subscribers
      */
     setState(newState) {
-        // 保存历史状态
+        // Record state history
         this.browseHistory.push({
             action: 'state_change',
             previousState: JSON.parse(JSON.stringify(this.state)),
@@ -156,23 +156,23 @@ class BrowseStateManager {
             this.browseHistory.shift();
         }
         
-        // 更新状态
+        // Update state
         this.state = { ...this.state, ...newState };
         
-        // 通知订阅者
+        // Notify subscribers
         this.notifySubscribers();
         
-        // 持久化状态
+        // Persist state
         this.persistState();
     }
 
     /**
-     * 订阅状态变化
+     * Subscribe to state changes
      */
     subscribe(callback) {
         this.subscribers.push(callback);
         
-        // 返回取消订阅的方法
+        // Return unsubscribe function
         return () => {
             const index = this.subscribers.indexOf(callback);
             if (index > -1) {
@@ -182,20 +182,20 @@ class BrowseStateManager {
     }
 
     /**
-     * 通知所有订阅者
+     * Notify all subscribers
      */
     notifySubscribers() {
         this.subscribers.forEach(callback => {
             try {
                 callback(this.state);
             } catch (error) {
-                console.error('[BrowseStateManager] 订阅者回调错误:', error);
+                console.error('[BrowseStateManager] Subscriber callback error:', error);
             }
         });
     }
 
     /**
-     * 持久化状态
+     * Persist state
      */
     async persistState() {
         try {
@@ -208,14 +208,14 @@ class BrowseStateManager {
             };
             
             await window.AppData.preferences.patchBrowse({ stateManager: dataToSave });
-            console.log('[BrowseStateManager] 状态已持久化');
+            console.log('[BrowseStateManager] State persisted');
         } catch (error) {
-            console.error('[BrowseStateManager] 持久化状态失败:', error);
+            console.error('[BrowseStateManager] Failed to persist state:', error);
         }
     }
 
     /**
-     * 恢复持久化的状态
+     * Restore persisted state
      */
     async restorePersistentState() {
         try {
@@ -225,29 +225,29 @@ class BrowseStateManager {
             if (savedData) {
                 const data = savedData;
                 
-                // 恢复基本状态
+                // Restore basic state
                 this.previousFilter = data.previousFilter || null;
                 this.browseHistory = data.browseHistory || [];
                 
-                // 恢复完整状态
+                // Restore full state
                 if (data.state) {
                     this.state = { ...this.state, ...data.state };
                 }
                 
-                // 默认重置为'all'，确保主界面浏览按钮总是显示所有考试
+                // Reset to 'all' by default so the main browse button shows all exams
                 this.currentFilter = 'all';
                 this.state.currentCategory = null;
                 
-                console.log('[BrowseStateManager] 持久化状态已恢复');
+                console.log('[BrowseStateManager] Persisted state restored');
             }
         } catch (error) {
-            console.error('[BrowseStateManager] 恢复持久化状态失败:', error);
+            console.error('[BrowseStateManager] Failed to restore persisted state:', error);
             this.resetToDefaults();
         }
     }
 
     /**
-     * 重置为默认状态
+     * Reset to default state
      */
     resetToDefaults() {
         this.currentFilter = 'all';
@@ -274,25 +274,25 @@ class BrowseStateManager {
     }
 
     /**
-     * 获取当前状态
+     * Get current state
      */
     getState() {
         return { ...this.state };
     }
 
     /**
-     * 重置到全部考试视图
+     * Reset to all exams view
      */
     resetToAllExams() {
-        console.log('[BrowseStateManager] 重置到全部考试视图');
+        console.log('[BrowseStateManager] Resetting to all exams view');
         
-        // 保存之前的状态
+        // Save previous state
         this.previousFilter = this.currentFilter;
         
-        // 重置过滤器
+        // Reset filter
         this.currentFilter = 'all';
 
-        // 更新全局变量
+        // Update global variable
         if (window.currentCategory !== undefined) {
             window.currentCategory = 'all';
         }
@@ -301,7 +301,7 @@ class BrowseStateManager {
             try { window.setBrowseFilterState('all', 'all'); } catch (_) {}
         }
 
-        // 更新状态
+        // Update state
         this.setState({
             currentCategory: null,
             currentFrequency: null,
@@ -318,33 +318,33 @@ class BrowseStateManager {
             }
         });
         
-        // 更新浏览标题
+        // Update browse title
         this.updateBrowseTitle('all');
         
-        // 清除搜索状态
+        // Clear search state
         this.clearSearchState();
         
-        // 记录重置操作
+        // Record reset action
         this.addToHistory({
             action: 'reset_to_all',
             from: this.previousFilter,
             timestamp: Date.now()
         });
         
-        // 保存状态
+        // Save state
         this.persistState();
         
-        // 触发重置事件
+        // Dispatch reset event
         this.dispatchResetEvent();
     }
 
     /**
-     * 更新浏览标题
+     * Update browse title
      */
     updateBrowseTitle(filter) {
         const label = filter === 'all'
-            ? '题库浏览'
-            : `${filter} 题库浏览`;
+            ? 'Browse Library'
+            : `${filter} - Browse Library`;
         if (typeof window.setBrowseTitle === 'function') {
             window.setBrowseTitle(label);
             return;
@@ -356,7 +356,7 @@ class BrowseStateManager {
     }
 
     /**
-     * 清除搜索状态
+     * Clear search state
      */
     clearSearchState() {
         const searchInput = document.getElementById('exam-search-input')
@@ -371,84 +371,84 @@ class BrowseStateManager {
     }
 
     /**
-     * 保存浏览状态（兼容性方法）
+     * Save browse state (compatibility method)
      */
     saveBrowseState() {
         this.persistState();
     }
 
     /**
-     * 恢复浏览状态（兼容性方法）
+     * Restore browse state (compatibility method)
      */
     restoreBrowseState() {
         this.restorePersistentState();
     }
 
     /**
-     * 添加到历史记录
+     * Add an entry to history
      */
     addToHistory(historyItem) {
         this.browseHistory.push(historyItem);
         
-        // 限制历史记录大小
+        // Cap history size
         if (this.browseHistory.length > this.maxHistorySize) {
             this.browseHistory.shift();
         }
     }
 
     /**
-     * 清除浏览历史
+     * Clear browse history
      */
     clearBrowseHistory() {
         this.browseHistory = [];
         this.saveBrowseState();
-        console.log('[BrowseStateManager] 浏览历史已清除');
+        console.log('[BrowseStateManager] Browse history cleared');
     }
 
     /**
-     * 获取当前过滤器
+     * Get current filter
      */
     getCurrentFilter() {
         return this.currentFilter;
     }
 
     /**
-     * 获取之前的过滤器
+     * Get previous filter
      */
     getPreviousFilter() {
         return this.previousFilter;
     }
 
     /**
-     * 获取浏览历史
+     * Get browse history
      */
     getBrowseHistory() {
         return [...this.browseHistory];
     }
 
     /**
-     * 检查是否可以返回上一个状态
+     * Check whether navigating back to the previous state is possible
      */
     canGoBack() {
         return this.previousFilter !== null && this.previousFilter !== this.currentFilter;
     }
 
     /**
-     * 返回上一个浏览状态
+     * Return to the previous browse state
      */
     goBack() {
         if (this.canGoBack()) {
             const backToFilter = this.previousFilter;
             this.setBrowseFilter(backToFilter);
             
-            console.log(`[BrowseStateManager] 返回到上一个状态: ${backToFilter}`);
+            console.log(`[BrowseStateManager] Returned to previous state: ${backToFilter}`);
             return true;
         }
         return false;
     }
 
     /**
-     * 触发过滤器变更事件
+     * Dispatch filter change event
      */
     dispatchFilterChangeEvent(filter) {
         const event = new CustomEvent('browseFilterChanged', {
@@ -462,7 +462,7 @@ class BrowseStateManager {
     }
 
     /**
-     * 触发重置事件
+     * Dispatch reset event
      */
     dispatchResetEvent() {
         const event = new CustomEvent('browseReset', {
@@ -475,7 +475,7 @@ class BrowseStateManager {
     }
 
     /**
-     * 获取浏览统计信息
+     * Get browse statistics
      */
     getBrowseStats() {
         const filterCounts = {};
@@ -496,33 +496,33 @@ class BrowseStateManager {
     }
 
     /**
-     * 重置浏览状态管理器
+     * Reset browse state manager
      */
     reset() {
-        console.log('[BrowseStateManager] 重置浏览状态管理器');
+        console.log('[BrowseStateManager] Resetting browse state manager');
         
         this.currentFilter = 'all';
         this.previousFilter = null;
         this.browseHistory = [];
         
-        // 更新UI
+        // Update UI
         this.updateBrowseTitle('all');
         this.clearSearchState();
         
-        // 更新全局变量
+        // Update global variable
         if (window.currentCategory !== undefined) {
             window.currentCategory = 'all';
         }
         
-        // 保存重置后的状态
+        // Save reset state
         this.saveBrowseState();
         
-        // 触发重置事件
+        // Dispatch reset event
         this.dispatchResetEvent();
     }
 
     /**
-     * 导出浏览历史
+     * Export browse history
      */
     exportBrowseHistory() {
         const exportData = {
@@ -537,7 +537,7 @@ class BrowseStateManager {
     }
 
     /**
-     * 导入浏览历史
+     * Import browse history
      */
     importBrowseHistory(importData) {
         try {
@@ -547,17 +547,17 @@ class BrowseStateManager {
                 this.browseHistory = data.browseHistory.slice(-this.maxHistorySize);
                 this.saveBrowseState();
                 
-                console.log('[BrowseStateManager] 浏览历史导入成功');
+                console.log('[BrowseStateManager] Browse history imported successfully');
                 return true;
             } else {
-                throw new Error('无效的导入数据格式');
+                throw new Error('Invalid import data format');
             }
         } catch (error) {
-            console.error('[BrowseStateManager] 导入浏览历史失败:', error);
+            console.error('[BrowseStateManager] Failed to import browse history:', error);
             return false;
         }
     }
 }
 
-// 导出类
+// Export class
 window.BrowseStateManager = BrowseStateManager;

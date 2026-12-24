@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-109",
   "meta": {
-    "title": "The Origin of Paper 造纸术起源",
+    "title": "The Origin of Paper",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "23. P1 - The Origin of Paper 造纸术起源.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/23. P1 - The Origin of Paper 造纸术起源/",
-    "legacyFilename": "23. P1 - The Origin of Paper 造纸术起源.html",
+    "pdfFilename": "23. P1 - The Origin of Paper.pdf",
+    "legacyPath": "",
+    "legacyFilename": "23. P1 - The Origin of Paper.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "stone"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/23. P1 - The Origin of Paper 造纸术起源/23. P1 - The Origin of Paper 造纸术起源.html",
-    "pdf": "ReadingPractice/PDF/23. P1 - The Origin of Paper 造纸术起源.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/23. P1 - The Origin of Paper/23. P1 - The Origin of Paper.html",
+    "pdf": "ReadingPractice/PDF/23. P1 - The Origin of Paper.pdf",
     "ieltsHtml": "IELTS/P1/The Origin of Paper.html",
     "passageRelease": {
       "passageId": "passage.b011.new-010.the-origin-of-paper",

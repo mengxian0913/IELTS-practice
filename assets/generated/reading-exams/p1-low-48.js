@@ -7,13 +7,13 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-48",
   "meta": {
-    "title": "The history of the guitar 吉他的历史",
+    "title": "The history of the guitar",
     "category": "P1",
     "frequency": "low",
     "frequencyMonth": "2026-11",
     "pdfFilename": "",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/141. P1 - The history of the guitar 吉他的历史/",
-    "legacyFilename": "141. P1 - The history of the guitar 吉他的历史.html",
+    "legacyPath": "",
+    "legacyFilename": "141. P1 - The history of the guitar.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -71,8 +71,8 @@
     "q13": "Gibson"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/141. P1 - The history of the guitar 吉他的历史/141. P1 - The history of the guitar 吉他的历史.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/141. P1 - The history of the guitar 吉他的历史/",
+    "shuiHtml": "/2. (11.20)[192 ]/141. P1 - The history of the guitar/141. P1 - The history of the guitar.html",
+    "pdf": "/2. (11.20)[192 ]/141. P1 - The history of the guitar/",
     "ieltsHtml": "IELTS/P1/The history of the guitar.html"
   },
   "audit": {

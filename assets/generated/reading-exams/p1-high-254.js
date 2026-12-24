@@ -7,8 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-254",
   "meta": {
-    "title": "Traditional Maori Fish Hooks 传统毛利鱼钩",
-    "titleZh": "传统毛利鱼钩",
+    "title": "Traditional Maori Fish Hooks",
     "category": "P1",
     "frequency": "high",
     "frequencyMonth": "2026-12",

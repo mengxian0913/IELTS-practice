@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-229",
   "meta": {
-    "title": "All in the family 兄弟姐妹的影响",
+    "title": "All in the family",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "237. P3 - All in the family 兄弟姐妹的影响.pdf",
+    "pdfFilename": "237. P3 - All in the family.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "237. P3 - All in the family 兄弟姐妹的影响.pdf",
+    "legacyFilename": "237. P3 - All in the family.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,7 +81,7 @@
   },
   "sourceRefs": {
     "shuiHtml": null,
-    "pdf": "ReadingPractice/PDF/237. P3 - All in the family 兄弟姐妹的影响.pdf",
+    "pdf": "ReadingPractice/PDF/237. P3 - All in the family.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b006.p3-004.all-in-family",

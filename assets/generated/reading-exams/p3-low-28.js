@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-28",
   "meta": {
-    "title": "Images and Places 风景与印记",
+    "title": "Images and Places",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "123. P3 - Images and Places 风景与印记.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/123. P3 - Images and Places 风景与印记/",
-    "legacyFilename": "123. P3 - Images and Places 风景与印记.html",
+    "pdfFilename": "123. P3 - Images and Places.pdf",
+    "legacyPath": "",
+    "legacyFilename": "123. P3 - Images and Places.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -82,8 +82,8 @@
     "q14": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/123. P3 - Images and Places 风景与印记/123. P3 - Images and Places 风景与印记.html",
-    "pdf": "ReadingPractice/PDF/123. P3 - Images and Places 风景与印记.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/123. P3 - Images and Places/123. P3 - Images and Places.html",
+    "pdf": "ReadingPractice/PDF/123. P3 - Images and Places.pdf",
     "ieltsHtml": "IELTS/P3/Images and Places.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-051.images-and-places",

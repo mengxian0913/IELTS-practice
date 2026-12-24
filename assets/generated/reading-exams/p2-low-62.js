@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-62",
   "meta": {
-    "title": "The purpose of facial expressions 面部表情",
+    "title": "The purpose of facial expressions",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "154. P2 - The purpose of facial expressions 面部表情.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/154. P2 - The purpose of facial expressions 面部表情/",
-    "legacyFilename": "154. P2 - The purpose of facial expressions 面部表情.html",
+    "pdfFilename": "154. P2 - The purpose of facial expressions.pdf",
+    "legacyPath": "",
+    "legacyFilename": "154. P2 - The purpose of facial expressions.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -78,8 +78,8 @@
     "q13": "tools"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/154. P2 - The purpose of facial expressions 面部表情/154. P2 - The purpose of facial expressions 面部表情.html",
-    "pdf": "ReadingPractice/PDF/154. P2 - The purpose of facial expressions 面部表情.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/154. P2 - The purpose of facial expressions/154. P2 - The purpose of facial expressions.html",
+    "pdf": "ReadingPractice/PDF/154. P2 - The purpose of facial expressions.pdf",
     "ieltsHtml": null
   },
   "audit": {

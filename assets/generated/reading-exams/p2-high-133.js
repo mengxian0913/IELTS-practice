@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-133",
   "meta": {
-    "title": "Playing soccer 街头足球",
+    "title": "Playing soccer",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "45. P2 - Playing soccer 街头足球【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/45. P2 - Playing soccer 街头足球【高】/",
-    "legacyFilename": "45. P2 - Playing soccer 街头足球【高】.html",
+    "pdfFilename": "45. P2 - Playing soccer.pdf",
+    "legacyPath": "",
+    "legacyFilename": "45. P2 - Playing soccer.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -85,8 +85,8 @@
     "q13": "record"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/45. P2 - Playing soccer 街头足球【高】/45. P2 - Playing soccer 街头足球【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/45. P2 - Playing soccer 街头足球【高】/45. P2 - Playing soccer 街头足球【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/45. P2 - Playing soccer/45. P2 - Playing soccer.html",
+    "pdf": "/2. (11.20)[192 ]/45. P2 - Playing soccer/45. P2 - Playing soccer.pdf",
     "ieltsHtml": "IELTS/P2/Playing soccer.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-006.playing-soccer",

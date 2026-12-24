@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-89",
   "meta": {
-    "title": "Looking at daily life in ancient Rome  古罗马的日常",
+    "title": "Looking at daily life in ancient Rome",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "179. P3 - Looking at daily life in ancient Rome  古罗马的日常.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/179. P3 - Looking at daily life in ancient Rome  古罗马的日常【高】/",
-    "legacyFilename": "179. P3 - Looking at daily life in ancient Rome  古罗马的日常.html",
+    "pdfFilename": "179. P3 - Looking at daily life in ancient Rome.pdf",
+    "legacyPath": "",
+    "legacyFilename": "179. P3 - Looking at daily life in ancient Rome.html",
     "questionIntroHtml": "",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/179. P3 - Looking at daily life in ancient Rome  古罗马的日常【高】/179. P3 - Looking at daily life in ancient Rome  古罗马的日常.html",
-    "pdf": "ReadingPractice/PDF/179. P3 - Looking at daily life in ancient Rome  古罗马的日常.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/179. P3 - Looking at daily life in ancient Rome/179. P3 - Looking at daily life in ancient Rome.html",
+    "pdf": "ReadingPractice/PDF/179. P3 - Looking at daily life in ancient Rome.pdf",
     "ieltsHtml": "IELTS/P3/Looking at daily life in ancient Rome.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-050.ancient-rome",

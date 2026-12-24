@@ -928,17 +928,16 @@
                 }
                 return map;
             }, {});
-            // 旧/导入的套题条目可能只在 entry.metadata.markedQuestions 保留标记题，
-            // 与顶层 standardizeRecord（见下方 resolveAnnotationState(recordData, [recordData.metadata])）
-            // 保持一致，将 entry.metadata 作为兜底来源传入，避免根级 markedQuestions: [] 被回放
-            // 逻辑视作权威而丢弃已保存的标记题。
+            // Legacy or imported suite entries may store marked questions only in entry.metadata.markedQuestions.
+            // Match top-level standardizeRecord (resolveAnnotationState(recordData, [recordData.metadata]) below)
+            // by passing entry.metadata as a fallback so a root-level markedQuestions: [] does not discard saved marks.
             const metadata = entry.metadata ? Object.assign({}, entry.metadata) : {};
             const annotations = resolveAnnotationState(entry, [entry.metadata], { preferNonEmptyArrays: true });
             metadata.markedQuestions = clonePlainObject(annotations.markedQuestions);
             return {
                 examId: entry.examId || null,
-                title: entry.title || entry.examTitle || `套题第${index + 1}篇`,
-                category: entry.category || (entry.metadata && entry.metadata.category) || '套题',
+                title: entry.title || entry.examTitle || `Suite Passage ${index + 1}`,
+                category: entry.category || (entry.metadata && entry.metadata.category) || 'Suite',
                 duration: ensureNumber(entry.duration, 0),
                 scoreInfo: entry.scoreInfo ? clonePlainObject(entry.scoreInfo) : null,
                 answers: answerMap,
@@ -1103,7 +1102,7 @@
             || recordData.examName
             || recordData.name
             || recordData.examId
-            || '未命名练习';
+            || 'Untitled Practice';
         const normalizedSuiteEntries = standardizeSuiteEntries(recordData.suiteEntries || []);
         const normalizedComparison = comparisonSource && typeof comparisonSource === 'object'
             ? clonePlainObject(comparisonSource)
@@ -1370,7 +1369,7 @@
             || metadata.title
             || (examEntry && examEntry.title)
             || resolvedExamId
-            || '未命名练习';
+            || 'Untitled Practice';
         const annotations = resolveAnnotationState(rawPayload, [sessionContext]);
         const resolvedQuestionTypeMap = isPlainObject(rawPayload.questionTypeMap)
             ? clonePlainObject(rawPayload.questionTypeMap)

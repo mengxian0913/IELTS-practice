@@ -7,13 +7,13 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-75",
   "meta": {
-    "title": "Lean Production Innovation 精益生产",
+    "title": "Lean Production Innovation",
     "category": "P2",
     "frequency": "low",
     "frequencyMonth": "2026-11",
-    "pdfFilename": "166. P2 - Lean Production Innovation 精益生产.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/166. P2 - Lean Production Innovation 精益生产/",
-    "legacyFilename": "166. P2 - Lean Production Innovation 精益生产.html",
+    "pdfFilename": "166. P2 - Lean Production Innovation.pdf",
+    "legacyPath": "",
+    "legacyFilename": "166. P2 - Lean Production Innovation.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -75,8 +75,8 @@
     "q13": "lights"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/166. P2 - Lean Production Innovation 精益生产/166. P2 - Lean Production Innovation 精益生产.html",
-    "pdf": "ReadingPractice/PDF/166. P2 - Lean Production Innovation 精益生产.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/166. P2 - Lean Production Innovation/166. P2 - Lean Production Innovation.html",
+    "pdf": "ReadingPractice/PDF/166. P2 - Lean Production Innovation.pdf",
     "ieltsHtml": null
   },
   "audit": {

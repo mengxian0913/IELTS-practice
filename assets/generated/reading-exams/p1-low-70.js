@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-70",
   "meta": {
-    "title": "Fluorescence Deep sea discovery深海发光生物研究",
+    "title": "Fluorescence Deep sea discovery",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "161. P1 - Fluorescence Deep sea discovery深海发光生物研究.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/161. P1 - Fluorescence Deep sea discovery深海发光生物研究/",
-    "legacyFilename": "161. P1 - Fluorescence Deep sea discovery深海发光生物研究.html",
+    "pdfFilename": "161. P1 - Fluorescence Deep sea discovery.pdf",
+    "legacyPath": "",
+    "legacyFilename": "161. P1 - Fluorescence Deep sea discovery.html",
     "questionIntroHtml": "<h3>Questions 1–6</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "seahorse"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/161. P1 - Fluorescence Deep sea discovery深海发光生物研究/161. P1 - Fluorescence Deep sea discovery深海发光生物研究.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/161. P1 - Fluorescence Deep sea discovery深海发光生物研究/161. P1 - Fluorescence Deep sea discovery深海发光生物研究.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/161. P1 - Fluorescence Deep sea discovery/161. P1 - Fluorescence Deep sea discovery.html",
+    "pdf": "/2. (11.20)[192 ]/161. P1 - Fluorescence Deep sea discovery/161. P1 - Fluorescence Deep sea discovery.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b007.p1-058.deep-sea-discovery",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-137",
   "meta": {
-    "title": "Surviving city life 动物适应城市",
+    "title": "Surviving city life",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "49. P2 - Surviving city life 动物适应城市【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/49. P2 - Surviving city life 动物适应城市【高】/",
-    "legacyFilename": "49. P2 - Surviving city life 动物适应城市【高】.html",
+    "pdfFilename": "49. P2 - Surviving city life.pdf",
+    "legacyPath": "",
+    "legacyFilename": "49. P2 - Surviving city life.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q13": "chemicals"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/49. P2 - Surviving city life 动物适应城市【高】/49. P2 - Surviving city life 动物适应城市【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/49. P2 - Surviving city life 动物适应城市【高】/49. P2 - Surviving city life 动物适应城市【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/49. P2 - Surviving city life/49. P2 - Surviving city life.html",
+    "pdf": "/2. (11.20)[192 ]/49. P2 - Surviving city life/49. P2 - Surviving city life.pdf",
     "ieltsHtml": "IELTS/P2/Surviving city life.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-046.surviving-city-life",

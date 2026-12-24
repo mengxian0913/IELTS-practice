@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-182",
   "meta": {
-    "title": "Listening to the Ocean 海洋探测",
+    "title": "Listening to the Ocean",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "9. P1 - Listening to the Ocean 海洋探测【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/9. P1 - Listening to the Ocean 海洋探测【次】/",
-    "legacyFilename": "9. P1 - Listening to the Ocean 海洋探测【次】.html",
+    "pdfFilename": "9. P1 - Listening to the Ocean.pdf",
+    "legacyPath": "",
+    "legacyFilename": "9. P1 - Listening to the Ocean.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -78,8 +78,8 @@
     "q13": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/9. P1 - Listening to the Ocean 海洋探测【次】/9. P1 - Listening to the Ocean 海洋探测【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/9. P1 - Listening to the Ocean 海洋探测【次】/9. P1 - Listening to the Ocean 海洋探测【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/9. P1 - Listening to the Ocean/9. P1 - Listening to the Ocean.html",
+    "pdf": "/2. (11.20)[192 ]/9. P1 - Listening to the Ocean/9. P1 - Listening to the Ocean.pdf",
     "ieltsHtml": "IELTS/P1/Listening to the Ocean.html",
     "passageRelease": {
       "passageId": "passage.b007.p1-039.listening-to-the-ocean",

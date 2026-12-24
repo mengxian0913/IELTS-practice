@@ -7,8 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-253",
   "meta": {
-    "title": "IQ Scores 智商分数",
-    "titleZh": "智商分数",
+    "title": "IQ Scores",
     "category": "P2",
     "frequency": "low",
     "frequencyMonth": "2026-12",

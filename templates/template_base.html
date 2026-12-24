@@ -31,7 +31,7 @@
       padding-bottom: 82px;
     }
 
-    /* 布局样式 */
+    /* Layout styles */
     .shell {
       display: flex;
       height: 100vh;
@@ -65,7 +65,7 @@
       user-select: none;
     }
 
-    /* 文本样式 */
+    /* Typography styles */
     h2,
     h3,
     h4 {
@@ -80,7 +80,7 @@
       hyphens: none;
     }
 
-    /* 组件样式 */
+    /* Component styles */
     .group {
       background: #fff;
       border: 1px solid var(--line);
@@ -103,7 +103,7 @@
       border-bottom: 2px solid var(--accent);
     }
 
-    /* 按钮样式 */
+    /* Button styles */
     button {
       padding: 8px 12px;
       border: 1px solid var(--line);
@@ -129,7 +129,7 @@
       background: #2563eb;
     }
 
-    /* 计时器样式 */
+    /* Timer styles */
     #timer {
       background: #fff;
       color: var(--muted);
@@ -156,7 +156,7 @@
       background: #fef2f2;
     }
 
-    /* 主题切换按钮 */
+    /* Theme toggle button */
     .theme-toggle {
       background: #fff;
       color: var(--muted);
@@ -182,7 +182,7 @@
       transform: scale(0.95);
     }
 
-    /* 深色模式样式 */
+    /* Dark mode styles */
     body.dark {
       --bg: #0f172a;
       --panel: #1e293b;
@@ -272,7 +272,7 @@
       border-bottom-color: var(--accent);
     }
 
-    /* 响应式设计 */
+    /* Responsive design */
     @media (max-width: 768px) {
       .shell {
         flex-direction: column;
@@ -310,7 +310,7 @@
       }
     }
 
-    /* 选择工具栏 */
+    /* Selection toolbar */
     #selbar {
       position: fixed;
       display: none;
@@ -338,7 +338,7 @@
       border-color: #fff;
     }
 
-    /* 笔记面板 */
+    /* Notes panel */
     #notes {
       position: fixed;
       right: 12px;
@@ -371,7 +371,7 @@
       line-height: 1.5;
     }
 
-    /* Toast通知 */
+    /* Toast notification */
     #toast {
       position: fixed;
       bottom: 20px;
@@ -386,7 +386,7 @@
       font-size: 14px;
     }
 
-    /* 答题导航 */
+    /* Question navigation */
     .practice-nav {
       background: #fff;
       padding: 12px 20px;
@@ -451,7 +451,7 @@
       align-items: center;
     }
 
-    /* 答题结果显示 */
+    /* Results display */
     #results {
       background: #fff;
       border: 1px solid var(--line);
@@ -474,7 +474,7 @@
       font-size: 12px;
     }
 
-    /* 答案框 */
+    /* Answer box */
     details.answerbox {
       background: #fff;
       border: 1px solid var(--line);
@@ -509,7 +509,7 @@
       margin: 4px 0;
     }
 
-    /* 高亮样式 */
+    /* Highlight styles */
     .hl {
       background: #ffeb3b;
       color: #000;
@@ -520,7 +520,7 @@
       color: #fff;
     }
 
-    /* 滚动条样式 */
+    /* Scrollbar styles */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -786,12 +786,12 @@
   <div id="toast"></div>
 
   <script>
-    // 页面滚动功能
+    // Page scrolling helper
     function scrollToElement(id) {
       const element = document.getElementById(id);
       if (element) {
         element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        // 高亮显示题目
+        // Briefly highlight the target question
         element.style.backgroundColor = '#e0e7ff';
         setTimeout(() => {
           element.style.backgroundColor = '';
@@ -799,28 +799,28 @@
       }
     }
 
-    // 重置表单功能
+    // Reset form helper
     function resetForm() {
-      // 重置单选按钮
+      // Clear radio inputs
       document.querySelectorAll('input[type="radio"]').forEach(radio => {
         radio.checked = false;
       });
 
-      // 重置文本输入框
+      // Clear text inputs
       document.querySelectorAll('input.blank').forEach(input => {
         input.value = '';
       });
 
-      // 清除结果
+      // Clear results
       document.getElementById('results').innerHTML = '';
 
-      // 更新导航状态
+      // Update navigation status
       updateAnswerStatus();
 
       showToast('Form reset');
     }
 
-    // Toast通知功能
+    // Toast notification helper
     function showToast(msg) {
       const toastEl = document.getElementById('toast');
       toastEl.textContent = msg;
@@ -830,7 +830,7 @@
       }, 1500);
     }
 
-    // 计时器功能
+    // Timer controls
     let _t = 0;
     let timerRunning = true;
     let timerInterval;
@@ -885,7 +885,7 @@
       themeButton.textContent = isDark ? '☀️' : '🌙';
     }
 
-    // 主题切换功能
+    // Theme toggle
     async function toggleTheme() {
       const isDark = !document.body.classList.contains('dark');
       applyDarkTheme(isDark);
@@ -895,7 +895,7 @@
         await appData.ready;
         await appData.preferences.setTheme(isDark ? 'dark' : 'default');
       } catch (error) {
-        console.warn('[Theme] 保存主题失败:', error);
+        console.warn('[Theme] Failed to save theme:', error);
       }
     }
 
@@ -907,13 +907,13 @@
           applyDarkTheme((await appData.preferences.getTheme()) === 'dark');
           return;
         } catch (error) {
-          console.warn('[Theme] 加载主题失败:', error);
+          console.warn('[Theme] Failed to load theme:', error);
         }
       }
       applyDarkTheme(Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
     }
 
-    // 拖拽分栏功能
+    // Resizable split panes
     var divider = document.getElementById('divider');
     var left = document.getElementById('left');
     var right = document.getElementById('right');
@@ -945,7 +945,7 @@
     window.addEventListener('touchmove', function (e) { if (dragging) onMove(e.touches[0].clientX); }, { passive: false });
     window.addEventListener('touchend', endDrag);
 
-    // 高亮和笔记功能
+    // Highlighting and notes
     var selbar = document.getElementById('selbar');
     var btnHL = document.getElementById('btnHL');
     var btnUH = document.getElementById('btnUH');
@@ -1122,7 +1122,7 @@
     btnHL.addEventListener('click', doHighlight);
     btnUH.addEventListener('click', removeHighlight);
 
-    // 笔记功能
+    // Notes panel controls
     var notes = document.getElementById('notes');
     var noteArea = document.getElementById('noteArea');
     var btnCopy = document.getElementById('btnCopy');
@@ -1154,7 +1154,7 @@
       selbar.style.display = 'none';
     });
 
-    // 答题状态更新
+    // Answer status updates
     function updateAnswerStatus() {
       for (let i = 1; i <= 13; i++) {
         const inputs = document.querySelectorAll(`input[name="q${i}"]`);
@@ -1177,7 +1177,7 @@
       }
     }
 
-    // 答案和评分系统
+    // Answer key and grading system
     var answers = {
       "q1": "FALSE", "q2": "TRUE", "q3": "TRUE", "q4": "TRUE", "q5": "FALSE", "q6": "NOT GIVEN",
       "q7": "Roman army", "q8": "gardens", "q9": "floors", "q10": "wall", "q11": "93", "q12": "ring", "q13": "museum"
@@ -1186,7 +1186,7 @@
     function grade() {
       var total = 0, correct = 0, lines = [];
 
-      // 检查单选题和文本题 (1-13)
+      // Check radio and text questions (1-13)
       for (let n = 1; n <= 13; n++) {
         const q = `q${n}`;
         total++;
@@ -1205,14 +1205,14 @@
         lines.push(`${q.toUpperCase()}: ${userAnswer || 'None'} ${isCorrect ? '✓' : '✗'}`);
       }
 
-      // 显示结果
+      // Render results
       const acc = Math.round(100 * correct / total);
       document.getElementById('results').innerHTML = `
     <p><strong>Score:</strong> ${correct}/${total} <span class="badge">Accuracy ${acc}%</span></p>
     <pre>${lines.join('\n')}</pre>
   `;
 
-      // 显示答案
+      // Render answer key
       document.getElementById('answerContent').innerHTML = `
     <ol>
       <li>1 → FALSE</li>
@@ -1235,39 +1235,39 @@
       updateAnswerStatus();
     }
 
-    // 页面加载完成后初始化
+    // Initialize after page load
     document.addEventListener('DOMContentLoaded', async function () {
       startTimer();
-      updateAnswerStatus(); // 初始化答题状态
+      updateAnswerStatus(); // Initialize answer status
       await loadThemePreference();
     });
 
-    // 监听答案变化
+    // Listen for answer changes
     document.addEventListener('change', updateAnswerStatus);
     document.addEventListener('input', updateAnswerStatus);
 
-    // 练习页面增强脚本集成
+    // Practice page enhancer script integration
     function loadPracticePageEnhancer() {
       const script = document.createElement('script');
       script.src = '../../../js/bundles/practice-page-enhancer.bundle.js';
       script.onload = function () {
-        console.log('练习页面增强脚本已加载');
+        console.log('Practice page enhancer script loaded');
       };
       script.onerror = function () {
-        console.error('练习页面增强脚本加载失败');
-        // 降级到内联增强
+        console.error('Failed to load practice page enhancer script');
+        // Fallback to inline enhancer
         loadInlineEnhancer();
       };
       document.head.appendChild(script);
     }
 
-    // 内联增强器（降级方案）
+    // Inline enhancer (fallback)
     function loadInlineEnhancer() {
       if (window.practicePageEnhancer) return;
 
       window.practicePageEnhancer = {
         initialize: function () {
-          console.log('[InlineEnhancer] 内联增强器已初始化');
+          console.log('[InlineEnhancer] Inline enhancer initialized');
           this.setupCommunication();
           this.setupAnswerListeners();
           this.interceptSubmit();
@@ -1348,7 +1348,7 @@
         },
 
         interceptSubmit: function () {
-          // 拦截grade函数
+          // Intercept grade function
           if (typeof window.grade === 'function') {
             const originalGrade = window.grade;
             window.grade = () => {
@@ -1358,7 +1358,7 @@
             };
           }
 
-          // 监听提交按钮
+          // Listen for submit button clicks
           document.addEventListener('click', (e) => {
             if (e.target.tagName === 'BUTTON' &&
               (e.target.textContent.includes('Submit') ||
@@ -1438,7 +1438,7 @@
         }
       };
 
-      // 初始化
+      // Initialize
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
           window.practicePageEnhancer.initialize();
@@ -1448,7 +1448,7 @@
       }
     }
 
-    // 加载增强脚本
+    // Load enhancer script
     loadPracticePageEnhancer();
   </script>
 

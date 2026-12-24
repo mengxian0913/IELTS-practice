@@ -52,7 +52,7 @@
             return true;
         }).catch(function onTimerPreferenceLoadError(error) {
             hydrationPromise = null;
-            console.warn('[PracticeTimerPreferences] 加载失败:', error);
+            console.warn('[PracticeTimerPreferences] Failed to load:', error);
             return false;
         });
         return hydrationPromise;

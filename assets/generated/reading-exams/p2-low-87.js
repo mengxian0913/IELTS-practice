@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-87",
   "meta": {
-    "title": "1025纸笔Speaking of Nothing [Pretest] 闲聊的意义",
+    "title": "1025 Speaking of Nothing [Pretest]",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "177. 1025纸笔P2 - Speaking of Nothing [Pretest] 闲聊的意义.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/177. 1025纸笔P2 - Speaking of Nothing [Pretest] 闲聊的意义/",
-    "legacyFilename": "177. 1025纸笔P2 - Speaking of Nothing [Pretest] 闲聊的意义.html",
+    "pdfFilename": "177. 1025 P2 - Speaking of Nothing [Pretest].pdf",
+    "legacyPath": "",
+    "legacyFilename": "177. 1025 P2 - Speaking of Nothing [Pretest].html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -85,8 +85,8 @@
     "q16": "topics"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/177. 1025纸笔P2 - Speaking of Nothing [Pretest] 闲聊的意义/177. 1025纸笔P2 - Speaking of Nothing [Pretest] 闲聊的意义.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/177. 1025纸笔P2 - Speaking of Nothing [Pretest] 闲聊的意义/177. 1025纸笔P2 - Speaking of Nothing [Pretest] 闲聊的意义.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/177. 1025 P2 - Speaking of Nothing [Pretest]/177. 1025 P2 - Speaking of Nothing [Pretest].html",
+    "pdf": "/2. (11.20)[192 ]/177. 1025 P2 - Speaking of Nothing [Pretest]/177. 1025 P2 - Speaking of Nothing [Pretest].pdf",
     "ieltsHtml": null
   },
   "audit": {

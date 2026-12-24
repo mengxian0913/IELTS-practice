@@ -593,14 +593,14 @@
 \n
   <script>
 /**
- * 练习页面增强器 - 统一版本
- * 整合了原有的practicePageManager功能，解决数据收集和正确答案提取问题
+ * Practice Page Enhancer - Unified Version
+ * Integrates legacy practicePageManager features for data collection and correct answer extraction.
  */
 
 if (!window.practicePageEnhancer) {
-    console.log('[PracticeEnhancer] 初始化增强器');
+    console.log('[PracticeEnhancer] Initializing enhancer');
 
-    // 内嵌CorrectAnswerExtractor功能，确保在练习页面中可用
+    // Embed CorrectAnswerExtractor so it is always available on practice pages
     if (!window.CorrectAnswerExtractor) {
         window.CorrectAnswerExtractor = class {
             constructor() {
@@ -613,21 +613,21 @@ if (!window.practicePageEnhancer) {
             }
 
             extractFromPage(document = window.document) {
-                console.log('[CorrectAnswerExtractor] 开始提取正确答案');
+                console.log('[CorrectAnswerExtractor] Starting correct answer extraction');
                 
                 for (const strategy of this.extractionStrategies) {
                     try {
                         const answers = strategy(document);
                         if (answers && Object.keys(answers).length > 0) {
-                            console.log('[CorrectAnswerExtractor] 提取成功:', strategy.name, answers);
+                            console.log('[CorrectAnswerExtractor] Extraction succeeded:', strategy.name, answers);
                             return this.normalizeAnswers(answers);
                         }
                     } catch (error) {
-                        console.warn(`[CorrectAnswerExtractor] 策略 ${strategy.name} 失败:`, error);
+                        console.warn(`[CorrectAnswerExtractor] Strategy ${strategy.name} failed:`, error);
                     }
                 }
                 
-                console.warn('[CorrectAnswerExtractor] 所有提取策略都失败了');
+                console.warn('[CorrectAnswerExtractor] All extraction strategies failed');
                 return {};
             }
 
@@ -640,7 +640,7 @@ if (!window.practicePageEnhancer) {
                 
                 for (const objName of possibleAnswerObjects) {
                     if (win[objName] && typeof win[objName] === 'object') {
-                        console.log(`[CorrectAnswerExtractor] 找到全局对象: ${objName}`);
+                        console.log(`[CorrectAnswerExtractor] Found global object: ${objName}`);
                         return win[objName];
                     }
                 }
@@ -660,11 +660,11 @@ if (!window.practicePageEnhancer) {
                             const answersStr = correctAnswersMatch[1];
                             const answers = this.parseAnswersObject(answersStr);
                             if (answers && Object.keys(answers).length > 0) {
-                                console.log('[CorrectAnswerExtractor] 从脚本变量提取答案:', answers);
+                                console.log('[CorrectAnswerExtractor] Extracted answers from script variable:', answers);
                                 return answers;
                             }
                         } catch (error) {
-                            console.warn('[CorrectAnswerExtractor] 解析脚本变量失败:', error);
+                            console.warn('[CorrectAnswerExtractor] Failed to parse script variable:', error);
                         }
                     }
                 }
@@ -684,7 +684,7 @@ if (!window.practicePageEnhancer) {
                         return JSON.parse(cleanStr);
                     }
                 } catch (error) {
-                    console.warn('[CorrectAnswerExtractor] JSON解析失败，尝试其他方法:', error);
+                    console.warn('[CorrectAnswerExtractor] JSON parse failed, trying fallback:', error);
                 }
                 
                 return this.manualParseAnswers(objectStr);
@@ -757,7 +757,7 @@ if (!window.practicePageEnhancer) {
                                 }
                             }
                         } catch (error) {
-                            // 继续尝试其他方法
+                            // Continue trying other strategies
                         }
                     }
                 }
@@ -796,8 +796,7 @@ if (!window.practicePageEnhancer) {
                     const className = cell.className.toLowerCase();
                     
                     if (text.includes('correct') || text.includes('answer') || 
-                        className.includes('correct') || className.includes('answer') ||
-                        text.includes('正确') || text.includes('答案')) {
+                        className.includes('correct') || className.includes('answer')) {
                         return cell;
                     }
                 }
@@ -818,7 +817,7 @@ if (!window.practicePageEnhancer) {
                 }
                 
                 const text = element.textContent;
-                const match = text.match(/(?:问题|题目|Question)\s*[#:]?\s*(\d+)|^(\d+)[.)]/);
+                const match = text.match(/(?:Question)\s*[#:]?\s*(\d+)|^(\d+)[.)]/i);
                 if (match) {
                     return `q${match[1] || match[2]}`;
                 }
@@ -836,7 +835,7 @@ if (!window.practicePageEnhancer) {
                 }
                 
                 let text = element.textContent.trim();
-                text = text.replace(/^(?:正确答案[:：]?|答案[:：]?|Correct Answer[:：]?|Answer[:：]?)\s*/i, '');
+                text = text.replace(/^(?:Correct Answer:?|Answer:?)\s*/i, '');
                 
                 if (/^(true|false)$/i.test(text)) {
                     return text.toUpperCase();
@@ -861,9 +860,9 @@ if (!window.practicePageEnhancer) {
                     if (typeof value === 'string') {
                         normalizedValue = value.trim();
                         
-                        if (/^(true|t|yes|y|正确|是)$/i.test(normalizedValue)) {
+                        if (/^(true|t|yes|y)$/i.test(normalizedValue)) {
                             normalizedValue = 'TRUE';
-                        } else if (/^(false|f|no|n|错误|否)$/i.test(normalizedValue)) {
+                        } else if (/^(false|f|no|n)$/i.test(normalizedValue)) {
                             normalizedValue = 'FALSE';
                         }
                         
@@ -891,19 +890,19 @@ if (!window.practicePageEnhancer) {
 
         initialize: async function () {
             if (this.isInitialized) {
-                console.log('[PracticeEnhancer] 已经初始化，跳过');
+                console.log('[PracticeEnhancer] Already initialized, skipping');
                 return;
             }
-            console.log('[PracticeEnhancer] 开始初始化');
+            console.log('[PracticeEnhancer] Starting initialization');
             this.setupCommunication();
             this.setupAnswerListeners();
-            this.extractCorrectAnswers(); // 新增：提取正确答案
+            this.extractCorrectAnswers(); // Extract correct answers
             this.interceptSubmit();
             this.setupInteractionTracking();
             this.isInitialized = true;
-            console.log('[PracticeEnhancer] 初始化完成');
+            console.log('[PracticeEnhancer] Initialization complete');
             
-            // 页面加载完成后进行一次初始收集
+            // Perform initial collection after page load
             if (document.readyState === 'complete') {
                 setTimeout(() => this.collectAllAnswers(), 1000);
             } else {
@@ -914,7 +913,7 @@ if (!window.practicePageEnhancer) {
         },
 
         cleanup: function() {
-            console.log('[PracticeEnhancer] 清理资源');
+            console.log('[PracticeEnhancer] Cleaning up resources');
             if (this.answerCollectionInterval) {
                 clearInterval(this.answerCollectionInterval);
                 this.answerCollectionInterval = null;
@@ -924,13 +923,13 @@ if (!window.practicePageEnhancer) {
         setupCommunication: function () {
             this.parentWindow = window.opener || window.parent;
             if (!this.parentWindow || this.parentWindow === window) {
-                console.warn('[PracticeEnhancer] 未检测到父窗口');
+                console.warn('[PracticeEnhancer] No parent window detected');
                 return;
             }
             window.addEventListener('message', (event) => {
                 if (event.data && event.data.type === 'INIT_SESSION') {
                     this.sessionId = event.data.data.sessionId;
-                    console.log('[PracticeEnhancer] 收到会话初始化:', this.sessionId);
+                    console.log('[PracticeEnhancer] Received session init:', this.sessionId);
                     this.sendMessage('SESSION_READY', {
                         pageType: this.detectPageType(),
                         url: window.location.href,
@@ -938,7 +937,7 @@ if (!window.practicePageEnhancer) {
                     });
                 }
             });
-            console.log('[PracticeEnhancer] 通信设置完成');
+            console.log('[PracticeEnhancer] Communication setup complete');
         },
 
         detectPageType: function () {
@@ -957,9 +956,9 @@ if (!window.practicePageEnhancer) {
         },
 
         extractCorrectAnswers: function () {
-            console.log('[PracticeEnhancer] 开始提取正确答案');
+            console.log('[PracticeEnhancer] Extracting correct answers');
             
-            // 使用CorrectAnswerExtractor如果可用
+            // Use CorrectAnswerExtractor if available
             if (window.CorrectAnswerExtractor) {
                 try {
                     const extractor = new CorrectAnswerExtractor();
@@ -967,31 +966,31 @@ if (!window.practicePageEnhancer) {
                     
                     if (extractedAnswers && Object.keys(extractedAnswers).length > 0) {
                         this.correctAnswers = extractedAnswers;
-                        console.log('[PracticeEnhancer] 使用提取器成功获得正确答案:', this.correctAnswers);
+                        console.log('[PracticeEnhancer] Extracted correct answers via extractor:', this.correctAnswers);
                     } else {
-                        console.warn('[PracticeEnhancer] 提取器未找到答案，使用备用方法');
+                        console.warn('[PracticeEnhancer] Extractor found no answers; falling back');
                         this.extractCorrectAnswersBackup();
                     }
                 } catch (error) {
-                    console.warn('[PracticeEnhancer] 提取器失败，使用备用方法:', error);
+                    console.warn('[PracticeEnhancer] Extractor failed; falling back:', error);
                     this.extractCorrectAnswersBackup();
                 }
             } else {
-                console.warn('[PracticeEnhancer] CorrectAnswerExtractor未加载，使用备用方法');
+                console.warn('[PracticeEnhancer] CorrectAnswerExtractor not loaded; falling back');
                 this.extractCorrectAnswersBackup();
             }
             
-            // 延迟提取，在页面完全加载后再次尝试
+            // Delayed extraction after full page load
             setTimeout(function() {
                 this.extractFromResultsTable();
             }.bind(this), 2000);
             
-            // 定期检查是否有新的正确答案数据
+            // Periodically check for new correct answer data
             this.startCorrectAnswerMonitoring();
         },
 
         extractCorrectAnswersBackup: function () {
-            // 多种备用提取方法
+            // Multiple fallback extraction sources
             const sources = ['answers', 'correctAnswers', 'answerKey', 'solutions'];
             
             for (const source of sources) {
@@ -1009,14 +1008,14 @@ if (!window.practicePageEnhancer) {
                 }
             }
             
-            // 尝试从DOM中提取
+            // Attempt DOM extraction
             this.extractFromDOM();
             
-            console.log('[PracticeEnhancer] 备用方法提取正确答案:', this.correctAnswers);
+            console.log('[PracticeEnhancer] Backup extraction correct answers:', this.correctAnswers);
         },
 
         extractFromDOM: function () {
-            // 查找包含正确答案的元素
+            // Find elements containing correct answers
             const selectors = [
                 '[data-correct-answer]',
                 '.correct-answer',
@@ -1045,25 +1044,25 @@ if (!window.practicePageEnhancer) {
         },
 
         extractFromResultsTable: function () {
-            console.log('[PracticeEnhancer] 尝试从结果表格提取正确答案');
+            console.log('[PracticeEnhancer] Extracting correct answers from results table');
             
-            // 查找结果显示区域
+            // Find results container
             const resultsEl = document.getElementById('results');
             if (!resultsEl) {
-                console.log('[PracticeEnhancer] 未找到results元素');
+                console.log('[PracticeEnhancer] Results element not found');
                 return;
             }
             
-            // 查找表格
+            // Find tables
             const tables = resultsEl.querySelectorAll('table');
-            console.log('[PracticeEnhancer] 找到表格数量:', tables.length);
+            console.log('[PracticeEnhancer] Found tables:', tables.length);
             
             for (let i = 0; i < tables.length; i++) {
                 const table = tables[i];
                 const rows = table.querySelectorAll('tr');
-                console.log('[PracticeEnhancer] 表格', i, '行数:', rows.length);
+                console.log('[PracticeEnhancer] Table', i, 'rows:', rows.length);
                 
-                for (let j = 1; j < rows.length; j++) { // 跳过表头
+                for (let j = 1; j < rows.length; j++) { // Skip header row
                     const row = rows[j];
                     const cells = row.querySelectorAll('td');
                     
@@ -1076,82 +1075,82 @@ if (!window.practicePageEnhancer) {
                         const userAnswer = userAnswerCell.textContent.trim();
                         const correctAnswer = correctAnswerCell.textContent.trim();
                         
-                        console.log('[PracticeEnhancer] 处理行:', questionText, userAnswer, correctAnswer);
+                        console.log('[PracticeEnhancer] Processing row:', questionText, userAnswer, correctAnswer);
                         
-                        // 提取问题编号
+                        // Extract question number
                         const questionMatch = questionText.match(/(\d+)/);
                         if (questionMatch && correctAnswer && correctAnswer !== 'N/A' && correctAnswer !== '') {
                             const questionNum = questionMatch[1];
                             const questionKey = 'q' + questionNum;
                             this.correctAnswers[questionKey] = correctAnswer;
                             
-                            // 同时更新用户答案，确保数据一致性
+                            // Also update user answer for consistency
                             if (userAnswer && userAnswer !== 'No Answer') {
                                 this.answers[questionKey] = userAnswer;
                             }
                             
-                            console.log('[PracticeEnhancer] 从表格提取:', questionKey, '用户答案:', userAnswer, '正确答案:', correctAnswer);
+                            console.log('[PracticeEnhancer] Extracted from table:', questionKey, 'userAnswer:', userAnswer, 'correctAnswer:', correctAnswer);
                         }
                     }
                 }
             }
             
-            console.log('[PracticeEnhancer] 表格提取完成，正确答案:', this.correctAnswers);
-            console.log('[PracticeEnhancer] 表格提取完成，用户答案:', this.answers);
+            console.log('[PracticeEnhancer] Table extraction complete; correctAnswers:', this.correctAnswers);
+            console.log('[PracticeEnhancer] Table extraction complete; answers:', this.answers);
         },
 
         setupAnswerListeners: function () {
             const self = this;
             
-            // 增强的change事件监听
+            // Enhanced change listener
             document.addEventListener('change', function(e) {
                 self.recordAnswer(e.target);
             });
 
-            // 增强的input事件监听
+            // Enhanced input listener
             document.addEventListener('input', function(e) {
                 self.recordAnswer(e.target);
             });
 
-            // 点击事件监听（用于单选框、复选框）
+            // Click listener for radio buttons and checkboxes
             document.addEventListener('click', function(e) {
                 if (e.target.type === 'radio' || e.target.type === 'checkbox') {
                     setTimeout(() => self.recordAnswer(e.target), 10);
                 }
             });
 
-            // 拖拽事件监听
+            // Drop listener
             document.addEventListener('drop', function(e) {
                 setTimeout(function() {
                     self.collectDropzoneAnswers();
-                    self.collectAllAnswers(); // 全面收集一次
+                    self.collectAllAnswers(); // Full collection pass
                 }, 100);
             });
 
-            // 页面可见性变化时收集答案（替代定期收集）
+            // Collect answers when page visibility changes
             document.addEventListener('visibilitychange', function() {
                 if (document.hidden) {
-                    console.log('[PracticeEnhancer] 页面隐藏，收集答案');
+                    console.log('[PracticeEnhancer] Page hidden; collecting answers');
                     self.collectAllAnswers();
                 } else {
-                    console.log('[PracticeEnhancer] 页面显示，准备收集答案');
+                    console.log('[PracticeEnhancer] Page visible; ready to collect answers');
                 }
             });
 
-            // 页面卸载前收集答案和清理
+            // Collect answers and clean up before unload
             window.addEventListener('beforeunload', function() {
-                console.log('[PracticeEnhancer] 页面卸载，收集答案并清理');
+                console.log('[PracticeEnhancer] Page unloading; collecting answers and cleaning up');
                 self.collectAllAnswers();
                 self.cleanup();
             });
 
-            // 页面失去焦点时收集答案
+            // Collect answers when window loses focus
             window.addEventListener('blur', function() {
-                console.log('[PracticeEnhancer] 页面失去焦点，收集答案');
+                console.log('[PracticeEnhancer] Window blurred; collecting answers');
                 self.collectAllAnswers();
             });
 
-            console.log('[PracticeEnhancer] 增强答案监听器设置完成');
+            console.log('[PracticeEnhancer] Enhanced answer listeners configured');
         },
 
         recordAnswer: function(element) {
@@ -1160,7 +1159,7 @@ if (!window.practicePageEnhancer) {
             let questionId = null;
             let value = null;
 
-            // 获取问题ID
+            // Resolve question ID
             if (element.name) {
                 questionId = element.name;
             } else if (element.id) {
@@ -1169,7 +1168,7 @@ if (!window.practicePageEnhancer) {
                 questionId = element.dataset.question;
             }
 
-            // 获取答案值
+            // Resolve answer value
             if (element.type === 'radio' || element.type === 'checkbox') {
                 if (element.checked) {
                     value = element.value;
@@ -1178,12 +1177,12 @@ if (!window.practicePageEnhancer) {
                 value = element.value;
             }
 
-            // 记录答案
+            // Record answer
             if (questionId && value !== null && value !== '') {
                 this.answers[questionId] = value;
-                console.log('[PracticeEnhancer] 记录答案:', questionId, '=', value);
+                console.log('[PracticeEnhancer] Recorded answer:', questionId, '=', value);
                 
-                // 记录交互
+                // Record interaction
                 this.interactions.push({
                     type: 'answer',
                     questionId: questionId,
@@ -1195,7 +1194,7 @@ if (!window.practicePageEnhancer) {
         },
 
         collectDropzoneAnswers: function () {
-            // 收集拖拽填空题答案
+            // Collect drag-and-drop fill answers
             const dropzones = document.querySelectorAll('.dropzone');
             for (let i = 0; i < dropzones.length; i++) {
                 const zone = dropzones[i];
@@ -1206,7 +1205,7 @@ if (!window.practicePageEnhancer) {
                 }
             }
 
-            // 收集段落匹配题答案
+            // Collect paragraph matching answers
             const paragraphZones = document.querySelectorAll('.paragraph-dropzone');
             for (let i = 0; i < paragraphZones.length; i++) {
                 const zone = paragraphZones[i];
@@ -1222,7 +1221,7 @@ if (!window.practicePageEnhancer) {
                 }
             }
 
-            // 收集匹配题答案
+            // Collect matching dropzone answers
             const matchZones = document.querySelectorAll('.match-dropzone');
             for (let i = 0; i < matchZones.length; i++) {
                 const zone = matchZones[i];
@@ -1235,69 +1234,67 @@ if (!window.practicePageEnhancer) {
         },
 
         interceptSubmit: function () {
-            // 延迟拦截，确保页面完全加载
+            // Delay interception until page is fully loaded
             setTimeout(function() {
-                // 拦截gradeAnswers函数
+                // Intercept gradeAnswers function
                 if (typeof window.gradeAnswers === 'function') {
                     const originalGradeAnswers = window.gradeAnswers;
                     const self = this;
                     window.gradeAnswers = function() {
-                        console.log('[PracticeEnhancer] 拦截到gradeAnswers调用');
+                        console.log('[PracticeEnhancer] Intercepted gradeAnswers call');
                         self.collectAllAnswers();
                         const result = originalGradeAnswers();
                         self.handleSubmit();
                         return result;
                     };
-                    console.log('[PracticeEnhancer] gradeAnswers函数拦截成功');
+                    console.log('[PracticeEnhancer] gradeAnswers intercepted');
                 } else {
-                    console.warn('[PracticeEnhancer] 未找到gradeAnswers函数');
+                    console.warn('[PracticeEnhancer] gradeAnswers function not found');
                 }
 
-                // 拦截grade函数
+                // Intercept grade function
                 if (typeof window.grade === 'function') {
                     const originalGrade = window.grade;
                     const self = this;
                     window.grade = function() {
-                        console.log('[PracticeEnhancer] 拦截到grade调用');
+                        console.log('[PracticeEnhancer] Intercepted grade call');
                         self.collectAllAnswers();
                         const result = originalGrade();
                         self.handleSubmit();
                         return result;
                     };
-                    console.log('[PracticeEnhancer] grade函数拦截成功');
+                    console.log('[PracticeEnhancer] grade intercepted');
                 }
             }.bind(this), 1000);
 
-            // 监听表单提交
+            // Listen for form submission
             document.addEventListener('submit', (e) => {
-                console.log('[PracticeEnhancer] 拦截到表单提交');
+                console.log('[PracticeEnhancer] Intercepted form submit');
                 this.collectAllAnswers();
                 this.handleSubmit();
             });
 
-            // 监听提交按钮点击 - 增强版
+            // Listen for submit button clicks
             const self = this;
             document.addEventListener('click', function(e) {
-                console.log('[PracticeEnhancer] 点击事件:', e.target.tagName, e.target.id, e.target.className);
+                console.log('[PracticeEnhancer] Click event:', e.target.tagName, e.target.id, e.target.className);
 
                 if (e.target.tagName === 'BUTTON' &&
                     (e.target.textContent.includes('Submit') ||
-                        e.target.textContent.includes('提交') ||
-                        e.target.textContent.includes('完成') ||
                         e.target.textContent.includes('Check') ||
                         e.target.classList.contains('primary') ||
                         e.target.id === 'submit-btn' ||
                         (e.target.onclick && e.target.onclick.toString().includes('grade')))) {
-                    console.log('[PracticeEnhancer] 检测到提交按钮点击:', e.target);
+                    console.log('[PracticeEnhancer] Detected submit button click:', e.target);
                     self.collectAllAnswers();
                     self.handleSubmit();
                 }
             });
 
-            // 定期检查结果是否出现
+            // Periodically check whether results have appeared
             this.startResultsMonitoring();
 
-            console.log('[PracticeEnhancer] 提交拦截设置完成');
+            console.log('[PracticeEnhancer] Submit interception configured');
         },
 
         startCorrectAnswerMonitoring: function() {
@@ -1308,21 +1305,21 @@ if (!window.practicePageEnhancer) {
             function checkForCorrectAnswers() {
                 checkCount++;
                 
-                // 尝试从结果表格提取
+                // Attempt extraction from results table
                 const resultsEl = document.getElementById('results');
                 if (resultsEl && resultsEl.style.display !== 'none') {
                     const tables = resultsEl.querySelectorAll('table');
                     if (tables.length > 0) {
                         const firstTable = tables[0];
                         const rows = firstTable.querySelectorAll('tr');
-                        if (rows.length > 1) { // 有数据行
-                            console.log('[PracticeEnhancer] 检测到结果表格，提取正确答案');
+                        if (rows.length > 1) { // Has data rows
+                            console.log('[PracticeEnhancer] Detected results table; extracting correct answers');
                             self.extractFromResultsTable();
                         }
                     }
                 }
                 
-                // 继续检查直到达到最大次数
+                // Keep checking until maxChecks is reached
                 if (checkCount < maxChecks && Object.keys(self.correctAnswers).length === 0) {
                     setTimeout(checkForCorrectAnswers, 1000);
                 }
@@ -1341,9 +1338,9 @@ if (!window.practicePageEnhancer) {
                 const resultsEl = document.getElementById('results');
 
                 if (resultsEl && resultsEl.style.display !== 'none' && resultsEl.textContent.includes('Final Score')) {
-                    console.log('[PracticeEnhancer] 检测到结果显示，自动提取分数');
+                    console.log('[PracticeEnhancer] Detected results display; extracting score');
                     self.collectAllAnswers();
-                    // 不需要额外延迟，handleSubmit内部已经有延迟处理
+                    // handleSubmit already includes its own delay
                     self.handleSubmit();
                     return;
                 }
@@ -1357,13 +1354,13 @@ if (!window.practicePageEnhancer) {
         },
 
         collectAllAnswers: function () {
-            console.log('[PracticeEnhancer] 开始全面收集答案...');
+            console.log('[PracticeEnhancer] Starting full answer collection...');
             
             const beforeCount = Object.keys(this.answers).length;
 
-            // 1. 收集所有输入元素（更广泛的选择器）
+            // 1. Collect all input elements
             const allInputs = document.querySelectorAll('input, textarea, select');
-            console.log('[PracticeEnhancer] 找到输入元素总数:', allInputs.length);
+            console.log('[PracticeEnhancer] Total input elements found:', allInputs.length);
             
             allInputs.forEach((input, index) => {
                 const questionId = this.getQuestionId(input);
@@ -1373,52 +1370,52 @@ if (!window.practicePageEnhancer) {
                     console.log(`[DEBUG] Text Input Found: id='${input.id}', name='${input.name}', derived_questionId='${questionId}', value='${value}'`);
                 }
                 
-                console.log(`[PracticeEnhancer] 输入元素 ${index}: type=${input.type}, name=${input.name}, id=${input.id}, value=${value}, questionId=${questionId}`);
+                console.log(`[PracticeEnhancer] Input ${index}: type=${input.type}, name=${input.name}, id=${input.id}, value=${value}, questionId=${questionId}`);
                 
                 if (questionId && value !== null && value !== '') {
                     this.answers[questionId] = value;
-                    console.log(`[PracticeEnhancer] 记录答案: ${questionId} = ${value}`);
+                    console.log(`[PracticeEnhancer] Recorded answer: ${questionId} = ${value}`);
                 }
             });
 
-            // 2. 收集拖拽答案
+            // 2. Collect dropzone answers
             this.collectDropzoneAnswers();
 
-            // 3. 收集特殊格式的答案（通过data属性）
+            // 3. Collect answers from data attributes
             const answerElements = document.querySelectorAll('[data-answer], [data-user-answer], [data-value]');
-            console.log('[PracticeEnhancer] 找到data答案元素:', answerElements.length);
+            console.log('[PracticeEnhancer] Found data-answer elements:', answerElements.length);
             
             answerElements.forEach(element => {
                 const questionId = element.dataset.question || element.dataset.for || element.id;
                 const answer = element.dataset.answer || element.dataset.userAnswer || element.dataset.value;
                 if (questionId && answer) {
                     this.answers[questionId] = answer;
-                    console.log(`[PracticeEnhancer] 记录data答案: ${questionId} = ${answer}`);
+                    console.log(`[PracticeEnhancer] Recorded data answer: ${questionId} = ${answer}`);
                 }
             });
 
-            // 4. 收集匹配题答案
+            // 4. Collect matching answers
             this.collectMatchingAnswers();
 
-            // 5. 收集排序题答案
+            // 5. Collect ordering answers
             this.collectOrderingAnswers();
 
-            // 6. 尝试从页面特定结构收集答案
+            // 6. Attempt collection from page structure
             this.collectFromPageStructure();
 
             const afterCount = Object.keys(this.answers).length;
-            console.log(`[PracticeEnhancer] 全面收集完成，答案数量从 ${beforeCount} 增加到 ${afterCount}`);
-            console.log('[PracticeEnhancer] 收集到的所有答案:', this.answers);
+            console.log(`[PracticeEnhancer] Full collection complete; answer count changed from ${beforeCount} to ${afterCount}`);
+            console.log('[PracticeEnhancer] All collected answers:', this.answers);
         },
 
         getQuestionId: function(input) {
-            // 尝试多种方式获取问题ID
+            // Try multiple strategies to resolve question ID
             if (input.name) return input.name;
             if (input.id) return input.id.replace(/_input$|-input$|_answer$/, '');
             if (input.dataset.question) return input.dataset.question;
             if (input.dataset.for) return input.dataset.for;
             
-            // 尝试从父元素获取
+            // Try parent elements
             let parent = input.parentElement;
             while (parent && parent !== document.body) {
                 if (parent.dataset.question) return parent.dataset.question;
@@ -1426,7 +1423,7 @@ if (!window.practicePageEnhancer) {
                 parent = parent.parentElement;
             }
             
-            // 尝试从相邻元素获取
+            // Try associated label
             const label = document.querySelector(`label[for="${input.id}"]`);
             if (label && label.textContent) {
                 const match = label.textContent.match(/(\d+)/);
@@ -1444,19 +1441,19 @@ if (!window.practicePageEnhancer) {
         },
 
         collectFromPageStructure: function() {
-            console.log('[PracticeEnhancer] 尝试从页面结构收集答案...');
+            console.log('[PracticeEnhancer] Collecting answers from page structure...');
             
-            // 查找所有可能包含问题的容器
+            // Find containers likely holding questions
             const questionContainers = document.querySelectorAll(
                 '.question, .quiz-question, [class*="question"], [id*="question"], [data-question]'
             );
             
-            console.log('[PracticeEnhancer] 找到问题容器:', questionContainers.length);
+            console.log('[PracticeEnhancer] Found question containers:', questionContainers.length);
             
             questionContainers.forEach((container, index) => {
-                console.log(`[PracticeEnhancer] 处理问题容器 ${index}:`, container.className, container.id);
+                console.log(`[PracticeEnhancer] Processing question container ${index}:`, container.className, container.id);
                 
-                // 在容器内查找输入元素
+                // Find inputs inside container
                 const inputs = container.querySelectorAll('input, textarea, select');
                 inputs.forEach(input => {
                     const questionId = this.getQuestionId(input) || `q${index + 1}`;
@@ -1464,14 +1461,14 @@ if (!window.practicePageEnhancer) {
                     
                     if (value !== null && value !== '') {
                         this.answers[questionId] = value;
-                        console.log(`[PracticeEnhancer] 从容器收集答案: ${questionId} = ${value}`);
+                        console.log(`[PracticeEnhancer] Collected answer from container: ${questionId} = ${value}`);
                     }
                 });
             });
         },
 
         collectMatchingAnswers: function() {
-            // 收集匹配题的答案
+            // Collect answers from matching containers
             const matchContainers = document.querySelectorAll('.matching-container, .match-exercise, [class*="match"]');
             matchContainers.forEach(container => {
                 const pairs = container.querySelectorAll('.match-pair, .matched-item');
@@ -1486,7 +1483,7 @@ if (!window.practicePageEnhancer) {
         },
 
         collectOrderingAnswers: function() {
-            // 收集排序题的答案
+            // Collect answers from ordering containers
             const orderContainers = document.querySelectorAll('.ordering-container, .sort-exercise, [class*="order"]');
             orderContainers.forEach(container => {
                 const items = container.querySelectorAll('.order-item, .sortable-item');
@@ -1530,20 +1527,20 @@ if (!window.practicePageEnhancer) {
 
         handleSubmit: function () {
             if (!this.sessionId) {
-                console.warn('[PracticeEnhancer] 无会话ID，无法发送数据');
+                console.warn('[PracticeEnhancer] Missing sessionId; cannot send data');
                 return;
             }
 
             const self = this;
             
-            // 延迟发送数据，确保有足够时间提取正确答案
+            // Delay sending so correct answers can be extracted
             setTimeout(function() {
-                // 最后一次尝试提取正确答案
+                // Final attempt to extract correct answers
                 self.extractFromResultsTable();
                 
-                // 再次延迟，等待异步提取完成
+                // Wait briefly for async extraction to settle
                 setTimeout(function() {
-                    // 如果仍然没有正确答案，尝试其他方法
+                    // Fall back to other extraction sources if still empty
                     if (Object.keys(self.correctAnswers).length === 0) {
                         self.extractCorrectAnswersBackup();
                     }
@@ -1551,7 +1548,7 @@ if (!window.practicePageEnhancer) {
                     const endTime = Date.now();
                     const duration = Math.round((endTime - self.startTime) / 1000);
 
-                    // 生成答案比较数据
+                    // Build answer comparison data
                     const answerComparison = self.generateAnswerComparison();
 
                     const results = {
@@ -1561,8 +1558,8 @@ if (!window.practicePageEnhancer) {
                         endTime: endTime,
                         duration: duration,
                         answers: self.answers,
-                        correctAnswers: self.correctAnswers, // 新增：正确答案
-                        answerComparison: answerComparison, // 新增：答案比较
+                        correctAnswers: self.correctAnswers, // Correct answers
+                        answerComparison: answerComparison, // Answer comparison
                         interactions: self.interactions,
                         scoreInfo: self.extractScore(),
                         pageType: self.detectPageType(),
@@ -1570,21 +1567,21 @@ if (!window.practicePageEnhancer) {
                         title: document.title
                     };
 
-                    console.log('[PracticeEnhancer] 发送练习完成数据:', results);
+                    console.log('[PracticeEnhancer] Sending practice completion data:', results);
                     self.sendMessage('PRACTICE_COMPLETE', results);
-                }, 1000); // 再等1秒确保异步提取完成
-            }, 500); // 先等0.5秒让结果表格完全显示
+                }, 1000); // Wait 1s for async extraction to finish
+            }, 500); // Wait 0.5s for results table to render
         },
 
         generateAnswerComparison: function () {
             const comparison = {};
             
-            // 获取所有问题的键
+            // Collect all question keys
             const userKeys = Object.keys(this.answers);
             const correctKeys = Object.keys(this.correctAnswers);
             const allQuestions = {};
             
-            // 合并所有问题键
+            // Merge question keys
             for (let i = 0; i < userKeys.length; i++) {
                 allQuestions[userKeys[i]] = true;
             }
@@ -1605,7 +1602,7 @@ if (!window.practicePageEnhancer) {
                 };
             }
             
-            console.log('[PracticeEnhancer] 生成答案比较:', comparison);
+            console.log('[PracticeEnhancer] Generated answer comparison:', comparison);
             return comparison;
         },
 
@@ -1614,7 +1611,7 @@ if (!window.practicePageEnhancer) {
                 return false;
             }
             
-            // 标准化答案进行比较
+            // Normalize answers for comparison
             const normalize = (str) => String(str).trim().toLowerCase();
             return normalize(userAnswer) === normalize(correctAnswer);
         },
@@ -1622,14 +1619,14 @@ if (!window.practicePageEnhancer) {
         extractScore: function () {
             const resultsEl = document.getElementById('results');
             if (!resultsEl) {
-                console.warn('[PracticeEnhancer] 未找到结果元素');
+                console.warn('[PracticeEnhancer] Results element not found');
                 return null;
             }
 
             const text = resultsEl.textContent || '';
-            console.log('[PracticeEnhancer] 结果文本:', text);
+            console.log('[PracticeEnhancer] Results text:', text);
 
-            // 匹配 "Final Score: 85% (11/13)" 格式 - 66号文件格式
+            // Match "Final Score: 85% (11/13)" format
             const finalScoreMatch = text.match(/Final\s+Score:\s*(\d+)%\s*\((\d+)\/(\d+)\)/i);
             if (finalScoreMatch) {
                 const percentage = parseInt(finalScoreMatch[1]);
@@ -1637,7 +1634,7 @@ if (!window.practicePageEnhancer) {
                 const total = parseInt(finalScoreMatch[3]);
                 const accuracy = total > 0 ? correct / total : 0;
 
-                console.log('[PracticeEnhancer] 提取Final Score成绩:', { correct, total, accuracy, percentage });
+                console.log('[PracticeEnhancer] Extracted Final Score:', { correct, total, accuracy, percentage });
 
                 return {
                     correct: correct,
@@ -1648,7 +1645,7 @@ if (!window.practicePageEnhancer) {
                 };
             }
 
-            // 匹配 "Score: 11/13" 格式
+            // Match "Score: 11/13" format
             const scoreMatch = text.match(/Score:\s*(\d+)\/(\d+)/i);
             if (scoreMatch) {
                 const correct = parseInt(scoreMatch[1]);
@@ -1656,7 +1653,7 @@ if (!window.practicePageEnhancer) {
                 const accuracy = total > 0 ? correct / total : 0;
                 const percentage = Math.round(accuracy * 100);
 
-                console.log('[PracticeEnhancer] 提取Score成绩:', { correct, total, accuracy, percentage });
+                console.log('[PracticeEnhancer] Extracted Score:', { correct, total, accuracy, percentage });
 
                 return {
                     correct: correct,
@@ -1667,7 +1664,7 @@ if (!window.practicePageEnhancer) {
                 };
             }
 
-            // 匹配 "Accuracy: 85%" 格式
+            // Match "Accuracy: 85%" format
             const accuracyPercentMatch = text.match(/Accuracy:\s*(\d+)%/i);
             if (accuracyPercentMatch) {
                 const percentage = parseInt(accuracyPercentMatch[1]);
@@ -1680,12 +1677,12 @@ if (!window.practicePageEnhancer) {
                 };
             }
 
-            // 匹配单独的百分比 "85%" 格式
+            // Match standalone percentage "85%" format
             const percentageMatch = text.match(/(\d+)%/);
             if (percentageMatch) {
                 const percentage = parseInt(percentageMatch[1]);
 
-                console.log('[PracticeEnhancer] 提取百分比成绩:', { percentage });
+                console.log('[PracticeEnhancer] Extracted percentage score:', { percentage });
 
                 return {
                     correct: 0,
@@ -1696,7 +1693,7 @@ if (!window.practicePageEnhancer) {
                 };
             }
 
-            // 匹配 "Accuracy 85%" 格式（无冒号）
+            // Match "Accuracy 85%" format (without colon)
             const accuracyMatch = text.match(/Accuracy\s+(\d+)%/i);
             if (accuracyMatch) {
                 const percentage = parseInt(accuracyMatch[1]);
@@ -1709,7 +1706,7 @@ if (!window.practicePageEnhancer) {
                 };
             }
 
-            // 尝试从表格中提取成绩信息
+            // Try extracting score from results table
             const correctCells = resultsEl.querySelectorAll('.result-correct');
             const incorrectCells = resultsEl.querySelectorAll('.result-incorrect');
             if (correctCells.length > 0 || incorrectCells.length > 0) {
@@ -1718,7 +1715,7 @@ if (!window.practicePageEnhancer) {
                 const accuracy = total > 0 ? correct / total : 0;
                 const percentage = Math.round(accuracy * 100);
 
-                console.log('[PracticeEnhancer] 从表格提取成绩:', { correct, total, accuracy, percentage });
+                console.log('[PracticeEnhancer] Extracted score from table:', { correct, total, accuracy, percentage });
 
                 return {
                     correct: correct,
@@ -1729,13 +1726,13 @@ if (!window.practicePageEnhancer) {
                 };
             }
 
-            console.warn('[PracticeEnhancer] 无法提取成绩信息，结果文本:', text);
+            console.warn('[PracticeEnhancer] Unable to extract score from results text:', text);
             return null;
         },
 
         sendMessage: function (type, data) {
             if (!this.parentWindow) {
-                console.warn('[PracticeEnhancer] 无父窗口，无法发送消息');
+                console.warn('[PracticeEnhancer] No parent window; cannot send message');
                 return;
             }
 
@@ -1751,9 +1748,9 @@ if (!window.practicePageEnhancer) {
                     message,
                     window.location.protocol === 'file:' ? '*' : window.location.origin
                 );
-                console.log('[PracticeEnhancer] 消息已发送:', type);
+                console.log('[PracticeEnhancer] Message sent:', type);
             } catch (error) {
-                console.error('[PracticeEnhancer] 发送消息失败:', error);
+                console.error('[PracticeEnhancer] Failed to send message:', error);
             }
         },
 
@@ -1763,30 +1760,30 @@ if (!window.practicePageEnhancer) {
                 sessionId: this.sessionId,
                 hasParentWindow: !!this.parentWindow,
                 answersCount: Object.keys(this.answers).length,
-                correctAnswersCount: Object.keys(this.correctAnswers).length, // 新增
+                correctAnswersCount: Object.keys(this.correctAnswers).length,
                 interactionsCount: this.interactions.length,
                 pageType: this.detectPageType()
             };
         }
     };
 
-    // 添加全局方法供调试和手动触发使用
+    // Global helpers for debugging and manual triggering
     window.collectAnswersNow = function() {
-        console.log('[PracticeEnhancer] 手动触发答案收集');
+        console.log('[PracticeEnhancer] Manually triggered answer collection');
         window.practicePageEnhancer.collectAllAnswers();
         return window.practicePageEnhancer.answers;
     };
 
     window.getCorrectAnswers = function() {
-        console.log('[PracticeEnhancer] 获取正确答案');
+        console.log('[PracticeEnhancer] Fetching correct answers');
         window.practicePageEnhancer.extractCorrectAnswers();
         return window.practicePageEnhancer.correctAnswers;
     };
 
-    // 自动初始化
+    // Auto-initialize
     const startPracticeEnhancer = () => {
         window.practicePageEnhancer.initialize().catch((error) => {
-            console.error('[PracticeEnhancer] 初始化失败', error);
+            console.error('[PracticeEnhancer] Initialization failed', error);
         });
     };
 
@@ -1796,18 +1793,18 @@ if (!window.practicePageEnhancer) {
         startPracticeEnhancer();
     }
 
-    // 调试函数
+    // Debug helper
     window.debugPracticeEnhancer = () => {
-        console.log('=== 练习页面增强器调试信息 ===');
-        console.log('状态:', window.practicePageEnhancer.getStatus());
-        console.log('用户答案:', window.practicePageEnhancer.answers);
-        console.log('正确答案:', window.practicePageEnhancer.correctAnswers); // 新增
-        console.log('答案比较:', window.practicePageEnhancer.generateAnswerComparison()); // 新增
-        console.log('交互记录:', window.practicePageEnhancer.interactions);
+        console.log('=== Practice Page Enhancer Debug Info ===');
+        console.log('Status:', window.practicePageEnhancer.getStatus());
+        console.log('User answers:', window.practicePageEnhancer.answers);
+        console.log('Correct answers:', window.practicePageEnhancer.correctAnswers);
+        console.log('Answer comparison:', window.practicePageEnhancer.generateAnswerComparison());
+        console.log('Interactions:', window.practicePageEnhancer.interactions);
 
-        // 测试成绩提取
+        // Test score extraction
         const scoreInfo = window.practicePageEnhancer.extractScore();
-        console.log('成绩提取测试:', scoreInfo);
+        console.log('Score extraction test:', scoreInfo);
     };
 }
 </script>

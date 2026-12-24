@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-132",
   "meta": {
-    "title": "Orientation of Birds 鸟类的定位能力",
+    "title": "Orientation of Birds",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "44. P2 - Orientation of Birds 鸟类的定位能力.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/44. P2 - Orientation of Birds 鸟类的定位能力/",
-    "legacyFilename": "44. P2 - Orientation of Birds 鸟类的定位能力.html",
+    "pdfFilename": "44. P2 - Orientation of Birds.pdf",
+    "legacyPath": "",
+    "legacyFilename": "44. P2 - Orientation of Birds.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -78,8 +78,8 @@
     "q13": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/44. P2 - Orientation of Birds 鸟类的定位能力/44. P2 - Orientation of Birds 鸟类的定位能力.html",
-    "pdf": "ReadingPractice/PDF/44. P2 - Orientation of Birds 鸟类的定位能力.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/44. P2 - Orientation of Birds/44. P2 - Orientation of Birds.html",
+    "pdf": "ReadingPractice/PDF/44. P2 - Orientation of Birds.pdf",
     "ieltsHtml": null
   },
   "audit": {

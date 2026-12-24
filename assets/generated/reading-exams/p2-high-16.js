@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-16",
   "meta": {
-    "title": "The Importance of Law 法律的意义",
+    "title": "The Importance of Law",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "112. P2 - The Importance of Law 法律的意义【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/112. P2 - The Importance of Law 法律的意义【高】/",
-    "legacyFilename": "112. P2 - The Importance of Law 法律的意义【高】.html",
+    "pdfFilename": "112. P2 - The Importance of Law.pdf",
+    "legacyPath": "",
+    "legacyFilename": "112. P2 - The Importance of Law.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "documents"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/112. P2 - The Importance of Law 法律的意义【高】/112. P2 - The Importance of Law 法律的意义【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/112. P2 - The Importance of Law 法律的意义【高】/112. P2 - The Importance of Law 法律的意义【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/112. P2 - The Importance of Law/112. P2 - The Importance of Law.html",
+    "pdf": "/2. (11.20)[192 ]/112. P2 - The Importance of Law/112. P2 - The Importance of Law.pdf",
     "ieltsHtml": "IELTS/P2/The Importance of Law.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-015.the-importance-of-law",

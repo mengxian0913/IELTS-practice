@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-117",
   "meta": {
-    "title": "What Lucy Taught Us 露西化石",
+    "title": "What Lucy Taught Us",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "30. P1 - What Lucy Taught Us 露西化石【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/30. P1 - What Lucy Taught Us 露西化石【次】/",
-    "legacyFilename": "30. P1 - What Lucy Taught Us 露西化石【次】.html",
+    "pdfFilename": "30. P1 - What Lucy Taught Us.pdf",
+    "legacyPath": "",
+    "legacyFilename": "30. P1 - What Lucy Taught Us.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -72,8 +72,8 @@
     "q13": "brains"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/30. P1 - What Lucy Taught Us 露西化石【次】/30. P1 - What Lucy Taught Us 露西化石【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/30. P1 - What Lucy Taught Us 露西化石【次】/30. P1 - What Lucy Taught Us 露西化石【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/30. P1 - What Lucy Taught Us/30. P1 - What Lucy Taught Us.html",
+    "pdf": "/2. (11.20)[192 ]/30. P1 - What Lucy Taught Us/30. P1 - What Lucy Taught Us.pdf",
     "ieltsHtml": "IELTS/P1/What Lucy Taught Us.html",
     "passageRelease": {
       "passageId": "passage.b002.p1-018.what-lucy-taught-us",

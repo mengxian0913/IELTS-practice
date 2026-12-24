@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-201",
   "meta": {
-    "title": "Multi-tasking and the brain 大脑与多任务处理",
+    "title": "Multi-tasking and the brain",
     "category": "P2",
     "frequency": "high",
     "frequencyMonth": "2026-12"

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-71",
   "meta": {
-    "title": "Sea Change for Salinity 土地盐碱化",
+    "title": "Sea Change for Salinity",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "162. P3 - Sea Change for Salinity 土地盐碱化.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/162. P3 - Sea Change for Salinity 土地盐碱化/",
-    "legacyFilename": "162. P3 - Sea Change for Salinity 土地盐碱化.html",
+    "pdfFilename": "162. P3 - Sea Change for Salinity.pdf",
+    "legacyPath": "",
+    "legacyFilename": "162. P3 - Sea Change for Salinity.html",
     "questionIntroHtml": "",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q14": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/162. P3 - Sea Change for Salinity 土地盐碱化/162. P3 - Sea Change for Salinity 土地盐碱化.html",
-    "pdf": "ReadingPractice/PDF/162. P3 - Sea Change for Salinity 土地盐碱化.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/162. P3 - Sea Change for Salinity/162. P3 - Sea Change for Salinity.html",
+    "pdf": "ReadingPractice/PDF/162. P3 - Sea Change for Salinity.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b006.p3-054.sea-change-salinity",

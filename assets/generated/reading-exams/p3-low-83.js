@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-83",
   "meta": {
-    "title": "1018纸笔 Looking for inspiration 寻找灵感",
+    "title": "1018 Looking for inspiration",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "173. 1018纸笔 P3 - Looking for inspiration 寻找灵感.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/173. 1018纸笔 P3 - Looking for inspiration 寻找灵感/",
-    "legacyFilename": "173. 1018纸笔 P3 - Looking for inspiration 寻找灵感.html",
+    "pdfFilename": "173. 1018 P3 - Looking for inspiration.pdf",
+    "legacyPath": "",
+    "legacyFilename": "173. 1018 P3 - Looking for inspiration.html",
     "questionIntroHtml": ""
   },
   "passage": {
@@ -82,8 +82,8 @@
     "q14": "NOT GIVEN"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/173. 1018纸笔 P3 - Looking for inspiration 寻找灵感/173. 1018纸笔 P3 - Looking for inspiration 寻找灵感.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/173. 1018纸笔 P3 - Looking for inspiration 寻找灵感/173. 1018纸笔 P3 - Looking for inspiration 寻找灵感.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/173. 1018 P3 - Looking for inspiration/173. 1018 P3 - Looking for inspiration.html",
+    "pdf": "/2. (11.20)[192 ]/173. 1018 P3 - Looking for inspiration/173. 1018 P3 - Looking for inspiration.pdf",
     "ieltsHtml": null
   },
   "audit": {

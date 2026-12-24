@@ -2,13 +2,13 @@
 
 /* ===== js/utils/dom.js ===== */
 /**
- * DOM操作工具库
- * 统一事件委托、DOM创建和样式管理
+ * DOM Utility Library
+ * Unified event delegation, DOM creation, and style management
  */
 
 /**
- * 事件委托系统
- * 减少事件监听器数量，避免内存泄漏
+ * Event Delegation System
+ * Reduces the number of event listeners and helps avoid memory leaks
  */
 class DOMEvents {
     constructor() {
@@ -17,23 +17,23 @@ class DOMEvents {
     }
 
     setupGlobalDelegates() {
-        // DOM委托工具核心监听器 - 必须使用原生 addEventListener
-        // 这些是全局事件监听器，用于支持整个应用的事件委托系统
+        // Core listeners for DOM delegation - must use native addEventListener
+        // Global event listeners powering the application-wide delegation system
         document.addEventListener('click', (e) => {
             this.handleDelegatedEvent('click', e);
         });
 
-        // 全局变更事件委托
+        // Global change event delegation
         document.addEventListener('change', (e) => {
             this.handleDelegatedEvent('change', e);
         });
 
-        // 全局输入事件委托
+        // Global input event delegation
         document.addEventListener('input', (e) => {
             this.handleDelegatedEvent('input', e);
         });
 
-        // 全局鼠标事件委托
+        // Global mouse event delegation
         document.addEventListener('mouseenter', (e) => {
             this.handleDelegatedEvent('mouseenter', e);
         }, true);
@@ -51,16 +51,16 @@ class DOMEvents {
             const target = event.target.closest(selector);
             if (target) {
                 handler.call(target, event);
-                break; // 只执行第一个匹配的处理器
+                break; // Only invoke the first matching handler
             }
         }
     }
 
     /**
-     * 注册事件委托
-     * @param {string} eventType 事件类型
-     * @param {string} selector CSS选择器
-     * @param {function} handler 事件处理函数
+     * Register an event delegate
+     * @param {string} eventType Event type
+     * @param {string} selector CSS selector
+     * @param {function} handler Event handler function
      */
     delegate(eventType, selector, handler) {
         if (!this.delegates.has(eventType)) {
@@ -77,7 +77,7 @@ class DOMEvents {
     }
 
     /**
-     * 清理所有委托
+     * Clean up all delegates
      */
     cleanup() {
         this.delegates.clear();
@@ -85,7 +85,7 @@ class DOMEvents {
 }
 
 /**
- * 统一DOM创建和管理系统
+ * Unified DOM creation and management system
  */
 class DOMBuilder {
     constructor() {
@@ -93,26 +93,26 @@ class DOMBuilder {
     }
 
     /**
-     * 创建DOM元素的简洁方法
-     * @param {string} tag 标签名
-     * @param {object} attributes 属性对象
-     * @param {string|Node|Array} children 子元素
+     * Concise helper for creating DOM elements
+     * @param {string} tag Tag name
+     * @param {object} attributes Attributes object
+     * @param {string|Node|Array} children Child elements
      */
     create(tag, attributes = {}, children = []) {
         const element = document.createElement(tag);
 
-        // 兼容旧调用：传入 null/undefined/非对象属性时直接跳过属性设置
+        // Legacy call compatibility: skip attributes when null/undefined/non-object is passed
         const hasDOMNode = typeof Node !== 'undefined' && attributes instanceof Node;
         const isPlainObject = attributes && typeof attributes === 'object' && !Array.isArray(attributes) && !hasDOMNode;
         const normalizedAttributes = isPlainObject ? attributes : {};
 
-        // 如果第二个参数实际是子节点，进行回退处理
+        // Fall back if the second argument is actually child content
         const providedChildren = arguments.length >= 3;
         if (!isPlainObject && attributes != null && !providedChildren) {
             children = attributes;
         }
 
-        // 设置属性
+        // Apply attributes
         for (const [key, value] of Object.entries(normalizedAttributes)) {
             if (key === 'className') {
                 element.className = value;
@@ -127,7 +127,7 @@ class DOMBuilder {
             }
         }
 
-        // 添加子元素
+        // Append children
         this.appendChildren(element, children);
 
         return element;
@@ -148,9 +148,9 @@ class DOMBuilder {
     }
 
     /**
-     * 批量创建DocumentFragment
-     * @param {Array} items 元素数据数组
-     * @param {function} createElement 创建元素的函数
+     * Batch-create a DocumentFragment
+     * @param {Array} items Item data array
+     * @param {function} createElement Element factory function
      */
     createFragment(items, createElement) {
         const fragment = document.createDocumentFragment();
@@ -166,12 +166,12 @@ class DOMBuilder {
     }
 
     /**
-     * 替换innerHTML的安全方法
-     * @param {Element} container 容器元素
-     * @param {Array|function} content 内容
+     * Safe alternative to replacing innerHTML
+     * @param {Element} container Container element
+     * @param {Array|function} content Content to insert
      */
     replaceContent(container, content) {
-        // 清空容器
+        // Clear container
         while (container.firstChild) {
             container.removeChild(container.firstChild);
         }
@@ -188,18 +188,18 @@ class DOMBuilder {
         } else if (content instanceof Node) {
             container.appendChild(content);
         } else if (typeof content === 'string') {
-            // 只允许静态HTML，不是动态生成的
+            // Static HTML only; not for dynamically generated markup
             container.innerHTML = content;
         }
     }
 
     /**
-     * 智能列表更新
-     * @param {Element} container 容器
-     * @param {Array} newData 新数据
-     * @param {Array} oldData 旧数据
-     * @param {function} createElement 创建元素函数
-     * @param {function} updateElement 更新元素函数
+     * Smart list update
+     * @param {Element} container Container element
+     * @param {Array} newData New data array
+     * @param {Array} oldData Previous data array
+     * @param {function} createElement Element creation function
+     * @param {function} updateElement Element update function
      */
     updateList(container, newData, oldData = [], createElement, updateElement) {
         if (!newData || newData.length === 0) {
@@ -207,20 +207,20 @@ class DOMBuilder {
             return;
         }
 
-        // 简单实现：清空重建
-        // 复杂实现：可以添加diff算法进行增量更新
+        // Simple implementation: clear and rebuild
+        // Advanced option: incremental diffing can be added here
         if (newData.length > 50) {
-            // 大数据集：分批处理
+            // Large dataset: process in batches
             this.batchUpdate(container, newData, createElement);
         } else {
-            // 小数据集：直接重建
+            // Small dataset: rebuild directly
             const fragment = this.createFragment(newData, createElement);
             this.replaceContent(container, fragment);
         }
     }
 
     /**
-     * 分批更新大数据集
+     * Batch-update large datasets
      */
     batchUpdate(container, data, createElement, batchSize = 20) {
         this.replaceContent(container, []);
@@ -245,7 +245,7 @@ class DOMBuilder {
 }
 
 /**
- * 统一样式管理系统
+ * Unified style management system
  */
 class DOMStyles {
     constructor() {
@@ -253,9 +253,9 @@ class DOMStyles {
     }
 
     /**
-     * 设置样式的简洁方法
-     * @param {Element} element 元素
-     * @param {object} styles 样式对象
+     * Concise helper for applying inline styles
+     * @param {Element} element Target element
+     * @param {object} styles Style object
      */
     set(element, styles) {
         if (!element || !styles) return;
@@ -264,7 +264,7 @@ class DOMStyles {
     }
 
     /**
-     * 获取计算样式
+     * Get a computed style value
      */
     get(element, property) {
         if (!element) return null;
@@ -279,7 +279,7 @@ class DOMStyles {
     }
 
     /**
-     * 显示/隐藏元素
+     * Show/hide elements
      */
     show(element, display = 'block') {
         if (element) element.style.display = display;
@@ -295,7 +295,7 @@ class DOMStyles {
     }
 
     /**
-     * 批量样式操作
+     * Batch style operations
      */
     batch(operations) {
         requestAnimationFrame(() => {
@@ -307,14 +307,14 @@ class DOMStyles {
 }
 
 /**
- * 全局DOM工具实例
+ * Global DOM utility instance
  */
 const DOM = {
     events: new DOMEvents(),
     builder: new DOMBuilder(),
     styles: new DOMStyles(),
 
-    // 便捷方法
+    // Convenience methods
     create: (tag, attrs, children) => DOM.builder.create(tag, attrs, children),
     delegate: (event, selector, handler) => DOM.events.delegate(event, selector, handler),
     show: (element, display) => DOM.styles.show(element, display),
@@ -325,17 +325,17 @@ const DOM = {
         DOM.builder.updateList(container, newData, oldData, createElement, updateElement)
 };
 
-// 导出到全局
+// Export globally
 window.DOM = DOM;
 
-// 向后兼容别名
+// Backward compatibility aliases
 window.DOMBuilder = DOM.builder;
 window.DOMEvents = DOM.events;
 window.DOMStyles = DOM.styles;
 
-console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样式管理');
+console.log('[DOM] DOM utilities loaded: unified event delegation, DOM creation, and style management');
 
-// 聚合 DOMAdapter 回退实现，避免额外脚本文件
+// Bundled DOMAdapter fallback implementation to avoid an extra script file
 (function(global) {
     if (global.DOMAdapter || typeof document === 'undefined') {
         return;
@@ -458,7 +458,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
     const READING_CATEGORIES = ['P1', 'P2', 'P3'];
     const LISTENING_CATEGORIES = ['P1', 'P2', 'P3', 'P4'];
 
-    // 新增：100 P1 和 100 P4 特殊分类
+    // Special listening categories: 100 P1 and 100 P4
     const SPECIAL_LISTENING_CATEGORIES = [
         { id: 'listening-p1-100', category: '100 P1', type: 'listening', path: 'ListeningPractice/100 P1', filterMode: 'frequency-p1' },
         { id: 'listening-p4-100', category: '100 P4', type: 'listening', path: 'ListeningPractice/100 P4', filterMode: 'frequency-p4' }
@@ -505,7 +505,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
         const readingUnknownEntries = [];
         const listeningUnknownEntries = [];
 
-        // 统计特殊听力分类（100 P1 和 100 P4）
+        // Count special listening categories (100 P1 and 100 P4)
         const specialListening = new Map();
         SPECIAL_LISTENING_CATEGORIES.forEach((spec) => {
             specialListening.set(spec.path, {
@@ -527,7 +527,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             const type = exam.type;
             const path = exam.path || '';
 
-            // 检查是否属于特殊听力分类
+            // Check whether exam belongs to a special listening category
             let matchedSpecial = false;
             for (const [specPath, specData] of specialListening.entries()) {
                 if (path.includes(specPath)) {
@@ -537,7 +537,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 }
             }
 
-            // 如果不属于特殊分类，按原有逻辑处理
+            // Otherwise process using standard category rules
             if (!matchedSpecial) {
                 if (type === 'reading') {
                     if (reading.has(category)) {
@@ -620,7 +620,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             this.events.delegate('click', `${this.containerSelector} [data-action="browse-category"]`, function (event) {
                 event.preventDefault();
                 if (typeof view.actions.onBrowseCategory === 'function') {
-                    // 传递 filterMode 和 path 参数（如果存在）
+                    // Pass filterMode and path parameters if present
                     view.actions.onBrowseCategory(
                         this.dataset.category,
                         this.dataset.type,
@@ -675,7 +675,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
 
             const fragment = document.createDocumentFragment();
             const readingSection = this.createSection({
-                title: '阅读',
+                title: 'Reading',
                 icon: '📖',
                 entries: stats?.reading || [],
                 style: { gridColumn: '1 / -1' },
@@ -687,7 +687,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             const listeningEntries = (stats?.listening || []).filter((entry) => entry.total > 0);
             if (listeningEntries.length > 0) {
                 fragment.appendChild(this.createSection({
-                    title: '听力',
+                    title: 'Listening',
                     icon: '🎧',
                     entries: listeningEntries,
                     style: { gridColumn: '1 / -1', marginTop: '40px' },
@@ -695,11 +695,11 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 }));
             }
 
-            // [DISABLED] 听力练习 - 频率分类入口已禁用
+            // [DISABLED] Listening practice - frequency category entry disabled
             // const specialListeningEntries = (stats?.specialListening || []).filter((entry) => entry.total > 0);
             // if (specialListeningEntries.length > 0) {
             //     fragment.appendChild(this.createSection({
-            //         title: '听力练习 - 频率分类',
+            //         title: 'Listening Practice - Frequency Categories',
             //         icon: '🎧',
             //         entries: specialListeningEntries,
             //         style: { gridColumn: '1 / -1', marginTop: '40px' },
@@ -713,7 +713,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
         createSection({ title, icon, entries, style, rightButton, rightButtons, isSpecial = false }) {
             const sectionFragment = document.createDocumentFragment();
 
-            // 创建标题容器，支持右侧按钮
+            // Create title container supporting right-side action buttons
             const titleContainer = this.dom.create('div', {
                 style: {
                     display: 'flex',
@@ -730,7 +730,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             }, title));
 
 
-            // 支持单个 rightButton（向后兼容）或多个 rightButtons
+            // Support single rightButton (backward compatible) or multiple rightButtons
             const buttons = rightButtons || (rightButton ? [rightButton] : []);
             if (buttons.length > 0) {
                 const btnGroup = this.dom.create('div', {
@@ -756,17 +756,17 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
         createCategoryCard({ icon, entry, isSpecial = false }) {
             const actions = this.createCardActions(entry, isSpecial);
 
-            // 特殊卡片使用不同的标题格式
+            // Special cards use a different title format
             const titleText = isSpecial
                 ? entry.category
-                : `${entry.category} ${entry.type === 'reading' ? '阅读' : '听力'}`;
+                : `${entry.category} ${entry.type === 'reading' ? 'Reading' : 'Listening'}`;
 
             const content = [
                 this.dom.create('div', { className: 'category-header' }, [
                     this.dom.create('div', { className: 'category-icon' }, icon),
                     this.dom.create('div', {}, [
                         this.dom.create('div', { className: 'category-title' }, titleText),
-                        this.dom.create('div', { className: 'category-meta' }, `${entry.total} 篇`)
+                        this.dom.create('div', { className: 'category-meta' }, `${entry.total} ${entry.total === 1 ? 'item' : 'items'}`)
                     ])
                 ]),
                 actions
@@ -776,7 +776,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
         }
 
         createCardActions(entry, isSpecial = false) {
-            // 特殊卡片需要传递 filterMode 参数
+            // Special cards require passing filterMode parameter
             const browseDataset = isSpecial ? {
                 action: 'browse-category',
                 category: entry.category,
@@ -793,7 +793,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 className: 'btn',
                 type: 'button',
                 dataset: browseDataset
-            }, '📚 浏览题库');
+            }, '📚 Browse Library');
 
             const randomDataset = isSpecial ? {
                 action: 'start-random-practice',
@@ -811,7 +811,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 className: 'btn btn-secondary',
                 type: 'button',
                 dataset: randomDataset
-            }, '🎲 随机练习');
+            }, '🎲 Random Practice');
 
             return this.dom.create('div', {
                 className: 'category-actions',
@@ -849,7 +849,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 }
             }, [
                 this.createSvgIcon('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path><path d="M8 13h8M8 17h6"></path>'),
-                this.dom.create('span', {}, '套题模式')
+                this.dom.create('span', {}, 'Suite Mode')
             ]);
         }
 
@@ -869,7 +869,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 }
             }, [
                 this.createSvgIcon('<path d="M20 6v5h-5"></path><path d="M4 18v-5h5"></path><path d="M6.2 11a6 6 0 0 1 10.6-2.4L20 11"></path><path d="M17.8 13a6 6 0 0 1-10.6 2.4L4 13"></path>'),
-                this.dom.create('span', {}, '无尽模式')
+                this.dom.create('span', {}, 'Endless Mode')
             ]);
         }
     }
@@ -906,7 +906,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
         try {
             return global.ensureLegacyNavigationController(mergedOptions);
         } catch (error) {
-            console.warn('[NavigationController] 初始化失败:', error);
+            console.warn('[NavigationController] Initialization failed:', error);
             return null;
         }
     }
@@ -1104,7 +1104,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             return true;
         }).catch(function onTimerPreferenceLoadError(error) {
             hydrationPromise = null;
-            console.warn('[PracticeTimerPreferences] 加载失败:', error);
+            console.warn('[PracticeTimerPreferences] Failed to load:', error);
             return false;
         });
         return hydrationPromise;
@@ -1167,11 +1167,11 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             '                        <span id="' + statusId + '" class="practice-timer-status" role="status" aria-live="polite"></span>',
             '                    </div>',
             '                    <div class="practice-timer-grid">',
-            '                        <label class="practice-timer-field"><span>计时模式</span><select data-timer-field="mode"><option value="elapsed">正计时</option><option value="countdown">倒计时</option></select></label>',
-            '                        <label class="practice-timer-field"><span>倒计时分钟</span><input type="number" min="1" max="240" step="1" data-timer-field="countdownMinutes" /></label>',
-            '                        <label class="practice-timer-field practice-timer-check"><input type="checkbox" data-timer-field="limitEnabled" /><span>最长用时限制</span></label>',
-            '                        <label class="practice-timer-field"><span>最长用时分钟</span><input type="number" min="1" max="240" step="1" data-timer-field="limitMinutes" /></label>',
-            '                        <label class="practice-timer-field"><span>到时处理</span><select data-timer-field="expiryAction"><option value="warn">仅提醒</option><option value="auto-submit">自动提交</option><option value="lock">锁定答案</option></select></label>',
+            '                        <label class="practice-timer-field"><span>Timer Mode</span><select data-timer-field="mode"><option value="elapsed">Count Up</option><option value="countdown">Countdown</option></select></label>',
+            '                        <label class="practice-timer-field"><span>Countdown Minutes</span><input type="number" min="1" max="240" step="1" data-timer-field="countdownMinutes" /></label>',
+            '                        <label class="practice-timer-field practice-timer-check"><input type="checkbox" data-timer-field="limitEnabled" /><span>Max Time Limit</span></label>',
+            '                        <label class="practice-timer-field"><span>Max Time Minutes</span><input type="number" min="1" max="240" step="1" data-timer-field="limitMinutes" /></label>',
+            '                        <label class="practice-timer-field"><span>On Time Expiry</span><select data-timer-field="expiryAction"><option value="warn">Warn Only</option><option value="auto-submit">Auto Submit</option><option value="lock">Lock Answers</option></select></label>',
             '                    </div>',
             '                    <button class="btn data-mgmt-btn practice-timer-save" type="button" data-timer-save>' + saveLabel + '</button>',
             '                </section>'
@@ -1185,38 +1185,38 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             '        <div class="theme-modal-header shui-secondary-modal__header">',
             '            <div class="shui-secondary-modal__title-group">',
             '                <div class="shui-secondary-modal__eyebrow">PRACTICE</div>',
-            '                <h3 id="practice-settings-title">练习设置</h3>',
+            '                <h3 id="practice-settings-title">Practice Settings</h3>',
             '            </div>',
-            '            <button class="theme-modal-close" type="button" aria-label="关闭">&times;</button>',
+            '            <button class="theme-modal-close" type="button" aria-label="Close">&times;</button>',
             '        </div>',
             '        <div class="theme-modal-body shui-secondary-modal__body">',
             '            <div class="practice-settings-cards">',
 
             '                <section class="practice-settings-block practice-settings-block--code">',
             '                    <div class="practice-settings-block__head">',
-            '                        <h4>练习头部编码</h4>',
-            '                        <p class="hero-panel__muted">控制练习页顶部栏显示的 6 位编码。</p>',
+            '                        <h4>Practice Header Code</h4>',
+            '                        <p class="hero-panel__muted">Controls the 6-digit code shown in the practice page top bar.</p>',
             '                    </div>',
             '                    <div class="reading-candidate-code-settings">',
             '                        <label class="reading-candidate-code-option">',
             '                            <input type="radio" name="reading-candidate-code-mode" value="auto" checked />',
-            '                            <span><strong>自动</strong><small>根据当前练习会话自动生成。</small></span>',
+            '                            <span><strong>Auto</strong><small>Automatically generated from the current practice session.</small></span>',
             '                        </label>',
             '                        <label class="reading-candidate-code-option">',
             '                            <input type="radio" name="reading-candidate-code-mode" value="custom" />',
-            '                            <span><strong>自定义</strong><small>始终显示你指定的编码。</small></span>',
+            '                            <span><strong>Custom</strong><small>Always display your specified code.</small></span>',
             '                        </label>',
             '                        <div class="reading-candidate-code-controls">',
-            '                            <input id="reading-candidate-code-input" class="reading-candidate-code-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="797618" aria-label="练习页顶部栏 6 位编码" disabled />',
-            '                            <button class="btn data-mgmt-btn" id="reading-candidate-code-random-btn" type="button">随机</button>',
-            '                            <button class="btn data-mgmt-btn" id="reading-candidate-code-save-btn" type="button">保存</button>',
+            '                            <input id="reading-candidate-code-input" class="reading-candidate-code-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="797618" aria-label="6-digit practice header code" disabled />',
+            '                            <button class="btn data-mgmt-btn" id="reading-candidate-code-random-btn" type="button">Random</button>',
+            '                            <button class="btn data-mgmt-btn" id="reading-candidate-code-save-btn" type="button">Save</button>',
             '                        </div>',
             '                        <div class="reading-candidate-code-status" id="reading-candidate-code-status" role="status" aria-live="polite"></div>',
             '                    </div>',
             '                </section>',
 
-            buildTimerCard('reading', '阅读计时', 'reading-timer-status', '保存阅读设置'),
-            buildTimerCard('listening', '听力计时', 'listening-timer-status', '保存听力设置'),
+            buildTimerCard('reading', 'Reading Timer', 'reading-timer-status', 'Save Reading Settings'),
+            buildTimerCard('listening', 'Listening Timer', 'listening-timer-status', 'Save Listening Settings'),
 
             '            </div>',
             '        </div>',
@@ -1292,12 +1292,12 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
  * Library manager panel component.
  *
  * Unifies the three legacy settings buttons (#load-library-btn,
- * #library-config-btn, #force-refresh-btn) into a single "题库管理" entry.
+ * #library-config-btn, #force-refresh-btn) into a single "Library Manager" entry.
  * Clicking the entry opens a theme-style modal that hosts:
  *   - the library configuration list (previously rendered inline into
  *     #settings-view, now mounted into the modal body),
- *   - the "加载题库" action (delegates to showLibraryLoaderModal / loadLibrary),
- *   - the "强制刷新题库" action (delegates to loadLibrary(true)).
+ *   - the "Load Library" action (delegates to showLibraryLoaderModal / loadLibrary),
+ *   - the "Force Refresh Library" action (delegates to loadLibrary(true)).
  *
  * Follows the same modal pattern as practiceSettingsPanel.js: the component
  * owns its markup, appends the modal to document.body at load time, and
@@ -1328,26 +1328,26 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             '        <div class="theme-modal-header shui-secondary-modal__header">',
             '            <div class="shui-secondary-modal__title-group">',
             '                <div class="shui-secondary-modal__eyebrow">LIBRARY</div>',
-            '                <h3 id="library-manager-title">题库管理</h3>',
+            '                <h3 id="library-manager-title">Library Manager</h3>',
             '            </div>',
-            '            <button class="theme-modal-close" type="button" aria-label="关闭">&times;</button>',
+            '            <button class="theme-modal-close" type="button" aria-label="Close">&times;</button>',
             '        </div>',
             '        <div class="theme-modal-body library-manager-modal__body shui-secondary-modal__body">',
             '            <div class="library-manager-modal__section">',
             '                <div class="library-manager-modal__section-head">',
-            '                    <h4>题库配置列表</h4>',
-            '                    <p class="library-manager-modal__hint">在下方切换或删除已导入的题库配置。</p>',
+            '                    <h4>Library Configurations</h4>',
+            '                    <p class="library-manager-modal__hint">Switch or delete imported library configurations below.</p>',
             '                </div>',
             '                <div id="' + BODY_ID + '" class="library-manager-modal__config-host"></div>',
             '            </div>',
             '            <div class="library-manager-modal__section library-manager-modal__actions">',
             '                <div class="library-manager-modal__section-head">',
-            '                    <h4>题库操作</h4>',
-            '                    <p class="library-manager-modal__hint">加载新题库或强制刷新当前题库索引。</p>',
+            '                    <h4>Library Actions</h4>',
+            '                    <p class="library-manager-modal__hint">Load a new library or force-refresh the current library index.</p>',
             '                </div>',
             '                <div class="library-manager-modal__action-row">',
-            '                    <button class="btn data-mgmt-btn" id="load-library-btn" type="button">📂 加载题库</button>',
-            '                    <button class="btn data-mgmt-btn" id="force-refresh-btn" type="button">🔄 强制刷新题库</button>',
+            '                    <button class="btn data-mgmt-btn" id="load-library-btn" type="button">📂 Load Library</button>',
+            '                    <button class="btn data-mgmt-btn" id="force-refresh-btn" type="button">🔄 Force Refresh Library</button>',
             '                </div>',
             '            </div>',
             '        </div>',
@@ -1388,7 +1388,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 return;
             }
         } catch (error) {
-            console.warn('[LibraryManagerPanel] showLibraryConfigListV2 调用失败:', error);
+            console.warn('[LibraryManagerPanel] showLibraryConfigListV2 call failed:', error);
         }
 
         // Direct fallback if the boot-fallback shim is somehow absent.
@@ -1397,7 +1397,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 global.renderLibraryConfigList({ containerId: BODY_ID, allowDelete: true });
             }
         } catch (error) {
-            console.warn('[LibraryManagerPanel] renderLibraryConfigList 调用失败:', error);
+            console.warn('[LibraryManagerPanel] renderLibraryConfigList call failed:', error);
         }
     }
 
@@ -1578,8 +1578,8 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             setReadingCandidateCodeStatus(
                 status,
                 preferences.mode === 'custom' && preferences.customCode
-                    ? '当前使用自定义编码：' + preferences.customCode
-                    : '当前使用自动生成：按练习会话生成 6 位编码。',
+                    ? 'Using custom code: ' + preferences.customCode
+                    : 'Using auto-generated code: a 6-digit code is generated per practice session.',
                 ''
             );
         }
@@ -1606,14 +1606,14 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             var mode = getSelectedMode();
             var code = input.value.replace(/\D/g, '').slice(0, 6);
             if (mode === 'custom' && !READING_CANDIDATE_CODE_PATTERN.test(code)) {
-                setReadingCandidateCodeStatus(status, '请输入 6 位数字编码。', 'error');
+                setReadingCandidateCodeStatus(status, 'Please enter a 6-digit numeric code.', 'error');
                 input.focus();
                 return;
             }
             await saveReadingCandidateCodePreferences({ mode: mode, customCode: code });
             setReadingCandidateCodeStatus(
                 status,
-                mode === 'custom' ? '已保存自定义编码：' + code : '已保存：自动生成。',
+                mode === 'custom' ? 'Saved custom code: ' + code : 'Saved: auto-generate.',
                 'success'
             );
         });
@@ -1623,7 +1623,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             setSelectedMode('custom');
             input.value = code;
             await saveReadingCandidateCodePreferences({ mode: 'custom', customCode: code });
-            setReadingCandidateCodeStatus(status, '已随机生成并保存：' + code, 'success');
+            setReadingCandidateCodeStatus(status, 'Generated and saved: ' + code, 'success');
         });
 
         syncFromStorage();
@@ -1678,7 +1678,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                     fields.limitMinutes.value = String(normalized.limitMinutes);
                     fields.expiryAction.value = normalized.expiryAction;
                     syncLimitState();
-                    setPracticeTimerStatus(status, '已保存', '');
+                    setPracticeTimerStatus(status, 'Saved', '');
                 }
 
                 function collect() {
@@ -1707,9 +1707,9 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                     try {
                         var saved = await manager.save(scope, collect());
                         apply(saved);
-                        setPracticeTimerStatus(status, '已保存', 'success');
+                        setPracticeTimerStatus(status, 'Saved', 'success');
                     } catch (error) {
-                        setPracticeTimerStatus(status, '保存失败', 'error');
+                        setPracticeTimerStatus(status, 'Save failed', 'error');
                     }
                 });
 
@@ -1871,7 +1871,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             try {
                 global.ExamSystemAppMixins.__applyToApp();
             } catch (error) {
-                console.warn('[MainEntry] 重新应用 mixins 失败:', error);
+                console.warn('[MainEntry] Failed to reapply mixins:', error);
             }
         }
     }
@@ -1886,7 +1886,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
         try {
             return new global.BrowseStateManager();
         } catch (error) {
-            console.warn('[MainEntry] 初始化浏览状态管理器失败:', error);
+            console.warn('[MainEntry] Failed to initialize browse state manager:', error);
             return null;
         }
     }
@@ -2445,7 +2445,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
             try {
                 global.setupBrowsePreferenceUI();
             } catch (error) {
-                console.warn('[MainEntry] 初始化题库偏好 UI 失败:', error);
+                console.warn('[MainEntry] Failed to initialize browse preferences UI:', error);
             }
         }
         browseRuntimePrepared = true;
@@ -2486,7 +2486,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 }
                 return synchronizeActiveBrowseViewAfterLoad(requestedLease)
                     .catch(function onBrowseViewSyncError(error) {
-                        console.warn('[MainEntry] 恢复题库视图状态失败:', error);
+                        console.warn('[MainEntry] Failed to restore browse view state:', error);
                         return false;
                     })
                     .then(function browseViewSynchronized(synchronized) {
@@ -2538,7 +2538,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
         return sessionSuitePromise;
     }
 
-    // 向后兼容：提供 window.ensureBrowseGroup，避免 main.js 注入垃圾 shim 警告
+    // Backward compatibility: provide window.ensureBrowseGroup to avoid main.js shim warnings
     if (typeof global.ensureBrowseGroup !== 'function') {
         global.ensureBrowseGroup = ensureBrowseGroup;
     }
@@ -2615,7 +2615,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 });
             }
         } catch (error) {
-            console.warn('[MainEntry] 初始化导航失败:', error);
+            console.warn('[MainEntry] Failed to initialize navigation:', error);
         }
         if (controller && typeof document !== 'undefined') {
             var navRoot = document.querySelector('.main-nav');
@@ -2891,7 +2891,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
         return proxy;
     }
 
-    // 保持对外接口
+    // Preserve public interface
     if (typeof global.normalizeRecordId !== 'function') {
         global.normalizeRecordId = function normalizeRecordId(id) {
             return id == null ? '' : String(id);
@@ -2904,7 +2904,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 try {
                     global.AppBootScreen.setStage(message, progress);
                 } catch (error) {
-                    console.warn('[BootStage] 更新失败:', error);
+                    console.warn('[BootStage] Update failed:', error);
                 }
             }
         };
@@ -3042,23 +3042,23 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                     ? manager.loadLibrary(keyOrForceReload)
                     : undefined;
             },
-            showLibraryLoaderModal: function () { message('题库管理模块未就绪'); },
-            showThemeSwitcherModal: function () { message('主题切换模块未就绪'); },
-            filterByType: function () { message('题库筛选模块未就绪'); },
-            filterByFrequency: function () { message('题库筛选模块未就绪'); },
-            filterRecordsByType: function () { message('练习筛选模块未就绪'); },
+            showLibraryLoaderModal: function () { message('Library management module is not ready'); },
+            showThemeSwitcherModal: function () { message('Theme switcher module is not ready'); },
+            filterByType: function () { message('Library filter module is not ready'); },
+            filterByFrequency: function () { message('Library filter module is not ready'); },
+            filterRecordsByType: function () { message('Practice filter module is not ready'); },
             openExam: function (examId, options) {
                 if (global.app && typeof global.app.openExam === 'function') {
                     return global.app.openExam(examId, options);
                 }
-                message('题目模块未就绪');
+                message('Exam module is not ready');
                 return undefined;
             },
             viewPDF: function (examId) {
                 if (global.app && typeof global.app.viewPDF === 'function') {
                     return global.app.viewPDF(examId);
                 }
-                message('PDF 模块未就绪');
+                message('PDF module is not ready');
                 return examId;
             },
             searchExams: function (query) {
@@ -3082,9 +3082,9 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 }
                 return undefined;
             },
-            toggleBulkDelete: function () { message('批量删除模块未就绪'); },
-            clearPracticeData: function () { message('练习数据模块未就绪'); },
-            showAchievements: function () { message('成就模块未就绪'); },
+            toggleBulkDelete: function () { message('Bulk delete module is not ready'); },
+            clearPracticeData: function () { message('Practice data module is not ready'); },
+            showAchievements: function () { message('Achievements module is not ready'); },
             hideAchievements: function () { },
             browseCategory: function (category, type, filterMode, path) {
                 if (global.app && typeof global.app.browseCategory === 'function') {
@@ -3106,14 +3106,14 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 return global.__legacyLaunchMiniGame || global.launchMiniGame;
             }, function fallback(gameId) {
                 if (typeof global.showMessage === 'function') {
-                    global.showMessage('小游戏模块未就绪', 'info');
+                    global.showMessage('Mini-games module is not ready', 'info');
                 }
                 return gameId;
             });
         }
     }
 
-    // 懒加载代理（browse 组）
+    // Lazy-load proxies (browse group)
     if (typeof global.loadExamList !== 'function') {
         global.loadExamList = proxyAfterGroup(BROWSE_GROUP, function () {
             return global.__legacyLoadExamList || global.loadExamList;
@@ -3146,7 +3146,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 global.updateOverview(list);
             }
         } catch (error) {
-            console.warn('[MainEntry] 同步总览数据失败:', error);
+            console.warn('[MainEntry] Failed to sync overview data:', error);
         }
     }
 
@@ -3300,7 +3300,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                     loading.style.display = 'none';
                 }
             }).catch(function handleBrowseLoadError(error) {
-                console.error('[MainEntry] browse-runtime 组加载失败:', error);
+                console.error('[MainEntry] Failed to load browse-runtime group:', error);
             });
             return;
         }
@@ -3311,7 +3311,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                     global.startPracticeRecordsSyncInBackground('exam-index-loaded', { forceRender: true });
                 }
             }).catch(function handlePracticeLoadError(error) {
-                console.error('[MainEntry] practice 视图模块加载失败:', error);
+                console.error('[MainEntry] Failed to load practice view modules:', error);
             });
         }
     }
@@ -3349,7 +3349,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
                 return ensureExamData();
             })
             .catch(function onBackgroundBootstrapError(error) {
-                console.warn('[MainEntry] 后台题库引导失败:', error);
+                console.warn('[MainEntry] Background library bootstrap failed:', error);
             });
     }
 
@@ -3367,20 +3367,20 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
 
         bootstrapCoreDataInBackground();
         ensurePracticeSuiteGroup().catch(function preloadPracticeSuiteError(err) {
-            console.warn('[MainEntry] 预加载 practice-suite 失败:', err);
+            console.warn('[MainEntry] Failed to preload practice-suite:', err);
         });
         ensureBrowseGroup().catch(function preloadError(error) {
-            console.warn('[MainEntry] 预加载 browse-runtime 失败:', error);
+            console.warn('[MainEntry] Failed to preload browse-runtime:', error);
         });
         if (typeof global.requestIdleCallback === 'function') {
             global.requestIdleCallback(function () {
                 ensureMoreToolsGroup().catch(function swallow(err) {
-                    console.warn('[MainEntry] 预加载 more-tools 失败:', err);
+                    console.warn('[MainEntry] Failed to preload more-tools:', err);
                 });
             }, { timeout: 5000 });
         }
 
-        // 初始化引导流程（在页面初始化完成后）
+        // Initialize onboarding tour after page initialization completes
         if (typeof global.OnboardingTour !== 'undefined') {
             global.OnboardingTour.init();
         }
@@ -3449,7 +3449,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
         browsePrefetchPromise = loader().catch(function swallow(error) {
             browsePrefetched = false;
             browsePrefetchPromise = null;
-            console.warn('[IndexInteractions] 预加载 browse-view 失败:', error);
+            console.warn('[IndexInteractions] Failed to prefetch browse-view:', error);
         });
         return browsePrefetchPromise;
     }
@@ -3465,7 +3465,7 @@ console.log('[DOM] DOM工具库已加载，统一事件委托、DOM创建和样�
         morePrefetchPromise = loader().catch(function swallow(error) {
             morePrefetched = false;
             morePrefetchPromise = null;
-            console.warn('[IndexInteractions] 预加载 more-tools 失败:', error);
+            console.warn('[IndexInteractions] Failed to prefetch more-tools:', error);
         });
         return morePrefetchPromise;
     }
@@ -3481,7 +3481,7 @@ function ensureSettings() {
         settingsPrefetchPromise = loader().catch(function swallow(error) {
             settingsPrefetched = false;
             settingsPrefetchPromise = null;
-            console.warn('[IndexInteractions] 预加载 settings 失败:', error);
+            console.warn('[IndexInteractions] Failed to prefetch settings:', error);
         });
         return settingsPrefetchPromise;
     }
@@ -3491,14 +3491,14 @@ function ensureSettings() {
         var listeningExams = Array.isArray(list) ? list.filter(function (exam) { return exam && exam.type === 'listening'; }) : [];
         if (!listeningExams.length) {
             if (typeof global.showMessage === 'function') {
-                global.showMessage('听力题库尚未加载', 'error');
+                global.showMessage('Listening library is not loaded yet', 'error');
             }
             return;
         }
 
         var selected = listeningExams[Math.floor(Math.random() * listeningExams.length)];
         if (typeof global.showMessage === 'function') {
-            global.showMessage('听力随机冲刺: ' + selected.title, 'info');
+            global.showMessage('Random Listening Sprint: ' + selected.title, 'info');
         }
 
         if (typeof global.openExamWithFallback === 'function') {
@@ -3510,7 +3510,7 @@ function ensureSettings() {
         var list = await global.resolveActiveLibraryIndex();
         if (!Array.isArray(list) || !list.length) {
             if (typeof global.showMessage === 'function') {
-                global.showMessage('题库尚未加载', 'error');
+                global.showMessage('Exam library is not loaded yet', 'error');
             }
             return;
         }
@@ -3520,7 +3520,7 @@ function ensureSettings() {
         var selected = pool[Math.floor(Math.random() * pool.length)];
 
         if (typeof global.showMessage === 'function') {
-            global.showMessage('即刻开局: ' + selected.title, 'info');
+            global.showMessage('Quick Start: ' + selected.title, 'info');
         }
 
         if (typeof global.openExamWithFallback === 'function') {
@@ -3572,7 +3572,7 @@ function ensureSettings() {
                 if (typeof global.loadLibrary === 'function') {
                     global.loadLibrary();
                 } else if (typeof global.showMessage === 'function') {
-                    global.showMessage('题库加载模块未就绪', 'error');
+                    global.showMessage('Library loader module is not ready', 'error');
                 }
                 break;
             case 'vocab-spark':
@@ -3636,7 +3636,7 @@ function ensureSettings() {
                     }
                 };
 
-                notify('info', '正在强制刷新题库...');
+                notify('info', 'Force refreshing exam library...');
 
                 if (typeof global.loadLibrary === 'function') {
                     try {
@@ -3645,23 +3645,23 @@ function ensureSettings() {
                         if (result && typeof result.then === 'function') {
                             result.then(function () {
                                 if (global.__forceLibraryRefreshInProgress) {
-                                    notify('success', '题库刷新完成');
+                                    notify('success', 'Exam library refreshed');
                                     global.__forceLibraryRefreshInProgress = false;
                                 }
                             }).catch(function (error) {
-                                notify('error', '题库刷新失败: ' + (error && error.message || error));
+                                notify('error', 'Failed to refresh exam library: ' + (error && error.message || error));
                                 global.__forceLibraryRefreshInProgress = false;
                             });
                         } else {
                             setTimeout(function () {
                                 if (global.__forceLibraryRefreshInProgress) {
-                                    notify('success', '题库刷新完成');
+                                    notify('success', 'Exam library refreshed');
                                     global.__forceLibraryRefreshInProgress = false;
                                 }
                             }, 800);
                         }
                     } catch (error) {
-                        notify('error', '题库刷新失败: ' + (error && error.message || error));
+                        notify('error', 'Failed to refresh exam library: ' + (error && error.message || error));
                         global.__forceLibraryRefreshInProgress = false;
                     }
                 }
@@ -3733,7 +3733,7 @@ function ensureSettings() {
         var collapsed = !practiceView.classList.contains('is-practice-summary-collapsed');
         practiceView.classList.toggle('is-practice-summary-collapsed', collapsed);
         button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-        button.setAttribute('aria-label', collapsed ? '展开练习统计卡片' : '折叠练习统计卡片');
+        button.setAttribute('aria-label', collapsed ? 'Expand practice stats card' : 'Collapse practice stats card');
         region.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
         region.inert = collapsed;
         if (collapsed && region.contains(global.document.activeElement)) {
@@ -3900,17 +3900,17 @@ function ensureSettings() {
 
         var indicator = state.indicator;
 
-        // 如果需要瞬间完成（例如窗口 Resize），则临时关闭过渡动画
+        // Disable transition temporarily when immediate positioning is needed (e.g., window resize)
         var shouldReduceMotion = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (immediate || shouldReduceMotion) {
             indicator.style.transition = 'none';
         } else {
-            indicator.style.transition = ''; // 恢复 CSS 文件中定义的弹簧过渡动画
+            indicator.style.transition = ''; // Restore spring transition defined in CSS
         }
 
         applyHeroNavIndicatorRect(indicator, targetRect);
 
-        // 强制浏览器重排以便 none 立即生效后再恢复
+        // Force reflow so transition: none takes effect before restoring
         if (immediate || shouldReduceMotion) {
             void indicator.offsetWidth;
             indicator.style.transition = '';
@@ -4010,7 +4010,7 @@ function ensureSettings() {
         if (global.__segmentedControlsInitialized) return;
 
         function syncIndicator(control) {
-            // indicator 可能在 innerHTML='' 后被销毁，必须每次检查重建
+            // The indicator may be destroyed after innerHTML=''; check and recreate each time
             var indicator = control.querySelector('.shui-segmented-indicator');
             if (!indicator) {
                 indicator = document.createElement('div');
@@ -4035,7 +4035,7 @@ function ensureSettings() {
             }
         }
 
-        // 点击任何 segmented btn 时立即同步
+        // Sync immediately when clicking any segmented button
         document.addEventListener('click', function(e) {
             if (e.target && e.target.closest && e.target.closest('.shui-segmented-btn')) {
                 setTimeout(syncAll, 10);
@@ -4043,23 +4043,23 @@ function ensureSettings() {
             }
         });
 
-        // 监听 DOM 变更：browseController 重建按钮时 childList 会变更
+        // Observe DOM changes: childList updates when browseController rebuilds buttons
         var observer = new MutationObserver(function(mutations) {
             var needsSync = false;
             for (var i = 0; i < mutations.length; i++) {
                 var mutation = mutations[i];
                 var target = mutation.target;
-                // childList 变更直接在 segmented-control 容器上
+                // childList mutation directly on segmented-control container
                 if (mutation.type === 'childList' && target.classList && target.classList.contains('shui-segmented-control')) {
                     needsSync = true;
                     break;
                 }
-                // class 属性变更在 segmented-btn 上（active 切换）
+                // class attribute mutation on segmented-btn (active toggle)
                 if (mutation.type === 'attributes' && target.classList && target.classList.contains('shui-segmented-btn')) {
                     needsSync = true;
                     break;
                 }
-                // 向上查找（safety net）
+                // Walk upward as a safety net
                 if (target.closest && target.closest('.shui-segmented-control')) {
                     needsSync = true;
                     break;
@@ -4073,11 +4073,11 @@ function ensureSettings() {
         observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
         global.addEventListener('resize', syncAll);
 
-        // 视图切换时重新同步（view 从 display:none 变为可见后 offsetLeft 才有效）
+        // Resync on view switch (offsetLeft becomes valid once display:none is removed)
         document.addEventListener('click', function(e) {
             var navBtn = e.target && e.target.closest && e.target.closest('.hero-nav__btn');
             if (navBtn) {
-                // 视图切换动画完成后同步
+                // Sync after view transition completes
                 setTimeout(syncAll, 50);
                 setTimeout(syncAll, 200);
                 setTimeout(syncAll, 500);

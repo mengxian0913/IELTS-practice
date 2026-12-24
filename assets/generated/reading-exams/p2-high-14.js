@@ -7,13 +7,13 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-14",
   "meta": {
-    "title": "Should space be explored by robots or by humans 人机太空探索",
+    "title": "Should space be explored by robots or by humans",
     "category": "P2",
     "frequency": "low",
     "frequencyMonth": "2026-11",
-    "pdfFilename": "110. P2 - Should space be explored by robots or by humans 人机太空探索【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/110. P2 - Should space be explored by robots or by humans 人机太空探索【高】/",
-    "legacyFilename": "110. P2 - Should space be explored by robots or by humans 人机太空探索【高】.html",
+    "pdfFilename": "110. P2 - Should space be explored by robots or by humans.pdf",
+    "legacyPath": "",
+    "legacyFilename": "110. P2 - Should space be explored by robots or by humans.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -79,8 +79,8 @@
     "q13": "colonisation"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/110. P2 - Should space be explored by robots or by humans 人机太空探索【高】/110. P2 - Should space be explored by robots or by humans 人机太空探索【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/110. P2 - Should space be explored by robots or by humans 人机太空探索【高】/110. P2 - Should space be explored by robots or by humans 人机太空探索【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/110. P2 - Should space be explored by robots or by humans/110. P2 - Should space be explored by robots or by humans.html",
+    "pdf": "/2. (11.20)[192 ]/110. P2 - Should space be explored by robots or by humans/110. P2 - Should space be explored by robots or by humans.pdf",
     "ieltsHtml": "IELTS/P2/Should space be explored by robots or by humans.html"
   },
   "audit": {

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-30",
   "meta": {
-    "title": "Investing in the Future 投资未来",
+    "title": "Investing in the Future",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "125. P1 - Investing in the Future 投资未来.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/125. P1 - Investing in the Future 投资未来/",
-    "legacyFilename": "125. P1 - Investing in the Future 投资未来.html",
+    "pdfFilename": "125. P1 - Investing in the Future.pdf",
+    "legacyPath": "",
+    "legacyFilename": "125. P1 - Investing in the Future.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "target"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/125. P1 - Investing in the Future 投资未来/125. P1 - Investing in the Future 投资未来.html",
-    "pdf": "ReadingPractice/PDF/125. P1 - Investing in the Future 投资未来.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/125. P1 - Investing in the Future/125. P1 - Investing in the Future.html",
+    "pdf": "ReadingPractice/PDF/125. P1 - Investing in the Future.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b002.p1-034.investing-in-the-future",

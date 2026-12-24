@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-65",
   "meta": {
-    "title": "Boring Buildings 无聊建筑",
+    "title": "Boring Buildings",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "157. P2 - Boring Buildings 无聊建筑.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/157. P2 - Boring Buildings 无聊建筑/",
-    "legacyFilename": "157. P2 - Boring Buildings 无聊建筑.html",
+    "pdfFilename": "157. P2 - Boring Buildings.pdf",
+    "legacyPath": "",
+    "legacyFilename": "157. P2 - Boring Buildings.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -78,8 +78,8 @@
     "q13": "atrium"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/157. P2 - Boring Buildings 无聊建筑/157. P2 - Boring Buildings 无聊建筑.html",
-    "pdf": "ReadingPractice/PDF/157. P2 - Boring Buildings 无聊建筑.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/157. P2 - Boring Buildings/157. P2 - Boring Buildings.html",
+    "pdf": "ReadingPractice/PDF/157. P2 - Boring Buildings.pdf",
     "ieltsHtml": null
   },
   "audit": {

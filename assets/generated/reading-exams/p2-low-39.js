@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-39",
   "meta": {
-    "title": "How to be Happy 如何获得幸福",
+    "title": "How to be Happy",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "133. P2 - How to be Happy 如何获得幸福.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/133. P2 - How to be Happy 如何获得幸福/",
-    "legacyFilename": "133. P2 - How to be Happy 如何获得幸福.html",
+    "pdfFilename": "133. P2 - How to be Happy.pdf",
+    "legacyPath": "",
+    "legacyFilename": "133. P2 - How to be Happy.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "fear"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/133. P2 - How to be Happy 如何获得幸福/133. P2 - How to be Happy 如何获得幸福.html",
-    "pdf": "ReadingPractice/PDF/133. P2 - How to be Happy 如何获得幸福.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/133. P2 - How to be Happy/133. P2 - How to be Happy.html",
+    "pdf": "ReadingPractice/PDF/133. P2 - How to be Happy.pdf",
     "ieltsHtml": "IELTS/P2/How to be Happy.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-042.how-to-be-happy",

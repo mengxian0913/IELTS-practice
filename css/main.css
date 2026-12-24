@@ -851,8 +851,8 @@ body.no-scroll {
     --vocab-shadow-soft: 0 12px 24px rgba(78, 60, 38, 0.14);
     --vocab-shadow-fine: 0 4px 10px rgba(78, 60, 38, 0.12);
     --vocab-shadow-strong: 0 30px 60px rgba(78, 60, 38, 0.24);
-    --vocab-font-body: 'Georgia', -apple-system, 'Playfair Display', 'STKaiti', 'Kaiti SC', 'KaiTi', '楷体', serif;
-    --vocab-font-title: 'Georgia', -apple-system, 'Playfair Display', 'STKaiti', 'Kaiti SC', 'KaiTi', '楷体', serif;
+    --vocab-font-body: 'Georgia', 'Playfair Display', 'Times New Roman', serif;
+    --vocab-font-title: 'Georgia', 'Playfair Display', 'Times New Roman', serif;
     position: relative;
     isolation: isolate;
     display: flex;
@@ -2473,7 +2473,7 @@ body.no-scroll {
     gap: var(--space-sm);
 }
 
-/* Bloom Light Palette（青橙玻璃质感） */
+/* Bloom Light Palette (Teal-Amber Glass) */
 :root {
     --bloom-surface: rgba(255, 252, 247, 0.95);
     --bloom-surface-strong: rgba(248, 243, 235, 0.92);
@@ -3388,7 +3388,7 @@ body.no-scroll {
 
 
 
-/* 练习记录样式 */
+/* Practice record styles */
 .practice-stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -3512,7 +3512,7 @@ body.no-scroll {
     border-color: var(--color-gray-300);
 }
 
-/* .history-item:last-child 规则不再需要 */
+/* .history-item:last-child rule is no longer needed */
 
 .delete-record-btn {
     background: none;
@@ -3646,7 +3646,7 @@ body.no-scroll {
 
 @media (max-width: 768px) {
 
-    /* 练习历史列表 - 小屏幕单列 */
+    /* Practice history list - single column on small screens */
     .practice-history-list,
     #practice-history-list,
     #history-list {
@@ -3732,7 +3732,7 @@ body.no-scroll {
 
     .search-input {
         font-size: 16px;
-        /* 防止iOS缩放 */
+        /* Prevent iOS zoom */
     }
 
     .practice-stats {
@@ -3748,7 +3748,7 @@ body.no-scroll {
         font-size: 1.5em;
     }
 
-    /* 设置页面移动优化 */
+    /* Settings view mobile optimization */
     #settings-view div[style*="display: flex"] {
         flex-direction: column !important;
         gap: 10px !important;
@@ -3759,7 +3759,7 @@ body.no-scroll {
         margin: 5px 0 !important;
     }
 
-    /* 报告显示优化 */
+    /* Report display optimization */
     .performance-report,
     .backup-list,
     .validation-report,
@@ -3768,7 +3768,7 @@ body.no-scroll {
         padding: 15px !important;
     }
 
-    /* 虚拟滚动容器优化 */
+    /* Virtual scroll container optimization */
     #virtual-scroll-container {
         height: 400px !important;
     }
@@ -4521,12 +4521,12 @@ body.blue-dark-mode .theme-modal-close:hover {
     background: rgba(28, 28, 28, 0.45);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    /* 末段在 92%→100% 渐隐为透明，使深色 glass 在贴到卡片圆角之前淡出，
-       避免在卡片底边留下直边 silhouette 把父级 18px 圆角撑成方角。 */
+    /* Fade out the final 92%-100% band to transparent so the dark glass softens before
+       reaching the card's rounded bottom edge, avoiding a square silhouette over the 18px radius. */
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 1) 36%, rgba(0, 0, 0, 1) 92%, transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 1) 36%, rgba(0, 0, 0, 1) 92%, transparent 100%);
     color: #fff;
-    /* 自身底角圆角与 .theme-card 的 18px 对齐，让 glass layer 不再用直边顶到父级圆角处。 */
+    /* Match bottom corner radius with .theme-card (18px) so the glass layer stays inside the card corners. */
     border-radius: 0 0 18px 18px;
     overflow: hidden;
 }
@@ -4894,7 +4894,7 @@ body.blue-dark-mode .theme-modal-close:hover {
     transform: translateY(0);
 }
 
-/* 设置界面模块样式 */
+/* Settings view module styles */
 #settings-view>div>div {
     position: relative;
     border: 1px solid var(--bloom-border);
@@ -4921,7 +4921,7 @@ body.blue-dark-mode .theme-modal-close:hover {
     flex-wrap: wrap;
 }
 
-/* 小屏幕设备进一步优化 */
+/* Additional optimizations for small screens */
 @media (max-width: 480px) {
     .container {
         padding: 5px;
@@ -5278,7 +5278,7 @@ body.blue-dark-mode .theme-modal-close:hover {
     box-shadow: var(--shadow-md);
 }
 
-/* 可点击的练习记录标题样式 */
+/* Clickable practice record title styles */
 .practice-record-title {
     color: black;
     cursor: pointer;
@@ -5286,12 +5286,12 @@ body.blue-dark-mode .theme-modal-close:hover {
     transition: all 0.2s ease;
     border-bottom: 1px solid transparent;
     font-size: 1.1em;
-    /* 加大标题字体 */
+    /* Enlarge title font size */
 }
 
 /* Library loader — content deltas on .theme-modal shell */
 .library-loader-overlay.theme-modal {
-    z-index: 2100; /* above 题库管理 modal when nested */
+    z-index: 2100; /* above Library Manager modal when nested */
 }
 
 .library-loader-overlay .theme-modal-content.library-loader-modal,
@@ -5647,7 +5647,7 @@ body.blue-dark-mode .library-loader-instructions {
     color: #666666;
 }
 
-/* 导出对话框样式 */
+/* Export dialog styles */
 .export-options h4 {
     margin: 0 0 16px 0;
     font-size: 1rem;
@@ -5703,7 +5703,7 @@ body.blue-dark-mode .library-loader-instructions {
     line-height: 1.4;
 }
 
-/* 响应式设计 */
+/* Responsive design */
 @media (max-width: 768px) {
     .modal-container {
         width: 95%;
@@ -8246,9 +8246,9 @@ body[data-bg-theme="ascii-flower"] #browse-view .browse-sort-select:focus {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* 共享玻璃胶囊按钮（静止态真值）
-   覆盖：练习设置弹窗 / 题库管理弹窗动作行 / 题库加载卡片 / 数据管理按钮。
-   settings 页系统管理区已有 #settings-view .btn 玻璃规则，语义 hover 仍在 heroui-bridge。 */
+/* Shared glass capsule button (resting state source of truth)
+   Covers: Practice Settings modal, Library Manager modal action row, Library Loader cards, and Data Management buttons.
+   The Settings page System Management section uses #settings-view .btn glass rules; semantic hovers live in heroui-bridge. */
 /* Shared glass capsule (settings page + loaders). Modal buttons use .theme-modal rules. */
 .shui-capsule-btn,
 .library-loader-primary,
@@ -8281,7 +8281,7 @@ body[data-bg-theme="ascii-flower"] #browse-view .browse-sort-select:focus {
         inset 0 1px 1px rgba(255, 255, 255, 0.88);
 }
 
-/* 练习设置入口按钮：补齐与 theme/library-manager/onboarding 一致的蓝 hover */
+/* Practice settings entry button: align blue hover with theme/library-manager/onboarding */
 #settings-view #practice-settings-entry-btn:hover {
     background: var(--bauhaus-accent-blue, #2563eb);
     color: #fff !important;

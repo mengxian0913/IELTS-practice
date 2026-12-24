@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-194",
   "meta": {
-    "title": "The history of the British wool industry 英国羊毛产业的历史",
+    "title": "The history of the British wool industry",
     "category": "P1",
     "frequency": "medium",
     "frequencyMonth": "2026-12"

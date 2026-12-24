@@ -2,17 +2,17 @@
 
 /* ===== js/app/spellingErrorCollector.js ===== */
 /**
- * SpellingErrorCollector - 拼写错误收集组件
+ * SpellingErrorCollector - Spelling Error Collection Component
  *
- * 功能：
- * 1. 检测听力填空题中的单词拼写错误
- * 2. 收集错误单词并存储到词表
- * 3. 管理多个词表（P1、P4、综合）
- * 4. 支持错误次数统计和去重
+ * Features:
+ * 1. Detect spelling errors in listening gap-fill questions
+ * 2. Collect misspelled words and save them to vocabulary lists
+ * 3. Manage multiple vocabulary lists (P1, P4, Master)
+ * 4. Support error count tracking and deduplication
  *
- * 数据结构：
- * - SpellingError: 单个拼写错误记录
- * - VocabularyList: 词表结构
+ * Data structures:
+ * - SpellingError: Individual spelling error record
+ * - VocabularyList: Vocabulary list structure
  */
 
 (function() {
@@ -24,44 +24,44 @@
     ]);
 
     /**
-     * 拼写错误记录数据结构
+     * Spelling error record data structure
      * @typedef {Object} SpellingError
-     * @property {string} word - 正确单词
-     * @property {string} userInput - 用户输入的错误拼写
-     * @property {string} questionId - 题目ID
-     * @property {string} suiteId - 套题ID（可选）
-     * @property {string} examId - 考试ID
-     * @property {number} timestamp - 错误发生时间戳
-     * @property {number} errorCount - 错误次数
-     * @property {string} source - 来源标识 ('p1' | 'p4' | 'other')
-     * @property {Object} [metadata] - 额外元数据
-     * @property {string} [metadata.context] - 上下文信息
-     * @property {string} [metadata.difficulty] - 难度级别
+     * @property {string} word - Correct word
+     * @property {string} userInput - User's misspelled input
+     * @property {string} questionId - Question ID
+     * @property {string} suiteId - Suite ID (optional)
+     * @property {string} examId - Exam ID
+     * @property {number} timestamp - Error timestamp
+     * @property {number} errorCount - Number of errors
+     * @property {string} source - Source identifier ('p1' | 'p4' | 'other')
+     * @property {Object} [metadata] - Additional metadata
+     * @property {string} [metadata.context] - Context information
+     * @property {string} [metadata.difficulty] - Difficulty level
      */
 
     /**
-     * 词表数据结构
+     * Vocabulary list data structure
      * @typedef {Object} VocabularyList
-     * @property {string} id - 词表唯一标识
-     * @property {string} name - 词表名称
-     * @property {string} source - 来源标识 ('p1' | 'p4' | 'all' | 'user')
-     * @property {SpellingError[]} words - 单词列表
-     * @property {number} createdAt - 创建时间戳
-     * @property {number} updatedAt - 最后更新时间戳
-     * @property {Object} stats - 统计信息
-     * @property {number} stats.totalWords - 总单词数
-     * @property {number} stats.masteredWords - 已掌握单词数
-     * @property {number} stats.reviewingWords - 复习中单词数
+     * @property {string} id - Unique list ID
+     * @property {string} name - List name
+     * @property {string} source - Source identifier ('p1' | 'p4' | 'all' | 'user')
+     * @property {SpellingError[]} words - Word list
+     * @property {number} createdAt - Creation timestamp
+     * @property {number} updatedAt - Last updated timestamp
+     * @property {Object} stats - Statistics
+     * @property {number} stats.totalWords - Total words
+     * @property {number} stats.masteredWords - Mastered words
+     * @property {number} stats.reviewingWords - Reviewing words
      */
 
     /**
-     * SpellingErrorCollector 类
+     * SpellingErrorCollector class
      */
     class SpellingErrorCollector {
         constructor() {
-            console.log('[SpellingErrorCollector] 初始化拼写错误收集器');
+            console.log('[SpellingErrorCollector] Initializing spelling error collector');
 
-            // 错误缓存，用于临时存储检测到的错误
+            // Temporary cache for detected errors
             this.errorCache = new Map();
 
             this.collectionIds = {
@@ -74,30 +74,30 @@
             this.lexiconCache = null;
             this.lexiconLoadingPromise = null;
 
-            // 初始化完成标志
+            // Initialization complete flag
             this.initialized = false;
 
-            // 执行初始化
+            // Run initialization
             this.init();
         }
 
         /**
-         * 初始化方法
+         * Initialize component
          */
         async init() {
             try {
                 if (!window.AppData || !window.AppData.vocab) throw new Error('AppData.vocab is unavailable');
                 await window.AppData.ready;
                 this.initialized = true;
-                console.log('[SpellingErrorCollector] 初始化完成');
+                console.log('[SpellingErrorCollector] Initialization complete');
             } catch (error) {
-                console.error('[SpellingErrorCollector] 初始化失败:', error);
+                console.error('[SpellingErrorCollector] Initialization failed:', error);
                 this.initialized = false;
             }
         }
 
         /**
-         * 确保初始化完成
+         * Ensure initialization is complete
          * @returns {Promise<void>}
          */
         async ensureInitialized() {
@@ -105,7 +105,7 @@
                 return;
             }
 
-            // 等待初始化完成
+            // Wait for initialization to complete
             let attempts = 0;
             while (!this.initialized && attempts < 50) {
                 await new Promise(resolve => setTimeout(resolve, 100));
@@ -113,14 +113,14 @@
             }
 
             if (!this.initialized) {
-                throw new Error('SpellingErrorCollector 初始化超时');
+                throw new Error('SpellingErrorCollector initialization timed out');
             }
         }
 
         /**
-         * 从examId中检测来源（p1或p4）
-         * @param {string} examId - 考试ID
-         * @returns {string} 来源标识 ('p1' | 'p4' | 'other')
+         * Detect source (p1 or p4) from examId
+         * @param {string} examId - Exam ID
+         * @returns {string} Source identifier ('p1' | 'p4' | 'other')
          */
         detectSource(examId) {
             if (!examId || typeof examId !== 'string') {
@@ -129,17 +129,17 @@
 
             const lowerExamId = examId.toLowerCase();
 
-            // 检测P1
+            // Detect P1
             if (lowerExamId.includes('p1') || lowerExamId.includes('part1') || lowerExamId.includes('part-1')) {
                 return 'p1';
             }
 
-            // 检测P4
+            // Detect P4
             if (lowerExamId.includes('p4') || lowerExamId.includes('part4') || lowerExamId.includes('part-4')) {
                 return 'p4';
             }
 
-            // 检测路径中的P1/P4
+            // Detect P1/P4 in path
             if (lowerExamId.includes('100 p1') || lowerExamId.includes('100p1')) {
                 return 'p1';
             }
@@ -152,22 +152,22 @@
         }
 
         /**
-         * 创建空词表
-         * @param {string} listId - 词表ID
-         * @param {string} source - 来源标识
-         * @returns {VocabularyList} 新创建的词表对象
+         * Create an empty vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @param {string} source - Source identifier
+         * @returns {VocabularyList} Newly created vocabulary list object
          */
         createEmptyList(listId, source) {
             const names = {
-                p1: 'P1 拼写错误词表',
-                p4: 'P4 拼写错误词表',
-                master: '综合拼写错误词表',
-                custom: '自定义词表'
+                p1: 'P1 Spelling Errors',
+                p4: 'P4 Spelling Errors',
+                master: 'All Spelling Errors',
+                custom: 'Custom Wordlist'
             };
 
             return {
                 id: listId,
-                name: names[listId] || names[source] || '词表',
+                name: names[listId] || names[source] || 'Wordlist',
                 source: source,
                 words: [],
                 createdAt: Date.now(),
@@ -330,7 +330,7 @@
                         const payload = await this.readJsonViaXHR(url);
                         this.lexiconCache = Array.isArray(payload) ? payload : [];
                     } catch (xhrError) {
-                        console.warn('[SpellingErrorCollector] 核心词库加载失败，使用错词占位释义:', xhrError.message || fetchError.message || xhrError);
+                        console.warn('[SpellingErrorCollector] Failed to load core lexicon; using placeholder definitions:', xhrError.message || fetchError.message || xhrError);
                         this.lexiconCache = [];
                     }
                 } finally {
@@ -367,10 +367,10 @@
         }
 
         buildSpellingNote(entry, errorCount) {
-            const userInput = entry && entry.userInput ? String(entry.userInput).trim() : '(未记录)';
-            let note = `你曾拼写为: ${userInput}`;
+            const userInput = entry && entry.userInput ? String(entry.userInput).trim() : '(not recorded)';
+            let note = `You spelled: ${userInput}`;
             if (errorCount > 1) {
-                note += ` (错误${errorCount}次)`;
+                note += ` (${errorCount} mistakes)`;
             }
             return note;
         }
@@ -378,16 +378,16 @@
         buildSourceNote(entry) {
             const sourceParts = [];
             if (entry && entry.examId) {
-                sourceParts.push(`来源: ${entry.examId}`);
+                sourceParts.push(`Source: ${entry.examId}`);
             }
             if (entry && entry.questionId) {
-                sourceParts.push(`题目 ${entry.questionId}`);
+                sourceParts.push(`Question ${entry.questionId}`);
             }
             return sourceParts.join(' - ');
         }
 
         isGeneratedSpellingNote(note) {
-            return typeof note === 'string' && note.trim().startsWith('你曾拼写为:');
+            return typeof note === 'string' && note.trim().startsWith('You spelled:');
         }
 
         buildVocabEntryFromError(error, existing, listSource) {
@@ -408,7 +408,7 @@
             const errorMeaning = typeof error.meaning === 'string' ? error.meaning.trim() : '';
             const meaning = lexiconEntry && typeof lexiconEntry.meaning === 'string' && lexiconEntry.meaning.trim()
                 ? lexiconEntry.meaning.trim()
-                : (errorMeaning || existingMeaning || '暂无中文释义');
+                : (errorMeaning || existingMeaning || 'No definition available');
             const example = lexiconEntry && typeof lexiconEntry.example === 'string' && lexiconEntry.example.trim()
                 ? lexiconEntry.example.trim()
                 : (error.example || existing?.example || this.buildSourceNote(error));
@@ -429,7 +429,7 @@
                 word,
                 meaning,
                 example,
-                note: noteParts.filter(Boolean).join('；'),
+                note: noteParts.filter(Boolean).join('; '),
                 spellingNote,
                 source,
                 errorCount,
@@ -447,9 +447,9 @@
         }
 
         /**
-         * 加载词表
-         * @param {string} listId - 词表ID
-         * @returns {Promise<VocabularyList|null>} 词表对象或null
+         * Load vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<VocabularyList|null>} Vocabulary list object or null
          */
         async loadVocabList(listId) {
             try {
@@ -461,22 +461,22 @@
                 const normalizedList = this.normalizeVocabListShape(list, listId, listId);
 
                 if (normalizedList) {
-                    console.log(`[SpellingErrorCollector] 加载词表成功: ${listId}, 单词数: ${normalizedList.words.length}`);
+                    console.log(`[SpellingErrorCollector] Loaded vocabulary list: ${listId}, words: ${normalizedList.words.length}`);
                     return normalizedList;
                 }
 
-                console.log(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                console.log(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                 return null;
             } catch (error) {
-                console.error(`[SpellingErrorCollector] 加载词表失败: ${listId}`, error);
+                console.error(`[SpellingErrorCollector] Failed to load vocabulary list: ${listId}`, error);
                 throw error;
             }
         }
 
         /**
-         * 保存词表
-         * @param {VocabularyList} vocabList - 词表对象
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save vocabulary list
+         * @param {VocabularyList} vocabList - Vocabulary list object
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveVocabList(vocabList) {
             try {
@@ -485,18 +485,18 @@
                 if (!vocabList) return false;
                 const collectionId = this.collectionIds[vocabList.id] || vocabList.id;
                 await window.AppData.vocab.saveCollection(collectionId, vocabList);
-                console.log(`[SpellingErrorCollector] 保存词表成功: ${vocabList.id}, 单词数: ${vocabList.words.length}`);
+                console.log(`[SpellingErrorCollector] Saved vocabulary list: ${vocabList.id}, words: ${vocabList.words.length}`);
 
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 保存词表失败:', error);
+                console.error('[SpellingErrorCollector] Failed to save vocabulary list:', error);
                 return false;
             }
         }
 
         prepareVocabList(vocabList) {
             if (!vocabList || !vocabList.id) {
-                console.error('[SpellingErrorCollector] 无效的词表对象');
+                console.error('[SpellingErrorCollector] Invalid vocabulary list object');
                 return null;
             }
             if (!Array.isArray(vocabList.words)) vocabList.words = [];
@@ -508,41 +508,41 @@
         }
 
         /**
-         * 获取词表单词数量
-         * @param {string} listId - 词表ID
-         * @returns {Promise<number>} 单词数量
+         * Get word count for a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<number>} Word count
          */
         async getWordCount(listId) {
             try {
                 const list = await this.loadVocabList(listId);
                 return list ? list.words.length : 0;
             } catch (error) {
-                console.error(`[SpellingErrorCollector] 获取词表单词数失败: ${listId}`, error);
+                console.error(`[SpellingErrorCollector] Failed to get word count: ${listId}`, error);
                 throw error;
             }
         }
 
         /**
-         * 检测答案比较中的拼写错误
-         * @param {Object} answerComparison - 答案比较对象，格式: { questionId: { userAnswer, correctAnswer, isCorrect } }
-         * @param {string} suiteId - 套题ID（可选）
-         * @param {string} examId - 考试ID
-         * @returns {SpellingError[]} 检测到的拼写错误数组
+         * Detect spelling errors from an answer comparison map
+         * @param {Object} answerComparison - Answer comparison map: { questionId: { userAnswer, correctAnswer, isCorrect } }
+         * @param {string} suiteId - Suite ID (optional)
+         * @param {string} examId - Exam ID
+         * @returns {SpellingError[]} Array of detected spelling errors
          */
         detectErrors(answerComparison, suiteId, examId) {
-            console.log('[SpellingErrorCollector] 开始检测拼写错误');
+            console.log('[SpellingErrorCollector] Detecting spelling errors');
 
             if (!answerComparison || typeof answerComparison !== 'object') {
-                console.warn('[SpellingErrorCollector] 无效的答案比较对象');
+                console.warn('[SpellingErrorCollector] Invalid answer comparison object');
                 return [];
             }
 
             const errors = [];
             const source = this.detectSource(examId);
 
-            // 遍历所有答案比较
+            // Iterate over all answer comparisons
             for (const [questionId, comparison] of Object.entries(answerComparison)) {
-                // 跳过正确答案
+                // Skip correct answers
                 if (comparison.isCorrect) {
                     continue;
                 }
@@ -570,18 +570,18 @@
                     };
 
                     errors.push(error);
-                    console.log(`[SpellingErrorCollector] 检测到拼写错误: ${questionId} - "${detected.userInput}" → "${detected.word}"`);
+                    console.log(`[SpellingErrorCollector] Detected spelling error: ${questionId} - "${detected.userInput}" -> "${detected.word}"`);
                 }
             }
 
-            console.log(`[SpellingErrorCollector] 检测完成，共发现 ${errors.length} 个拼写错误`);
+            console.log(`[SpellingErrorCollector] Detection complete: found ${errors.length} spelling errors`);
             return errors;
         }
 
         /**
-         * 判断答案比较是否为拼写错误
-         * @param {Object} comparison - 答案比较对象 { userAnswer, correctAnswer, isCorrect }
-         * @returns {boolean} 如果是拼写错误返回true
+         * Determine whether an answer comparison represents a spelling error
+         * @param {Object} comparison - Answer comparison object { userAnswer, correctAnswer, isCorrect }
+         * @returns {boolean} True if it is a spelling error
          */
         isSpellingError(comparison) {
             return !!this.findSpellingError(comparison);
@@ -799,75 +799,75 @@
         }
 
         /**
-         * 判断文本是否为单词
-         * 排除数字、长短语、特殊符号等
-         * @param {string} text - 要检查的文本
-         * @returns {boolean} 如果是单词返回true
+         * Determine whether text is a single vocabulary word
+         * Excludes numbers, long phrases, special symbols, etc.
+         * @param {string} text - Text to check
+         * @returns {boolean} True if text is a word
          */
         isWord(text) {
-            // 空值检查
+            // Empty value check
             if (!text || typeof text !== 'string') {
                 return false;
             }
 
             const trimmed = text.trim();
 
-            // 空字符串
+            // Empty string
             if (!trimmed) {
                 return false;
             }
 
-            // 排除纯数字
+            // Exclude pure numbers
             if (/^\d+$/.test(trimmed)) {
                 return false;
             }
 
-            // 排除日期格式 (如 "2023-01-01", "01/01/2023")
+            // Exclude date formats (e.g. "2023-01-01", "01/01/2023")
             if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}$/.test(trimmed)) {
                 return false;
             }
 
-            // 排除时间格式 (如 "10:30", "10:30:45")
+            // Exclude time formats (e.g. "10:30", "10:30:45")
             if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(trimmed)) {
                 return false;
             }
 
-            // 排除长短语（超过3个单词）
+            // Exclude long phrases (more than 3 words)
             const words = trimmed.split(/\s+/);
             if (words.length > 3) {
                 return false;
             }
 
-            // 排除包含特殊符号的文本（但允许连字符和撇号）
+            // Exclude text with special symbols (allow hyphens and apostrophes)
             if (/[^a-zA-Z\s'-]/.test(trimmed)) {
                 return false;
             }
 
-            // 排除过短的文本（少于2个字符）
+            // Exclude overly short text (fewer than 2 characters)
             if (trimmed.length < 2) {
                 return false;
             }
 
-            // 排除过长的文本（超过50个字符，可能是句子）
+            // Exclude overly long text (more than 50 characters, likely a sentence)
             if (trimmed.length > 50) {
                 return false;
             }
 
-            // 必须包含至少一个字母
+            // Must contain at least one letter
             if (!/[a-zA-Z]/.test(trimmed)) {
                 return false;
             }
 
-            // 通过所有检查，认为是单词
+            // Passed all checks; treat as a word
             return true;
         }
 
         /**
-         * 检查拼写相似度
-         * 使用编辑距离算法判断两个单词是否拼写相似
-         * @param {string} input - 用户输入
-         * @param {string} correct - 正确答案
-         * @returns {boolean} 如果拼写相似返回true
+         * Check spelling similarity
+         * Uses edit distance to determine whether two words are spelled similarly
+         * @param {string} input - User input
+         * @param {string} correct - Correct answer
+         * @returns {boolean} True if spellings are similar
          */
         isSimilarSpelling(input, correct) {
             const analysis = this.analyzeTokenSimilarity(input, correct);
@@ -911,7 +911,7 @@
             const threshold = this.resolveSimilarityThreshold(maxLen);
             const isSimilar = similarity >= threshold;
             if (isSimilar) {
-                console.log(`[SpellingErrorCollector] 拼写相似: "${input}" vs "${correct}", 相似度: ${(similarity * 100).toFixed(1)}%`);
+                console.log(`[SpellingErrorCollector] Similar spelling: "${input}" vs "${correct}", similarity: ${(similarity * 100).toFixed(1)}%`);
                 return {
                     isSimilar: true,
                     reasonCode: this.isAdjacentTransposition(inputNorm, correctNorm) ? 'transpose' : 'edit',
@@ -984,54 +984,54 @@
         }
 
         /**
-         * 计算两个字符串的Levenshtein编辑距离
-         * 编辑距离表示将一个字符串转换为另一个字符串所需的最少单字符编辑操作次数
-         * 操作包括：插入、删除、替换
+         * Compute the Levenshtein edit distance between two strings.
+         * Edit distance is the minimum number of single-character edits
+         * (insertions, deletions, or substitutions) required to transform one string into another.
          *
-         * @param {string} a - 第一个字符串
-         * @param {string} b - 第二个字符串
-         * @returns {number} 编辑距离
+         * @param {string} a - First string
+         * @param {string} b - Second string
+         * @returns {number} Edit distance
          */
         levenshteinDistance(a, b) {
-            // 边界情况
+            // Edge cases
             if (!a) return b ? b.length : 0;
             if (!b) return a.length;
 
             const aLen = a.length;
             const bLen = b.length;
 
-            // 创建距离矩阵
-            // matrix[i][j] 表示 a[0..i-1] 转换为 b[0..j-1] 的编辑距离
+            // Create distance matrix
+            // matrix[i][j] is the edit distance from a[0..i-1] to b[0..j-1]
             const matrix = [];
 
-            // 初始化第一列（从空字符串到b的前缀）
+            // Initialize first column (empty string to prefixes of b)
             for (let i = 0; i <= bLen; i++) {
                 matrix[i] = [i];
             }
 
-            // 初始化第一行（从空字符串到a的前缀）
+            // Initialize first row (empty string to prefixes of a)
             for (let j = 0; j <= aLen; j++) {
                 matrix[0][j] = j;
             }
 
-            // 填充矩阵
+            // Fill matrix
             for (let i = 1; i <= bLen; i++) {
                 for (let j = 1; j <= aLen; j++) {
-                    // 如果字符相同，不需要操作
+                    // No operation needed when characters match
                     if (b.charAt(i - 1) === a.charAt(j - 1)) {
                         matrix[i][j] = matrix[i - 1][j - 1];
                     } else {
-                        // 取三种操作的最小值
+                        // Take minimum of the three operations
                         matrix[i][j] = Math.min(
-                            matrix[i - 1][j - 1] + 1, // 替换
-                            matrix[i][j - 1] + 1,     // 插入
-                            matrix[i - 1][j] + 1      // 删除
+                            matrix[i - 1][j - 1] + 1, // substitution
+                            matrix[i][j - 1] + 1,     // insertion
+                            matrix[i - 1][j] + 1      // deletion
                         );
                     }
                 }
             }
 
-            // 返回右下角的值，即完整字符串的编辑距离
+            // Return bottom-right cell, the edit distance for the full strings
             return matrix[bLen][aLen];
         }
 
@@ -1073,15 +1073,15 @@
         }
 
         /**
-         * 保存拼写错误到词表
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save spelling errors to vocabulary lists
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveErrors(errors) {
-            console.log('[SpellingErrorCollector] 开始保存拼写错误');
+            console.log('[SpellingErrorCollector] Saving spelling errors');
 
             if (!errors || !Array.isArray(errors) || errors.length === 0) {
-                console.log('[SpellingErrorCollector] 没有错误需要保存');
+                console.log('[SpellingErrorCollector] No errors to save');
                 return true;
             }
 
@@ -1095,7 +1095,7 @@
                     if (!vocabList) vocabList = this.createEmptyList(source, source);
                     this.mergeErrorsToList(vocabList, sourceErrors);
                     const prepared = this.prepareVocabList(vocabList);
-                    if (!prepared) throw new Error(`生成 ${source} 错词词表失败`);
+                    if (!prepared) throw new Error(`Failed to prepare ${source} spelling error list`);
                     pendingCollections[this.collectionIds[source] || source] = prepared;
                 }
 
@@ -1103,23 +1103,23 @@
                 if (!masterList) masterList = this.createEmptyList('master', 'all');
                 this.mergeErrorsToList(masterList, errors);
                 const preparedMaster = this.prepareVocabList(masterList);
-                if (!preparedMaster) throw new Error('生成综合错词词表失败');
+                if (!preparedMaster) throw new Error('Failed to prepare master spelling error list');
                 pendingCollections[this.collectionIds.master] = preparedMaster;
 
                 await window.AppData.vocab.saveCollections(pendingCollections);
 
-                console.log(`[SpellingErrorCollector] 保存完成，共保存 ${errors.length} 个错误`);
+                console.log(`[SpellingErrorCollector] Saved ${errors.length} spelling errors`);
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 保存错误失败:', error);
+                console.error('[SpellingErrorCollector] Failed to save errors:', error);
                 return false;
             }
         }
 
         /**
-         * 按来源分组错误
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Object} 分组后的错误对象 { source: errors[] }
+         * Group errors by source
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Object} Grouped errors { source: errors[] }
          */
         groupErrorsBySource(errors) {
             const grouped = {};
@@ -1136,122 +1136,122 @@
         }
 
         /**
-         * 保存错误到指定来源的词表
-         * @param {string} source - 来源标识 ('p1' | 'p4' | 'other')
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save errors to the vocabulary list for a specific source
+         * @param {string} source - Source identifier ('p1' | 'p4' | 'other')
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveErrorsToList(source, errors) {
             if (!errors || errors.length === 0) {
                 return true;
             }
 
-            const listId = source; // 'p1' 或 'p4'
+            const listId = source; // 'p1' or 'p4'
 
-            // 加载现有词表
+            // Load existing list
             let vocabList = await this.loadVocabList(listId);
 
-            // 如果词表不存在，创建新词表
+            // Create new list if it does not exist
             if (!vocabList) {
                 vocabList = this.createEmptyList(listId, source);
-                console.log(`[SpellingErrorCollector] 创建新词表: ${listId}`);
+                console.log(`[SpellingErrorCollector] Created new vocabulary list: ${listId}`);
             }
 
-            // 合并错误到词表
+            // Merge errors into list
             this.mergeErrorsToList(vocabList, errors);
 
-            // 保存词表
+            // Save list
             return await this.saveVocabList(vocabList);
         }
 
         /**
-         * 合并错误到词表
-         * 处理重复单词，更新错误次数
-         * @param {VocabularyList} vocabList - 词表对象
-         * @param {SpellingError[]} errors - 错误数组
+         * Merge errors into a vocabulary list
+         * Handles duplicate words and updates error counts
+         * @param {VocabularyList} vocabList - Vocabulary list object
+         * @param {SpellingError[]} errors - Array of errors
          */
         mergeErrorsToList(vocabList, errors) {
             for (const error of errors) {
                 if (!error || typeof error.word !== 'string' || !error.word.trim()) {
                     continue;
                 }
-                // 标准化单词（小写）
+                // Normalize word (lowercase)
                 const normalizedWord = error.word.toLowerCase().trim();
 
-                // 查找是否已存在该单词
+                // Check if the word already exists
                 const existingIndex = vocabList.words.findIndex(w =>
                     w && typeof w.word === 'string' && w.word.toLowerCase().trim() === normalizedWord
                 );
 
                 if (existingIndex !== -1) {
-                    // 单词已存在，更新错误次数和最新信息
+                    // Word exists; update error count and latest details
                     const existing = vocabList.words[existingIndex];
                     vocabList.words[existingIndex] = this.buildVocabEntryFromError(error, existing, vocabList.source);
 
-                    console.log(`[SpellingErrorCollector] 更新已存在单词: ${error.word}, 错误次数: ${vocabList.words[existingIndex].errorCount}`);
+                    console.log(`[SpellingErrorCollector] Updated existing word: ${error.word}, errorCount: ${vocabList.words[existingIndex].errorCount}`);
                 } else {
-                    // 新单词，添加到词表
+                    // New word; add to list
                     const entry = this.buildVocabEntryFromError(error, null, vocabList.source);
                     if (!entry) {
                         continue;
                     }
                     vocabList.words.push(entry);
 
-                    console.log(`[SpellingErrorCollector] 添加新单词: ${error.word}`);
+                    console.log(`[SpellingErrorCollector] Added new word: ${error.word}`);
                 }
             }
         }
 
         /**
-         * 同步错误到综合词表
-         * 综合词表包含所有来源的错误
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 同步是否成功
+         * Sync errors to the master vocabulary list
+         * The master list contains errors from all sources
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether sync succeeded
          */
         async syncToMasterList(errors) {
             if (!errors || errors.length === 0) {
                 return true;
             }
 
-            console.log('[SpellingErrorCollector] 同步到综合词表');
+            console.log('[SpellingErrorCollector] Syncing to master vocabulary list');
 
             const listId = 'master';
 
-            // 加载综合词表
+            // Load master list
             let masterList = await this.loadVocabList(listId);
 
-            // 如果不存在，创建新词表
+            // Create new list if it does not exist
             if (!masterList) {
                 masterList = this.createEmptyList(listId, 'all');
-                console.log('[SpellingErrorCollector] 创建综合词表');
+                console.log('[SpellingErrorCollector] Created master vocabulary list');
             }
 
-            // 合并所有错误
+            // Merge all errors
             this.mergeErrorsToList(masterList, errors);
 
-            // 保存综合词表
+            // Save master list
             return await this.saveVocabList(masterList);
         }
 
         /**
-         * 从词表中移除单词
-         * @param {string} listId - 词表ID
-         * @param {string} word - 要移除的单词
-         * @returns {Promise<boolean>} 移除是否成功
+         * Remove a word from a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @param {string} word - Word to remove
+         * @returns {Promise<boolean>} Whether removal succeeded
          */
         async removeWord(listId, word) {
             try {
                 const vocabList = await this.loadVocabList(listId);
 
                 if (!vocabList) {
-                    console.warn(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                    console.warn(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                     return false;
                 }
 
                 const normalizedWord = word.toLowerCase().trim();
                 const originalLength = vocabList.words.length;
 
-                // 过滤掉要移除的单词
+                // Filter out the word to remove
                 vocabList.words = vocabList.words.filter(w =>
                     w.word.toLowerCase().trim() !== normalizedWord
                 );
@@ -1260,29 +1260,29 @@
                     if (!await this.saveVocabList(vocabList)) {
                         return false;
                     }
-                    console.log(`[SpellingErrorCollector] 从词表 ${listId} 移除单词: ${word}`);
+                    console.log(`[SpellingErrorCollector] Removed word from list ${listId}: ${word}`);
                     return true;
                 } else {
-                    console.log(`[SpellingErrorCollector] 词表 ${listId} 中未找到单词: ${word}`);
+                    console.log(`[SpellingErrorCollector] Word not found in list ${listId}: ${word}`);
                     return false;
                 }
             } catch (error) {
-                console.error('[SpellingErrorCollector] 移除单词失败:', error);
+                console.error('[SpellingErrorCollector] Failed to remove word:', error);
                 return false;
             }
         }
 
         /**
-         * 清空词表
-         * @param {string} listId - 词表ID
-         * @returns {Promise<boolean>} 清空是否成功
+         * Clear a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<boolean>} Whether clearing succeeded
          */
         async clearList(listId) {
             try {
                 const vocabList = await this.loadVocabList(listId);
 
                 if (!vocabList) {
-                    console.warn(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                    console.warn(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                     return false;
                 }
 
@@ -1292,23 +1292,23 @@
                 if (!await this.saveVocabList(vocabList)) {
                     return false;
                 }
-                console.log(`[SpellingErrorCollector] 清空词表: ${listId}`);
+                console.log(`[SpellingErrorCollector] Cleared vocabulary list: ${listId}`);
 
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 清空词表失败:', error);
+                console.error('[SpellingErrorCollector] Failed to clear vocabulary list:', error);
                 return false;
             }
         }
     }
 
-    // 导出到全局
+    // Export to global scope
     window.SpellingErrorCollector = SpellingErrorCollector;
 
-    // 创建全局实例
+    // Create global instance
     if (!window.spellingErrorCollector) {
         window.spellingErrorCollector = new SpellingErrorCollector();
-        console.log('[SpellingErrorCollector] 全局实例已创建');
+        console.log('[SpellingErrorCollector] Global instance created');
     }
 
 })();
@@ -1316,22 +1316,22 @@
 
 /* ===== js/utils/markdownExporter.js ===== */
 /**
- * Markdown 导出器
- * 用于将练习数据导出为 Markdown 格式
+ * Markdown Exporter
+ * Exports practice records into Markdown format
  */
 class MarkdownExporter {
     normalizeTitle(rawTitle) {
-        if (!rawTitle) return '未知题目';
+        if (!rawTitle) return 'Unknown Exam';
         const title = String(rawTitle).trim();
-        if (!title) return '未知题目';
+        if (!title) return 'Unknown Exam';
 
-        // 兼容类似 "IELTS Listening Practice - Part 4 Leatherback Turtles" 的标题
+        // Support titles like "IELTS Listening Practice - Part 4 Leatherback Turtles"
         const practiceMatch = title.match(/ielts\s+listening\s+practice\s*-\s*part\s*\d+\s*[:\-]?\s*(.+)$/i);
         if (practiceMatch && practiceMatch[1]) {
             return practiceMatch[1].trim();
         }
 
-        // 通用的 “A - B” 结构，优先取末尾部分
+        // For generic "A - B" titles, prefer the trailing segment
         if (title.includes(' - ')) {
             const segments = title.split(' - ').map(s => s.trim()).filter(Boolean);
             if (segments.length > 1) {
@@ -1356,7 +1356,7 @@ class MarkdownExporter {
         return Object.prototype.toString.call(value) === '[object Object]';
     }
 
-    // 合并 comparison 与其他来源以补全缺失 correctAnswer
+    // Merge comparison entries with other sources to fill missing correctAnswer values
     mergeComparisonWithCorrections(record) {
         const comparison = JSON.parse(JSON.stringify(record.answerComparison || {}));
         const sources = [this.getCorrectAnswers(record)].filter(source => this.isAnswerMap(source));
@@ -1376,7 +1376,7 @@ class MarkdownExporter {
             if (item.correctAnswer == null) item.correctAnswer = '';
             comparison[key] = item;
         });
-        // 映射 qa.. 到可能对应的数值区间 q14..q20
+        // Map letter keys (qa..) to corresponding numeric ranges (e.g. q14..q20)
         const letterKeys = Object.keys(comparison).filter(k => /^q[a-z]$/i.test(k));
         if (letterKeys.length > 0) {
             let numericKeys = Object.keys(comparison).filter(k => /q\d+$/i.test(k));
@@ -1423,23 +1423,23 @@ class MarkdownExporter {
     }
 
     /**
-     * 导出所有练习记录为 Markdown 格式
+     * Export all practice records as Markdown
      */
     exportToMarkdown() {
         return new Promise((resolve, reject) => {
             try {
-                console.log('[MarkdownExporter] 开始导出过程');
+                console.log('[MarkdownExporter] Starting export');
 
-                // 显示进度指示器
+                // Show progress indicator
                 this.showProgressIndicator();
 
-                // 设置超时机制
+                // Set timeout safeguard
                 const timeout = setTimeout(() => {
                     this.hideProgressIndicator();
-                    reject(new Error('导出超时，请尝试减少数据量'));
-                }, 30000); // 30秒超时
+                    reject(new Error('Export timed out. Please try exporting fewer records.'));
+                }, 30000); // 30s timeout
 
-                // 使用setTimeout避免阻塞UI
+                // Defer slightly with setTimeout to avoid blocking the UI
                 setTimeout(() => {
                     try {
                         this.performExport()
@@ -1460,7 +1460,7 @@ class MarkdownExporter {
                 }, 100);
 
             } catch (error) {
-                console.error('Markdown导出失败:', error);
+                console.error('Markdown export failed:', error);
                 this.hideProgressIndicator();
                 reject(error);
             }
@@ -1468,62 +1468,61 @@ class MarkdownExporter {
     }
 
     /**
-     * 执行实际的导出操作
+     * Perform the export workflow
      */
     async performExport() {
         try {
             let practiceRecords = [];
 
-            this.updateProgress('正在加载数据...');
+            this.updateProgress('Loading data...');
 
-            // 让出控制权
+            // Yield control back to the event loop
             await new Promise(resolve => setTimeout(resolve, 10));
 
-            // 只使用统一 practice domain 数据
+            // Read exclusively from the unified practice domain
             practiceRecords = await this.getPracticeRecordsUnified();
 
             if (practiceRecords.length === 0) {
-                throw new Error('没有练习记录可导出');
+                throw new Error('No practice records to export');
             }
 
-            console.log(`[MarkdownExporter] 找到 ${practiceRecords.length} 条记录`);
+            console.log(`[MarkdownExporter] Found ${practiceRecords.length} records`);
 
-            // 限制记录数量避免卡死
-            // 不再强制截断，保留全部记录（当前数据量约160条）
+            // Keep all records without forced truncation
 
-            this.updateProgress('正在处理数据...');
+            this.updateProgress('Processing data...');
             await new Promise(resolve => setTimeout(resolve, 10));
 
-            // 使用数据一致性管理器确保数据质量
+            // Ensure data quality using DataConsistencyManager
             if (window.DataConsistencyManager) {
                 const manager = new DataConsistencyManager();
 
-                // 生成数据质量报告
+                // Generate data quality report
                 const qualityReport = manager.getDataQualityReport(practiceRecords);
-                console.log('[MarkdownExporter] 数据质量报告:', qualityReport);
+                console.log('[MarkdownExporter] Data quality report:', qualityReport);
 
-                // 修复数据不一致问题
+                // Fix data inconsistencies
                 practiceRecords = await this.processRecordsInBatches(practiceRecords, manager);
-                console.log('[MarkdownExporter] 数据一致性修复完成');
+                console.log('[MarkdownExporter] Data consistency repair completed');
 
-                // 验证修复结果
+                // Verify repaired results
                 const postFixReport = manager.getDataQualityReport(practiceRecords);
-                console.log('[MarkdownExporter] 修复后质量报告:', postFixReport);
+                console.log('[MarkdownExporter] Post-repair quality report:', postFixReport);
             }
 
-            this.updateProgress('正在生成内容...');
+            this.updateProgress('Generating content...');
             await new Promise(resolve => setTimeout(resolve, 10));
 
-            // 按日期分组记录
+            // Group records by date
             const recordsByDate = await this.groupRecordsByDateAsync(practiceRecords);
 
-            // 生成 Markdown 内容
+            // Generate Markdown content
             const markdownContent = await this.generateMarkdownContentAsync(recordsByDate);
 
-            this.updateProgress('正在下载文件...');
+            this.updateProgress('Downloading file...');
             await new Promise(resolve => setTimeout(resolve, 10));
 
-            // 下载文件
+            // Download file
             this.downloadMarkdownFile(markdownContent);
 
             this.hideProgressIndicator();
@@ -1531,14 +1530,14 @@ class MarkdownExporter {
             return markdownContent;
 
         } catch (error) {
-            console.error('Markdown导出失败:', error);
+            console.error('Markdown export failed:', error);
             this.hideProgressIndicator();
             throw error;
         }
     }
 
     /**
-     * 批量处理记录以避免阻塞
+     * Process records in batches to avoid blocking the main thread
      */
     async processRecordsInBatches(practiceRecords, manager) {
         const batchSize = 10;
@@ -1553,15 +1552,15 @@ class MarkdownExporter {
                     const processed = manager.ensureConsistency ? manager.ensureConsistency(record) : record;
                     processedRecords.push(processed);
                 } catch (error) {
-                    console.warn('[MarkdownExporter] 处理记录失败:', error);
-                    processedRecords.push(record); // 使用原始记录
+                    console.warn('[MarkdownExporter] Failed to process record:', error);
+                    processedRecords.push(record); // Fall back to original record
                 }
             }
 
-            // 每处理一批就让出控制权
+            // Yield between batches
             if (i + batchSize < practiceRecords.length) {
                 await new Promise(resolve => setTimeout(resolve, 10));
-                this.updateProgress(`正在处理数据... (${Math.min(i + batchSize, practiceRecords.length)}/${practiceRecords.length})`);
+                this.updateProgress(`Processing data... (${Math.min(i + batchSize, practiceRecords.length)}/${practiceRecords.length})`);
             }
         }
 
@@ -1569,7 +1568,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 异步按日期分组记录
+     * Resolve exam metadata for a practice record
      */
     async resolveExamForRecord(record) {
         if (typeof window.resolveExamForPracticeRecord !== 'function') {
@@ -1585,7 +1584,7 @@ class MarkdownExporter {
         return {
             ...record,
             examInfo: exam || {},
-            title: record.title || metadata.examTitle || exam?.title || '未知题目',
+            title: record.title || metadata.examTitle || exam?.title || 'Unknown Exam',
             category: record.category || metadata.category || exam?.category || 'Unknown',
             frequency: record.frequency || metadata.frequency || exam?.frequency || 'unknown'
         };
@@ -1597,7 +1596,7 @@ class MarkdownExporter {
         for (let i = 0; i < practiceRecords.length; i++) {
             const record = practiceRecords[i];
 
-            // 获取日期字符串 (YYYY-MM-DD)
+            // Extract date string (YYYY-MM-DD)
             const date = new Date(record.startTime || record.date).toISOString().split('T')[0];
 
             if (!grouped[date]) {
@@ -1609,7 +1608,7 @@ class MarkdownExporter {
 
             grouped[date].push(enhancedRecord);
 
-            // 每处理20条记录就让出控制权
+            // Yield every 20 records
             if (i % 20 === 19) {
                 await new Promise(resolve => setTimeout(resolve, 5));
             }
@@ -1619,13 +1618,13 @@ class MarkdownExporter {
     }
 
     /**
-     * 按日期分组记录（同步版本，保持兼容性）
+     * Group records by date (synchronous version for compatibility)
      */
     groupRecordsByDate(practiceRecords) {
         const grouped = {};
 
         practiceRecords.forEach(record => {
-            // 获取日期字符串 (YYYY-MM-DD)
+            // Extract date string (YYYY-MM-DD)
             const date = new Date(record.startTime || record.date).toISOString().split('T')[0];
 
             if (!grouped[date]) {
@@ -1641,29 +1640,29 @@ class MarkdownExporter {
     }
 
     /**
-     * 异步生成 Markdown 内容
+     * Asynchronously generate Markdown content
      */
     async generateMarkdownContentAsync(recordsByDate) {
-        let markdown = '# 练习记录导出\n\n';
-        markdown += `导出时间: ${new Date().toLocaleString()}\n\n`;
+        let markdown = '# Practice Records Export\n\n';
+        markdown += `Exported at: ${new Date().toLocaleString()}\n\n`;
 
-        // 按日期排序（最新的在前）
+        // Sort dates descending (newest first)
         const sortedDates = Object.keys(recordsByDate).sort((a, b) => b.localeCompare(a));
 
-        // 处理全部日期（当前数据量可承受）
+        // Process all dates
         const datesToProcess = sortedDates;
 
         for (let i = 0; i < datesToProcess.length; i++) {
             const date = datesToProcess[i];
             const records = recordsByDate[date];
 
-            // 更新进度
-            this.updateProgress(`正在处理 ${date} 的记录... (${i + 1}/${datesToProcess.length})`);
+            // Update progress
+            this.updateProgress(`Processing records for ${date}... (${i + 1}/${datesToProcess.length})`);
 
-            // 添加日期标题
+            // Add date heading
             markdown += `## ${date}\n\n`;
 
-            // 处理当天全部记录
+            // Process all records for this date
             const recordsToProcess = records;
 
             for (let j = 0; j < recordsToProcess.length; j++) {
@@ -1671,19 +1670,19 @@ class MarkdownExporter {
                 try {
                     const recordMarkdown = this.generateRecordMarkdown(record);
                     markdown += recordMarkdown;
-                    markdown += '\n\n'; // 记录之间空两行
+                    markdown += '\n\n'; // Separate records with two blank lines
                 } catch (error) {
-                    console.warn('[MarkdownExporter] 生成记录Markdown失败:', error);
-                    markdown += `### 记录处理失败: ${record.id || 'unknown'}\n\n`;
+                    console.warn('[MarkdownExporter] Failed to generate Markdown for record:', error);
+                    markdown += `### Failed to process record: ${record.id || 'unknown'}\n\n`;
                 }
 
-                // 每处理5条记录就让出控制权
+                // Yield every 5 records
                 if (j % 5 === 4) {
                     await new Promise(resolve => setTimeout(resolve, 5));
                 }
             }
 
-            // 每处理完一个日期就让出控制权
+            // Yield after each date group
             await new Promise(resolve => setTimeout(resolve, 10));
         }
 
@@ -1691,26 +1690,26 @@ class MarkdownExporter {
     }
 
     /**
-     * 生成 Markdown 内容（同步版本，保持兼容性）
+     * Generate Markdown content (synchronous version for compatibility)
      */
     generateMarkdownContent(recordsByDate) {
-        let markdown = '# 练习记录导出\n\n';
-        markdown += `导出时间: ${new Date().toLocaleString()}\n\n`;
+        let markdown = '# Practice Records Export\n\n';
+        markdown += `Exported at: ${new Date().toLocaleString()}\n\n`;
 
-        // 按日期排序（最新的在前）
+        // Sort dates descending (newest first)
         const sortedDates = Object.keys(recordsByDate).sort((a, b) => b.localeCompare(a));
 
         for (let i = 0; i < sortedDates.length; i++) {
             const date = sortedDates[i];
             const records = recordsByDate[date];
 
-            // 添加日期标题
+            // Add date heading
             markdown += `## ${date}\n\n`;
 
             for (let j = 0; j < records.length; j++) {
                 const record = records[j];
                 markdown += this.generateRecordMarkdown(record);
-                markdown += '\n\n'; // 记录之间空两行
+                markdown += '\n\n'; // Separate records with two blank lines
             }
         }
 
@@ -1718,7 +1717,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 生成单个记录的 Markdown
+     * Generate Markdown for a single record
      */
     generateRecordMarkdown(record) {
         const { title, category, frequency } = record;
@@ -1728,23 +1727,23 @@ class MarkdownExporter {
             || metadata.title
             || title
             || record.examId
-            || '未知题目'
+            || 'Unknown Exam'
         );
         const categoryLabel = metadata.category || category || 'Unknown';
         const frequencyLabel = metadata.frequency || frequency || 'unknown';
         const metrics = this.resolveScoreMetrics(record);
 
-        // 标题行
+        // Heading line
         let markdown = `### ${categoryLabel}-${frequencyLabel}-${displayTitle} ${metrics.correct}/${metrics.total} (${metrics.percentage}%)\n\n`;
 
-        // 如果有详细答题数据，生成表格
+        // Generate answer table if detailed answer data is available
         if (this.hasAnswerDetails(record)) {
             markdown += this.generateAnswerTable(record.realData || {}, record);
         } else {
-            // 如果没有详细数据，显示基本信息
-            markdown += `**分数:** ${metrics.correct}/${metrics.total}\n`;
-            markdown += `**准确率:** ${metrics.percentage}%\n`;
-            markdown += `**用时:** ${record.duration || 0}秒\n`;
+            // Otherwise display summary metrics
+            markdown += `**Score:** ${metrics.correct}/${metrics.total}\n`;
+            markdown += `**Accuracy:** ${metrics.percentage}%\n`;
+            markdown += `**Duration:** ${record.duration || 0}s\n`;
         }
 
         return markdown;
@@ -1795,7 +1794,7 @@ class MarkdownExporter {
         if (percentage == null) percentage = 0;
 
         if (total > 0 && correct > total) {
-            // 说明 score 字段可能是百分比
+            // The score field may actually be a percentage
             correct = Math.round((percentage / 100) * total);
         }
 
@@ -1807,11 +1806,11 @@ class MarkdownExporter {
     }
 
     /**
-     * 生成答题表格
+     * Generate answer table
      */
     generateAnswerTable(realData, record) {
         try {
-            // 优先使用answerComparison数据确保一致性（若有则合并补全缺失正确答案）
+            // Prefer answerComparison for consistency (merging missing correct answers when available)
             const comparison = record.answerComparison || realData?.answerComparison || null;
             const hasComparison = comparison && Object.keys(comparison).length > 0;
             if (hasComparison) {
@@ -1819,7 +1818,7 @@ class MarkdownExporter {
                 return this.generateTableFromComparison(merged, record);
             }
 
-            // 降级到原有逻辑（包含 detailSources）
+            // Fall back to legacy logic (including detailSources)
             const answers = record.answers || realData?.answers || {};
             const correctAnswers = this.getCorrectAnswers(record);
             const detailSources = record.answerDetails
@@ -1830,19 +1829,19 @@ class MarkdownExporter {
             let table = '| Question | Your Answer | Correct Answer | Result |\n';
             table += '| -------- | ----------- | -------------- | ------ |\n';
 
-            // 获取所有题目编号并排序
+            // Collect and sort all question numbers
             const questionNumbers = this.extractQuestionNumbers(
                 answers && Object.keys(answers).length ? answers : {},
                 correctAnswers,
                 comparison || {}
             );
 
-            // 限制题目数量避免表格过大
+            // Limit question count to avoid oversized tables
             const maxQuestions = 50;
             const questionsToProcess = questionNumbers.slice(0, maxQuestions);
 
             if (questionNumbers.length > maxQuestions) {
-                console.warn(`[MarkdownExporter] 题目过多，只显示前${maxQuestions}题`);
+                console.warn(`[MarkdownExporter] Too many questions; showing only the first ${maxQuestions}`);
             }
 
             for (let i = 0; i < questionsToProcess.length; i++) {
@@ -1865,29 +1864,29 @@ class MarkdownExporter {
                     const correctAnswer = this.getCorrectAnswer(correctAnswers, qNum);
                     const result = this.compareAnswers(userAnswer, correctAnswer) ? '✓' : '✗';
 
-                    // 清理答案文本，避免Markdown格式问题
+                    // Sanitize answer text for Markdown compatibility
                     const cleanUserAnswer = this.cleanAnswerText(userAnswer || 'No Answer');
                     const cleanCorrectAnswer = this.cleanAnswerText(correctAnswer || 'N/A');
 
                     table += `| ${qNum} | ${cleanUserAnswer} | ${cleanCorrectAnswer} | ${result} |\n`;
                 } catch (error) {
-                    console.warn('[MarkdownExporter] 处理题目失败:', qNum, error);
+                    console.warn('[MarkdownExporter] Failed to process question:', qNum, error);
                     table += `| ${qNum} | Error | Error | ✗ |\n`;
                 }
             }
 
             return table;
         } catch (error) {
-            console.error('[MarkdownExporter] 生成答题表格失败:', error);
-            return '答题详情生成失败\n';
+            console.error('[MarkdownExporter] Failed to generate answer table:', error);
+            return 'Failed to generate answer details\n';
         }
     }
 
     /**
-     * 从answerComparison生成表格
+     * Generate table from answerComparison
      */
     generateTableFromComparison(answerComparison, record = null) {
-        // 支持将 keys 中的非数字后缀/前缀保留下来，比如 qa/qb 显示为 a/b
+        // Preserve non-numeric suffixes/prefixes in keys (e.g. qa/qb displayed as a/b)
 
         try {
             let table = '| Question | Your Answer | Correct Answer | Result |\n';
@@ -1895,7 +1894,7 @@ class MarkdownExporter {
             const noiseKeys = new Set(['volume-slider', 'playback-speed', 'playbackspeed', 'volume']);
             const correctMap = record ? this.getCorrectAnswers(record) : {};
 
-            // 按问题编号排序
+            // Sort by question number
             const sortedKeys = Object.keys(answerComparison)
                 .filter(k => !noiseKeys.has(k))
                 .filter(k => {
@@ -1908,7 +1907,7 @@ class MarkdownExporter {
                     return numA - numB;
                 });
 
-            // 限制处理的题目数量
+            // Limit number of questions processed
             const maxQuestions = 50;
             const keysToProcess = sortedKeys.slice(0, maxQuestions);
 
@@ -1916,7 +1915,7 @@ class MarkdownExporter {
                 const key = keysToProcess[i];
                 try {
                     const comparison = answerComparison[key];
-                    // 如果没有数字，fallback 使用去掉前缀 q 的字母编号
+                    // Fall back to letter identifier without leading 'q' when no digits exist
                     let questionNum = key.replace(/\D/g, '');
                     if (!questionNum) {
                         questionNum = key.replace(/^q/i, '');
@@ -1929,39 +1928,39 @@ class MarkdownExporter {
                         ? (this.compareAnswers(userAnswer, canonicalCorrect) ? '✓' : '✗')
                         : (comparison.isCorrect ? '✓' : '✗');
 
-                    // 清理答案文本
+                    // Sanitize answer text
                     const cleanUserAnswer = this.cleanAnswerText(userAnswer);
                     const cleanCorrectAnswer = this.cleanAnswerText(correctAnswer);
 
                     table += `| ${questionNum} | ${cleanUserAnswer} | ${cleanCorrectAnswer} | ${result} |\n`;
                 } catch (error) {
-                    console.warn('[MarkdownExporter] 处理比较数据失败:', key, error);
+                    console.warn('[MarkdownExporter] Failed to process comparison entry:', key, error);
                 }
             }
 
             return table;
         } catch (error) {
-            console.error('[MarkdownExporter] 从比较数据生成表格失败:', error);
-            return '答题详情生成失败\n';
+            console.error('[MarkdownExporter] Failed to generate table from comparison:', error);
+            return 'Failed to generate answer details\n';
         }
     }
 
     /**
-     * 清理答案文本，避免Markdown格式问题
+     * Sanitize answer text for Markdown table safety
      */
     cleanAnswerText(text) {
         if (!text) return '';
 
         return String(text)
-            .replace(/\|/g, '\\|')  // 转义管道符
-            .replace(/\n/g, ' ')    // 替换换行符
-            .replace(/\r/g, '')     // 移除回车符
+            .replace(/\|/g, '\\|')  // Escape pipe characters
+            .replace(/\n/g, ' ')    // Replace newlines
+            .replace(/\r/g, '')     // Strip carriage returns
             .trim()
-            .substring(0, 100);     // 限制长度
+            .substring(0, 100);     // Limit length
     }
 
     /**
-     * 获取正确答案
+     * Resolve correct answers map
      */
     getCorrectAnswers(record) {
         const coreContracts = window.PracticeCore && window.PracticeCore.contracts;
@@ -1973,19 +1972,19 @@ class MarkdownExporter {
             return correctAnswers;
         }
 
-        // fallback：若answers有值且无正确答案，至少返回题号以生成表格
+        // Fallback: if answers exist without a key, return stub keys so a table can still render
         if (record.answers && Object.keys(record.answers).length > 0) {
             const stub = {};
             Object.keys(record.answers).forEach(key => { stub[key] = ''; });
             return stub;
         }
 
-        console.warn('[MarkdownExporter] 未找到正确答案数据，记录ID:', record.id);
+        console.warn('[MarkdownExporter] No correct answer data found for record ID:', record.id);
         return {};
     }
 
     /**
-     * 提取题目编号
+     * Extract question numbers
      */
     extractQuestionNumbers(userAnswers, correctAnswers, comparison = {}) {
         const allQuestions = new Set();
@@ -1997,17 +1996,17 @@ class MarkdownExporter {
             });
         };
 
-        // 从用户答案/正确答案提取
+        // Extract from user answers, correct answers, and comparisons
         addFrom(userAnswers || {});
         addFrom(correctAnswers || {});
         addFrom(comparison || {});
 
-        // 如果没有找到题目，生成默认序号
+        // Generate default question numbers if none were found
         if (allQuestions.size === 0) {
             const maxQuestions = Math.max(
                 Object.keys(userAnswers).length,
                 Object.keys(correctAnswers).length,
-                13 // 默认最大题目数
+                13 // Default max question count
             );
             for (let i = 1; i <= maxQuestions; i++) {
                 allQuestions.add(i);
@@ -2018,7 +2017,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 从键名中提取数字
+     * Extract numeric question ID from key
      */
     extractNumber(key) {
         const match = key.match(/(\d+)/);
@@ -2026,16 +2025,16 @@ class MarkdownExporter {
     }
 
     /**
-     * 获取用户答案
+     * Get user answer for a question number
      */
     getUserAnswer(answers, questionNum) {
-        // 尝试不同的键名格式
+        // Try multiple key formats
         const possibleKeys = [`q${questionNum}`, `question${questionNum}`, questionNum.toString()];
 
         for (const key of possibleKeys) {
             if (answers[key] !== undefined) {
                 const answer = answers[key];
-                // 如果是数组（历史记录），取最后一个
+                // If an array (history), use the latest entry
                 if (Array.isArray(answer)) {
                     return answer[answer.length - 1]?.value || answer[answer.length - 1];
                 }
@@ -2047,7 +2046,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 获取正确答案
+     * Get correct answer for a question number
      */
     getCorrectAnswer(correctAnswers, questionNum) {
         const possibleKeys = [`q${questionNum}`, `question${questionNum}`, questionNum.toString()];
@@ -2062,23 +2061,23 @@ class MarkdownExporter {
     }
 
     /**
-     * 比较答案
+     * Compare user and correct answers
      */
     compareAnswers(userAnswer, correctAnswer) {
         if (!userAnswer || !correctAnswer) {
             return false;
         }
 
-        // 标准化答案进行比较
+        // Normalize before comparing
         const normalize = (str) => String(str).trim().toLowerCase();
         return normalize(userAnswer) === normalize(correctAnswer);
     }
 
     /**
-     * 显示进度指示器
+     * Show progress indicator overlay
      */
     showProgressIndicator() {
-        // 移除已存在的进度指示器
+        // Remove any existing progress indicator
         this.hideProgressIndicator();
 
         const progressHtml = `
@@ -2112,7 +2111,7 @@ class MarkdownExporter {
                             margin: 0 auto;
                         "></div>
                     </div>
-                    <div id="export-progress-text">正在准备导出...</div>
+                    <div id="export-progress-text">Preparing export...</div>
                 </div>
             </div>
             <style>
@@ -2127,7 +2126,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 更新进度文本
+     * Update progress text
      */
     updateProgress(text) {
         const progressText = document.getElementById('export-progress-text');
@@ -2137,7 +2136,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 隐藏进度指示器
+     * Hide progress indicator
      */
     hideProgressIndicator() {
         const overlay = document.getElementById('export-progress-overlay');
@@ -2147,7 +2146,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 下载 Markdown 文件
+     * Download Markdown file
      */
     downloadMarkdownFile(content) {
         try {
@@ -2162,15 +2161,15 @@ class MarkdownExporter {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            console.log('[MarkdownExporter] 文件下载完成');
+            console.log('[MarkdownExporter] File download completed');
         } catch (error) {
-            console.error('[MarkdownExporter] 文件下载失败:', error);
+            console.error('[MarkdownExporter] File download failed:', error);
             throw error;
         }
     }
 }
 
-// 导出类
+// Export class
 window.MarkdownExporter = MarkdownExporter;
 
 
@@ -2192,14 +2191,14 @@ class PracticeRecordModal {
 
     show(record) {
         try {
-            // 详情展示用 medium；回顾时再按 id 拉 full，避免把注解灌进 modal 缓存。
+            // Use detail projection for display; fetch full by id on replay to avoid hydrating annotations into modal cache.
             const displayRecord = record;
             let processedRecord = record;
 
             if (window.DataConsistencyManager) {
                 const manager = new window.DataConsistencyManager();
                 processedRecord = manager.ensureConsistency(record);
-                console.log('[PracticeRecordModal] \u6570\u636e\u4e00\u81f4\u6027\u68c0\u67e5\u5b8c\u6210');
+                console.log('[PracticeRecordModal] Data consistency check complete');
             }
 
             processedRecord = this.prepareRecordForDisplay(processedRecord);
@@ -2221,9 +2220,9 @@ class PracticeRecordModal {
                 }
             }, 10);
         } catch (error) {
-            console.error('[PracticeRecordModal] \u663e\u793a\u5931\u8d25:', error);
+            console.error('[PracticeRecordModal] Failed to show modal:', error);
             if (typeof window.showMessage === 'function') {
-                window.showMessage('\u65e0\u6cd5\u663e\u793a\u7ec3\u4e60\u8bb0\u5f55', 'error');
+                window.showMessage('Unable to display practice record', 'error');
             }
         }
     }
@@ -2309,21 +2308,21 @@ class PracticeRecordModal {
                     || null;
                 if (!recordId && !this.currentRecord) {
                     if (typeof window.showMessage === 'function') {
-                        window.showMessage('未找到可回放记录', 'error');
+                        window.showMessage('No replayable record found', 'error');
                     }
                     return;
                 }
                 if (!window.app || typeof window.app.openPracticeRecordReplay !== 'function') {
                     if (typeof window.showMessage === 'function') {
-                        window.showMessage('当前版本不支持记录回放', 'error');
+                        window.showMessage('Record replay is not supported in this version', 'error');
                     }
                     return;
                 }
 
                 closeModal();
                 try {
-                    // 回顾必须 full：重新按 id 拉取含 highlights/notes 的完整记录。
-                    // 当前详情多为 medium，full 失败时不得回退 detail（缺注解）。
+                    // Replay requires full projection: refetch by id with highlights/notes.
+                    // Current details are usually detail-level; do not fall back to detail when full fails (missing annotations).
                     let replayRecord = null;
                     if (window.AppData && recordId) {
                         replayRecord = await window.AppData.practice.get(recordId, { projection: 'full' });
@@ -2333,17 +2332,17 @@ class PracticeRecordModal {
                         || this.currentRecord.realData
                         || this.currentRecord.rawData
                     )) {
-                        // 无 API 时仅允许已是 full 形态的 currentRecord。
+                        // Without API, only allow currentRecord if it already has full shape.
                         replayRecord = this.currentRecord;
                     }
                     if (!replayRecord) {
-                        throw new Error('无法加载完整记录用于回顾');
+                        throw new Error('Unable to load full record for replay');
                     }
                     await window.app.openPracticeRecordReplay(replayRecord);
                 } catch (error) {
-                    console.error('[PracticeRecordModal] 启动回放失败:', error);
+                    console.error('[PracticeRecordModal] Failed to launch replay:', error);
                     if (typeof window.showMessage === 'function') {
-                        window.showMessage(`无法回放该记录：${error.message || '未知错误'}`, 'error');
+                        window.showMessage(`Unable to replay this record: ${error.message || 'Unknown error'}`, 'error');
                     }
                 }
             };
@@ -2366,8 +2365,8 @@ class PracticeRecordModal {
 
     createModalHtml(record) {
         const metadata = record.metadata || {};
-        const examTitle = metadata.examTitle || record.title || record.examId || '\u672a\u77e5\u9898\u76ee';
-        const category = record.category || metadata.category || '\u672a\u77e5\u5206\u7c7b';
+        const examTitle = metadata.examTitle || record.title || record.examId || 'Unknown Exam';
+        const category = record.category || metadata.category || 'Unknown Category';
         const frequencyLabel = this.getFrequencyLabel(record);
         const startTimestamp = record.startTime || record.date;
         const formattedStart = this.formatDate(startTimestamp);
@@ -2380,14 +2379,14 @@ class PracticeRecordModal {
         const incorrectCount = summaryCounts.incorrect || 0;
         const unansweredCount = summaryCounts.unanswered || 0;
 
-        // 多套题模式的额外信息
+        // Additional info for multi-suite mode
         let multiSuiteInfo = '';
         if (record.multiSuite === true && record.suiteEntries && record.suiteEntries.length > 0) {
             const suiteCount = record.suiteEntries.length;
             const expectedCount = record.metadata?.expectedSuiteCount || suiteCount;
             multiSuiteInfo = `
                 <div class="meta-item">
-                    <span class="meta-label">\u5b8c\u6210\u5957\u9898\uff1a</span>
+                    <span class="meta-label">Suites Completed:</span>
                     <span class="meta-value">${suiteCount}/${expectedCount}</span>
                 </div>
             `;
@@ -2399,46 +2398,46 @@ class PracticeRecordModal {
             <div id="${this.modalId}" class="modal-overlay">
                 <div class="modal-container">
                     <div class="modal-header">
-                        <h3 class="modal-title">\u7ec3\u4e60\u8bb0\u5f55\u8be6\u60c5</h3>
-                        <button class="modal-close" aria-label="\u5173\u95ed\u5f39\u7a97">
+                        <h3 class="modal-title">Practice Record Details</h3>
+                        <button class="modal-close" aria-label="Close modal">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
                     <div class="modal-body">
                         <div class="record-summary">
-                            <h4 class="record-summary-replay-trigger" role="button" tabindex="0" aria-label="打开该练习记录回放">
+                            <h4 class="record-summary-replay-trigger" role="button" tabindex="0" aria-label="Open replay for this practice record">
                                 ${this.escapeHtml(category)} - ${this.escapeHtml(frequencyLabel)} - ${this.escapeHtml(examTitle)}
                             </h4>
                             <div class="record-meta">
                                 <div class="meta-item">
-                                    <span class="meta-label">\u7ec3\u4e60\u65f6\u95f4\uff1a</span>
+                                    <span class="meta-label">Practice Time:</span>
                                     <span class="meta-value">${this.escapeHtml(formattedStart)}</span>
                                 </div>
                                 <div class="meta-item">
-                                    <span class="meta-label">\u7528\u65f6\uff1a</span>
+                                    <span class="meta-label">Duration:</span>
                                     <span class="meta-value">${this.escapeHtml(formattedDuration)}</span>
                                 </div>
                                 <div class="meta-item">
-                                    <span class="meta-label">\u5f97\u5206\uff1a</span>
+                                    <span class="meta-label">Score:</span>
                                     <span class="meta-value score-highlight">${this.escapeHtml(score)}</span>
                                 </div>
                                 <div class="meta-item">
-                                    <span class="meta-label">\u51c6\u786e\u7387\uff1a</span>
-                                    <span class="meta-value">${accuracyPercent != null ? `${accuracyPercent}%` : '\u672a\u77e5'}</span>
+                                    <span class="meta-label">Accuracy:</span>
+                                    <span class="meta-value">${accuracyPercent != null ? `${accuracyPercent}%` : 'Unknown'}</span>
                                 </div>
                                 <div class="meta-item">
-                                    <span class="meta-label">\u9519\u9898\u6570\uff1a</span>
+                                    <span class="meta-label">Incorrect:</span>
                                     <span class="meta-value error-count">${incorrectCount}</span>
                                 </div>
                                 <div class="meta-item">
-                                    <span class="meta-label">\u672a\u4f5c\u7b54\uff1a</span>
+                                    <span class="meta-label">Unanswered:</span>
                                     <span class="meta-value unanswered-count">${unansweredCount}</span>
                                 </div>
                                 ${multiSuiteInfo}
                             </div>
                         </div>
                         <div class="answer-details">
-                            <h5>\u7b54\u9898\u8be6\u60c5</h5>
+                            <h5>Answer Details</h5>
                             ${answerSection}
                         </div>
                     </div>
@@ -2462,15 +2461,15 @@ class PracticeRecordModal {
         const frequency = record.frequency || metadata.frequency || 'unknown';
         const suiteEntries = this.getSuiteEntries(record);
 
-        // 检查是否为多套题模式
+        // Check if multi-suite mode
         if (record.multiSuite === true) {
             const source = metadata.source || 'listening';
             const sourceLabel = source.toUpperCase();
-            return `${sourceLabel} 多套题练习`;
+            return `${sourceLabel} Multi-Suite Practice`;
         }
 
         if (suiteEntries.length > 0) {
-            return '\u5957\u9898\u7ec3\u4e60';
+            return 'Suite Practice';
         }
         return this.formatFrequencyLabel(frequency);
     }
@@ -2504,7 +2503,7 @@ class PracticeRecordModal {
         if (typeof record.score === 'number' && typeof record.total === 'number') {
             return `${record.score}/${record.total}`;
         }
-        return '\u672a\u77e5';
+        return 'Unknown';
     }
 
     resolveAccuracy(record) {
@@ -2522,7 +2521,7 @@ class PracticeRecordModal {
 
     formatDate(value, format = 'YYYY-MM-DD HH:mm:ss') {
         if (!value) {
-            return '\u672a\u77e5';
+            return 'Unknown';
         }
         try {
             if (window.Utils && typeof window.Utils.formatDate === 'function') {
@@ -2533,21 +2532,21 @@ class PracticeRecordModal {
                 return parsed.toLocaleString();
             }
         } catch (error) {
-            console.warn('[PracticeRecordModal] \u65e5\u671f\u683c\u5f0f\u5316\u5931\u8d25:', error);
+            console.warn('[PracticeRecordModal] Date formatting failed:', error);
         }
-        return '\u672a\u77e5';
+        return 'Unknown';
     }
 
     formatDuration(seconds) {
         if (!Number.isFinite(seconds) || seconds < 0) {
-            return '\u672a\u77e5';
+            return 'Unknown';
         }
         const mins = Math.floor(seconds / 60);
         const remainingSeconds = seconds % 60;
         if (mins > 0) {
-            return `${mins}\u5206${remainingSeconds}\u79d2`;
+            return `${mins}m ${remainingSeconds}s`;
         }
-        return `${remainingSeconds}\u79d2`;
+        return `${remainingSeconds}s`;
     }
 
     getSuiteEntries(record) {
@@ -2559,40 +2558,40 @@ class PracticeRecordModal {
 
     formatSuiteEntryTitle(entry, index) {
         if (!entry) {
-            return `\u5957\u9898\u7b2c${index + 1}\u7bc7`;
+            return `Suite Passage ${index + 1}`;
         }
 
-        // 优先使用 suiteId 作为标题（对于多套题模式）
+        // Prefer suiteId as title for multi-suite mode
         if (entry.suiteId) {
             const suiteId = String(entry.suiteId).replace(/^(set|suite)/i, '');
-            return `套题 ${suiteId}`;
+            return `Suite ${suiteId}`;
         }
 
         const metadata = entry.metadata || {};
-        return metadata.examTitle || entry.title || entry.examTitle || `\u5957\u9898\u7b2c${index + 1}\u7bc7`;
+        return metadata.examTitle || entry.title || entry.examTitle || `Suite Passage ${index + 1}`;
     }
 
     formatFrequencyLabel(frequency) {
         const normalized = typeof frequency === 'string' ? frequency.trim().toLowerCase() : '';
         if (normalized === 'suite') {
-            return '\u5957\u9898\u7ec3\u4e60';
+            return 'Suite Practice';
         }
-        if (normalized === 'high' || normalized === '\u9ad8\u9891') {
-            return '\u9ad8\u9891';
+        if (normalized === 'high' || normalized === 'high frequency') {
+            return 'High Frequency';
         }
-        if (normalized === 'mid' || normalized === 'medium' || normalized === '\u4e2d\u9891') {
-            return '\u4e2d\u9891';
+        if (normalized === 'mid' || normalized === 'medium' || normalized === 'medium frequency') {
+            return 'Medium Frequency';
         }
-        if (normalized === 'low' || normalized === '\u4f4e\u9891') {
-            return '\u4f4e\u9891';
+        if (normalized === 'low' || normalized === 'low frequency') {
+            return 'Low Frequency';
         }
-        if (normalized === '\u6b21\u9ad8\u9891') {
-            return '\u6b21\u9ad8\u9891';
+        if (normalized === 'sub-high' || normalized === 'sub-high frequency') {
+            return 'Sub-High Frequency';
         }
-        if (normalized === '\u672a\u77e5\u9891\u7387') {
-            return '\u672a\u77e5\u9891\u7387';
+        if (normalized === 'unknown' || normalized === 'unknown frequency') {
+            return 'Unknown Frequency';
         }
-        return '\u672a\u77e5\u9891\u7387';
+        return 'Unknown Frequency';
     }
 
     generateAnswerTable(record) {
@@ -2605,7 +2604,7 @@ class PracticeRecordModal {
                     const entryRecord = this.prepareRecordForDisplay(entry);
                     const title = this.formatSuiteEntryTitle(entryRecord, index);
 
-                    // 为多套题模式添加套题得分信息
+                    // Add suite score info for multi-suite mode
                     let scoreInfo = '';
                     if (record.multiSuite === true && entry.scoreInfo) {
                         const correct = entry.scoreInfo.correct || 0;
@@ -2614,7 +2613,7 @@ class PracticeRecordModal {
                         const percentage = Number.isFinite(rawPercentage)
                             ? (Math.round(rawPercentage * 10) / 10).toFixed(1)
                             : '0.0';
-                        scoreInfo = `<div class="suite-score-info">得分: ${correct}/${total} (${percentage}%)</div>`;
+                        scoreInfo = `<div class="suite-score-info">Score: ${correct}/${total} (${percentage}%)</div>`;
                     }
 
                     const normalizedEntries = this.getNormalizedEntries(entryRecord);
@@ -2627,7 +2626,7 @@ class PracticeRecordModal {
                     }
 
                     if (!content || !String(content).trim()) {
-                        content = '<div class="no-answers-message"><p>\u6682\u65e0\u8be6\u7ec6\u7b54\u9898\u6570\u636e</p></div>';
+                        content = '<div class="no-answers-message"><p>No detailed answer data available</p></div>';
                     }
 
                     return `
@@ -2678,7 +2677,7 @@ class PracticeRecordModal {
         const hasSuites = Array.isArray(suites) && suites.length > 0;
         let entries = [];
 
-        // 套题详情优先使用分篇数据，避免顶层聚合数据导致错题数固定或重复统计。
+        // Prefer per-passage data for suite details to avoid fixed or duplicate error counts from top-level aggregates.
         if (!hasSuites) {
             entries = utils.getNormalizedEntries(record) || [];
         }
@@ -2727,7 +2726,7 @@ class PracticeRecordModal {
     renderAnswersSection(entries, options = {}) {
         const normalizedEntries = Array.isArray(entries) ? entries : [];
         if (normalizedEntries.length === 0) {
-            return '<div class="no-answers-message"><p>\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="no-answers-message"><p>No answer data available</p></div>';
         }
 
         const tableHtml = this.renderEntriesTable(normalizedEntries);
@@ -2749,14 +2748,14 @@ class PracticeRecordModal {
 
     renderEntriesTable(entries) {
         if (!Array.isArray(entries) || entries.length === 0) {
-            return '<div class="answers-table-container"><p class="no-details">\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="answers-table-container"><p class="no-details">No answer data available</p></div>';
         }
 
         const rows = entries
             .map((entry) => {
                 const questionLabel = this.escapeHtml(entry.displayNumber || '');
-                const userDisplay = this.escapeHtml(entry.userAnswer || '\u672a\u4f5c\u7b54');
-                const correctDisplay = this.escapeHtml(entry.correctAnswer || '\u65e0');
+                const userDisplay = this.escapeHtml(entry.userAnswer || 'Unanswered');
+                const correctDisplay = this.escapeHtml(entry.correctAnswer || 'None');
 
                 let resultIcon = '\u2753';
                 let resultClass = 'unknown';
@@ -2785,10 +2784,10 @@ class PracticeRecordModal {
                 <table class="answer-table">
                     <thead>
                         <tr>
-                            <th>\u9898\u53f7</th>
-                            <th>\u6b63\u786e\u7b54\u6848</th>
-                            <th>\u6211\u7684\u7b54\u6848</th>
-                            <th>\u5bf9\u9519</th>
+                            <th>No.</th>
+                            <th>Correct Answer</th>
+                            <th>Your Answer</th>
+                            <th>Result</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -2801,7 +2800,7 @@ class PracticeRecordModal {
 
     generateLegacyAnswerTableForSingle(record) {
         if (!record) {
-            return '<div class="no-answers-message"><p>\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="no-answers-message"><p>No answer data available</p></div>';
         }
 
         if (record.answerComparison && Object.keys(record.answerComparison).length > 0) {
@@ -2814,7 +2813,7 @@ class PracticeRecordModal {
         const questionNumbers = this.extractLegacyQuestionNumbers(answers, correctAnswers);
 
         if (questionNumbers.length === 0) {
-            return '<div class="no-answers-message"><p>\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="no-answers-message"><p>No answer data available</p></div>';
         }
 
         const rows = questionNumbers
@@ -2824,8 +2823,8 @@ class PracticeRecordModal {
                 const isCorrect = this.compareLegacyAnswers(userAnswer, correctAnswer);
                 const resultClass = isCorrect ? 'correct' : 'incorrect';
                 const resultIcon = isCorrect ? '&#10003;' : '&#10005;';
-                const safeUser = userAnswer != null ? this.truncateAnswer(userAnswer) : '\u672a\u4f5c\u7b54';
-                const safeCorrect = correctAnswer != null ? this.truncateAnswer(correctAnswer) : '\u65e0';
+                const safeUser = userAnswer != null ? this.truncateAnswer(userAnswer) : 'Unanswered';
+                const safeCorrect = correctAnswer != null ? this.truncateAnswer(correctAnswer) : 'None';
 
                 return `
                     <tr class="answer-row ${resultClass}">
@@ -2847,10 +2846,10 @@ class PracticeRecordModal {
                 <table class="answer-table">
                     <thead>
                         <tr>
-                            <th>\u9898\u53f7</th>
-                            <th>\u6b63\u786e\u7b54\u6848</th>
-                            <th>\u6211\u7684\u7b54\u6848</th>
-                            <th>\u5bf9\u9519</th>
+                            <th>No.</th>
+                            <th>Correct Answer</th>
+                            <th>Your Answer</th>
+                            <th>Result</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -2863,7 +2862,7 @@ class PracticeRecordModal {
 
     generateLegacyTableFromComparison(answerComparison) {
         if (!answerComparison || Object.keys(answerComparison).length === 0) {
-            return '<div class="no-answers-message"><p>\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="no-answers-message"><p>No answer data available</p></div>';
         }
 
         const cloneDeep = (data) => JSON.parse(JSON.stringify(data || {}));
@@ -2959,7 +2958,7 @@ class PracticeRecordModal {
             .filter(Boolean);
 
         if (sanitizedRows.length === 0) {
-            return '<div class="no-answers-message"><p>\u6682\u65e0\u7b54\u9898\u6570\u636e</p></div>';
+            return '<div class="no-answers-message"><p>No answer data available</p></div>';
         }
 
         const rows = sanitizedRows
@@ -2971,10 +2970,10 @@ class PracticeRecordModal {
 
                 const userDisplay = entry.userAnswer
                     ? this.truncateAnswer(entry.userAnswer)
-                    : '\u672a\u4f5c\u7b54';
+                    : 'Unanswered';
                 const correctDisplay = entry.correctAnswer
                     ? this.truncateAnswer(entry.correctAnswer)
-                    : '\u65e0';
+                    : 'None';
 
                 return `
                     <tr class="answer-row ${resultClass}">
@@ -2996,10 +2995,10 @@ class PracticeRecordModal {
                 <table class="answer-table">
                     <thead>
                         <tr>
-                            <th>\u9898\u53f7</th>
-                            <th>\u6b63\u786e\u7b54\u6848</th>
-                            <th>\u6211\u7684\u7b54\u6848</th>
-                            <th>\u5bf9\u9519</th>
+                            <th>No.</th>
+                            <th>Correct Answer</th>
+                            <th>Your Answer</th>
+                            <th>Result</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -3057,7 +3056,7 @@ class PracticeRecordModal {
             return false;
         }
         const lowered = text.toLowerCase();
-        if (lowered === 'n/a' || lowered === 'no answer' || lowered === '未作答' || lowered === '无' || lowered === 'none') {
+        if (lowered === 'n/a' || lowered === 'no answer' || lowered === 'unanswered' || lowered === 'none') {
             return false;
         }
         if (/^\[object\s[^\]]+\]$/i.test(text)) {
@@ -3340,7 +3339,7 @@ class PracticeRecordModal {
             record = await window.AppData.practice.get(targetId, { projection: 'full' });
 
             if (!record) {
-                throw new Error('\u8bb0\u5f55\u4e0d\u5b58\u5728');
+                throw new Error('Record not found');
             }
 
             const exporter = new MarkdownExporter();
@@ -3351,9 +3350,9 @@ class PracticeRecordModal {
             const enrichedRecord = this.prepareRecordForDisplay({
                 ...record,
                 examInfo: exam || {},
-                title: record.title || record.metadata?.examTitle || exam?.title || record.examId || '\u672a\u77e5\u9898\u76ee',
-                category: record.category || record.metadata?.category || exam?.category || '\u672a\u77e5\u5206\u7c7b',
-                frequency: record.frequency || record.metadata?.frequency || exam?.frequency || '\u672a\u77e5\u9891\u7387'
+                title: record.title || record.metadata?.examTitle || exam?.title || record.examId || 'Unknown Exam',
+                category: record.category || record.metadata?.category || exam?.category || 'Unknown Category',
+                frequency: record.frequency || record.metadata?.frequency || exam?.frequency || 'Unknown Frequency'
             }, exam);
 
             const markdown = exporter.generateRecordMarkdown(enrichedRecord);
@@ -3369,12 +3368,12 @@ class PracticeRecordModal {
             URL.revokeObjectURL(url);
 
             if (typeof window.showMessage === 'function') {
-                window.showMessage('\u7ec3\u4e60\u8bb0\u5f55\u5df2\u5bfc\u51fa', 'success');
+                window.showMessage('Practice record exported', 'success');
             }
         } catch (error) {
-            console.error('[PracticeRecordModal] \u5bfc\u51fa\u5931\u8d25:', error);
+            console.error('[PracticeRecordModal] Export failed:', error);
             if (typeof window.showMessage === 'function') {
-                window.showMessage(`\u5bfc\u51fa\u5931\u8d25\uff1a${error.message}`, 'error');
+                window.showMessage(`Export failed: ${error.message}`, 'error');
             }
         }
     }
@@ -3392,14 +3391,14 @@ if (!window.practiceRecordModal.showById) {
             record = await window.AppData.practice.get(targetId, { projection: 'detail' });
 
             if (!record) {
-                throw new Error('\u8bb0\u5f55\u4e0d\u5b58\u5728');
+                throw new Error('Record not found');
             }
 
             this.show(record);
         } catch (error) {
-            console.error('[PracticeRecordModal] showById \u5931\u8d25:', error);
+            console.error('[PracticeRecordModal] showById failed:', error);
             if (typeof window.showMessage === 'function') {
-                window.showMessage(`\u65e0\u6cd5\u663e\u793a\u7ec3\u4e60\u8bb0\u5f55\uff1a${error.message}`, 'error');
+                window.showMessage(`Unable to display practice record: ${error.message}`, 'error');
             }
         }
     };
@@ -3408,8 +3407,8 @@ if (!window.practiceRecordModal.showById) {
 
 /* ===== js/components/practiceHistoryEnhancer.js ===== */
 /**
- * 练习历史增强器
- * 为练习历史组件添加 Markdown 导出和详情弹窗功能
+ * Practice History Enhancer
+ * Adds Markdown export and record detail modal support to the practice history component
  */
 class PracticeHistoryEnhancer {
     constructor() {
@@ -3417,49 +3416,49 @@ class PracticeHistoryEnhancer {
     }
 
     /**
-     * 初始化增强功能
+     * Initialize enhancements
      */
     initialize() {
         if (this.initialized) {
-            console.log('[PracticeHistoryEnhancer] 已初始化，跳过重复初始化');
+            console.log('[PracticeHistoryEnhancer] Already initialized, skipping duplicate initialization');
             return;
         }
 
-        // 立即标记为初始化中，防止重复调用
+        // Mark as initialized immediately to prevent duplicate calls
         this.initialized = true;
 
         try {
-            console.log('[PracticeHistoryEnhancer] 开始初始化');
+            console.log('[PracticeHistoryEnhancer] Starting initialization');
 
-            // 等待练习历史组件加载
+            // Wait for the practice history component to load
             this.waitForPracticeHistory().then(() => {
                 this.enhancePracticeHistory();
-                console.log('[PracticeHistoryEnhancer] 练习历史增强功能已初始化');
+                console.log('[PracticeHistoryEnhancer] Practice history enhancements initialized');
             }).catch(error => {
-                console.error('[PracticeHistoryEnhancer] 初始化失败:', error);
-                // 提供降级功能
+                console.error('[PracticeHistoryEnhancer] Initialization failed:', error);
+                // Provide fallback functionality
                 this.initializeFallback();
             });
         } catch (error) {
-            console.error('[PracticeHistoryEnhancer] 初始化过程出错:', error);
+            console.error('[PracticeHistoryEnhancer] Error during initialization:', error);
             this.initializeFallback();
         }
     }
 
     /**
-     * 降级初始化
+     * Fallback initialization
      */
     initializeFallback() {
-        console.log('[PracticeHistoryEnhancer] 使用降级初始化');
+        console.log('[PracticeHistoryEnhancer] Using fallback initialization');
 
-        // 确保基本的全局函数可用
+        // Ensure basic global functions are available
         if (!window.showRecordDetails) {
             window.showRecordDetails = (recordId) => {
                 this.showRecordDetails(recordId);
             };
         }
 
-        // 确保导出功能可用
+        // Ensure export functionality is available
         if (!window.exportPracticeDataEnhanced) {
             window.exportPracticeDataEnhanced = () => {
                 this.showExportDialog();
@@ -3467,21 +3466,21 @@ class PracticeHistoryEnhancer {
         }
 
         this.initialized = true;
-        console.log('[PracticeHistoryEnhancer] 降级初始化完成');
+        console.log('[PracticeHistoryEnhancer] Fallback initialization complete');
     }
 
     /**
-     * 等待练习历史组件加载
+     * Wait for practice history component to load
      */
     async waitForPracticeHistory() {
         return new Promise((resolve, reject) => {
             let checkCount = 0;
-            const maxChecks = 50; // 最多检查50次（5秒）
+            const maxChecks = 50; // Up to 50 checks (5 seconds)
 
             const checkInterval = setInterval(() => {
                 checkCount++;
 
-                // 检查是否有练习历史相关的函数或组件
+                // Check for practice history functions or components
                 const hasStandardComponent = window.app?.components?.practiceHistory;
                 const hasBasicStructure = document.querySelector('.practice-history') ||
                                         document.querySelector('#practice-records') ||
@@ -3489,35 +3488,35 @@ class PracticeHistoryEnhancer {
 
                 if (hasStandardComponent || hasBasicStructure) {
                     clearInterval(checkInterval);
-                    console.log('[PracticeHistoryEnhancer] 检测到练习历史组件');
+                    console.log('[PracticeHistoryEnhancer] Practice history component detected');
                     resolve();
                     return;
                 }
 
-                // 超时处理
+                // Handle timeout
                 if (checkCount >= maxChecks) {
                     clearInterval(checkInterval);
-                    console.warn('[PracticeHistoryEnhancer] 等待超时，继续初始化');
-                    resolve(); // 不reject，继续初始化
+                    console.warn('[PracticeHistoryEnhancer] Wait timed out, continuing initialization');
+                    resolve(); // Do not reject; continue initialization
                 }
             }, 100);
         });
     }
 
     /**
-     * 增强练习历史组件
+     * Enhance the practice history component
      */
     enhancePracticeHistory() {
         try {
-            // 检查是否有标准的练习历史组件
+            // Check whether the standard practice history component exists
             if (window.app?.components?.practiceHistory) {
                 const practiceHistory = window.app.components.practiceHistory;
 
-                // 保存原始方法
+                // Preserve original methods
                 const originalCreateRecordItem = practiceHistory.createRecordItem?.bind(practiceHistory);
                 const originalExportHistory = practiceHistory.exportHistory?.bind(practiceHistory);
 
-                // 增强 createRecordItem 方法，添加可点击标题
+                // Enhance createRecordItem to make titles clickable
                 if (originalCreateRecordItem) {
                     practiceHistory.createRecordItem = (record) => {
                         const html = originalCreateRecordItem(record);
@@ -3527,42 +3526,42 @@ class PracticeHistoryEnhancer {
                         }
                         return String(html).replace(
                             /<h4([^>]*\bclass=(["'])(?=[^"']*\brecord-title\b)[^"']*\2[^>]*)>([\s\S]*?)<\/h4>/i,
-                            `<h4$1 data-record-id="${safeId}" onclick="window.practiceHistoryEnhancer.showRecordDetails(this.dataset.recordId)" title="点击查看详情">$3</h4>`
+                            `<h4$1 data-record-id="${safeId}" onclick="window.practiceHistoryEnhancer.showRecordDetails(this.dataset.recordId)" title="Click to view details">$3</h4>`
                         );
                     };
                 }
 
-                // 增强导出功能，添加 Markdown 导出选项
+                // Enhance export functionality with Markdown export option
                 if (originalExportHistory) {
                     practiceHistory.exportHistory = () => {
                         this.showExportDialog();
                     };
                 }
 
-                // 添加显示记录详情的方法
+                // Add method to show record details
                 practiceHistory.showRecordDetails = (recordId) => {
                     this.showRecordDetails(recordId);
                 };
 
-                console.log('[PracticeHistoryEnhancer] 标准练习历史组件已增强');
+                console.log('[PracticeHistoryEnhancer] Standard practice history component enhanced');
             } else {
-                // 对于improved-working-system.html这样的系统，直接增强全局函数
+                // For systems like improved-working-system.html, enhance global functions directly
                 if (typeof window.exportPracticeData === 'function') {
-                    console.log('[PracticeHistoryEnhancer] 检测到全局导出函数');
+                    console.log('[PracticeHistoryEnhancer] Global export function detected');
                 }
 
-                // 确保全局可以访问showRecordDetails方法
+                // Ensure showRecordDetails is accessible globally
                 if (!window.showRecordDetails) {
                     window.showRecordDetails = (recordId) => {
                         this.showRecordDetails(recordId);
                     };
                 }
 
-                console.log('[PracticeHistoryEnhancer] 全局函数已增强');
+                console.log('[PracticeHistoryEnhancer] Global functions enhanced');
             }
         } catch (error) {
-            console.error('[PracticeHistoryEnhancer] 增强过程出错:', error);
-            // 确保基本功能可用
+            console.error('[PracticeHistoryEnhancer] Error during enhancement:', error);
+            // Ensure basic functionality remains available
             if (!window.showRecordDetails) {
                 window.showRecordDetails = (recordId) => {
                     this.showRecordDetails(recordId);
@@ -3584,14 +3583,14 @@ class PracticeHistoryEnhancer {
     }
 
     /**
-     * 显示导出选择对话框
+     * Show export format selection dialog
      */
     showExportDialog() {
         const dialogHtml = `
             <div id="export-dialog" class="modal-overlay">
                 <div class="modal-container" style="max-width: 500px;">
                     <div class="modal-header">
-                        <h3 class="modal-title">导出练习记录</h3>
+                        <h3 class="modal-title">Export Practice Records</h3>
                         <button class="modal-close" onclick="document.getElementById('export-dialog').remove()">
                             <i class="fas fa-times"></i>
                         </button>
@@ -3599,20 +3598,20 @@ class PracticeHistoryEnhancer {
 
                     <div class="modal-body">
                         <div class="export-options">
-                            <h4>选择导出格式：</h4>
+                            <h4>Select export format:</h4>
                             <div class="format-options">
                                 <label class="format-option">
                                     <input type="radio" name="export-format" value="json" checked>
                                     <div class="option-content">
-                                        <strong>JSON 格式</strong>
-                                        <p>完整的数据格式，可用于备份和导入</p>
+                                        <strong>JSON Format</strong>
+                                        <p>Complete data format for backup and re-import</p>
                                     </div>
                                 </label>
                                 <label class="format-option">
                                     <input type="radio" name="export-format" value="markdown">
                                     <div class="option-content">
-                                        <strong>Markdown 格式</strong>
-                                        <p>易读的文档格式，包含详细的答题表格</p>
+                                        <strong>Markdown Format</strong>
+                                        <p>Readable document format with detailed answer tables</p>
                                     </div>
                                 </label>
                             </div>
@@ -3621,10 +3620,10 @@ class PracticeHistoryEnhancer {
 
                     <div class="modal-footer">
                         <button class="btn btn-secondary" onclick="document.getElementById('export-dialog').remove()">
-                            取消
+                            Cancel
                         </button>
                         <button class="btn btn-primary" onclick="window.practiceHistoryEnhancer.performExport()">
-                            <i class="fas fa-download"></i> 导出
+                            <i class="fas fa-download"></i> Export
                         </button>
                     </div>
                 </div>
@@ -3635,7 +3634,7 @@ class PracticeHistoryEnhancer {
     }
 
     /**
-     * 执行导出
+     * Perform the selected export
      */
     async performExport() {
         try {
@@ -3650,33 +3649,33 @@ class PracticeHistoryEnhancer {
             document.getElementById('export-dialog')?.remove();
 
         } catch (error) {
-            console.error('导出失败:', error);
-            window.showMessage('导出失败: ' + error.message, 'error');
+            console.error('Export failed:', error);
+            window.showMessage('Export failed: ' + error.message, 'error');
         }
     }
 
     /**
-     * 导出为 Markdown 格式
+     * Export as Markdown format
      */
     async exportAsMarkdown() {
         if (!window.MarkdownExporter) {
-            throw new Error('MarkdownExporter 未加载');
+            throw new Error('MarkdownExporter is not loaded');
         }
 
         const exporter = new MarkdownExporter();
         await exporter.exportToMarkdown();
 
-        window.showMessage('Markdown 格式导出成功', 'success');
+        window.showMessage('Exported to Markdown successfully', 'success');
     }
 
     /**
-     * 导出为 JSON 格式
+     * Export as JSON format
      */
     async exportAsJSON() {
         try {
             const practiceRecords = await window.AppData.practice.list({ projection: 'light' });
             if (!Array.isArray(practiceRecords) || practiceRecords.length === 0) {
-                throw new Error('没有练习记录可导出');
+                throw new Error('No practice records available to export');
             }
             const data = await window.AppData.backups.export({ domains: ['practice'] });
 
@@ -3691,19 +3690,19 @@ class PracticeHistoryEnhancer {
             URL.revokeObjectURL(url);
 
             if (window.showMessage) {
-                window.showMessage('JSON 格式导出成功', 'success');
+                window.showMessage('Exported to JSON successfully', 'success');
             }
 
         } catch (error) {
-            console.error('JSON导出失败:', error);
+            console.error('JSON export failed:', error);
             throw error;
         }
     }
 
     /**
-     * 从统一练习记录 API 获取练习记录，避免 legacy storage 影子键回灌。
-     * 默认 medium 投影：详情答案层，不含 highlights/notes。
-     * 回顾模式请用 fetchRecordById(id, { projection: 'full' })。
+     * Fetch a practice record from the unified Practice Records API to avoid legacy storage shadow keys.
+     * Defaults to 'detail' projection (answer details without highlights/notes).
+     * For replay mode, call fetchRecordById(id, { projection: 'full' }).
      */
     async fetchRecordById(recordId, options = {}) {
         const toIdStr = (v) => v == null ? '' : String(v);
@@ -3714,44 +3713,44 @@ class PracticeHistoryEnhancer {
     }
 
     /**
-      * 显示记录详情
-      */
+     * Show record details
+     */
     async showRecordDetails(recordId) {
         try {
             const record = await this.fetchRecordById(recordId);
 
             if (!record) {
-                throw new Error('记录不存在');
+                throw new Error('Record not found');
             }
 
-            // 使用练习记录弹窗组件显示详情
+            // Display details using the practice record modal component
             if (window.practiceRecordModal) {
                 window.practiceRecordModal.show(record);
             } else {
-                throw new Error('PracticeRecordModal 组件未加载');
+                throw new Error('PracticeRecordModal component is not loaded');
             }
 
         } catch (error) {
-            console.error('显示记录详情失败:', error);
+            console.error('Failed to show record details:', error);
             if (window.showMessage) {
-                window.showMessage('无法显示记录详情: ' + error.message, 'error');
+                window.showMessage('Unable to display record details: ' + error.message, 'error');
             } else {
-                alert('无法显示记录详情: ' + error.message);
+                alert('Unable to display record details: ' + error.message);
             }
         }
     }
 }
 
-// 创建全局实例
+// Create global instance
 window.practiceHistoryEnhancer = new PracticeHistoryEnhancer();
 
-// 统一初始化逻辑
+// Unified initialization logic
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         window.practiceHistoryEnhancer.initialize();
     });
 } else {
-    // 页面已加载完成，延迟初始化
+    // Page already loaded; initialize after a short delay
     setTimeout(() => {
         window.practiceHistoryEnhancer.initialize();
     }, 100);
@@ -3840,7 +3839,7 @@ if (document.readyState === 'loading') {
             return false;
         }
         var lowered = normalized.toLowerCase();
-        if (lowered === 'n/a' || lowered === 'no answer' || lowered === '未作答' || lowered === '无' || lowered === 'none') {
+        if (lowered === 'n/a' || lowered === 'no answer' || lowered === 'none') {
             return false;
         }
         return true;
@@ -3913,27 +3912,27 @@ if (document.readyState === 'loading') {
 
 /* ===== js/core/practiceRecorder.js ===== */
 /**
- * 练习记录管理器
- * 负责练习会话管理、成绩记录和数据持久化
+ * Practice record manager
+ * Manages practice sessions, score recording, and data persistence
  */
 class PracticeRecorder {
     constructor() {
         this.activeSessions = new Map();
         this.sessionListeners = new Map();
         this.sessionStartGenerations = new WeakMap();
-        this.autoSaveInterval = 30000; // 30秒自动保存
+        this.autoSaveInterval = 30000; // Auto-save every 30s
         this.autoSaveTimer = null;
 
         this.practiceTypeCache = new Map();
 
-        // 异步初始化
+        // Async initialization
         this.ready = (async () => {
             await window.AppData.ready;
             await this.initialize();
         })();
 
         this.ready.catch(error => {
-            console.error('[PracticeRecorder] 初始化失败', error);
+            console.error('[PracticeRecorder] Initialization failed', error);
         });
     }
 
@@ -4051,7 +4050,7 @@ class PracticeRecorder {
                 return window.EnvironmentDetector.isInTestEnvironment();
             }
         } catch (error) {
-            console.warn('[PracticeRecorder] 环境探测失败，默认按生产环境处理:', error);
+            console.warn('[PracticeRecorder] Environment probe failed; defaulting to production mode:', error);
         }
         return false;
     }
@@ -4104,7 +4103,7 @@ class PracticeRecorder {
                 await window.AppData.recovery.discardRejectedCompletion(stale.id || stale.sessionId || stale.recordId);
             }
         } catch (error) {
-            console.warn('[PracticeRecorder] 记录拒绝的完成负载失败:', error);
+            console.warn('[PracticeRecorder] Failed to record rejected completion payload:', error);
         }
     }
 
@@ -4248,33 +4247,33 @@ class PracticeRecorder {
     }
 
     /**
-     * 初始化练习记录器
+     * Initialize practice recorder
      */
     async initialize() {
-        console.log('[PracticeRecorder] 初始化完成');
+        console.log('[PracticeRecorder] Initialization complete');
 
-        // 恢复活动会话
+        // Restore active sessions
         await this.restoreActiveSessions();
 
-        // 恢复临时存储的记录
+        // Recover temporary records
         await this.recoverTemporaryRecords();
 
-        // 设置消息监听器
+        // Set up message listeners
         this.setupMessageListeners();
 
-        // 启动自动保存
+        // Start auto-save
         this.startAutoSave();
 
-        // 页面卸载时保存数据 - 全局事件必须使用原生 addEventListener
+        // Save data on page unload (native addEventListener required for global events)
         window.addEventListener('beforeunload', () => {
             this.saveAllSessions().catch(error => {
-                console.error('[PracticeRecorder] 页面关闭时保存会话失败:', error);
+                console.error('[PracticeRecorder] Failed to save sessions on page unload:', error);
             });
         });
     }
 
     /**
-     * 恢复活动会话
+     * Restore active sessions
      */
     async restoreActiveSessions() {
         const raw = await window.AppData.recovery.listActiveSessions();
@@ -4297,15 +4296,15 @@ class PracticeRecorder {
     }
 
     /**
-     * 设置消息监听器
+     * Set up message listeners
      */
     setupMessageListeners() {
-        // 监听来自考试窗口的消息 - 全局事件必须使用原生 addEventListener
+        // Listen for messages from exam windows (native addEventListener required)
         window.addEventListener('message', (event) => {
             this.handleExamMessage(event);
         });
 
-        // 监听页面可见性变化 - 全局事件必须使用原生 addEventListener
+        // Listen for page visibility changes (native addEventListener required)
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) {
                 this.checkSessionStatus();
@@ -4314,7 +4313,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 处理来自考试窗口的消息
+     * Handle messages from exam windows
      */
     handleExamMessage(event) {
         const normalized = this.normalizeIncomingMessage(event && event.data);
@@ -4380,7 +4379,7 @@ class PracticeRecorder {
         if (normalizedType === 'session_completed') {
             const shaped = this.ensureCompletionPayloadShape(payload);
             if (!shaped) {
-                console.warn('[PracticeRecorder] 收到无法识别的练习完成数据，已忽略');
+                console.warn('[PracticeRecorder] Ignored unrecognized practice completion payload');
                 return null;
             }
             return { type: 'session_completed', data: shaped };
@@ -4624,7 +4623,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 开始练习会话
+     * Start a practice session
      */
     startPracticeSession(examId, examData = {}) {
         const requestedSessionId = examData && examData.sessionId != null
@@ -4665,8 +4664,8 @@ class PracticeRecorder {
                 userAgent: navigator.userAgent,
                 screenResolution: `${screen.width}x${screen.height}`,
                 timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                // 启动时捕获的题库配置 ID：mixin/调用方传入则写进会话 metadata，后续经
-                // handleSessionCompleted 的 buildRecordMetadata 透传到记录 metadata。
+                // Library configuration ID captured at launch: written into session metadata
+                // when provided and forwarded to record metadata via handleSessionCompleted.
                 libraryConfigurationId: (examData && examData.libraryConfigurationId != null)
                     ? examData.libraryConfigurationId
                     : null
@@ -4679,25 +4678,25 @@ class PracticeRecorder {
             sessionData.metadata.examTitle = examData.title;
         }
 
-        // 存储会话
+        // Store session
         this.activeSessions.set(examId, sessionData);
         this.persistActiveSession(sessionData, previousEntityId).catch(error => {
-            console.error('[PracticeRecorder] 保存活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save active session:', error);
         });
 
-        // 设置会话监听器
+        // Set up session listener
         this.setupSessionListener(examId);
 
         console.log(`Practice session started for exam: ${examId}`);
 
-        // 触发事件
+        // Dispatch event
         this.dispatchSessionEvent('sessionStarted', { examId, sessionData });
 
         return sessionData;
     }
 
     /**
-     * 处理会话开始
+     * Handle session start
      */
     handleSessionStarted(data) {
         const examId = data && data.examId != null ? String(data.examId).trim() : '';
@@ -4748,14 +4747,14 @@ class PracticeRecorder {
 
         this.activeSessions.set(examId, session);
         this.persistActiveSession(session, previousEntityId).catch(error => {
-            console.error('[PracticeRecorder] 保存活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save active session:', error);
         });
 
         console.log(`Session confirmed started: ${examId}`);
     }
 
     /**
-     * 处理会话进度更新
+     * Handle session progress update
      */
     handleSessionProgress(data) {
         const { examId, progress, answers } = data;
@@ -4774,17 +4773,17 @@ class PracticeRecorder {
 
         this.activeSessions.set(examId, session);
 
-        // 触发进度事件
+        // Dispatch progress event
         this.dispatchSessionEvent('sessionProgress', { examId, progress });
     }
 
     /**
-     * 处理会话完成
+     * Handle session completion
      */
     async handleSessionCompleted(rawData) {
         const payload = this.ensureCompletionPayloadShape(rawData);
         if (!payload) {
-            console.warn('[PracticeRecorder] 无法处理会话完成事件：缺少必要数据');
+            console.warn('[PracticeRecorder] Cannot handle session completion: missing required data');
             return;
         }
 
@@ -4829,7 +4828,7 @@ class PracticeRecorder {
         let syntheticSession = false;
         if (!session) {
             if (!this.isSyntheticSessionAllowed(payload)) {
-                console.error('[PracticeRecorder] 活动会话缺失，生产环境拒绝合成数据保存:', {
+                console.error('[PracticeRecorder] Active session missing; rejecting synthetic save in production:', {
                     resolvedExamId,
                     sessionId: payload.sessionId || null,
                     candidates: candidateExamIds
@@ -4843,7 +4842,7 @@ class PracticeRecorder {
             }
             session = this.buildSyntheticCompletionSession(resolvedExamId, results, payload.sessionId);
             syntheticSession = true;
-            console.warn('[PracticeRecorder] 未找到匹配的活动会话，测试环境启用合成数据保存:', resolvedExamId);
+            console.warn('[PracticeRecorder] No matching active session found; enabling synthetic save in test environment:', resolvedExamId);
         }
 
         const resolvedEndTime = (() => {
@@ -4995,7 +4994,7 @@ class PracticeRecorder {
             || metadata?.allowStandaloneSave;
 
         if (suiteSessionId && !allowSuiteStandaloneSave) {
-            console.log(`[PracticeRecorder] 套题模式条目 ${resolvedExamId} 属于 ${suiteSessionId}，跳过单篇记录保存。`);
+            console.log(`[PracticeRecorder] Suite entry ${resolvedExamId} belongs to ${suiteSessionId}; skipping standalone record save.`);
             if (!syntheticSession && this.activeSessions.has(resolvedExamId)) {
                 this.endPracticeSession(resolvedExamId);
             }
@@ -5020,11 +5019,11 @@ class PracticeRecorder {
 
             return savedRecord;
         } catch (error) {
-            console.error('[PracticeRecorder] 处理完成会话时出错:', error);
+            console.error('[PracticeRecorder] Error handling completed session:', error);
             try {
                 await this.saveToTemporaryStorage(practiceRecord);
             } catch (recoveryError) {
-                console.error('[PracticeRecorder] canonical 与 recovery 提交均失败:', recoveryError);
+                console.error('[PracticeRecorder] Both canonical and recovery commits failed:', recoveryError);
                 error.recoveryError = recoveryError;
             }
             throw error;
@@ -5061,13 +5060,13 @@ class PracticeRecorder {
                 }
             }
         } catch (error) {
-            console.warn('[PracticeRecorder] 无法从应用状态解析套题会话:', error);
+            console.warn('[PracticeRecorder] Failed to resolve suite session from app state:', error);
         }
         return null;
     }
 
     /**
-     * 处理会话暂停
+     * Handle session pause
      */
     handleSessionPaused(data) {
         const { examId } = data;
@@ -5080,14 +5079,14 @@ class PracticeRecorder {
 
         this.activeSessions.set(examId, session);
         this.saveActiveSessions().catch(error => {
-            console.error('[PracticeRecorder] 保存活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save active session:', error);
         });
 
         console.log(`Session paused: ${examId}`);
     }
 
     /**
-     * 处理会话恢复
+     * Handle session resume
      */
     handleSessionResumed(data) {
         const { examId } = data;
@@ -5100,14 +5099,14 @@ class PracticeRecorder {
 
         this.activeSessions.set(examId, session);
         this.saveActiveSessions().catch(error => {
-            console.error('[PracticeRecorder] 保存活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save active session:', error);
         });
 
         console.log(`Session resumed: ${examId}`);
     }
 
     /**
-     * 处理会话错误
+     * Handle session error
      */
     handleSessionError(data) {
         const { examId, error } = data;
@@ -5121,17 +5120,17 @@ class PracticeRecorder {
 
         this.activeSessions.set(examId, session);
         this.saveActiveSessions().catch(error => {
-            console.error('[PracticeRecorder] 保存活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save active session:', error);
         });
 
         console.error(`Session error for ${examId}:`, error);
 
-        // 触发错误事件
+        // Dispatch error event
         this.dispatchSessionEvent('sessionError', { examId, error });
     }
 
     /**
-     * 结束练习会话
+     * End practice session
      */
     async endPracticeSession(examId, reason = 'completed') {
         if (!this.activeSessions.has(examId)) return false;
@@ -5142,12 +5141,12 @@ class PracticeRecorder {
         try {
             sessionEntityId = this.activeSessionEntityId(session);
         } catch (error) {
-            console.error('[PracticeRecorder] 活动会话缺少稳定标识，已保留原检查点:', error);
+            console.error('[PracticeRecorder] Active session missing stable identifier; original checkpoint preserved:', error);
             this.dispatchSessionEvent('sessionError', { examId, error });
             return false;
         }
 
-        // 如果会话未完成，创建中断记录
+        // Create an interrupted record if the session did not finish
         if (reason !== 'completed' && session.status !== 'completed') {
             const endTime = new Date().toISOString();
             const duration = new Date(endTime) - new Date(session.startTime);
@@ -5173,7 +5172,7 @@ class PracticeRecorder {
                 // conversion (quota, backend loss, validation, etc.).
                 await this.saveInterruptedRecord(interruptedRecord);
             } catch (error) {
-                console.error('[PracticeRecorder] 保存中断记录失败:', error);
+                console.error('[PracticeRecorder] Failed to save interrupted record:', error);
                 this.dispatchSessionEvent('sessionError', { examId, error });
                 return false;
             }
@@ -5187,13 +5186,13 @@ class PracticeRecorder {
             return true;
         }
 
-        // 清理会话
+        // Clean up session
         this.activeSessions.delete(examId);
         this.cleanupSessionListener(examId);
         try {
             await window.AppData.recovery.discardActiveSession(sessionEntityId);
         } catch (error) {
-            console.error('[PracticeRecorder] 清理活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to clear active session:', error);
         }
 
         // A new session can also start while the old checkpoint is discarded.
@@ -5203,25 +5202,25 @@ class PracticeRecorder {
 
         console.log(`Practice session ended: ${examId} (${reason})`);
 
-        // 触发结束事件
+        // Dispatch end event
         this.dispatchSessionEvent('sessionEnded', { examId, reason });
         return true;
     }
 
     /**
-     * 设置会话监听器
+     * Set up session listener
      */
     setupSessionListener(examId) {
-        // 定期检查会话状态
+        // Periodically check session activity
         const listener = setInterval(() => {
             this.checkSessionActivity(examId);
-        }, 60000); // 每分钟检查一次
+        }, 60000); // Check every minute
 
         this.sessionListeners.set(examId, listener);
     }
 
     /**
-     * 清理会话监听器
+     * Clear session listener
      */
     cleanupSessionListener(examId) {
         if (this.sessionListeners.has(examId)) {
@@ -5231,7 +5230,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 检查会话活动状态
+     * Check session activity
      */
     checkSessionActivity(examId) {
         if (!this.activeSessions.has(examId)) return;
@@ -5241,7 +5240,7 @@ class PracticeRecorder {
         const lastActivity = new Date(session.lastActivity);
         const inactiveTime = now - lastActivity;
 
-        // 如果超过30分钟无活动，标记为超时
+        // Mark as timed out after 30 minutes of inactivity
         if (inactiveTime > 30 * 60 * 1000) {
             console.warn(`Session timeout detected for exam: ${examId}`);
             this.endPracticeSession(examId, 'timeout');
@@ -5249,7 +5248,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 检查所有会话状态
+     * Check status of all sessions
      */
     checkSessionStatus() {
         for (const examId of this.activeSessions.keys()) {
@@ -5258,7 +5257,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 启动自动保存
+     * Start auto-save
      */
     startAutoSave() {
         if (this.autoSaveTimer) {
@@ -5267,13 +5266,13 @@ class PracticeRecorder {
 
         this.autoSaveTimer = setInterval(() => {
             this.saveAllSessions().catch(error => {
-                console.error('[PracticeRecorder] 自动保存失败:', error);
+                console.error('[PracticeRecorder] Auto-save failed:', error);
             });
         }, this.autoSaveInterval);
     }
 
     /**
-     * 保存所有会话
+     * Save all sessions
      */
     async saveAllSessions() {
         await this.saveActiveSessions();
@@ -5281,7 +5280,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 保存活动会话到存储
+     * Save active sessions to storage
      */
     async saveActiveSessions() {
         for (const session of this.activeSessions.values()) {
@@ -5290,7 +5289,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 保存练习记录
+     * Save practice record
      */
     async savePracticeRecord(record, options = {}) {
         const maxRetries = 3;
@@ -5299,7 +5298,7 @@ class PracticeRecorder {
 
         for (let attempt = 1; attempt <= maxRetries; attempt++) {
             try {
-                console.log(`[PracticeRecorder] 开始保存练习记录(尝试 ${attempt}/${maxRetries}):`, record.id);
+                console.log(`[PracticeRecorder] Saving practice record (attempt ${attempt}/${maxRetries}):`, record.id);
 
                 const receipt = await window.AppData.practice.completeAttempt({
                     record: storageReadyRecord,
@@ -5307,18 +5306,18 @@ class PracticeRecorder {
                 });
                 const savedRawRecord = receipt.record;
                 const savedRecord = this.restoreRecordAnswerState(savedRawRecord, record);
-                console.log(`[PracticeRecorder] AppData.practice 保存成功: ${savedRecord.id}`);
+                console.log(`[PracticeRecorder] AppData.practice saved: ${savedRecord.id}`);
 
                 const verified = await this.verifyRecordSaved(savedRecord.id);
                 if (!verified) {
-                    console.warn('[PracticeRecorder] AppData.practice 保存后未立即检出，稍后将由同步任务纠正');
+                    console.warn('[PracticeRecorder] Record not immediately visible after save; background sync will reconcile');
                 } else {
-                    console.log('[PracticeRecorder] 记录保存验证成功');
+                    console.log('[PracticeRecorder] Record save verified');
                 }
                 return savedRecord;
             } catch (error) {
                 console.error(
-                    `[PracticeRecorder] AppData.practice 保存失败 (尝试 ${attempt}):`,
+                    `[PracticeRecorder] AppData.practice save failed (attempt ${attempt}):`,
                     {
                         error: error?.message,
                         validationErrors: error?.validationErrors || null,
@@ -5332,7 +5331,7 @@ class PracticeRecorder {
                 }
 
                 const delay = attempt * 100;
-                console.log(`[PracticeRecorder] 等待 ${delay}ms 后重试...`);
+                console.log(`[PracticeRecorder] Retrying after ${delay}ms...`);
                 await this.wait(delay);
             }
         }
@@ -5341,11 +5340,11 @@ class PracticeRecorder {
     }
 
     /**
-     * 用标准化后的 payload 再走统一 API 保存。
+     * Retry saving through the unified API using a standardized payload.
      */
     async retrySaveWithStandardizedRecord(record, operationId = null) {
         try {
-            console.log('[PracticeRecorder] 使用标准化记录重试保存');
+            console.log('[PracticeRecorder] Retrying save with standardized record');
 
             const examIndex = await window.resolveActiveLibraryIndex();
             const standardizedRecord = this.normalizeRecordForAppData(record, examIndex);
@@ -5355,7 +5354,7 @@ class PracticeRecorder {
             });
             return receipt.record;
         } catch (error) {
-            console.error('[PracticeRecorder] 标准化重试保存失败:', {
+            console.error('[PracticeRecorder] Standardized retry save failed:', {
                 error: error?.message,
                 validationErrors: error?.validationErrors || null,
                 recordSummary: this.buildRecordLogSummary(record)
@@ -5365,7 +5364,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 标准化记录格式（用于统一 API 重试保存）。
+     * Standardize record format for unified API retry save.
      */
     normalizeRecordForAppData(recordData, examIndex = []) {
         const now = new Date().toISOString();
@@ -5406,7 +5405,7 @@ class PracticeRecorder {
             || metadata.title
             || examEntry?.title
             || recordData.examId
-            || '未命名练习';
+            || 'Untitled Practice';
         const answerMap = this.mergeAnswerSources(
             recordData.answerMap,
             recordData.answers,
@@ -5437,19 +5436,19 @@ class PracticeRecorder {
         metadata.markedQuestions = this.clonePlainObject(annotations.markedQuestions);
 
         return {
-            // 基础信息
+            // Basic info
             id: recordData.id || this.generateRecordId(),
             examId: resolvedExamId,
             sessionId: recordData.sessionId,
             title: resolvedTitle,
 
-            // 时间信息
+            // Timing info
             startTime,
             endTime,
             duration: Number(recordData.duration) || 0,
             date: recordDate,
 
-            // 成绩信息
+            // Score info
             status: recordData.status || 'completed',
             type: inferredType,
             score: Number(recordData.score) || 0,
@@ -5457,7 +5456,7 @@ class PracticeRecorder {
             correctAnswers: resolvedCorrectAnswers,
             accuracy: Number(recordData.accuracy) || 0,
 
-            // 答题详情
+            // Answer details
             answers: answerMap,
             answerList: this.convertAnswerMapToArray(answerMap, correctAnswerMap),
             answerDetails,
@@ -5473,10 +5472,10 @@ class PracticeRecorder {
                 ...this.clonePlainObject(annotations)
             }),
 
-            // 元数据
+            // Metadata
             metadata,
 
-            // 系统信息
+            // System info
             version: '0.6.2-fix',
             createdAt: recordData.createdAt || now,
             updatedAt: now
@@ -5484,19 +5483,19 @@ class PracticeRecorder {
     }
 
     /**
-     * 验证记录是否已保存
+     * Verify whether a record was saved
      */
     async verifyRecordSaved(recordId) {
         try {
             return Boolean(await window.AppData.practice.get(recordId, { projection: 'light' }));
         } catch (error) {
-            console.error('[PracticeRecorder] 验证记录保存时出错', error);
+            console.error('[PracticeRecorder] Error verifying record save', error);
             return false;
         }
     }
 
     /**
-     * 判断是否为严重错误
+     * Check whether an error is fatal
      */
     isCriticalError(error) {
         const criticalMessages = [
@@ -5541,7 +5540,7 @@ class PracticeRecorder {
                 clone.metadata = Object.assign({}, clone.metadata || {}, { examId: inferredExamId });
             }
         }
-        // normalizeAnswerMap 已经自动过滤噪声键和无效值
+        // normalizeAnswerMap already filters noisy keys and invalid values
         const answerMap = this.mergeAnswerSources(
             record.answerMap,
             record.answers,
@@ -5644,20 +5643,20 @@ class PracticeRecorder {
     }
 
     /**
-     * 手动更新用户统计
+     * Manually update user statistics
      */
     async updateUserStatsManually(practiceRecord) {
         try {
             await this.updateUserStats(practiceRecord);
             return true;
         } catch (error) {
-            console.error('[PracticeRecorder] 手动更新用户统计失败:', error);
+            console.error('[PracticeRecorder] Failed to manually update user stats:', error);
             return false;
         }
     }
 
     /**
-     * 保存到临时存储
+     * Save to temporary recovery storage
      */
     async saveToTemporaryStorage(record) {
         const recordId = String(record && (record.id || record.sessionId) || `record-${Date.now()}`);
@@ -5679,14 +5678,14 @@ class PracticeRecorder {
                 await window.AppData.recovery.discardDraft(stale.id);
             }
         } catch (error) {
-            console.warn('[PracticeRecorder] recovery 草稿清理失败，不影响已提交草稿:', error);
+            console.warn('[PracticeRecorder] Failed to prune recovery drafts; committed draft unaffected:', error);
         }
-        console.log('[PracticeRecorder] 记录已保存到临时存储:', record.id);
+        console.log('[PracticeRecorder] Record saved to temporary storage:', record.id);
         return receipt;
     }
 
     /**
-     * 保存中断记录
+     * Save interrupted record
      */
     async saveInterruptedRecord(record) {
         await window.AppData.recovery.saveInterrupted(record);
@@ -5701,7 +5700,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 更新用户统计
+     * Update user statistics
      */
     async updateUserStats(practiceRecord) {
         await window.AppData.practice.getStats();
@@ -5713,20 +5712,20 @@ class PracticeRecorder {
     }
 
     /**
-     * 获取活动会话
+     * Get active sessions
      */
     getActiveSessions() {
         return Array.from(this.activeSessions.values());
     }
 
     /**
-     * 获取练习记录
+     * Get practice records
      */
     async getPracticeRecords(filters = {}) {
         try {
-            // 过滤条件（examId/metadata.category/startTime/date/accuracy）与唯一内部消费者
-            // getDataIntegrityReport -> validateRecordIntegrity（id/examId/startTime/endTime/accuracy/duration）
-            // 都在 light 投影覆盖范围内，不需要拉取答题详情。
+            // Filter fields (examId/metadata.category/startTime/date/accuracy) and the sole
+            // internal consumer getDataIntegrityReport -> validateRecordIntegrity
+            // (id/examId/startTime/endTime/accuracy/duration) are all covered by light projection.
             const records = await window.AppData.practice.list({ projection: 'light' });
             const list = Array.isArray(records) ? records : [];
             if (Object.keys(filters).length === 0) {
@@ -5766,9 +5765,9 @@ class PracticeRecorder {
         const list = Array.isArray(records) ? records : [];
         if (list.length === 0) return '';
         const headers = [
-            'ID', '考试ID', '开始时间', '结束时间', '用时(秒)',
-            '状态', '分数', '总题数', '正确数', '准确率',
-            '分类', '频率', '题目标题'
+            'ID', 'Exam ID', 'Start Time', 'End Time', 'Duration (s)',
+            'Status', 'Score', 'Total Questions', 'Correct', 'Accuracy',
+            'Category', 'Frequency', 'Exam Title'
         ];
         const rows = list.map(record => {
             const metadata = record && record.metadata ? record.metadata : {};
@@ -5794,14 +5793,14 @@ class PracticeRecorder {
     }
 
     /**
-     * 获取用户统计
+     * Get user statistics
      */
     async getUserStats() {
         return Object.assign(this.getDefaultUserStats(), await window.AppData.practice.getStats());
     }
 
     /**
-     * 导出练习数据
+     * Export practice data
      */
     async exportData(format = 'json') {
         const normalizedFormat = String(format || 'json').toLowerCase();
@@ -5817,7 +5816,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 导入练习数据
+     * Import practice data
      */
     async importData(data, options = {}) {
         const mergeMode = options.merge === false || options.mergeMode === 'replace'
@@ -5835,27 +5834,27 @@ class PracticeRecorder {
         try {
             await window.AppData.backups.recordImport({ type: preview.format, keys: preview.keys, backupId: backup && backup.id, practice: preview.practice });
         } catch (historyError) {
-            console.warn('[PracticeRecorder] 导入已提交，但历史记录写入失败:', historyError);
+            console.warn('[PracticeRecorder] Import committed, but failed to write import history:', historyError);
         }
         return Object.assign({}, receipt, { backupId: backup && backup.id });
     }
 
     /**
-     * 创建数据备份
+     * Create data backup
      */
     createBackup(backupName = null) {
         return window.AppData.backups.create({ id: backupName || undefined, type: 'practice-recorder' });
     }
 
     /**
-     * 恢复数据备份
+     * Restore data backup
      */
     restoreBackup(backupId) {
         return window.AppData.backups.restore(backupId);
     }
 
     /**
-     * 获取备份列表
+     * Get backup list
      */
     getBackups() {
         try {
@@ -5867,7 +5866,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 获取存储统计信息
+     * Get storage statistics
      */
     getStorageStats() {
         try {
@@ -5894,7 +5893,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 生成会话ID（可选带 examId 前缀，便于与宿主 expectedSessionId 对齐）
+     * Generate session ID (optionally prefixed with examId to align with host expectedSessionId)
      */
     generateSessionId(examId) {
         const suffix = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -5925,7 +5924,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 触发会话事件
+     * Dispatch session event
      */
     dispatchSessionEvent(eventType, data) {
         const event = new CustomEvent(`practice${eventType}`, {
@@ -5935,55 +5934,55 @@ class PracticeRecorder {
     }
 
     /**
-     * 处理真实练习数据（新增方法）
+     * Process real practice data
      */
     async handleRealPracticeData(examId, realData) {
-        console.log('[PracticeRecorder] 处理真实练习数据:', examId, realData);
+        console.log('[PracticeRecorder] Processing real practice data:', examId, realData);
 
         try {
-            // 验证数据完整性
+            // Validate data integrity
             const validatedData = this.validateRealData(realData);
 
             if (!validatedData) {
                 if (this.isSyntheticSessionAllowed(realData)) {
-                    console.warn('[PracticeRecorder] 数据验证失败，测试环境使用模拟数据');
+                    console.warn('[PracticeRecorder] Data validation failed; using fallback data in test environment');
                     return await this.handleFallbackData(examId);
                 }
-                console.error('[PracticeRecorder] 数据验证失败，生产环境拒绝模拟数据回退:', examId);
+                console.error('[PracticeRecorder] Data validation failed; rejecting fallback data in production:', examId);
                 return null;
             }
 
-            // 获取题目信息
+            // Look up exam metadata
             const examIndex = await window.resolveActiveLibraryIndex();
             const examList = Array.isArray(examIndex) ? examIndex : [];
             const exam = examList.find(e => e.id === examId);
 
             if (!exam) {
-                console.error('[PracticeRecorder] 无法找到题目信息:', examId);
+                console.error('[PracticeRecorder] Exam metadata not found:', examId);
                 return;
             }
 
-            // 构造增强的练习记录
+            // Build enhanced practice record
             const practiceRecord = this.createRealPracticeRecord(exam, validatedData);
 
-            // AppData 在权威提交后调度统计投影。
+            // AppData schedules stats projections after the authoritative commit.
             const savedRecord = await this.savePracticeRecord(practiceRecord);
 
-            // 清理活动会话
+            // Clean up active session
             this.endPracticeSession(examId);
 
-            // 触发完成事件
+            // Dispatch completion event
             this.dispatchSessionEvent('realDataProcessed', {
                 examId,
                 practiceRecord: savedRecord,
                 dataSource: 'real'
             });
 
-            console.log('[PracticeRecorder] 真实数据处理完成:', savedRecord.id);
+            console.log('[PracticeRecorder] Real data processed:', savedRecord.id);
             return savedRecord;
 
         } catch (error) {
-            console.error('[PracticeRecorder] 真实数据处理失败:', error);
+            console.error('[PracticeRecorder] Failed to process real data:', error);
             if (this.isSyntheticSessionAllowed(realData)) {
                 return await this.handleFallbackData(examId);
             }
@@ -5992,49 +5991,49 @@ class PracticeRecorder {
     }
 
     /**
-     * 验证真实数据
+     * Validate real practice data
      */
     validateRealData(realData) {
         if (!realData || typeof realData !== 'object') {
             return null;
         }
 
-        // 必需字段检查
+        // Check required fields
         const requiredFields = ['sessionId', 'duration'];
         for (const field of requiredFields) {
             if (!realData.hasOwnProperty(field)) {
-                console.warn(`[PracticeRecorder] 缺少必需字段: ${field}`);
+                console.warn(`[PracticeRecorder] Missing required field: ${field}`);
                 return null;
             }
         }
 
-        // 数据类型检查
+        // Check field types
         if (typeof realData.duration !== 'number' || realData.duration < 0) {
-            console.warn('[PracticeRecorder] 无效的练习时间');
+            console.warn('[PracticeRecorder] Invalid practice duration');
             return null;
         }
 
-        // 答案数据检查
+        // Check answers payload
         if (realData.answers && typeof realData.answers !== 'object') {
-            console.warn('[PracticeRecorder] 无效的答案数据格式');
+            console.warn('[PracticeRecorder] Invalid answers payload format');
             return null;
         }
 
-        // 分数信息检查
+        // Check score info
         if (realData.scoreInfo) {
             const { correct, total, accuracy, percentage } = realData.scoreInfo;
 
             if (correct !== undefined && total !== undefined) {
                 if (typeof correct !== 'number' || typeof total !== 'number' ||
                     correct < 0 || total < 0 || correct > total) {
-                    console.warn('[PracticeRecorder] 无效的分数数据');
+                    console.warn('[PracticeRecorder] Invalid score data');
                     return null;
                 }
             }
 
             if (accuracy !== undefined) {
                 if (typeof accuracy !== 'number' || accuracy < 0 || accuracy > 1) {
-                    console.warn('[PracticeRecorder] 无效的正确率数据');
+                    console.warn('[PracticeRecorder] Invalid accuracy value');
                     return null;
                 }
             }
@@ -6044,13 +6043,13 @@ class PracticeRecorder {
     }
 
     /**
-     * 创建真实练习记录
+     * Create real practice record
      */
     createRealPracticeRecord(exam, realData) {
         const now = new Date();
         const recordId = `real_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-        // 提取分数信息
+        // Extract score info
         const scoreInfo = realData.scoreInfo || {};
         const score = scoreInfo.correct || 0;
         const answerComparison = this.normalizeAnswerComparison(
@@ -6078,25 +6077,25 @@ class PracticeRecorder {
         const annotations = this.resolveAnnotationState(realData);
 
         const practiceRecord = {
-            // 基础信息
+            // Basic info
             id: recordId,
             examId: exam.id,
             sessionId: realData.sessionId,
 
-            // 时间信息
+            // Timing info
             startTime: realData.startTime ? new Date(realData.startTime).toISOString() :
                 new Date(Date.now() - realData.duration * 1000).toISOString(),
             endTime: realData.endTime ? new Date(realData.endTime).toISOString() : now.toISOString(),
             duration: realData.duration || 0,
 
-            // 成绩信息
+            // Score info
             status: 'completed',
             score: score,
             totalQuestions: totalQuestions,
-            correctAnswers: score, // 正确答案数等于分数
+            correctAnswers: score, // Correct answer count equals score
             accuracy: accuracy,
 
-            // 答题详情
+            // Answer details
             answers: answerList,
             correctAnswerMap,
             answerComparison,
@@ -6104,7 +6103,7 @@ class PracticeRecorder {
             questionTypePerformance: this.extractQuestionTypePerformance(realData),
             ...annotations,
 
-            // 元数据
+            // Metadata
             metadata: {
                 examTitle: exam.title || '',
                 category: exam.category || '',
@@ -6113,9 +6112,9 @@ class PracticeRecorder {
                 collectionMethod: 'automatic',
                 dataQuality: this.assessDataQuality(realData),
                 processingTime: Date.now(),
-                // 启动时捕获的题库配置 ID：优先取 realData 与其 metadata 显式透传的值；
-                // 若上游未透传则显式写入 null（保留 key），让 AppData 记录 provenance
-                // 不再回退读取当前激活题库，避免记录来源在提交时被切换题库影响。
+                // Library configuration ID captured at launch: prefer explicit value from
+                // realData/metadata; otherwise write null (preserving key) so AppData does
+                // not fall back to whichever library happens to be active at submit time.
                 libraryConfigurationId: (realData
                     && realData.libraryConfigurationId !== undefined
                     && realData.libraryConfigurationId !== null)
@@ -6128,7 +6127,7 @@ class PracticeRecorder {
                         : null
             },
 
-            // 额外的真实数据信息
+            // Additional real-data details
             realData: Object.assign({}, realData, {
                 sessionId: realData.sessionId,
                 answers: answerMap,
@@ -6145,7 +6144,7 @@ class PracticeRecorder {
                 source: scoreInfo.source || 'data_collector'
             }),
 
-            // 系统信息
+            // System info
             dataSource: 'real',
             isRealData: true,
             createdAt: now.toISOString()
@@ -6155,7 +6154,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 转换答案格式为 canonical record 格式
+     * Convert answer format to canonical record format
      */
     convertAnswersFormat(answers, correctAnswerMap = {}, answerComparison = {}, questionTypeMap = {}) {
         if (!answers || typeof answers !== 'object') {
@@ -6191,15 +6190,15 @@ class PracticeRecorder {
     }
 
     /**
-     * 提取题型表现数据
+     * Extract question-type performance data
      */
     extractQuestionTypePerformance(realData) {
-        // 从realData中提取题型表现，如果没有则返回空对象
+        // Extract question-type performance from realData, or return an empty object
         if (realData.questionTypePerformance) {
             return realData.questionTypePerformance;
         }
 
-        // 如果有scoreInfo，尝试从中提取
+        // Try extracting from scoreInfo if available
         if (realData.scoreInfo) {
             const { correct, total } = realData.scoreInfo;
             if (correct !== undefined && total !== undefined) {
@@ -6217,13 +6216,13 @@ class PracticeRecorder {
     }
 
     /**
-     * 评估数据质量
+     * Assess data quality
      */
     assessDataQuality(realData) {
         let quality = 'good';
         const issues = [];
 
-        // 检查数据完整性
+        // Check data completeness
         if (!realData.scoreInfo) {
             issues.push('no_score_info');
             quality = 'fair';
@@ -6239,11 +6238,11 @@ class PracticeRecorder {
             if (quality === 'good') quality = 'fair';
         }
 
-        // 检查时间合理性
-        if (realData.duration < 60) { // 少于1分钟
+        // Check duration sanity
+        if (realData.duration < 60) { // Under 1 minute
             issues.push('too_short');
             quality = 'questionable';
-        } else if (realData.duration > 7200) { // 超过2小时
+        } else if (realData.duration > 7200) { // Over 2 hours
             issues.push('too_long');
             if (quality === 'good') quality = 'fair';
         }
@@ -6256,7 +6255,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 计算数据可信度
+     * Calculate data reliability score
      */
     calculateConfidence(quality, issues) {
         const baseConfidence = {
@@ -6269,7 +6268,7 @@ class PracticeRecorder {
 
         let confidence = baseConfidence[quality] || 0.50;
 
-        // 根据问题调整可信度
+        // Adjust reliability based on detected issues
         const penaltyMap = {
             'no_score_info': 0.10,
             'no_answers': 0.20,
@@ -6286,39 +6285,39 @@ class PracticeRecorder {
     }
 
     /**
-     * 处理降级数据（当真实数据不可用时）
+     * Handle fallback data when real data is unavailable
      */
     async handleFallbackData(examId) {
-        console.log('[PracticeRecorder] 使用降级数据处理');
+        console.log('[PracticeRecorder] Using fallback data handler');
 
-        // 检查是否有活动会话
+        // Check for an active session
         if (this.activeSessions.has(examId)) {
             let session = this.activeSessions.get(examId);
 
-            // 生成模拟结果
+            // Generate simulated results
             const simulatedResults = this.generateSimulatedResults(session);
 
-            // 使用现有的完成处理逻辑
+            // Reuse standard completion handler
             return await this.handleSessionCompleted({
                 examId: examId,
                 results: simulatedResults
             });
         } else {
-            console.warn('[PracticeRecorder] 无活动会话，无法生成降级数据');
+            console.warn('[PracticeRecorder] No active session; cannot generate fallback data');
             return null;
         }
     }
 
     /**
-     * 生成模拟结果
+     * Generate simulated results
      */
     generateSimulatedResults(session) {
         const duration = Math.floor((Date.now() - new Date(session.startTime).getTime()) / 1000);
         const estimatedQuestions = session.progress.totalQuestions || 13;
 
-        // 生成合理的模拟分数
-        const baseScore = Math.floor(estimatedQuestions * 0.7); // 70%基准
-        const variation = Math.floor(Math.random() * (estimatedQuestions * 0.3)); // ±30%变化
+        // Generate a plausible simulated score
+        const baseScore = Math.floor(estimatedQuestions * 0.7); // 70% baseline
+        const variation = Math.floor(Math.random() * (estimatedQuestions * 0.3)); // +/-30% variance
         const score = Math.max(0, Math.min(estimatedQuestions, baseScore + variation - estimatedQuestions * 0.15));
 
         return {
@@ -6333,17 +6332,17 @@ class PracticeRecorder {
     }
 
     /**
-     * 建立与练习页面的通信（新增方法）
+     * Establish communication with a practice page
      */
     setupPracticePageCommunication(examWindow, sessionId) {
-        console.log('[PracticeRecorder] 建立练习页面通信:', sessionId);
+        console.log('[PracticeRecorder] Setting up practice page communication:', sessionId);
 
-        // 这个方法可以被ExamSystemApp调用来建立通信
-        // 实际的消息处理已经在initialize()中设置
+        // ExamSystemApp can call this to establish communication;
+        // actual message handling is already registered in initialize().
 
-        // 可以在这里添加特定于会话的通信设置
+        // Add session-specific handshake here if needed
         if (examWindow && !examWindow.closed) {
-            // 发送记录器就绪信号
+            // Send recorder-ready signal
             examWindow.postMessage({
                 type: 'RECORDER_READY',
                 data: {
@@ -6355,7 +6354,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 恢复临时存储的记录
+     * Recover records saved in temporary storage
      */
     async recoverTemporaryRecords() {
         try {
@@ -6366,11 +6365,11 @@ class PracticeRecorder {
             ));
 
             if (list.length === 0) {
-                console.log('[PracticeRecorder] 没有需要恢复的临时记录');
+                console.log('[PracticeRecorder] No temporary records to recover');
                 return;
             }
 
-            console.log(`[PracticeRecorder] 发现 ${list.length} 条临时记录，开始恢复`);
+            console.log(`[PracticeRecorder] Found ${list.length} temporary record(s); starting recovery`);
 
             let recoveredCount = 0;
             for (const tempRecord of list) {
@@ -6381,25 +6380,25 @@ class PracticeRecorder {
                     const { tempSavedAt, needsRecovery, kind, ...cleanRecord } = sourceRecord;
                     const sanitized = this.sanitizeRecoveredRecord(cleanRecord);
                     if (!sanitized) {
-                        console.warn('[PracticeRecorder] 跳过无法修正的临时记录（缺少 examId 或字段无效）', cleanRecord?.id);
+                        console.warn('[PracticeRecorder] Skipping unrecoverable temporary record (missing examId or invalid fields)', cleanRecord?.id);
                         continue;
                     }
 
-                    // 尝试正常保存
+                    // Try saving normally
                     await this.savePracticeRecord(sanitized);
                     await window.AppData.recovery.discardDraft(tempRecord.id);
                     recoveredCount++;
 
-                    console.log(`[PracticeRecorder] 恢复记录成功: ${sanitized.id}`);
+                    console.log(`[PracticeRecorder] Recovered record: ${sanitized.id}`);
 
                 } catch (error) {
-                    console.error(`[PracticeRecorder] 恢复记录失败: ${tempRecord.id}`, error);
+                    console.error(`[PracticeRecorder] Failed to recover record: ${tempRecord.id}`, error);
                 }
             }
-            console.log(`[PracticeRecorder] 已恢复 ${recoveredCount} 条临时记录`);
+            console.log(`[PracticeRecorder] Recovered ${recoveredCount} temporary record(s)`);
 
         } catch (error) {
-            console.error('[PracticeRecorder] 恢复临时记录时出错', error);
+            console.error('[PracticeRecorder] Error recovering temporary records', error);
         }
     }
 
@@ -6429,7 +6428,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 获取数据完整性报告
+     * Get data integrity report
      */
     async getDataIntegrityReport() {
         try {
@@ -6455,7 +6454,7 @@ class PracticeRecorder {
                 }
             };
 
-            // 检查练习记录
+            // Check practice records
             const records = await this.getPracticeRecords();
             const recordList = Array.isArray(records) ? records : [];
             report.practiceRecords.total = recordList.length;
@@ -6468,26 +6467,26 @@ class PracticeRecorder {
                 }
             });
 
-            // 检查临时记录
+            // Check temporary records
             const tempRecords = await window.AppData.recovery.listDrafts();
             const tempList = Array.isArray(tempRecords) ? tempRecords : [];
             report.temporaryRecords.total = tempList.length;
             report.temporaryRecords.needsRecovery = tempList.filter(r => r && r.needsRecovery).length;
 
-            // 检查活动会话
+            // Check active sessions
             const now = Date.now();
             this.activeSessions.forEach(session => {
                 const lastActivity = new Date(session.lastActivity).getTime();
                 const inactiveTime = now - lastActivity;
 
-                if (inactiveTime < 30 * 60 * 1000) { // 30分钟内
+                if (inactiveTime < 30 * 60 * 1000) { // Within 30 minutes
                     report.activeSessions.active++;
                 } else {
                     report.activeSessions.stale++;
                 }
             });
 
-            // 检查存储状态
+            // Check storage status
             try {
                 const storageInfo = window.AppData.status();
                 report.storage.quota = storageInfo;
@@ -6498,13 +6497,13 @@ class PracticeRecorder {
             return report;
 
         } catch (error) {
-            console.error('[PracticeRecorder] 生成完整性报告失败', error);
+            console.error('[PracticeRecorder] Failed to generate integrity report', error);
             return null;
         }
     }
 
     /**
-     * 验证记录完整性
+     * Validate record integrity
      */
     validateRecordIntegrity(record) {
         const requiredFields = ['id', 'examId', 'startTime', 'endTime'];
@@ -6515,7 +6514,7 @@ class PracticeRecorder {
             }
         }
 
-        // 验证时间格式
+        // Validate timestamp format
         try {
             new Date(record.startTime);
             new Date(record.endTime);
@@ -6523,7 +6522,7 @@ class PracticeRecorder {
             return false;
         }
 
-        // 验证数值范围
+        // Validate numeric ranges
         if (record.accuracy !== undefined && (record.accuracy < 0 || record.accuracy > 1)) {
             return false;
         }
@@ -6536,30 +6535,30 @@ class PracticeRecorder {
     }
 
     /**
-     * 销毁练习记录器
+     * Destroy practice recorder
      */
     destroy() {
-        // 清理定时器
+        // Clear auto-save timer
         if (this.autoSaveTimer) {
             clearInterval(this.autoSaveTimer);
         }
 
-        // 清理会话监听器
+        // Clear session listeners
         for (const listener of this.sessionListeners.values()) {
             clearInterval(listener);
         }
         this.sessionListeners.clear();
 
-        // 保存所有数据
+        // Save all pending session data
         this.saveAllSessions().catch(error => {
-            console.error('[PracticeRecorder] 销毁时保存会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save sessions on destroy:', error);
         });
 
         console.log('PracticeRecorder destroyed');
     }
 }
 
-// 确保全局可用
+// Expose globally
 window.PracticeRecorder = PracticeRecorder;
 // The practice bundle is loaded on demand and may arrive after the bootstrap
 // fallback's bounded polling window. Upgrade immediately when the real class

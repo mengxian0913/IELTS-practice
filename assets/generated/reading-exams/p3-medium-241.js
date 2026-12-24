@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-241",
   "meta": {
-    "title": "Who looks after the children in today's Britain? 育儿分工",
+    "title": "Who looks after the children in today's Britain?",
     "category": "P3",
     "frequency": "medium",
     "pdfFilename": "P3 - Who looks after the children in today's Britain.pdf",

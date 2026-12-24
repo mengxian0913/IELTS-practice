@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-153",
   "meta": {
-    "title": "Crossing the Threshold 奥克兰美术馆",
+    "title": "Crossing the Threshold",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "63. P3 - Crossing the Threshold 奥克兰美术馆.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/63. P3 - Crossing the Threshold 奥克兰美术馆/",
-    "legacyFilename": "63. P3 - Crossing the Threshold 奥克兰美术馆.html",
+    "pdfFilename": "63. P3 - Crossing the Threshold.pdf",
+    "legacyPath": "",
+    "legacyFilename": "63. P3 - Crossing the Threshold.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -79,8 +79,8 @@
     "q14": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/63. P3 - Crossing the Threshold 奥克兰美术馆/63. P3 - Crossing the Threshold 奥克兰美术馆.html",
-    "pdf": "ReadingPractice/PDF/63. P3 - Crossing the Threshold 奥克兰美术馆.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/63. P3 - Crossing the Threshold/63. P3 - Crossing the Threshold.html",
+    "pdf": "ReadingPractice/PDF/63. P3 - Crossing the Threshold.pdf",
     "ieltsHtml": null
   },
   "audit": {

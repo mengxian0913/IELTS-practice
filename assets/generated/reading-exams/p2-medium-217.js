@@ -2,7 +2,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-217",
   "meta": {
-    "title": "A mechanical friend for children 孩子的机器人朋友【次】",
+    "title": "A mechanical friend for children",
     "category": "P2",
     "frequency": "low",
     "frequencyMonth": "2026-12"

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-60",
   "meta": {
-    "title": "Sorry—who are you 脸盲症",
+    "title": "Sorry—who are you",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "152. P1 - Sorry—who are you 脸盲症【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/152. P1 - Sorry—who are you 脸盲症【次】/",
-    "legacyFilename": "152. P1 - Sorry—who are you 脸盲症【次】.html",
+    "pdfFilename": "152. P1 - Sorry—who are you.pdf",
+    "legacyPath": "",
+    "legacyFilename": "152. P1 - Sorry—who are you.html",
     "questionIntroHtml": "<h3>Questions 1–7</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "cheating"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/152. P1 - Sorry—who are you 脸盲症【次】/152. P1 - Sorry—who are you 脸盲症【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/152. P1 - Sorry—who are you 脸盲症【次】/152. P1 - Sorry—who are you 脸盲症【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/152. P1 - Sorry—who are you/152. P1 - Sorry—who are you.html",
+    "pdf": "/2. (11.20)[192 ]/152. P1 - Sorry—who are you/152. P1 - Sorry—who are you.pdf",
     "ieltsHtml": "IELTS/P1/Sorry—who are you.html",
     "passageRelease": {
       "passageId": "passage.b007.p1-024.sorry-who-are-you",

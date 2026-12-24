@@ -1,28 +1,23 @@
 (function (global) {
     'use strict';
 
-   // 配置与常量
+   // Configuration and constants
    
     const preferredFirstExamByCategory = {
-        'P1_reading': { id: 'p1-09', title: 'Listening to the Ocean 海洋探测' },
-        'P2_reading': { id: 'p2-high-12', title: 'The fascinating world of attine ants 切叶蚁' },
-        'P3_reading': { id: 'p3-high-11', title: 'The Fruit Book 果实之书' },
+        'P1_reading': { id: 'p1-09', title: 'Listening to the Ocean' },
+        'P2_reading': { id: 'p2-high-12', title: 'The fascinating world of attine ants' },
+        'P3_reading': { id: 'p3-high-11', title: 'The Fruit Book' },
         'P1_listening': { id: 'listening-p3-01', title: 'Julia and Bob’s science project is due' },
         'P3_listening': { id: 'listening-p3-02', title: 'Climate change and allergies' }
     };
 
     const FREQUENCY_SORT_RANK = {
         'ultra-high': 5,
-        '超高频': 5,
         'very-high': 2,
-        '次高频': 2,
         'high': 3,
-        '高频': 3,
         'medium': 2,
         'mid': 2,
-        '中频': 2,
-        'low': 1,
-        '低频': 1
+        'low': 1
     };
     const CUSTOM_SUITE_PANEL_MARGIN = 12;
     let customSuitePortalPosition = null;
@@ -30,7 +25,7 @@
     function normalizeExamSignature(value) {
         return String(value || '')
             .toLowerCase()
-            .replace(/[^\w\u4e00-\u9fa5]+/g, ' ')
+            .replace(/[^\w]+/g, ' ')
             .replace(/\s+/g, ' ')
             .trim();
     }
@@ -90,16 +85,16 @@
 
     function normalizeFrequencyBucket(exam) {
         const raw = String(exam && exam.frequency || '').trim().toLowerCase();
-        if (!raw || raw === 'unknown' || raw === '未知频率') {
+        if (!raw || raw === 'unknown') {
             return '';
         }
-        if (raw === 'low' || raw === '低频') {
+        if (raw === 'low') {
             return 'low';
         }
-        if (raw === 'medium' || raw === 'mid' || raw === '中频' || raw === 'very-high' || raw === '次高频') {
+        if (raw === 'medium' || raw === 'mid' || raw === 'very-high') {
             return 'medium';
         }
-        if (raw === 'high' || raw === '高频' || raw === 'ultra-high' || raw === '超高频') {
+        if (raw === 'high' || raw === 'ultra-high') {
             return 'high';
         }
         return '';
@@ -176,7 +171,7 @@
             global.setBrowseFilterState('all', 'all');
         }
         if (typeof global.setBrowseTitle === 'function') {
-            global.setBrowseTitle('题库列表');
+            global.setBrowseTitle('Exam Library');
         }
         return { activeCategory: 'all', activeExamType: 'all' };
     }
@@ -245,17 +240,12 @@
             return '';
         }
         const map = {
-            'ultra-high': '超高频',
-            'very-high': '次高频',
-            'high': '高频',
-            'medium': '中频',
-            'mid': '中频',
-            'low': '低频',
-            '超高频': '超高频',
-            '次高频': '次高频',
-            '高频': '高频',
-            '中频': '中频',
-            '低频': '低频'
+            'ultra-high': 'Ultra-High',
+            'very-high': 'High',
+            'high': 'High',
+            'medium': 'Medium',
+            'mid': 'Medium',
+            'low': 'Low'
         };
         return map[raw] || String(frequency);
     }
@@ -265,7 +255,7 @@
         if (!Number.isFinite(value)) {
             return '';
         }
-        return `难度 ${Number.isInteger(value) ? String(value) : String(value)}`;
+        return `Difficulty ${Number.isInteger(value) ? String(value) : String(value)}`;
     }
 
     global.formatFrequencyLabel = formatFrequencyLabel;
@@ -410,7 +400,7 @@
         const exam = findExamById(examId, list);
         if (!isReadingMemorizeExam(exam)) {
             if (typeof global.showMessage === 'function') {
-                global.showMessage('该题目无法使用统一阅读页背题，请选择有 HTML 数据的阅读题。', 'warning');
+                global.showMessage('This question cannot be opened in unified reading review mode. Please select a reading exam with HTML data.', 'warning');
             }
             return;
         }
@@ -435,7 +425,7 @@
             return;
         }
         if (typeof global.showMessage === 'function') {
-            global.showMessage('打开阅读背题失败，题目启动模块未就绪。', 'error');
+            global.showMessage('Failed to open reading review mode; exam launcher module is not ready.', 'error');
         }
     }
 
@@ -618,8 +608,8 @@
             }
             return {
                 category,
-                title: entry.title || '未命名题目',
-                frequency: entry.frequency || '未知频率'
+                title: entry.title || 'Untitled Exam',
+                frequency: formatFrequencyLabel(entry.frequency) || 'Unknown'
             };
         }).filter(Boolean);
 
@@ -627,13 +617,13 @@
             .filter((category) => !pickedByCategory[category])
             .map((category) => ({
                 category,
-                title: category === currentCategory ? '请选择当前题型' : '待选中',
-                frequency: '待选'
+                title: category === currentCategory ? 'Select a passage for this section' : 'Pending',
+                frequency: 'Pending'
             }));
 
         const rowMarkup = (row, includeDelete) => {
             const deleteMarkup = includeDelete
-                ? '<button type="button" class="suite-custom-selection__delete" data-action="suite-custom-delete" data-category="' + escapeHtml(row.category) + '" aria-label="删除 ' + escapeHtml(row.category) + '">删除</button>'
+                ? '<button type="button" class="suite-custom-selection__delete" data-action="suite-custom-delete" data-category="' + escapeHtml(row.category) + '" aria-label="Remove ' + escapeHtml(row.category) + '">Remove</button>'
                 : '';
             return [
                 '<div class="suite-custom-selection__row' + (includeDelete ? ' suite-custom-selection__row--selected' : ' suite-custom-selection__row--pending') + '">',
@@ -649,14 +639,14 @@
 
         const footerButtons = isReady
             ? [
-                '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--primary" data-action="suite-custom-confirm">确认开始</button>',
-                '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--secondary" data-action="suite-custom-cancel">取消</button>'
+                '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--primary" data-action="suite-custom-confirm">Confirm & Start</button>',
+                '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--secondary" data-action="suite-custom-cancel">Cancel</button>'
             ].join('')
-            : '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--secondary" data-action="suite-custom-cancel">取消</button>';
+            : '<button type="button" class="suite-custom-selection__button suite-custom-selection__button--secondary" data-action="suite-custom-cancel">Cancel</button>';
 
         const selectedMarkup = selectedRows.length
             ? selectedRows.map((row) => rowMarkup(row, true)).join('')
-            : '<div class="suite-custom-selection__empty">尚未选择题目</div>';
+            : '<div class="suite-custom-selection__empty">No questions selected yet</div>';
         const pendingMarkup = pendingRows.length
             ? pendingRows.map((row) => rowMarkup(row, false)).join('')
             : '';
@@ -666,19 +656,19 @@
             '<section class="suite-custom-selection__panel' + (isReady ? ' suite-custom-selection__panel--ready' : ' suite-custom-selection__panel--dock') + '" aria-live="polite">',
             '<header class="suite-custom-selection__header">',
             '<div>',
-            '<p class="suite-custom-selection__eyebrow">套题自选</p>', 
-            '<h3 class="suite-custom-selection__title-main">' + (isReady ? '确认开始或取消' : '继续选择下一题型') + '</h3>', 
+            '<p class="suite-custom-selection__eyebrow">Custom Suite</p>', 
+            '<h3 class="suite-custom-selection__title-main">' + (isReady ? 'Confirm Start or Cancel' : 'Select Next Section') + '</h3>', 
             '</div>',
             '<div class="suite-custom-selection__progress">' + selectedCount + ' / ' + categories.length + '</div>',
             '</header>',
             '<div class="suite-custom-selection__body">',
             '<div class="suite-custom-selection__group">',
-            '<div class="suite-custom-selection__group-title">已选</div>', 
+            '<div class="suite-custom-selection__group-title">Selected</div>', 
             selectedMarkup,
             '</div>',
             '<div class="suite-custom-selection__group">',
-            '<div class="suite-custom-selection__group-title">待选</div>',
-            pendingMarkup || '<div class="suite-custom-selection__empty">暂无待选项</div>',
+            '<div class="suite-custom-selection__group-title">Remaining</div>',
+            pendingMarkup || '<div class="suite-custom-selection__empty">None remaining</div>',
             '</div>',
             '</div>',
             '<footer class="suite-custom-selection__footer">',
@@ -804,10 +794,10 @@
         return true;
     }
 
-   // 核心功能：加载与渲染
+   // Core features: loading and rendering
    
     /**
-     * 加载并渲染题库列表
+     * Load and render the exam library list
      */
     function loadExamList(examIndex = [], options = {}) {
         console.log('[ExamActions] loadExamList called');
@@ -816,7 +806,7 @@
             try {
                 global.setupBrowseControls();
             } catch (error) {
-                console.warn('[ExamActions] 浏览控件绑定失败:', error);
+                console.warn('[ExamActions] Failed to bind browse controls:', error);
             }
         }
 
@@ -825,7 +815,7 @@
             global.syncReadingMemorizeBrowseModeUI();
         }
 
-        // 1. 频率模式委托给 BrowseController
+        // 1. Delegate frequency mode to BrowseController
         if (!memorizeSelectionActive && global.__browseFilterMode && global.__browseFilterMode !== 'default' && global.browseController) {
             try {
                 if (!global.browseController.buttonContainer) {
@@ -848,14 +838,14 @@
                     );
                 }
             } catch (error) {
-                console.warn('[Browse] 频率模式刷新失败，回退到默认逻辑:', error);
+                console.warn('[Browse] Frequency mode refresh failed; falling back to default logic:', error);
             }
         }
 
-        // 2. 使用控制器边界传入的本次题库快照。
+        // 2. Use the exam index snapshot passed across the controller boundary.
         const examIndexSnapshot = Array.isArray(examIndex) ? examIndex : [];
 
-        // 3. 获取筛选条件
+        // 3. Get filter criteria
         let activeCategory = 'all';
         let activeExamType = 'all';
 
@@ -863,7 +853,7 @@
             activeCategory = global.browseController.getCurrentCategory();
             activeExamType = global.browseController.getCurrentExamType();
         } else {
-            // 降级支持
+            // Fallback support
             activeCategory = typeof global.getCurrentCategory === 'function' ? global.getCurrentCategory() : 'all';
             activeExamType = typeof global.getCurrentExamType === 'function' ? global.getCurrentExamType() : 'all';
         }
@@ -885,8 +875,8 @@
             }
         }
 
-        // 4. 执行筛选
-        // 仅在频率模式下使用 basePath 过滤
+        // 4. Execute filtering
+        // Only use basePath filtering in frequency mode
         const isFrequencyMode = global.__browseFilterMode && global.__browseFilterMode !== 'default';
         const basePathFilter = isFrequencyMode && (typeof global.__browsePath === 'string' && global.__browsePath.trim())
             ? global.__browsePath.trim()
@@ -904,7 +894,7 @@
         if (memorizeSelectionActive) {
             examsToShow = filterReadingMemorizeExams(examsToShow);
             if (typeof global.setBrowseTitle === 'function') {
-                global.setBrowseTitle('阅读背题选题');
+                global.setBrowseTitle('Reading Review Selection');
             }
         }
         const customSuiteDraft = getCustomSuiteDraft();
@@ -912,7 +902,7 @@
             ? 'reading-memorize'
             : (isCustomSuiteSelectionActive() ? 'custom-suite' : '');
 
-        // 6. 先证明 DOM commit，再发布对应的筛选状态。
+        // 6. Prove DOM commit first before publishing the corresponding filtered state.
         const displayed = displayExams(examsToShow, {
             selectionMode,
             customSuiteDraft,
@@ -928,7 +918,7 @@
         }
         refreshCustomSuiteSelectionPortal();
 
-        // 7. 触发渲染后钩子
+        // 7. Trigger post-render hook
         if (typeof global.handlePostExamListRender === 'function') {
             global.handlePostExamListRender(examsToShow, { category: activeCategory, type: activeExamType });
         }
@@ -1001,7 +991,7 @@
                 });
             }
         } catch (error) {
-            console.warn('[ExamActions] 同步题库频率筛选 UI 失败:', error);
+            console.warn('[ExamActions] Failed to sync browse frequency filter UI:', error);
         }
         return activeFilter;
     }
@@ -1012,7 +1002,7 @@
             global.__browsePath = null;
             setBrowseFrequencyFilter('all');
         } catch (error) {
-            console.warn('[ExamActions] 重置题库功能状态失败:', error);
+            console.warn('[ExamActions] Failed to reset browse functional state:', error);
             return false;
         }
 
@@ -1022,7 +1012,7 @@
                 controller.currentMode = 'default';
                 controller.activeFilter = 'all';
             } catch (error) {
-                console.warn('[ExamActions] 重置题库控制器状态失败:', error);
+                console.warn('[ExamActions] Failed to reset browse controller state:', error);
             }
         }
 
@@ -1032,11 +1022,11 @@
             } else if (controller && typeof controller.setBrowseFilterState === 'function') {
                 controller.setBrowseFilterState('all', 'all');
             } else {
-                console.warn('[ExamActions] 缺少题库分类状态适配器');
+                console.warn('[ExamActions] Missing browse category state adapter');
                 return false;
             }
         } catch (error) {
-            console.warn('[ExamActions] 重置题库分类状态失败:', error);
+            console.warn('[ExamActions] Failed to reset browse category state:', error);
             return false;
         }
         return true;
@@ -1090,12 +1080,12 @@
         const manager = global.browseStateManager;
         if (manager && manager.ready && typeof manager.ready.then === 'function') {
             pending.push(Promise.resolve(manager.ready).catch((error) => {
-                console.warn('[ExamActions] 等待浏览状态恢复失败:', error);
+                console.warn('[ExamActions] Failed waiting for browse state recovery:', error);
             }));
         }
         if (typeof global.setupBrowseControls === 'function') {
             pending.push(Promise.resolve().then(() => global.setupBrowseControls({ isCurrent })).catch((error) => {
-                console.warn('[ExamActions] 初始化浏览筛选控件失败:', error);
+                console.warn('[ExamActions] Failed to initialize browse filter controls:', error);
             }));
         }
         if (pending.length > 0) {
@@ -1119,7 +1109,7 @@
             });
             return true;
         } catch (error) {
-            console.warn('[ExamActions] 持久化浏览频率重置失败:', error);
+            console.warn('[ExamActions] Failed to persist browse frequency reset:', error);
             return false;
         }
     }
@@ -1164,7 +1154,7 @@
         const pending = [persistBrowseFrequencyReset()];
         if (typeof global.flushBrowsePreferenceWrites === 'function') {
             pending.push(Promise.resolve().then(() => global.flushBrowsePreferenceWrites()).catch((error) => {
-                console.warn('[ExamActions] 等待浏览筛选偏好写入失败:', error);
+                console.warn('[ExamActions] Failed waiting for browse filter preference writes:', error);
             }));
         }
         return Promise.all(pending);
@@ -1181,7 +1171,7 @@
         }
 
         if (typeof global.setBrowseTitle === 'function') {
-            global.setBrowseTitle('题库列表');
+            global.setBrowseTitle('Exam Library');
         }
         return filterResetSucceeded;
     }
@@ -1196,7 +1186,7 @@
         try {
             return new global.BrowseStateManager();
         } catch (error) {
-            console.warn('[ExamActions] 初始化题库状态管理器失败:', error);
+            console.warn('[ExamActions] Failed to initialize browse state manager:', error);
             return null;
         }
     }
@@ -1265,7 +1255,7 @@
                 !!(manager && typeof manager.persistState === 'function')
             );
         } catch (error) {
-            console.warn('[ExamActions] 激活前重置题库状态失败:', error);
+            console.warn('[ExamActions] Pre-activation browse state reset failed:', error);
             return false;
         }
     }
@@ -1311,8 +1301,9 @@
     }
 
     /**
-     * 重置浏览视图。先等待浏览状态恢复，再解析活动题库快照并一次性更新
-     * UI/状态，避免恢复期间的题库切换被较早快照覆盖。
+     * Reset the browse view. Wait for browse state recovery first, then resolve
+     * the active library snapshot and update UI/state in a single pass so a
+     * library switch during recovery is never overwritten by an older snapshot.
      */
     async function performBrowseViewResetToAll(resetIntent) {
         try {
@@ -1361,7 +1352,7 @@
                 ? await Promise.resolve().then(() => resolver.call(global)).then((resolved) => (
                     Array.isArray(resolved) ? resolved : null
                 )).catch((error) => {
-                    console.warn('[ExamActions] 重置浏览视图时无法预取活动题库:', error);
+                    console.warn('[ExamActions] Unable to prefetch active library during browse reset:', error);
                     return null;
                 })
                 : null;
@@ -1385,7 +1376,7 @@
                 let result;
                 let persistenceComplete = false;
                 while (true) {
-                    // 空索引也交由适配器自行解析；绝不把 [] 当作重置结果渲染。
+                    // Delegate empty index resolution to the adapter as well; never render [] as a reset result.
                     const indexOverride = Array.isArray(examIndex) && examIndex.length > 0
                         ? examIndex
                         : null;
@@ -1435,7 +1426,7 @@
                     return result;
                 }
             } catch (error) {
-                console.warn('[ExamActions] 重置浏览视图加载失败:', error);
+                console.warn('[ExamActions] Browse view reset load failed:', error);
                 await persistencePromise;
                 return false;
             }
@@ -1470,7 +1461,7 @@
             return false;
         }
         closeBrowseResetIntent(resetIntent, resetIndexSnapshotVersion);
-        console.warn('[ExamActions] 全局题库加载适配器不可用，已跳过空数组渲染');
+        console.warn('[ExamActions] Global exam loader adapter unavailable; skipped empty array render');
         return false;
         } finally {
             if (typeof global.__endBrowseResetIntent === 'function') {
@@ -1508,7 +1499,7 @@
             functionalResetRecoverySucceeded = result !== false;
             return result;
         } catch (error) {
-            console.warn('[ExamActions] 重置浏览视图失败:', error);
+            console.warn('[ExamActions] Browse view reset failed:', error);
             return false;
         } finally {
             if (functionalResetRecovery
@@ -1526,7 +1517,7 @@
     }
 
     /**
-     * 渲染题库列表 DOM
+     * Render exam list DOM
      */
     function displayExams(exams, options = {}) {
         const effectiveOptions = Object.assign({}, options || {});
@@ -1536,11 +1527,11 @@
         const renderExams = effectiveOptions.selectionMode === 'reading-memorize'
             ? filterReadingMemorizeExams(exams)
             : exams;
-        // 1. 尝试使用 BrowseController 管理的 examListViewInstance
+        // 1. Try using examListViewInstance managed by BrowseController
         let view = null;
         if (global.browseController && typeof global.browseController.getExamListView === 'function') {
             view = global.browseController.getExamListView();
-            // 确保 LegacyExamListView 能被创建（初始值为 null）
+            // Ensure LegacyExamListView can be instantiated (initially null)
             if (!view && typeof global.browseController.ensureExamListView === 'function') {
                 view = global.browseController.ensureExamListView();
             }
@@ -1570,7 +1561,7 @@
             return true;
         }
 
-        // 2. 降级：直接 DOM 操作 (从 main.js 迁移)
+        // 2. Fallback: direct DOM manipulation (migrated from main.js)
         const container = document.getElementById('exam-list-container');
         if (!container) {
             return false;
@@ -1580,7 +1571,7 @@
             container.removeChild(container.firstChild);
         }
 
-        // 清除 loading 指示器
+        // Clear loading indicator
         const loadingEl = document.querySelector('#browse-view .loading');
         if (loadingEl) {
             loadingEl.style.display = 'none';
@@ -1613,7 +1604,7 @@
     }
 
     /**
-     * 渲染空状态
+     * Render empty state
      */
     function renderEmptyState(container) {
         const empty = document.createElement('div');
@@ -1627,11 +1618,11 @@
 
         const text = document.createElement('p');
         text.className = 'exam-list-empty-text';
-        text.textContent = '未找到匹配的题目';
+        text.textContent = 'No matching questions found';
 
         const hint = document.createElement('p');
         hint.className = 'exam-list-empty-hint';
-        hint.textContent = '请调整筛选条件或搜索词后再试';
+        hint.textContent = 'Try adjusting your filters or search terms';
 
         empty.appendChild(icon);
         empty.appendChild(text);
@@ -1640,7 +1631,7 @@
     }
 
     /**
-     * 创建单个题库卡片
+     * Create a single exam library card
      */
     function createExamCard(exam, options = {}) {
         const selectionMode = options.selectionMode || (isCustomSuiteSelectionActive() ? 'custom-suite' : '');
@@ -1688,13 +1679,13 @@
         if (isSelecting && currentCategory) {
             const selectBadge = document.createElement('div');
             selectBadge.className = 'suite-custom-selection-badge';
-            selectBadge.textContent = `${currentCategory} 待选`;
+            selectBadge.textContent = `${currentCategory} Select`;
             info.appendChild(selectBadge);
         }
         if (isMemorizeSelecting) {
             const selectBadge = document.createElement('div');
             selectBadge.className = 'suite-custom-selection-badge';
-            selectBadge.textContent = '背题模式';
+            selectBadge.textContent = 'Review Mode';
             info.appendChild(selectBadge);
         }
 
@@ -1709,7 +1700,7 @@
             if (exam.id) {
                 selectBtn.dataset.examId = exam.id;
             }
-            selectBtn.textContent = '选择背题';
+            selectBtn.textContent = 'Review';
             actions.appendChild(selectBtn);
             item.appendChild(info);
             item.appendChild(actions);
@@ -1723,7 +1714,7 @@
         if (exam.id) {
             startBtn.dataset.examId = exam.id;
         }
-        startBtn.textContent = '开始练习';
+        startBtn.textContent = 'Start Practice';
         if (isSelecting) {
             startBtn.disabled = true;
             startBtn.setAttribute('aria-disabled', 'true');
@@ -1750,7 +1741,7 @@
     }
 
     // ============================================================================
-    // 事件处理与工具
+    // Event Handling and Utilities
     // ============================================================================
 
     var examActionHandlersConfigured = false;
@@ -1892,7 +1883,7 @@
         }
 
         examActionHandlersConfigured = true;
-        try { console.log('[ExamActions] 考试操作按钮事件委托已设置'); } catch (_) { }
+        try { console.log('[ExamActions] Exam action button event delegation configured'); } catch (_) { }
     }
     function ensureBrowseGroupReady() {
         if (typeof global.ensureBrowseGroup === 'function') {
@@ -1915,9 +1906,9 @@
             var a = document.createElement('a'); a.href = url; a.download = 'ielts-atlas-practice-v2.json';
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            try { global.showMessage && global.showMessage('导出完成', 'success'); } catch (_) { }
+            try { global.showMessage && global.showMessage('Export complete', 'success'); } catch (_) { }
         } catch (e) {
-            try { global.showMessage && global.showMessage('导出失败: ' + (e && e.message || e), 'error'); } catch (_) { }
+            try { global.showMessage && global.showMessage('Export failed: ' + (e && e.message || e), 'error'); } catch (_) { }
             console.error('[Export] failed', e);
         }
     }
@@ -1931,13 +1922,13 @@
             anchor.href = url;
             anchor.download = 'ielts-atlas-backup-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
             document.body.appendChild(anchor); anchor.click(); document.body.removeChild(anchor); URL.revokeObjectURL(url);
-            try { await global.AppData.backups.recordExport({ type: 'full-v2', checksum: snapshot.checksum }); } catch (historyError) { console.warn('[ExamActions] 导出历史记录失败:', historyError); }
-            try { global.showMessage && global.showMessage('数据导出成功', 'success'); } catch (_) { }
+            try { await global.AppData.backups.recordExport({ type: 'full-v2', checksum: snapshot.checksum }); } catch (historyError) { console.warn('[ExamActions] Failed to record export history:', historyError); }
+            try { global.showMessage && global.showMessage('Data exported successfully', 'success'); } catch (_) { }
             return snapshot;
         } catch (error) {
-            console.error('[ExamActions] 数据导出失败:', error);
+            console.error('[ExamActions] Data export failed:', error);
             if (typeof global.showMessage === 'function') {
-                global.showMessage('数据导出失败: ' + (error && error.message || error), 'error');
+                global.showMessage('Data export failed: ' + (error && error.message || error), 'error');
             }
             return;
         }
@@ -1960,7 +1951,7 @@
     }
 
     // ============================================================================
-    // 导出到全局
+    // Export to Global Scope
     // ============================================================================
 
     global.ExamFilterService = Object.assign({}, global.ExamFilterService || {}, {
@@ -2005,8 +1996,8 @@
         isReadingMemorizeExam
     };
 
-    // 全局 loadExamList 由 main.js 的适配器持有（无参时自解析题库索引）；
-    // 此处仅通过 global.ExamActions.loadExamList 暴露，避免覆盖后无参调用拿到空数组。
+    // Global loadExamList is owned by main.js's adapter (resolves the active exam index when called with no args);
+    // expose only via global.ExamActions.loadExamList here to avoid overriding it with an empty-array default.
     global.resetBrowseViewToAll = resetBrowseViewToAll;
     global.displayExams = displayExams;
     global.setupExamActionHandlers = setupExamActionHandlers;
@@ -2014,6 +2005,6 @@
     global.exportPracticeData = exportPracticeData;
     global.launchReadingMemorizeExam = launchReadingMemorizeExam;
 
-    console.log('[ExamActions] 模块已加载 (Phase 2)');
+    console.log('[ExamActions] Module loaded (Phase 2)');
 
 })(typeof window !== 'undefined' ? window : this);

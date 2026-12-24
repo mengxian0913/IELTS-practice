@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-15",
   "meta": {
-    "title": "Whale Culture 鲸鱼文化",
+    "title": "Whale Culture",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "111. P3 - Whale Culture 鲸鱼文化【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/111. P3 - Whale Culture 鲸鱼文化【高】/",
-    "legacyFilename": "111. P3 - Whale Culture 鲸鱼文化【高】.html",
+    "pdfFilename": "111. P3 - Whale Culture.pdf",
+    "legacyPath": "",
+    "legacyFilename": "111. P3 - Whale Culture.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -87,8 +87,8 @@
     "q14": "F"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/111. P3 - Whale Culture 鲸鱼文化【高】/111. P3 - Whale Culture 鲸鱼文化【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/111. P3 - Whale Culture 鲸鱼文化【高】/111. P3 - Whale Culture 鲸鱼文化【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/111. P3 - Whale Culture/111. P3 - Whale Culture.html",
+    "pdf": "/2. (11.20)[192 ]/111. P3 - Whale Culture/111. P3 - Whale Culture.pdf",
     "ieltsHtml": "IELTS/P3/Whale Culture.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-033.whale-culture",

@@ -39,10 +39,10 @@
             return true;
         }
         if (normalizedScope === 'high') {
-            return ['high', '高频', 'ultra-high', '超高频', 'high frequency'].includes(normalizedFrequency);
+            return ['high', 'ultra-high', 'high frequency'].includes(normalizedFrequency);
         }
         if (normalizedScope === 'high_medium') {
-            return ['high', 'medium', 'mid', '高频', '次高频', '中频', 'ultra-high', 'very-high', 'high frequency', 'medium frequency'].includes(normalizedFrequency);
+            return ['high', 'medium', 'mid', 'ultra-high', 'very-high', 'high frequency', 'medium frequency'].includes(normalizedFrequency);
         }
         return true;
     }
@@ -67,7 +67,7 @@
             this._suiteModeReady = true;
             this.currentSuiteSession = null;
             this.suiteExamMap = new Map();
-            this.multiSuiteSessionsMap = new Map(); // 新增：存储多套题会话
+            this.multiSuiteSessionsMap = new Map(); // Stores multi-suite sessions
             if (typeof this._clearSuiteHandshakes === 'function') {
                 this._clearSuiteHandshakes();
             }
@@ -263,13 +263,13 @@
                 }
 
                 if (typeof this.openExam !== 'function') {
-                    window.showMessage && window.showMessage('当前版本暂不支持套题练习自动打开题目。', 'error');
+                    window.showMessage && window.showMessage('Auto-opening questions for suite practice is not supported in this version.', 'error');
                     return;
                 }
 
                 const examIndex = await this._fetchSuiteExamIndex();
                 if (!examIndex.length) {
-                    window.showMessage && window.showMessage('题库为空，无法开启套题练习。', 'warning');
+                    window.showMessage && window.showMessage('Exam library is empty; cannot start suite practice.', 'warning');
                     return;
                 }
 
@@ -304,19 +304,19 @@
                     const pool = frequencyFilteredIndex.filter(item => item.category === category);
                     if (!pool.length) {
                         const scopeLabel = frequencyScope === 'high'
-                            ? '仅高频'
-                            : (frequencyScope === 'high_medium' ? '高频+次高频' : '全部频率');
-                        window.showMessage && window.showMessage('当前抽题范围（' + scopeLabel + '）缺少 ' + category + (type === 'listening' ? ' 听力' : ' 阅读') + '题目，无法开启套题练习。', 'warning');
+                            ? 'High Only'
+                            : (frequencyScope === 'high_medium' ? 'High + Medium' : 'All Frequencies');
+                        window.showMessage && window.showMessage('The current selection scope (' + scopeLabel + ') is missing ' + category + (type === 'listening' ? ' Listening' : ' Reading') + ' questions; cannot start suite practice.', 'warning');
                         return;
                     }
                     const unpracticedPool = pool.filter(item => !practicedExamIds.has(String(item.id)));
                     const selectionPool = unpracticedPool.length ? unpracticedPool : pool;
                     if (!unpracticedPool.length) {
                         const scopeLabel = frequencyScope === 'high'
-                            ? '仅高频'
-                            : (frequencyScope === 'high_medium' ? '高频+次高频' : '全部频率');
+                            ? 'High Only'
+                            : (frequencyScope === 'high_medium' ? 'High + Medium' : 'All Frequencies');
                         window.showMessage && window.showMessage(
-                            '当前抽题范围（' + scopeLabel + '）中的 ' + category + ' 已全部练习过，已自动放宽为允许重复抽题。',
+                            'All ' + category + ' questions in the current scope (' + scopeLabel + ') have been practiced; allowing repeats automatically.',
                             'warning'
                         );
                     }
@@ -330,27 +330,27 @@
                     frequencyScope,
                     suiteWindowName,
                     launchLabel: flowMode === 'stationary'
-                        ? '驻足模式'
-                        : (flowMode === 'simulation' ? '模拟模式' : '经典模式')
+                        ? 'Stationary Mode'
+                        : (flowMode === 'simulation' ? 'Simulation Mode' : 'Classic Mode')
                 });
                 return started;
             } catch (error) {
-                console.error('[SuitePractice] 启动失败:', error);
-                window.showMessage && window.showMessage('套题练习启动失败，请稍后重试。', 'error');
+                console.error('[SuitePractice] Startup failed:', error);
+                window.showMessage && window.showMessage('Failed to start suite practice. Please try again later.', 'error');
                 if (this.currentSuiteSession && ['initializing', 'active'].includes(this.currentSuiteSession.status)) {
                     this.currentSuiteSession.windowRef = null;
                     this.currentSuiteSession._restoredFromStorage = true;
                     this.currentSuiteSession.lastUpdate = Date.now();
                     await this._commitSuiteRecovery(this.currentSuiteSession, { notify: false, reason: 'startup-error' });
-                    window.showMessage && window.showMessage('首篇窗口未能打开，套题恢复快照已保留，可稍后重试。', 'warning');
+                    window.showMessage && window.showMessage('Failed to open the first passage window; recovery snapshot saved for retry.', 'warning');
                 }
                 return false;
             }
         },
         async handleSuitePracticeComplete(examId, data, sourceWindow = null) {
             const withSubmitOutcome = (handled, committed = handled, errorCode = '', extra = null) => {
-                // teardownSession 只在套题已落库并交由子窗口自行收尾时出现，
-                // 此处解除关闭防护可保证早于 PRACTICE_SUBMIT_ACK 回执发出。
+                // teardownSession only appears after the suite is persisted and handed off to the child window;
+                // releasing the close guard here guarantees it happens before PRACTICE_SUBMIT_ACK is sent.
                 if (committed && extra && extra.teardownSession) {
                     this._releaseSuiteCloseGuardAfterCommit(extra.teardownSession, sourceWindow);
                 }
@@ -430,7 +430,7 @@
 
             const activeExamId = session.activeExamId ? String(session.activeExamId) : '';
             if (activeExamId && activeExamId !== String(examId)) {
-                console.warn('[SuitePractice] 忽略非当前活动篇章的提交，防止错篇结算。', {
+                console.warn('[SuitePractice] Ignored submission from inactive passage to prevent misattributed scoring.', {
                     activeExamId,
                     submittedExamId: examId,
                     sessionId: session.id
@@ -575,7 +575,7 @@
                 try {
                     await this.cleanupExamSession(examId);
                 } catch (cleanupError) {
-                    console.warn('[SuitePractice] 清理上一篇会话失败:', cleanupError);
+                    console.warn('[SuitePractice] Failed to clean up previous passage session:', cleanupError);
                 }
             }
 
@@ -633,8 +633,8 @@
                     try {
                         currentExamIndex = await this._fetchSuiteExamIndex();
                     } catch (validationError) {
-                        console.warn('[SuitePractice] 无法验证恢复目标，保留快照供稍后重试:', validationError);
-                        window.showMessage && window.showMessage('暂时无法读取当前题库，未完成套题仍会保留。', 'warning');
+                        console.warn('[SuitePractice] Unable to verify recovery target; keeping snapshot for retry:', validationError);
+                        window.showMessage && window.showMessage('Temporarily unable to read the active library; unfinished suite has been preserved.', 'warning');
                         return false;
                     }
                     if (Array.isArray(currentExamIndex)) {
@@ -646,7 +646,7 @@
                         const missingSequenceEntry = sequence.some((entry) => !byId.has(String(entry.examId)));
                         if (missingSequenceEntry || !byId.has(targetId)) {
                             await this._discardStoredSuiteSession(session);
-                            window.showMessage && window.showMessage('未完成套题与当前题库不一致，恢复数据已清除。', 'warning');
+                            window.showMessage && window.showMessage('Unfinished suite does not match the current library; recovery data has been cleared.', 'warning');
                             return false;
                         }
                         session.sequence = sequence.map((entry) => {
@@ -683,7 +683,7 @@
                         returnLaunchContext: true
                     });
                 } catch (error) {
-                    console.warn('[SuitePractice] 恢复套题窗口失败:', error);
+                    console.warn('[SuitePractice] Failed to restore suite window:', error);
                 }
                 const examWindow = launchContext && launchContext.window
                     ? launchContext.window
@@ -695,7 +695,7 @@
                     session.windowRef = null;
                     session._restoredFromStorage = true;
                     this._mirrorSessionToStorage(session);
-                    window.showMessage && window.showMessage('未能打开未完成套题，请检查弹窗权限后再次点击套题模式。', 'warning');
+                    window.showMessage && window.showMessage('Unable to open the unfinished suite. Please allow pop-ups and click Suite Mode again.', 'warning');
                     return false;
                 }
                 if (registration
@@ -713,10 +713,10 @@
                     this._sendSimulationContext(session, targetEntry.examId, examWindow);
                 } else if (session.pendingAdvance || (session.results || []).some((entry) => entry && entry.examId === targetEntry.examId)) {
                     await this._sendSuiteReviewState(session, targetEntry.examId, examWindow).catch((error) => {
-                        console.warn('[SuitePractice] 恢复套题回看状态失败:', error);
+                        console.warn('[SuitePractice] Failed to restore suite review state:', error);
                     });
                 }
-                window.showMessage && window.showMessage(`已恢复未完成套题：${targetEntry.exam?.title || targetEntry.examId}`, 'success');
+                window.showMessage && window.showMessage(`Resumed unfinished suite: ${targetEntry.exam?.title || targetEntry.examId}`, 'success');
                 return true;
             })();
             session._resumePromise = resumePromise;
@@ -729,7 +729,7 @@
 
         async _handleInlineSimulationSuiteSubmit(examId, data, sourceWindow = null) {
             const withSubmitOutcome = (handled, committed = handled, errorCode = '', extra = null) => {
-                // 与 handleSuitePracticeComplete 同理：套题已终结时立刻放行子窗口自关闭。
+                // Same as handleSuitePracticeComplete: allow child window self-close immediately once suite is finalized.
                 if (committed && extra && extra.teardownSession) {
                     this._releaseSuiteCloseGuardAfterCommit(extra.teardownSession, sourceWindow);
                 }
@@ -1174,9 +1174,9 @@
                 entry && entry.highlights,
                 entry && entry.rawData && entry.rawData.highlights
             ];
-            // 把“存在数组”视为权威来源（即使为空也可代表用户已清空高亮），
-            // 与 _buildSuiteDraftSnapshot 的写路径语义保持一致；避免显式 highlights: []
-            // 被跳过而回落到旧 entry.rawData.highlights，复活已删除的高亮。
+            // Treat any present array as authoritative (even if empty, representing cleared highlights),
+            // matching _buildSuiteDraftSnapshot's write semantics so explicit highlights: []
+            // does not fall back to stale entry.rawData.highlights and resurrect deleted highlights.
             for (const source of sources) {
                 if (source != null && Array.isArray(source)) {
                     return source.slice();
@@ -1232,9 +1232,9 @@
                 entry && entry.notes,
                 entry && entry.rawData && entry.rawData.notes
             ];
-            // 把“存在数组”视为权威来源（即使为空也可代表用户已删除最后一条结构笔记），
-            // 与 _buildSuiteDraftSnapshot 的写路径语义保持一致；避免显式 notes: []
-            // 被跳过而回落到旧 entry.rawData.notes，复活已删除的笔记。
+            // Treat any present array as authoritative (even if empty, representing deleted notes),
+            // matching _buildSuiteDraftSnapshot's write semantics so explicit notes: []
+            // does not fall back to stale entry.rawData.notes and resurrect deleted notes.
             for (const source of sources) {
                 if (source != null && Array.isArray(source)) {
                     return this._cloneSuitePlainObject(source);
@@ -1249,9 +1249,9 @@
                 entry && entry.noteOutlines,
                 entry && entry.rawData && entry.rawData.noteOutlines
             ];
-            // 把“存在数组”视为权威来源（即使为空也可代表用户已删除最后一条笔记大纲），
-            // 与 _buildSuiteDraftSnapshot 的写路径语义保持一致；避免显式 noteOutlines: []
-            // 被跳过而回落到旧 entry.rawData.noteOutlines，复活已删除的大纲。
+            // Treat any present array as authoritative (even if empty, representing deleted outlines),
+            // matching _buildSuiteDraftSnapshot's write semantics so explicit noteOutlines: []
+            // does not fall back to stale entry.rawData.noteOutlines and resurrect deleted outlines.
             for (const source of sources) {
                 if (source != null && Array.isArray(source)) {
                     return this._cloneSuitePlainObject(source);
@@ -1427,7 +1427,7 @@
                 this._postExamMessage(examId, resolvedWindow, 'REVIEW_CONTEXT', contextPayload);
                 return true;
             } catch (error) {
-                console.warn('[SuitePractice] 发送套题回看上下文失败:', error);
+                console.warn('[SuitePractice] Failed to send suite review context:', error);
                 return false;
             }
         },
@@ -1649,7 +1649,7 @@
                 try {
                     await this.cleanupExamSession(examId);
                 } catch (cleanupError) {
-                    console.warn('[SuitePractice] review 跨篇切换清理旧会话失败:', cleanupError);
+                    console.warn('[SuitePractice] Failed to clean up old session during cross-passage review switch:', cleanupError);
                 }
             }
             if (isCrossExamNavigation || !targetWindow) {
@@ -1686,10 +1686,10 @@
                 const ready = await this._waitForSuiteWindowExamReady(session, targetEntry.examId, targetWindow);
                 if (!ready) {
                     if (!this._canFallbackSendSuiteContext(targetEntry.examId, targetWindow)) {
-                        console.warn('[SuitePractice] 套题切换等待 ready 超时，延后上下文下发，等待 SESSION_READY 兜底');
+                        console.warn('[SuitePractice] Timed out waiting for ready during suite switch; deferring context dispatch to SESSION_READY fallback');
                         return true;
                     }
-                    console.warn('[SuitePractice] 套题切换未收到 fresh ready，但窗口已切到目标篇，继续下发上下文');
+                    console.warn('[SuitePractice] Did not receive fresh ready during suite switch, but window navigated to target passage; continuing context dispatch');
                 }
             }
             if (session.flowMode === 'simulation') {
@@ -1704,7 +1704,7 @@
 
         async _advanceSuiteToNext(session, completedTitle, skipExamIdForAbort) {
             if (typeof this.openExam !== 'function') {
-                window.showMessage && window.showMessage('无法继续套题练习，已回退到普通模式。', 'warning');
+                window.showMessage && window.showMessage('Unable to continue suite practice; switched back to standard mode.', 'warning');
                 return false;
             }
 
@@ -1749,7 +1749,7 @@
                     }
                 } catch (error) {
                     openError = error;
-                    console.warn('[SuitePractice] 套题下一篇打开失败:', error);
+                    console.warn('[SuitePractice] Failed to open next suite passage:', error);
                 }
 
                 return null;
@@ -1772,9 +1772,9 @@
             const nextWindow = nextLaunch && nextLaunch.window;
             if (!nextWindow || nextWindow.closed) {
                 if (openError) {
-                    console.warn('[SuitePractice] 套题无法打开下一篇:', openError);
+                    console.warn('[SuitePractice] Unable to open next suite passage:', openError);
                 }
-                window.showMessage && window.showMessage('无法继续套题练习，已回退到普通模式。', 'warning');
+                window.showMessage && window.showMessage('Unable to continue suite practice; switched back to standard mode.', 'warning');
                 session.windowRef = null;
                 session._restoredFromStorage = true;
                 return false;
@@ -1795,17 +1795,17 @@
                 const ready = await this._waitForSuiteWindowExamReady(session, nextEntry.examId, session.windowRef);
                 if (!ready) {
                     if (!this._canFallbackSendSuiteContext(nextEntry.examId, session.windowRef)) {
-                        window.showMessage && window.showMessage('已完成' + (completedTitle || '上一篇') + '，正在继续：' + nextEntry.exam.title + '。', 'success');
-                        console.warn('[SuitePractice] 自动切题等待 ready 超时，延后上下文下发，等待 SESSION_READY 兜底');
+                        window.showMessage && window.showMessage('Completed ' + (completedTitle || 'previous passage') + '; continuing to: ' + nextEntry.exam.title + '.', 'success');
+                        console.warn('[SuitePractice] Timed out waiting for ready during auto-advance; deferring context dispatch to SESSION_READY fallback');
                         return true;
                     }
-                    console.warn('[SuitePractice] 自动切题未收到 fresh ready，但窗口已切到目标篇，继续下发上下文');
+                    console.warn('[SuitePractice] Did not receive fresh ready during auto-advance, but window navigated to target passage; continuing context dispatch');
                 }
             }
             session._contextSentExamId = nextEntry.examId;
             session._contextSentAt = Date.now();
             this._sendSimulationContext(session, nextEntry.examId, session.windowRef);
-            window.showMessage && window.showMessage('已完成' + (completedTitle || '上一篇') + '，正在继续：' + nextEntry.exam.title + '。', 'success');
+            window.showMessage && window.showMessage('Completed ' + (completedTitle || 'previous passage') + '; continuing to: ' + nextEntry.exam.title + '.', 'success');
             return true;
         },
 
@@ -2124,7 +2124,7 @@
                     _restoredFromStorage: true
                 };
             } catch (error) {
-                console.warn('[SuitePractice] 套题恢复快照读取失败:', error);
+                console.warn('[SuitePractice] Failed to read suite recovery snapshot:', error);
                 clearInvalidWindowSnapshot();
                 return null;
             }
@@ -2169,8 +2169,8 @@
                 : null;
             const title = activeEntry && activeEntry.exam && activeEntry.exam.title
                 ? activeEntry.exam.title
-                : (session.activeExamId || '当前篇章');
-            window.showMessage && window.showMessage(`检测到未完成套题：${title}。请选择继续或放弃。`, 'info');
+                : (session.activeExamId || 'Current Passage');
+            window.showMessage && window.showMessage(`Unfinished suite detected: ${title}. Please choose to resume or discard.`, 'info');
         },
 
         _syncSuiteTimerFromPayload(session, data = {}) {
@@ -2328,7 +2328,7 @@
                 this._postExamMessage(examId, targetWindow, 'SIMULATION_CONTEXT', payload);
                 return true;
             } catch (e) {
-                console.warn('[SuitePractice] 发送模拟上下文失败:', e);
+                console.warn('[SuitePractice] Failed to send simulation context:', e);
                 return false;
             }
         },
@@ -2450,11 +2450,11 @@
                     const ready = await this._waitForSuiteWindowExamReady(session, targetEntry.examId, targetWindow);
                     if (!ready) {
                         if (!this._canFallbackSendSuiteContext(targetEntry.examId, targetWindow)) {
-                            console.warn('[SuitePractice] 模拟模式切题等待 ready 超时，延后上下文下发，等待 SESSION_READY 兜底');
+                            console.warn('[SuitePractice] Timed out waiting for ready during simulation switch; deferring context dispatch to SESSION_READY fallback');
                             this._focusSuiteWindow(targetWindow);
                             return true;
                         }
-                        console.warn('[SuitePractice] 模拟模式切题未收到 fresh ready，但窗口已切到目标篇，继续下发上下文');
+                        console.warn('[SuitePractice] Did not receive fresh ready during simulation switch, but window navigated to target passage; continuing context dispatch');
                     }
                 }
                 session._contextSentExamId = targetEntry.examId;
@@ -2567,36 +2567,36 @@
         },
 
         /**
-         * 处理多套题练习完成（用于100 P1/P4等包含多套题的HTML页面）
-         * @param {string} examId - 考试ID（可能包含套题后缀）
-         * @param {object} suiteData - 套题数据
-         * @returns {boolean} 是否成功处理
+         * Handle multi-suite practice completion (for HTML pages containing multiple sets like 100 P1/P4)
+         * @param {string} examId - Exam ID (may include a suite suffix)
+         * @param {object} suiteData - Suite data
+         * @returns {boolean} Whether handled successfully
          */
         async handleMultiSuitePracticeComplete(examId, suiteData) {
             if (!suiteData || !suiteData.suiteId) {
-                console.warn('[MultiSuite] 缺少suiteId，无法处理多套题完成');
+                console.warn('[MultiSuite] Missing suiteId; cannot handle multi-suite completion');
                 return false;
             }
 
-            console.log('[MultiSuite] 处理套题完成:', examId, '套题ID:', suiteData.suiteId);
+            console.log('[MultiSuite] Handling suite completion:', examId, 'suiteId:', suiteData.suiteId);
 
-            // 获取或创建多套题会话
+            // Get or create multi-suite session
             const session = this.getOrCreateMultiSuiteSession(examId);
 
-            // 检查是否已经记录过这个套题
+            // Check if this suite has already been recorded
             const alreadyRecorded = session.suiteResults.some(
                 result => result.suiteId === suiteData.suiteId
             );
 
             if (alreadyRecorded) {
-                console.warn('[MultiSuite] 套题已记录，跳过:', suiteData.suiteId);
+                console.warn('[MultiSuite] Suite already recorded; skipping:', suiteData.suiteId);
                 if (session.status !== 'completed' && this.isMultiSuiteComplete(session)) {
                     return await this.finalizeMultiSuiteRecord(session);
                 }
                 return true;
             }
 
-            // 添加套题结果到会话
+            // Add suite result to session
             const suiteResult = {
                 suiteId: suiteData.suiteId,
                 examId: examId,
@@ -2626,19 +2626,19 @@
 
             console.log('[MultiSuite] added suite result', suiteData.suiteId, 'current progress:', session.suiteResults.length + ' suite(s)');
 
-            // 如果这是第一个套题，尝试从数据中确定预期套题数量
+            // If this is the first suite, try to determine expected suite count from data
             if (session.suiteResults.length === 1 && !session.expectedSuiteCount) {
                 session.expectedSuiteCount = this._detectExpectedSuiteCount(examId, suiteData);
-                console.log('[MultiSuite] 检测到预期套题数量:', session.expectedSuiteCount);
+                console.log('[MultiSuite] Detected expected suite count:', session.expectedSuiteCount);
             }
 
-            // 检查是否所有套题都已完成
+            // Check if all suites have been completed
             if (this.isMultiSuiteComplete(session)) {
                 console.log('[MultiSuite] all suite entries completed, finalizing consolidated record.');
                 return await this.finalizeMultiSuiteRecord(session);
             }
 
-            // 还有套题未完成，保存当前进度
+            // More suites remain; keep current progress
             console.log('[MultiSuite] waiting for more suite entries... completed ' + session.suiteResults.length + '/' + (session.expectedSuiteCount || '?'));
 
 
@@ -2646,18 +2646,18 @@
         },
 
         /**
-         * 检测预期的套题数量
-         * @param {string} examId - 考试ID
-         * @param {object} suiteData - 套题数据
-         * @returns {number} 预期套题数量
+         * Detect expected suite count
+         * @param {string} examId - Exam ID
+         * @param {object} suiteData - Suite data
+         * @returns {number} Expected suite count
          */
         _detectExpectedSuiteCount(examId, suiteData) {
-            // 尝试从suiteData中获取总套题数
+            // Try reading totalSuites from suiteData
             if (suiteData.totalSuites && Number.isFinite(suiteData.totalSuites)) {
                 return suiteData.totalSuites;
             }
 
-            // 尝试从metadata中获取
+            // Try reading from metadata
             if (suiteData.metadata && suiteData.metadata.totalSuites) {
                 const count = Number(suiteData.metadata.totalSuites);
                 if (Number.isFinite(count) && count > 0) {
@@ -2665,59 +2665,59 @@
                 }
             }
 
-            // 根据examId推断：100 P1/P4 通常包含10套题
+            // Infer from examId: 100 P1/P4 typically contains 10 suites
             const lowerExamId = (examId || '').toLowerCase();
             if (lowerExamId.includes('100') && (lowerExamId.includes('p1') || lowerExamId.includes('p4'))) {
-                return 10; // 默认10套题
+                return 10; // Default 10 suites
             }
 
-            // 默认返回1（单套题）
+            // Default to 1 (single suite)
             return 1;
         },
 
         /**
-         * 完成并聚合多套题记录
-         * @param {object} session - 多套题会话
+         * Finalize and aggregate multi-suite practice record
+         * @param {object} session - Multi-suite session
          */
         async finalizeMultiSuiteRecord(session) {
             if (!session || !Array.isArray(session.suiteResults) || session.suiteResults.length === 0) {
-                console.warn('[MultiSuite] 无效的会话或无结果，跳过聚合');
+                console.warn('[MultiSuite] Invalid session or no results; skipping aggregation');
                 return false;
             }
 
             session.status = 'finalizing';
-            console.log('[MultiSuite] 开始聚合多套题记录:', session.id);
+            console.log('[MultiSuite] Aggregating multi-suite record:', session.id);
 
             let record = null;
             try {
                 const completionTime = Date.now();
                 const startTime = session.startTime || completionTime;
 
-                // 聚合分数
+                // Aggregate scores
                 const aggregatedScores = this.aggregateScores(session.suiteResults);
 
-                // 聚合答案
+                // Aggregate answers
                 const aggregatedAnswers = this.aggregateAnswers(session.suiteResults);
 
-                // 聚合答案比较
+                // Aggregate answer comparisons
                 const aggregatedComparison = this.aggregateAnswerComparisons(session.suiteResults);
 
-                // 聚合拼写错误
+                // Aggregate spelling errors
                 const aggregatedSpellingErrors = this.aggregateSpellingErrors(session.suiteResults);
 
-                // 计算总时长
+                // Calculate total duration
                 const totalDuration = session.suiteResults.reduce(
                     (sum, result) => sum + (result.duration || 0),
                     0
                 );
 
-                // 生成记录标题
+                // Build record title
                 const dateLabel = this._formatSuiteDateLabel(startTime);
                 const source = session.metadata?.source || 'listening';
                 const sourceLabel = source.toUpperCase();
                 const displayTitle = dateLabel + ' ' + sourceLabel + ' multi-suite practice';
 
-                // 构建聚合记录
+                // Build aggregated record
                 record = {
                     id: session.id,
                     examId: session.baseExamId,
@@ -2729,18 +2729,18 @@
                     endTime: new Date(completionTime).toISOString(),
                     duration: totalDuration,
 
-                    // 聚合的分数信息
+                    // Aggregated score info
                     scoreInfo: aggregatedScores,
                     totalQuestions: aggregatedScores.total,
                     correctAnswers: aggregatedScores.correct,
                     accuracy: aggregatedScores.accuracy,
                     percentage: aggregatedScores.percentage,
 
-                    // 聚合的答案数据
+                    // Aggregated answer data
                     answers: aggregatedAnswers,
                     answerComparison: aggregatedComparison,
 
-                    // 套题详情
+                    // Suite entry details
                     suiteEntries: session.suiteResults.map(result => ({
                         suiteId: result.suiteId,
                         examId: result.examId,
@@ -2753,10 +2753,10 @@
                         rawData: result.rawData || null
                     })),
 
-                    // 拼写错误汇总
+                    // Aggregated spelling errors
                     spellingErrors: aggregatedSpellingErrors,
 
-                    // 元数据
+                    // Metadata
                     metadata: {
                         examTitle: displayTitle,
                         category: sourceLabel,
@@ -2781,16 +2781,16 @@
                     }
                 };
 
-                // 保存聚合记录
+                // Save aggregated record
                 await this._saveSuitePracticeRecord(record);
                 session.status = 'completed';
             } catch (error) {
-                console.error('[MultiSuite] 聚合记录失败:', error);
+                console.error('[MultiSuite] Failed to aggregate record:', error);
                 session.status = 'error';
                 try {
-                    window.showMessage && window.showMessage('多套题记录保存失败，请稍后重试。', 'error');
+                    window.showMessage && window.showMessage('Failed to save multi-suite record. Please try again later.', 'error');
                 } catch (notificationError) {
-                    console.warn('[MultiSuite] 显示聚合保存失败通知时出错:', notificationError);
+                    console.warn('[MultiSuite] Error displaying aggregation save failure notification:', notificationError);
                 }
                 return false;
             }
@@ -2799,20 +2799,20 @@
             // and must not turn the committed submission into a NACK or another persistence attempt.
             const aggregatedSpellingErrors = Array.isArray(record.spellingErrors) ? record.spellingErrors : [];
             if (aggregatedSpellingErrors.length > 0 && window.spellingErrorCollector) {
-                await this._runSuitePostCommitStep('保存多套题拼写错误', async () => {
+                await this._runSuitePostCommitStep('save multi-suite spelling errors', async () => {
                     await window.spellingErrorCollector.saveErrors(aggregatedSpellingErrors);
-                    console.log('[MultiSuite] 已保存拼写错误到词表:', aggregatedSpellingErrors.length);
+                    console.log('[MultiSuite] Saved spelling errors to vocabulary list:', aggregatedSpellingErrors.length);
                 });
             }
-            await this._runSuitePostCommitStep('同步多套题练习记录', () => this._updatePracticeRecordsState());
-            await this._runSuitePostCommitStep('刷新多套题总览', () => {
+            await this._runSuitePostCommitStep('sync multi-suite practice records', () => this._updatePracticeRecordsState());
+            await this._runSuitePostCommitStep('refresh multi-suite overview', () => {
                 this.refreshOverviewData && this.refreshOverviewData();
             });
-            await this._runSuitePostCommitStep('清理多套题会话', () => {
+            await this._runSuitePostCommitStep('clean up multi-suite session', () => {
                 this.multiSuiteSessionsMap.delete(session.baseExamId);
             });
-            await this._runSuitePostCommitStep('显示多套题完成通知', () => {
-                window.showMessage && window.showMessage('多套题练习已完成，已保存 ' + session.suiteResults.length + ' 条套题记录。', 'success');
+            await this._runSuitePostCommitStep('show multi-suite completion notice', () => {
+                window.showMessage && window.showMessage('Multi-suite practice completed; saved ' + session.suiteResults.length + ' suite records.', 'success');
             });
 
             console.log('[MultiSuite] consolidated record saved:', record.id);
@@ -2824,15 +2824,15 @@
                 await callback();
                 return true;
             } catch (error) {
-                console.warn(`[SuitePractice] ${label}失败（聚合记录已保存）:`, error);
+                console.warn(`[SuitePractice] Failed to ${label} (aggregated record already saved):`, error);
                 return false;
             }
         },
 
         /**
-         * 聚合多套题的分数
-         * @param {Array} suiteResults - 套题结果数组
-         * @returns {object} 聚合的分数信息
+         * Aggregate multi-suite scores
+         * @param {Array} suiteResults - Array of suite results
+         * @returns {object} Aggregated score info
          */
         aggregateScores(suiteResults) {
             if (!Array.isArray(suiteResults) || suiteResults.length === 0) {
@@ -2861,9 +2861,9 @@
         },
 
         /**
-         * 聚合多套题的答案
-         * @param {Array} suiteResults - 套题结果数组
-         * @returns {object} 聚合的答案对象
+         * Aggregate multi-suite answers
+         * @param {Array} suiteResults - Array of suite results
+         * @returns {object} Aggregated answers object
          */
         aggregateAnswers(suiteResults) {
             const aggregated = {};
@@ -2894,9 +2894,9 @@
         },
 
         /**
-         * 聚合多套题的答案比较
-         * @param {Array} suiteResults - 套题结果数组
-         * @returns {object} 聚合的答案比较对象
+         * Aggregate multi-suite answer comparisons
+         * @param {Array} suiteResults - Array of suite results
+         * @returns {object} Aggregated answer comparison object
          */
         aggregateAnswerComparisons(suiteResults) {
             const aggregated = {};
@@ -2926,13 +2926,13 @@
         },
 
         /**
-         * 聚合多套题的拼写错误
-         * @param {Array} suiteResults - 套题结果数组
-         * @returns {Array} 聚合的拼写错误数组
+         * Aggregate multi-suite spelling errors
+         * @param {Array} suiteResults - Array of suite results
+         * @returns {Array} Aggregated spelling errors array
          */
         aggregateSpellingErrors(suiteResults) {
             const aggregated = [];
-            const errorMap = new Map(); // 用于去重和合并相同单词的错误
+            const errorMap = new Map(); // Used to deduplicate and merge errors for the same word
 
             if (!Array.isArray(suiteResults)) {
                 return aggregated;
@@ -2949,13 +2949,13 @@
                     const key = error.word.toLowerCase();
 
                     if (errorMap.has(key)) {
-                        // 更新已存在的错误记录
+                        // Update existing error record
                         const existing = errorMap.get(key);
                         const existingTimestamp = Number(existing.timestamp) || 0;
                         const incomingTimestamp = Number(error.timestamp) || 0;
                         existing.errorCount = (existing.errorCount || 1) + 1;
 
-                        // 保留最新的用户输入
+                        // Keep latest user input
                         if (incomingTimestamp >= existingTimestamp) {
                             existing.userInput = error.userInput;
                             existing.questionId = error.questionId || existing.questionId;
@@ -2972,7 +2972,7 @@
                         }
                         existing.timestamp = Math.max(existingTimestamp, incomingTimestamp);
                     } else {
-                        // 添加新的错误记录
+                        // Add new error record
                         errorMap.set(key, {
                             word: error.word,
                             userInput: error.userInput,
@@ -2993,7 +2993,7 @@
                 });
             });
 
-            // 转换为数组
+            // Convert to array
             errorMap.forEach(error => aggregated.push(error));
 
             return aggregated;
@@ -3054,7 +3054,7 @@
                 session.finalizeRecord = null;
                 session.lastUpdate = Date.now();
                 await this._commitSuiteRecovery(session, { notify: false, reason: 'incomplete-finalize' });
-                window.showMessage && window.showMessage('套题结果不完整，请完成缺失篇章后再提交。', 'warning');
+                window.showMessage && window.showMessage('Suite results are incomplete. Please finish missing passages before submitting.', 'warning');
                 return false;
             }
 
@@ -3135,7 +3135,7 @@
                 const endTimeIso = new Date(completionTime).toISOString();
                 const suiteSequence = await this._resolveSuiteSequenceNumber(startTime);
                 const dateLabel = this._formatSuiteDateLabel(startTime);
-                const displayTitle = dateLabel + '套题练习' + suiteSequence;
+                const displayTitle = dateLabel + ' Suite Practice #' + suiteSequence;
 
                 const builtRecord = {
                     id: session.id,
@@ -3159,7 +3159,7 @@
                     frequency: 'suite',
                     metadata: {
                         examTitle: displayTitle,
-                        category: '套题练习',
+                        category: 'Suite Practice',
                         frequency: 'suite',
                         suiteSequence,
                         suiteDisplayDate: dateLabel,
@@ -3195,11 +3195,11 @@
                 committed = true;
                 session.status = 'completed';
             } catch (error) {
-                console.error('[SuitePractice] 保存套题记录失败:', error);
+                console.error('[SuitePractice] Failed to save suite record:', error);
                 try {
-                    window.showMessage && window.showMessage('套题记录保存失败，恢复快照已保留，请稍后重试。', 'error');
+                    window.showMessage && window.showMessage('Failed to save suite record; recovery snapshot preserved for retry.', 'error');
                 } catch (notificationError) {
-                    console.warn('[SuitePractice] 显示套题保存失败通知时出错:', notificationError);
+                    console.warn('[SuitePractice] Error displaying suite save failure notification:', notificationError);
                 }
                 session.status = 'finalizing';
                 session.lastUpdate = Date.now();
@@ -3207,17 +3207,17 @@
             }
 
             if (committed) {
-                await this._runSuitePostCommitStep('同步套题练习记录', () => this._updatePracticeRecordsState());
-                await this._runSuitePostCommitStep('刷新套题总览', () => {
+                await this._runSuitePostCommitStep('sync suite practice records', () => this._updatePracticeRecordsState());
+                await this._runSuitePostCommitStep('refresh suite overview', () => {
                     this.refreshOverviewData && this.refreshOverviewData();
                 });
-                await this._runSuitePostCommitStep('显示套题完成通知', () => {
-                    window.showMessage && window.showMessage('套题练习已完成，记录已保存。', 'success');
+                await this._runSuitePostCommitStep('show suite completion notice', () => {
+                    window.showMessage && window.showMessage('Suite practice completed and record saved.', 'success');
                 });
             }
 
             if (committed && !options.deferTeardown) {
-                await this._runSuitePostCommitStep('清理套题会话窗口', () => this._teardownSuiteSession(session));
+                await this._runSuitePostCommitStep('clean up suite session window', () => this._teardownSuiteSession(session));
             }
             return committed;
         },
@@ -3374,7 +3374,7 @@
             const frequencyScope = options.frequencyScope || 'custom';
             const examIndex = await this._fetchSuiteExamIndex();
             if (!examIndex.length) {
-                window.showMessage && window.showMessage('题库为空，无法启动自选流程。', 'warning');
+                window.showMessage && window.showMessage('Exam library is empty; cannot start custom selection.', 'warning');
                 return false;
             }
 
@@ -3402,7 +3402,7 @@
             for (const category of categories) {
                 const pool = normalizedIndex.filter(item => item.category === category);
                 if (!pool.length) {
-                    window.showMessage && window.showMessage('当前题库缺少 ' + category + (type === 'listening' ? ' 听力' : ' 阅读') + '题目，无法启动自选流程。', 'warning');
+                    window.showMessage && window.showMessage('Current library is missing ' + category + (type === 'listening' ? ' Listening' : ' Reading') + ' questions; cannot start custom selection.', 'warning');
                     return false;
                 }
             }
@@ -3411,7 +3411,7 @@
 
             if (typeof global.setBrowseTitle === 'function') {
                 try {
-                    global.setBrowseTitle('套题自选');
+                    global.setBrowseTitle('Custom Suite Selection');
                 } catch (_) {}
             }
 
@@ -3469,13 +3469,13 @@
         async confirmCustomSuiteSelection() {
             const draft = this._getCustomSuiteDraftState();
             if (!draft || draft.status !== 'ready') {
-                window.showMessage && window.showMessage('当前尚未完成全部分段自选，请继续选择后再确认。', 'warning');
+                window.showMessage && window.showMessage('Please select all sections before confirming.', 'warning');
                 return false;
             }
 
             const sequence = await this._buildCustomSuiteSequenceFromDraft(draft);
             if (sequence.length !== this._getCustomSuiteCategories(this._getSuiteType(draft)).length) {
-                window.showMessage && window.showMessage('自选题目无法启动，请重新选择。', 'warning');
+                window.showMessage && window.showMessage('Selected questions could not be started. Please select again.', 'warning');
                 return false;
             }
 
@@ -3484,7 +3484,7 @@
                 flowMode: draft.flowMode || 'classic',
                 frequencyScope: draft.frequencyScope || 'custom',
                 suiteWindowName: 'ielts-suite-mode-tab',
-                launchLabel: '自选套题'
+                launchLabel: 'Custom Suite'
             });
 
             if (started) {
@@ -3510,8 +3510,8 @@
             const frequencyScope = options.frequencyScope || 'all';
             const launchLabel = options.launchLabel || (
                 flowMode === 'stationary'
-                    ? '驻足模式'
-                    : (flowMode === 'simulation' ? '模拟模式' : '经典模式')
+                    ? 'Stationary Mode'
+                    : (flowMode === 'simulation' ? 'Simulation Mode' : 'Classic Mode')
             );
 
             try {
@@ -3519,12 +3519,12 @@
                     if (!await this._teardownSuiteSession(this.currentSuiteSession)) return false;
                 }
                 if (this.currentSuiteSession && ['active', 'initializing', 'finalizing'].includes(this.currentSuiteSession.status)) {
-                    window.showMessage && window.showMessage('套题练习正在进行中，请先完成当前套题。', 'warning');
+                    window.showMessage && window.showMessage('A suite practice is already in progress. Please finish it first.', 'warning');
                     return false;
                 }
 
                 if (typeof this.openExam !== 'function') {
-                    window.showMessage && window.showMessage('当前版本暂不支持套题练习自动打开题目。', 'error');
+                    window.showMessage && window.showMessage('Auto-opening questions for suite practice is not supported in this version.', 'error');
                     return false;
                 }
 
@@ -3532,7 +3532,7 @@
                     ? sequence.filter(item => item && item.examId && item.exam)
                     : [];
                 if (!normalizedSequence.length || normalizedSequence.some(item => !this._isPlayableSuiteExam(item.exam))) {
-                    window.showMessage && window.showMessage('未找到可用的套题题目。', 'warning');
+                    window.showMessage && window.showMessage('No playable suite questions found.', 'warning');
                     return false;
                 }
 
@@ -3589,7 +3589,7 @@
                 }
                 this._registerSuiteSequence(session);
 
-                window.showMessage && window.showMessage(launchLabel + ' 已启动，正在打开第一篇。', 'info');
+                window.showMessage && window.showMessage(launchLabel + ' started; opening the first passage.', 'info');
 
                 let launchContext = null;
                 try {
@@ -3606,7 +3606,7 @@
                         returnLaunchContext: true
                     });
                 } catch (openError) {
-                    console.error('[SuitePractice] 打开首篇失败:', openError);
+                    console.error('[SuitePractice] Failed to open first passage:', openError);
                     launchContext = null;
                 }
 
@@ -3619,7 +3619,7 @@
                 if (!examWindow || examWindow.closed) {
                     session.windowRef = null;
                     session._restoredFromStorage = true;
-                    window.showMessage && window.showMessage('首篇窗口未能打开，套题已安全保存；允许弹窗后可继续。', 'warning');
+                    window.showMessage && window.showMessage('Failed to open the first passage window; suite saved safely. Allow pop-ups to continue.', 'warning');
                     return false;
                 }
                 if (registration
@@ -3641,8 +3641,8 @@
                 }
                 return true;
             } catch (error) {
-                console.error('[SuitePractice] 启动失败:', error);
-                window.showMessage && window.showMessage('套题练习启动失败，请稍后重试。', 'error');
+                console.error('[SuitePractice] Startup failed:', error);
+                window.showMessage && window.showMessage('Failed to start suite practice. Please try again later.', 'error');
                 return false;
             }
         },
@@ -3913,7 +3913,7 @@
             });
 
             if (entrySessionIds.size === 0) {
-                console.warn('[SuitePractice] 跳过套题子记录清理：suiteEntries 缺少 sessionId，不能用 examId/时间窗口猜测删除');
+                console.warn('[SuitePractice] Skipping suite child record cleanup: suiteEntries missing sessionId; cannot guess deletion by examId/time window');
                 return;
             }
 
@@ -3945,7 +3945,7 @@
                     }
                 }
             } catch (error) {
-                console.warn('[SuitePractice] 同步练习记录失败:', error);
+                console.warn('[SuitePractice] Failed to sync practice records:', error);
             }
         },
 
@@ -3953,7 +3953,7 @@
             const date = new Date(timestamp);
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const day = String(date.getDate()).padStart(2, '0');
-            return month + '月' + day + '日';
+            return month + '/' + day;
         },
 
         async _resolveSuiteSequenceNumber(timestamp) {
@@ -4041,7 +4041,7 @@
             try {
                 targetWindow.close();
             } catch (error) {
-                console.warn('[SuitePractice] 关闭套题窗口被拦截:', error);
+                console.warn('[SuitePractice] Closing suite window was blocked:', error);
             }
         },
 
@@ -4135,7 +4135,7 @@
                         suiteSessionId: session.id || null
                     });
                 } catch (forceCloseError) {
-                    console.warn('[SuitePractice] 无法通知套题窗口关闭:', forceCloseError);
+                    console.warn('[SuitePractice] Unable to notify suite window to close:', forceCloseError);
                 }
             }
 
@@ -4207,7 +4207,7 @@
             try {
                 reopened = window.open('about:blank', normalizedName);
             } catch (error) {
-                console.warn('[SuitePractice] 无法重建套题标签:', error);
+                console.warn('[SuitePractice] Unable to recreate suite tab:', error);
                 reopened = null;
             }
 
@@ -4320,7 +4320,7 @@
 
                 targetWindow.__IELTS_SUITE_PARENT_GUARD__ = guardInfo;
             } catch (error) {
-                console.warn('[SuitePractice] 安装套题窗口防护失败:', error);
+                console.warn('[SuitePractice] Failed to install suite window guard:', error);
             }
         },
 
@@ -4371,10 +4371,10 @@
             }
         },
 
-        // 套题已落库（committed）且交由子窗口自行收尾时调用：此刻防护已完成使命，
-        // 必须立即撤下，否则子窗口的合法自关闭会被 guardedClose 吞掉，
-        // 只能等 _scheduleSuiteSubmitTeardown 的 30s 兜底才真正关闭。
-        // 仅解除关闭防护，不做任何会话拆除，回执重放窗口保持有效。
+        // Called after the suite is committed and handed off to the child window to close itself:
+        // the close guard's job is done and must be removed immediately so guardedClose does not swallow
+        // legitimate self-closing (which would otherwise wait for _scheduleSuiteSubmitTeardown's 30s fallback).
+        // Only releases the close guard without tearing down the session, keeping the ack replay window active.
         _releaseSuiteCloseGuardAfterCommit(session, sourceWindow = null) {
             if (!session) {
                 return false;
@@ -4392,12 +4392,12 @@
             let released = false;
             targets.forEach((targetWindow) => {
                 try {
-                    // _releaseSuiteWindowGuard 读不到 guardInfo 时直接返回，可安全重复调用；
-                    // 稍后的 _teardownSuiteSessionInternal 会再调一次。
+                    // _releaseSuiteWindowGuard returns early when guardInfo is absent, making repeated calls safe;
+                    // _teardownSuiteSessionInternal will call it again later.
                     this._releaseSuiteWindowGuard(targetWindow);
                     released = true;
                 } catch (error) {
-                    console.warn('[SuitePractice] 套题结算后解除窗口关闭防护失败:', error);
+                    console.warn('[SuitePractice] Failed to release window close guard after suite commit:', error);
                 }
             });
             return released;
@@ -4427,30 +4427,30 @@
         },
 
         /**
-         * 获取或创建多套题会话
-         * @param {string} examId - 考试ID（基础ID，不含套题后缀）
-         * @returns {object} 多套题会话对象
+         * Get or create a multi-suite session
+         * @param {string} examId - Base exam ID (without suite suffix)
+         * @returns {object} Multi-suite session object
          */
         getOrCreateMultiSuiteSession(examId) {
             if (!this.multiSuiteSessionsMap) {
                 this.multiSuiteSessionsMap = new Map();
             }
 
-            // 提取基础examId（移除可能的套题后缀如 _set1, _suite1 等）
+            // Extract base examId (strip possible suite suffixes like _set1, _suite1, etc.)
             const baseExamId = this._extractBaseExamId(examId);
 
             if (this.multiSuiteSessionsMap.has(baseExamId)) {
                 return this.multiSuiteSessionsMap.get(baseExamId);
             }
 
-            // 创建新的多套题会话
+            // Create a new multi-suite session
             const session = {
                 id: this._generateMultiSuiteSessionId(baseExamId),
                 baseExamId: baseExamId,
                 status: 'active',
                 startTime: Date.now(),
                 suiteResults: [],
-                expectedSuiteCount: null, // 将在第一次提交时确定
+                expectedSuiteCount: null, // Determined upon first submission
                 metadata: {
                     source: this._detectMultiSuiteSource(baseExamId),
                     createdAt: new Date().toISOString()
@@ -4458,27 +4458,27 @@
             };
 
             this.multiSuiteSessionsMap.set(baseExamId, session);
-            console.log('[MultiSuite] 创建新会话:', session.id, '基础ID:', baseExamId);
+            console.log('[MultiSuite] Created new session:', session.id, 'baseId:', baseExamId);
 
             return session;
         },
 
         /**
-         * 检查多套题是否全部完成
-         * @param {object} session - 多套题会话对象
-         * @returns {boolean} 是否所有套题都已完成
+         * Check whether all suites in a multi-suite session are completed
+         * @param {object} session - Multi-suite session object
+         * @returns {boolean} True if all suites are completed
          */
         isMultiSuiteComplete(session) {
             if (!session || !Array.isArray(session.suiteResults)) {
                 return false;
             }
 
-            // 如果还没有确定预期套题数量，则未完成
+            // Incomplete if expected suite count has not been determined yet
             if (!session.expectedSuiteCount || session.expectedSuiteCount <= 0) {
                 return false;
             }
 
-            // 检查已完成的套题数量是否达到预期
+            // Check whether completed suite count has reached expected count
             const completedCount = session.suiteResults.length;
             const isComplete = completedCount >= session.expectedSuiteCount;
 
@@ -4491,16 +4491,16 @@
         },
 
         /**
-         * 提取基础examId（移除套题后缀）
-         * @param {string} examId - 完整的examId
-         * @returns {string} 基础examId
+         * Extract base examId (strip suite suffix)
+         * @param {string} examId - Full examId
+         * @returns {string} Base examId
          */
         _extractBaseExamId(examId) {
             if (!examId || typeof examId !== 'string') {
                 return examId;
             }
 
-            // 移除常见的套题后缀模式：_set1, _suite1, _s1, ::set1 等
+            // Strip common suite suffix patterns: _set1, _suite1, _s1, ::set1, etc.
             const patterns = [
                 /_set\d+$/i,
                 /_suite\d+$/i,
@@ -4520,9 +4520,9 @@
         },
 
         /**
-         * 生成多套题会话ID
-         * @param {string} baseExamId - 基础examId
-         * @returns {string} 会话ID
+         * Generate multi-suite session ID
+         * @param {string} baseExamId - Base examId
+         * @returns {string} Session ID
          */
         _generateMultiSuiteSessionId(baseExamId) {
             const timestamp = Date.now().toString(36);
@@ -4532,9 +4532,9 @@
         },
 
         /**
-         * 检测多套题来源（P1/P4等）
-         * @param {string} examId - 考试ID
-         * @returns {string} 来源标识
+         * Detect multi-suite source (P1/P4, etc.)
+         * @param {string} examId - Exam ID
+         * @returns {string} Source identifier
          */
         _detectMultiSuiteSource(examId) {
             if (!examId || typeof examId !== 'string') {

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-129",
   "meta": {
-    "title": "Intelligent behaviour in birds 鸟类智慧行为",
+    "title": "Intelligent behaviour in birds",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "41. P2 - Intelligent behaviour in birds 鸟类智慧行为【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/41. P2 - Intelligent behaviour in birds 鸟类智慧行为【次】/",
-    "legacyFilename": "41. P2 - Intelligent behaviour in birds 鸟类智慧行为【次】.html",
+    "pdfFilename": "41. P2 - Intelligent behaviour in birds.pdf",
+    "legacyPath": "",
+    "legacyFilename": "41. P2 - Intelligent behaviour in birds.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -73,8 +73,8 @@
     "q13": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/41. P2 - Intelligent behaviour in birds 鸟类智慧行为【次】/41. P2 - Intelligent behaviour in birds 鸟类智慧行为【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/41. P2 - Intelligent behaviour in birds 鸟类智慧行为【次】/41. P2 - Intelligent behaviour in birds 鸟类智慧行为【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/41. P2 - Intelligent behaviour in birds/41. P2 - Intelligent behaviour in birds.html",
+    "pdf": "/2. (11.20)[192 ]/41. P2 - Intelligent behaviour in birds/41. P2 - Intelligent behaviour in birds.pdf",
     "ieltsHtml": "IELTS/P2/Intelligent behaviour in birds.html",
     "passageRelease": {
       "passageId": "passage.b007.p2-058.intelligent-behaviour-in-birds",

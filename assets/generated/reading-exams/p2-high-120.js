@@ -7,11 +7,11 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-120",
   "meta": {
-    "title": "A new look for Talbot Park 奥克兰社区改造",
+    "title": "A new look for Talbot Park",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "33. P2 - A new look for Talbot Park 奥克兰社区改造【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/33. P2 - A new look for Talbot Park 奥克兰社区改造【高】/",
+    "pdfFilename": "33. P2 - A new look for Talbot Park.pdf",
+    "legacyPath": "",
     "legacyFilename": "ai_studio_code (9).html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
@@ -79,8 +79,8 @@
     "q13": "budget"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/33. P2 - A new look for Talbot Park 奥克兰社区改造【高】/ai_studio_code (9).html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/33. P2 - A new look for Talbot Park 奥克兰社区改造【高】/33. P2 - A new look for Talbot Park 奥克兰社区改造【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/33. P2 - A new look for Talbot Park/ai_studio_code (9).html",
+    "pdf": "/2. (11.20)[192 ]/33. P2 - A new look for Talbot Park/33. P2 - A new look for Talbot Park.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b004.p2-014.talbot-park",

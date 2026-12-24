@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-225",
   "meta": {
-    "title": "The problem of graffiti 涂鸦之困",
+    "title": "The problem of graffiti",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "225. P2 - The problem of graffiti 涂鸦之困.pdf",
+    "pdfFilename": "225. P2 - The problem of graffiti.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "225. P2 - The problem of graffiti 涂鸦之困.pdf",
+    "legacyFilename": "225. P2 - The problem of graffiti.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -86,8 +86,8 @@
     "q13": "water"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/225. P2 - The problem of graffiti 涂鸦之困/225. P2 - The problem of graffiti 涂鸦之困.html",
-    "pdf": "ReadingPractice/PDF/225. P2 - The problem of graffiti 涂鸦之困.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/225. P2 - The problem of graffiti/225. P2 - The problem of graffiti.html",
+    "pdf": "ReadingPractice/PDF/225. P2 - The problem of graffiti.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.graffiti",

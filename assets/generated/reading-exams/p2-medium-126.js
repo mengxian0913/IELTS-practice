@@ -7,13 +7,13 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-126",
   "meta": {
-    "title": "How are deserts formed 沙漠成因",
+    "title": "How are deserts formed",
     "category": "P2",
     "frequency": "low",
     "frequencyMonth": "2026-11",
-    "pdfFilename": "39. P2 - How are deserts formed 沙漠成因【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/39. P2 - How are deserts formed 沙漠成因【次】/",
-    "legacyFilename": "39. P2 - How are deserts formed 沙漠成因【次】.html",
+    "pdfFilename": "39. P2 - How are deserts formed.pdf",
+    "legacyPath": "",
+    "legacyFilename": "39. P2 - How are deserts formed.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -71,8 +71,8 @@
     "q13": "FALSE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/39. P2 - How are deserts formed 沙漠成因【次】/39. P2 - How are deserts formed 沙漠成因【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/39. P2 - How are deserts formed 沙漠成因【次】/39. P2 - How are deserts formed 沙漠成因【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/39. P2 - How are deserts formed/39. P2 - How are deserts formed.html",
+    "pdf": "/2. (11.20)[192 ]/39. P2 - How are deserts formed/39. P2 - How are deserts formed.pdf",
     "ieltsHtml": "IELTS/P2/How are deserts formed.html"
   },
   "audit": {

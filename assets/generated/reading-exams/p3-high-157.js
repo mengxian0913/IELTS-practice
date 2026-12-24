@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-157",
   "meta": {
-    "title": "Flower Power 鲜花的力量(花之力)",
+    "title": "Flower Power",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "67. P3 - Flower Power 鲜花的力量(花之力)【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/67. P3 - Flower Power 鲜花的力量(花之力)【高】/",
-    "legacyFilename": "67. P3 - Flower Power 鲜花的力量(花之力)【高】.html",
+    "pdfFilename": "67. P3 - Flower Power.pdf",
+    "legacyPath": "",
+    "legacyFilename": "67. P3 - Flower Power.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,8 +81,8 @@
     "q14": "edible"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/67. P3 - Flower Power 鲜花的力量(花之力)【高】/67. P3 - Flower Power 鲜花的力量(花之力)【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/67. P3 - Flower Power 鲜花的力量(花之力)【高】/67. P3 - Flower Power 鲜花的力量(花之力)【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/67. P3 - Flower Power /67. P3 - Flower Power .html",
+    "pdf": "/2. (11.20)[192 ]/67. P3 - Flower Power /67. P3 - Flower Power .pdf",
     "ieltsHtml": "IELTS/P3/Flower Power.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-021.flower-power",

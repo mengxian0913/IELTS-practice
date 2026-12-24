@@ -7,13 +7,13 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-90",
   "meta": {
-    "title": "The History of Tea 茶叶的历史",
+    "title": "The History of Tea",
     "category": "P1",
     "frequency": "low",
     "frequencyMonth": "2026-11",
-    "pdfFilename": "18. P1 - The History of Tea 茶叶的历史【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/18. P1 - The History of Tea 茶叶的历史【高】/",
-    "legacyFilename": "18. P1 - The History of Tea 茶叶的历史【高】.html",
+    "pdfFilename": "18. P1 - The History of Tea.pdf",
+    "legacyPath": "",
+    "legacyFilename": "18. P1 - The History of Tea.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -71,8 +71,8 @@
     "q13": "NOT GIVEN"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/18. P1 - The History of Tea 茶叶的历史【高】/18. P1 - The History of Tea 茶叶的历史【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/18. P1 - The History of Tea 茶叶的历史【高】/18. P1 - The History of Tea 茶叶的历史【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/18. P1 - The History of Tea/18. P1 - The History of Tea.html",
+    "pdf": "/2. (11.20)[192 ]/18. P1 - The History of Tea/18. P1 - The History of Tea.pdf",
     "ieltsHtml": null
   },
   "audit": {

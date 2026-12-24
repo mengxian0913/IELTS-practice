@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-151",
   "meta": {
-    "title": "Book Review The Discovery of Slowness 富兰克林(慢的发现)",
+    "title": "Book Review The Discovery of Slowness",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "61. P3 - Book Review The Discovery of Slowness 富兰克林(慢的发现).pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/61. P3 - Book Review The Discovery of Slowness 富兰克林(慢的发现)/",
-    "legacyFilename": "61. P3 - Book Review The Discovery of Slowness 富兰克林(慢的发现).html",
+    "pdfFilename": "61. P3 - Book Review The Discovery of Slowness.pdf",
+    "legacyPath": "",
+    "legacyFilename": "61. P3 - Book Review The Discovery of Slowness.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/61. P3 - Book Review The Discovery of Slowness 富兰克林(慢的发现)/61. P3 - Book Review The Discovery of Slowness 富兰克林(慢的发现).html",
-    "pdf": "ReadingPractice/PDF/61. P3 - Book Review The Discovery of Slowness 富兰克林(慢的发现).pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/61. P3 - Book Review The Discovery of Slowness /61. P3 - Book Review The Discovery of Slowness .html",
+    "pdf": "ReadingPractice/PDF/61. P3 - Book Review The Discovery of Slowness .pdf",
     "ieltsHtml": "IELTS/P3/Book Review The Discovery of Slowness.html",
     "passageRelease": {
       "passageId": "passage.b008.p3-064.book-review-the-discovery-of-slowness",

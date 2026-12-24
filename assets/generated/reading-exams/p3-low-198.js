@@ -2,7 +2,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-198",
   "meta": {
-    "title": "Child’s Play in Medieval England 中世纪的游戏",
+    "title": "Child’s Play in Medieval England",
     "category": "P3",
     "frequency": "low",
     "frequencyMonth": "2026-12"

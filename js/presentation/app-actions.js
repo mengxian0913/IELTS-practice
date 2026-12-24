@@ -20,7 +20,7 @@
                     try {
                         global.markdownExporter = new global.MarkdownExporter();
                     } catch (error) {
-                        console.error('[AppActions] 初始化 MarkdownExporter 失败:', error);
+                        console.error('[AppActions] Failed to initialize MarkdownExporter:', error);
                     }
                 }
             }
@@ -31,12 +31,12 @@
             }
 
             if (typeof global.showMessage === 'function') {
-                global.showMessage('Markdown 导出模块未就绪', 'warning');
+                global.showMessage('Markdown export module is not ready', 'warning');
             }
         }).catch(function handleExportError(error) {
-            console.error('[AppActions] 导出失败:', error);
+            console.error('[AppActions] Export failed:', error);
             if (typeof global.showMessage === 'function') {
-                global.showMessage('导出失败，请稍后重试', 'error');
+                global.showMessage('Export failed. Please try again later.', 'error');
             }
         });
     }
@@ -47,7 +47,7 @@
         }
         prefetchTriggered = true;
         ensurePracticeSuite().catch(function swallow(error) {
-            console.warn('[AppActions] 练习模块预加载失败:', error);
+            console.warn('[AppActions] Failed to prefetch practice module:', error);
         });
     }
 
@@ -63,7 +63,7 @@
             browsePrefetchPromise = Promise.resolve();
         }
         browsePrefetchPromise = browsePrefetchPromise.catch(function swallow(error) {
-            console.warn('[AppActions] 浏览模块预加载失败:', error);
+            console.warn('[AppActions] Failed to prefetch browse module:', error);
         });
         return browsePrefetchPromise;
     }
@@ -75,7 +75,7 @@
         morePrefetchTriggered = true;
         if (global.AppLazyLoader && typeof global.AppLazyLoader.ensureGroup === 'function') {
             global.AppLazyLoader.ensureGroup('more-tools').catch(function swallow(error) {
-                console.warn('[AppActions] 更多工具预加载失败:', error);
+                console.warn('[AppActions] Failed to prefetch more-tools:', error);
             });
         }
     }
@@ -118,7 +118,7 @@
     }
 
     // ============================================================================
-    // Phase 3: 套题/随机练习/导出功能
+    // Phase 3: Suite / Random Practice / Export Actions
     // ============================================================================
 
     var suitePracticeLaunchPromise = null;
@@ -220,30 +220,30 @@
                 host.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:9999;';
                 host.innerHTML = [
                     '<div role="dialog" aria-modal="true" style="width:min(420px,92vw);background:var(--color-white, #fff);border:1px solid var(--color-gray-200, #e2e8f0);border-radius:16px;padding:24px;box-shadow:var(--shadow-xl, 0 20px 25px -5px rgba(0,0,0,0.1));font-family:var(--font-family-primary, sans-serif);">',
-                    '<h3 style="margin:0 0 8px;font-size:20px;font-weight:700;color:var(--color-gray-900, #0f172a);letter-spacing:-0.02em;">选择' + (suiteType === 'listening' ? '听力' : '阅读') + '套题流程</h3>',
-                    '<p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:var(--color-gray-600, #475569);">本次会话将锁定所选流程，答题中不再切换。</p>',
+                    '<h3 style="margin:0 0 8px;font-size:20px;font-weight:700;color:var(--color-gray-900, #0f172a);letter-spacing:-0.02em;">Select ' + (suiteType === 'listening' ? 'Listening' : 'Reading') + ' Suite Flow</h3>',
+                    '<p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:var(--color-gray-600, #475569);">The selected flow is locked for this session and cannot be switched mid-test.</p>',
                     '<div style="display:flex;flex-direction:column;gap:10px;">',
                     '<button type="button" data-suite-flow-mode="simulation" style="padding:14px 16px;border:2px solid transparent;border-radius:12px;background:var(--color-gray-50, #f8fafc);color:var(--color-gray-800, #1e293b);font-weight:600;cursor:pointer;text-align:left;transition:all 0.2s ease;display:flex;flex-direction:column;gap:4px;">',
-                    '<span style="font-size:15px;">模拟模式</span>',
-                    '<span style="font-size:12px;font-weight:400;color:var(--color-gray-500, #64748b);">贴近官方机考</span>',
+                    '<span style="font-size:15px;">Simulation Mode</span>',
+                    '<span style="font-size:12px;font-weight:400;color:var(--color-gray-500, #64748b);">Closest to the official computer-delivered exam</span>',
                     '</button>',
                     '<button type="button" data-suite-flow-mode="classic" style="padding:14px 16px;border:2px solid transparent;border-radius:12px;background:var(--color-gray-50, #f8fafc);color:var(--color-gray-800, #1e293b);font-weight:600;cursor:pointer;text-align:left;transition:all 0.2s ease;display:flex;flex-direction:column;gap:4px;">',
-                    '<span style="font-size:15px;">经典模式</span>',
-                    '<span style="font-size:12px;font-weight:400;color:var(--color-gray-500, #64748b);">自动跳转</span>',
+                    '<span style="font-size:15px;">Classic Mode</span>',
+                    '<span style="font-size:12px;font-weight:400;color:var(--color-gray-500, #64748b);">Auto-advance to the next section</span>',
                     '</button>',
                     '<button type="button" data-suite-flow-mode="stationary" style="padding:14px 16px;border:2px solid transparent;border-radius:12px;background:var(--color-gray-50, #f8fafc);color:var(--color-gray-800, #1e293b);font-weight:600;cursor:pointer;text-align:left;transition:all 0.2s ease;display:flex;flex-direction:column;gap:4px;">',
-                    '<span style="font-size:15px;">驻足模式</span>',
-                    '<span style="font-size:12px;font-weight:400;color:var(--color-gray-500, #64748b);">提交后停留回看</span>',
+                    '<span style="font-size:15px;">Stationary Mode</span>',
+                    '<span style="font-size:12px;font-weight:400;color:var(--color-gray-500, #64748b);">Stay on page after submission to review</span>',
                     '</button>',
                     '</div>',
                     '<div style="margin-top:20px;">',
-                    '<label for="suite-frequency-scope" style="display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--color-gray-700, #334155);">抽题范围</label>',
+                    '<label for="suite-frequency-scope" style="display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--color-gray-700, #334155);">Question Pool</label>',
                     '<div style="position:relative;">',
                     '<select id="suite-frequency-scope" style="width:100%;appearance:none;background:var(--color-white, #fff);padding:12px 36px 12px 14px;border:1px solid var(--color-gray-300, #cbd5e1);border-radius:10px;font-size:14px;color:var(--color-gray-900, #0f172a);cursor:pointer;outline:none;transition:border-color 0.2s ease;box-shadow:0 1px 2px rgba(0,0,0,0.05);">',
-                    '<option value="high_medium">高频 + 次高频</option>',
-                    '<option value="high">仅高频</option>',
-                    '<option value="all">全部频率（默认）</option>',
-                    '<option value="custom">自选套题（' + (suiteType === 'listening' ? 'P1/P2/P3/P4' : 'P1/P2/P3') + '）</option>',
+                    '<option value="high_medium">High + Secondary High Frequency</option>',
+                    '<option value="high">High Frequency Only</option>',
+                    '<option value="all">All Frequencies (Default)</option>',
+                    '<option value="custom">Custom Suite (' + (suiteType === 'listening' ? 'P1/P2/P3/P4' : 'P1/P2/P3') + ')</option>',
                     '</select>',
                     '<div style="position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--color-gray-500, #64748b);">',
                     '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -251,7 +251,7 @@
                     '</div>',
                     '</div>',
                     '<div style="margin-top:24px;display:flex;justify-content:flex-end;gap:12px;">',
-                    '<button type="button" data-suite-flow-cancel="1" style="padding:10px 16px;border:1px solid var(--color-gray-200, #e2e8f0);border-radius:8px;background:var(--color-white, #fff);color:var(--color-gray-600, #475569);font-weight:500;font-size:14px;cursor:pointer;transition:all 0.2s ease;">取消</button>',
+                    '<button type="button" data-suite-flow-cancel="1" style="padding:10px 16px;border:1px solid var(--color-gray-200, #e2e8f0);border-radius:8px;background:var(--color-white, #fff);color:var(--color-gray-600, #475569);font-weight:500;font-size:14px;cursor:pointer;transition:all 0.2s ease;">Cancel</button>',
                     '</div>',
                     '</div>'
                 ].join('');
@@ -314,7 +314,7 @@
                 }
                 var completedCount = Math.max(0, Number(candidate && candidate.completedCount) || 0);
                 var total = Math.max(0, Number(candidate && candidate.total) || 0);
-                var escapedTitle = String(candidate && candidate.title || '当前篇章')
+                var escapedTitle = String(candidate && candidate.title || 'Current Passage')
                     .replace(/&/g, '&amp;')
                     .replace(/</g, '&lt;')
                     .replace(/>/g, '&gt;')
@@ -325,13 +325,13 @@
                 host.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;';
                 host.innerHTML = [
                     '<div role="dialog" aria-modal="true" aria-labelledby="suite-recovery-title" style="width:min(440px,100%);background:var(--color-white, #fff);border:1px solid var(--color-gray-200, #e2e8f0);border-radius:8px;padding:24px;box-shadow:var(--shadow-xl, 0 20px 25px -5px rgba(0,0,0,0.1));font-family:var(--font-family-primary, sans-serif);">',
-                    '<h3 id="suite-recovery-title" style="margin:0 0 8px;font-size:20px;font-weight:700;color:var(--color-gray-900, #0f172a);letter-spacing:0;">发现未完成套题</h3>',
+                    '<h3 id="suite-recovery-title" style="margin:0 0 8px;font-size:20px;font-weight:700;color:var(--color-gray-900, #0f172a);letter-spacing:0;">Unfinished Suite Found</h3>',
                     '<p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:var(--color-gray-700, #334155);">' + escapedTitle + '</p>',
-                    '<p style="margin:0 0 20px;font-size:13px;line-height:1.6;color:var(--color-gray-500, #64748b);">已完成 ' + completedCount + ' / ' + total + ' 篇。放弃后将删除这套未完成进度，但不会生成单篇记录。</p>',
+                    '<p style="margin:0 0 20px;font-size:13px;line-height:1.6;color:var(--color-gray-500, #64748b);">Completed ' + completedCount + ' / ' + total + '. Discarding deletes this unfinished progress without creating individual passage records.</p>',
                     '<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;">',
-                    '<button type="button" data-suite-recovery-choice="cancel" style="padding:10px 14px;border:1px solid var(--color-gray-300, #cbd5e1);border-radius:8px;background:var(--color-white, #fff);color:var(--color-gray-700, #334155);font-weight:600;cursor:pointer;">取消</button>',
-                    '<button type="button" data-suite-recovery-choice="discard" style="padding:10px 14px;border:1px solid #dc2626;border-radius:8px;background:var(--color-white, #fff);color:#b91c1c;font-weight:600;cursor:pointer;">放弃并新建</button>',
-                    '<button type="button" data-suite-recovery-choice="continue" style="padding:10px 14px;border:1px solid var(--color-brand-primary, #4f46e5);border-radius:8px;background:var(--color-brand-primary, #4f46e5);color:#fff;font-weight:600;cursor:pointer;">继续上次套题</button>',
+                    '<button type="button" data-suite-recovery-choice="cancel" style="padding:10px 14px;border:1px solid var(--color-gray-300, #cbd5e1);border-radius:8px;background:var(--color-white, #fff);color:var(--color-gray-700, #334155);font-weight:600;cursor:pointer;">Cancel</button>',
+                    '<button type="button" data-suite-recovery-choice="discard" style="padding:10px 14px;border:1px solid #dc2626;border-radius:8px;background:var(--color-white, #fff);color:#b91c1c;font-weight:600;cursor:pointer;">Discard & Start New</button>',
+                    '<button type="button" data-suite-recovery-choice="continue" style="padding:10px 14px;border:1px solid var(--color-brand-primary, #4f46e5);border-radius:8px;background:var(--color-brand-primary, #4f46e5);color:#fff;font-weight:600;cursor:pointer;">Resume Suite</button>',
                     '</div>',
                     '</div>'
                 ].join('');
@@ -367,15 +367,15 @@
                                 frequencyScope: selection.frequencyScope
                             });
                         } catch (error) {
-                            console.error('[AppActions] 套题模式启动失败', error);
+                            console.error('[AppActions] Failed to start suite mode', error);
                             if (typeof global.showMessage === 'function') {
-                                global.showMessage('套题模式启动失败，请稍后重试', 'error');
+                                global.showMessage('Failed to start suite mode. Please try again later.', 'error');
                             }
                             return undefined;
                         }
                     }
 
-                    var fallbackNotice = '套题模式尚未初始化，请完成加载后再试。';
+                    var fallbackNotice = 'Suite mode is not initialized yet. Please wait for loading to finish and try again.';
                     if (typeof global.showMessage === 'function') {
                         global.showMessage(fallbackNotice, 'warning');
                     } else if (typeof alert === 'function') {
@@ -408,9 +408,9 @@
                 });
             });
         }).catch(function handleSuiteError(error) {
-            console.error('[AppActions] 套题模块加载失败:', error);
+            console.error('[AppActions] Failed to load suite module:', error);
             if (typeof global.showMessage === 'function') {
-                global.showMessage('套题模块加载失败，请稍后重试', 'error');
+                global.showMessage('Failed to load suite module. Please try again later.', 'error');
             }
             return undefined;
         });
@@ -433,13 +433,13 @@
                 return appInstance.continueSuitePractice();
             }
             if (typeof global.showMessage === 'function') {
-                global.showMessage('当前没有可继续的套题会话。', 'warning');
+                global.showMessage('No unfinished suite session available to resume.', 'warning');
             }
             return false;
         }).catch(function handleSuiteError(error) {
-            console.error('[AppActions] 套题继续失败:', error);
+            console.error('[AppActions] Failed to resume suite:', error);
             if (typeof global.showMessage === 'function') {
-                global.showMessage('套题继续失败，请稍后重试', 'error');
+                global.showMessage('Failed to resume suite. Please try again later.', 'error');
             }
             return false;
         });
@@ -451,7 +451,7 @@
 
         if (!exam) {
             if (typeof global.showMessage === 'function') {
-                global.showMessage('未找到可用题目', 'error');
+                global.showMessage('No available exams found', 'error');
             }
             return;
         }
@@ -465,12 +465,12 @@
                 } else if (typeof global.viewPDF === 'function') {
                     global.viewPDF(exam.id);
                 } else {
-                    console.warn('[AppActions] openExam/viewPDF 未定义');
+                    console.warn('[AppActions] openExam/viewPDF is not defined');
                 }
             } catch (error) {
-                console.error('[AppActions] 启动题目失败:', error);
+                console.error('[AppActions] Failed to launch exam:', error);
                 if (typeof global.showMessage === 'function') {
-                    global.showMessage('无法打开题目，请检查题库路径', 'error');
+                    global.showMessage('Unable to open exam. Please check the library path.', 'error');
                 }
             }
         };
@@ -579,14 +579,14 @@
             try {
                 global.resetBrowseViewToAll();
             } catch (error) {
-                console.warn('[AppActions] 退出阅读背题模式时重置浏览页失败:', error);
+                console.warn('[AppActions] Failed to reset browse view when exiting reading review mode:', error);
             }
         } else {
             if (typeof global.setBrowseFilterState === 'function') {
                 try { global.setBrowseFilterState('all', 'all'); } catch (_) { }
             }
             if (typeof global.setBrowseTitle === 'function') {
-                try { global.setBrowseTitle('题库列表'); } catch (_) { }
+                try { global.setBrowseTitle('Exam Library'); } catch (_) { }
             }
             if (typeof global.loadExamList === 'function') {
                 try { global.loadExamList(); } catch (_) { }
@@ -594,7 +594,7 @@
         }
 
         if (typeof global.showMessage === 'function') {
-            global.showMessage('已退出阅读背题模式。', 'info');
+            global.showMessage('Exited reading review mode.', 'info');
         }
     }
 
@@ -655,10 +655,10 @@
         }
 
         if (typeof global.setBrowseTitle === 'function') {
-            global.setBrowseTitle('阅读背题选题');
+            global.setBrowseTitle('Select Reading Passage for Review');
         }
         if (typeof global.showMessage === 'function') {
-            global.showMessage('请选择一套阅读题进入背题模式。', 'info');
+            global.showMessage('Select a reading passage to start review mode.', 'info');
         }
     }
 
@@ -667,9 +667,9 @@
             navigateToReadingMemorizeBrowse();
             return null;
         }).catch(function handleMemorizeError(error) {
-            console.error('[AppActions] 阅读背题启动失败:', error);
+            console.error('[AppActions] Failed to launch reading review mode:', error);
             if (typeof global.showMessage === 'function') {
-                global.showMessage('阅读背题启动失败，请稍后重试。', 'error');
+                global.showMessage('Failed to start reading review mode. Please try again later.', 'error');
             }
             return null;
         });
@@ -709,23 +709,23 @@
         if (pool.length === 0) {
             if (typeof global.showMessage === 'function') {
                 var typeLabel = normalizedType === 'listening'
-                    ? '听力'
-                    : (normalizedType === 'reading' ? '阅读' : '题库');
-                global.showMessage(category + ' ' + typeLabel + ' 分类暂无可用题目', 'error');
+                    ? 'Listening'
+                    : (normalizedType === 'reading' ? 'Reading' : 'Library');
+                global.showMessage('No available exams in ' + category + ' ' + typeLabel, 'error');
             }
             return;
         }
 
         var randomExam = pool[Math.floor(Math.random() * pool.length)];
         if (typeof global.showMessage === 'function') {
-            global.showMessage('随机选择: ' + randomExam.title, 'info');
+            global.showMessage('Randomly selected: ' + randomExam.title, 'info');
         }
 
         openExamWithFallback(randomExam);
     }
 
     // ============================================================================
-    // Phase 4: 无尽模式
+    // Phase 4: Endless Mode
     // ============================================================================
 
     var endlessState = null;
@@ -750,7 +750,7 @@
         }
         endlessState = null;
         if (!silent && typeof global.showMessage === 'function') {
-            global.showMessage('\u65e0\u5c3d\u6a21\u5f0f\u5df2\u9000\u51fa', 'info');
+            global.showMessage('Endless mode exited', 'info');
         }
     }
 
@@ -770,7 +770,7 @@
             var win = endlessState.currentWindow;
             if (win && win.closed) {
                 if (typeof global.showMessage === 'function') {
-                    global.showMessage('\u65e0\u5c3d\u6a21\u5f0f\uff1a\u7ec3\u4e60\u7a97\u53e3\u5df2\u5173\u95ed\uff0c\u6b63\u5728\u9000\u51fa', 'warning');
+                    global.showMessage('Endless mode: practice window closed, exiting', 'warning');
                 }
                 stopEndlessPractice({ silent: true });
             }
@@ -838,7 +838,7 @@
             );
         };
 
-        // 通知练习页开始倒计时
+        // Notify the practice page to start the countdown
         try {
             if (sourceWindow && !sourceWindow.closed) {
                 postEndlessControl('ENDLESS_COUNTDOWN', { seconds: countdown });
@@ -859,7 +859,7 @@
                 return;
             }
             countdown -= 1;
-            // 持续更新倒计时
+            // Keep updating the countdown
             try {
                 if (sourceWindow && !sourceWindow.closed) {
                     postEndlessControl('ENDLESS_COUNTDOWN_TICK', { seconds: countdown });
@@ -881,14 +881,14 @@
                 var nextExam = pickRandomExam(endlessState.examIndex);
                 if (!nextExam) {
                     if (typeof global.showMessage === 'function') {
-                        global.showMessage('\u65e0\u5c3d\u6a21\u5f0f\uff1a\u9898\u5e93\u4e3a\u7a7a', 'warning');
+                        global.showMessage('Endless mode: exam library is empty', 'warning');
                     }
                     stopEndlessPractice({ silent: true });
                     return;
                 }
 
                 if (typeof global.showMessage === 'function') {
-                    global.showMessage('\u65e0\u5c3d\u6a21\u5f0f\uff1a\u8fdb\u5165\u4e0b\u4e00\u9898 ' + nextExam.title, 'info');
+                    global.showMessage('Endless mode: opening next exam ' + nextExam.title, 'info');
                 }
 
                 var reuseWin = (sourceWindow && !sourceWindow.closed) ? sourceWindow : null;
@@ -902,14 +902,14 @@
                     : openEndlessExam(nextExam, reuseWin);
                 Promise.resolve(openNext).then(function (newWin) {
                     if (!newWin || !endlessState || !endlessState.active) {
-                        throw new Error('无法打开下一题');
+                        throw new Error('Unable to open next exam');
                     }
                     endlessState.currentWindow = newWin;
                     endlessState.currentExamId = nextExam.id;
                 }).catch(function (error) {
-                    if (global.console && console.error) console.error('[EndlessMode] 打开下一题失败:', error);
+                    if (global.console && console.error) console.error('[EndlessMode] Failed to open next exam:', error);
                     if (typeof global.showMessage === 'function') {
-                        global.showMessage('\u65e0\u5c3d\u6a21\u5f0f\uff1a\u65e0\u6cd5\u6253\u5f00\u4e0b\u4e00\u9898', 'error');
+                        global.showMessage('Endless mode: unable to open next exam', 'error');
                     }
                     stopEndlessPractice({ silent: true });
                 });
@@ -918,10 +918,10 @@
     }
 
     async function startEndlessPractice() {
-        // 如果已激活，不再走“父页按钮二次点击退出”的伪交互
+        // If already active, do not exit via a second parent-button click
         if (endlessState && endlessState.active) {
             if (typeof global.showMessage === 'function') {
-                global.showMessage('\u65e0\u5c3d\u6a21\u5f0f\u8fdb\u884c\u4e2d\uff0c\u8bf7\u5728\u7ec3\u4e60\u9875\u70b9\u51fb\u9000\u51fa', 'info');
+                global.showMessage('Endless mode is already active; click Exit on the practice page', 'info');
             }
             return;
         }
@@ -930,12 +930,12 @@
         var firstExam = pickRandomExam(examIndex);
         if (!firstExam) {
             if (typeof global.showMessage === 'function') {
-                global.showMessage('\u65e0\u5c3d\u6a21\u5f0f\uff1a\u9898\u5e93\u4e3a\u7a7a\uff0c\u8bf7\u5148\u52a0\u8f7d\u9898\u5e93', 'error');
+                global.showMessage('Endless mode: exam library is empty, please load it first', 'error');
             }
             return;
         }
 
-        // 标记状态
+        // Mark state as active
         endlessState = {
             active: true,
             examIndex: examIndex,
@@ -946,7 +946,7 @@
             windowMonitor: null
         };
 
-        // 监听 PRACTICE_COMPLETE / REQUEST_INIT 消息（无尽模式专用拦截）
+        // Listen for PRACTICE_COMPLETE / REQUEST_INIT messages (endless-mode interceptor)
         var handler = function (event) {
             if (!endlessState || !endlessState.active) return;
             var msg = event && event.data;
@@ -986,7 +986,7 @@
             }
             if (msg.type !== 'PRACTICE_COMPLETE') return;
 
-            // 找到当前的练习窗口
+            // Locate the active practice window
             var srcWin = event.source || (endlessState.currentWindow && !endlessState.currentWindow.closed ? endlessState.currentWindow : null);
             scheduleEndlessNext(srcWin);
         };
@@ -994,13 +994,13 @@
         endlessState.messageHandler = handler;
         window.addEventListener('message', handler);
 
-        // 打开第一题
+        // Open the first exam
         if (typeof global.showMessage === 'function') {
-            global.showMessage('\u65e0\u5c3d\u6a21\u5f0f\u5df2\u542f\u52a8\uff0c\u6b63\u5728\u6253\u5f00\uff1a' + firstExam.title, 'info');
+            global.showMessage('Endless mode started, opening: ' + firstExam.title, 'info');
         }
 
         var win = null;
-        // 优先用 app.openExam 保证注入
+        // Prefer app.openExam to ensure bridge injection
         if (global.app && typeof global.app.openExam === 'function') {
             try {
                 win = await global.app.openExam(firstExam.id, {
@@ -1009,7 +1009,7 @@
                     endlessMode: true
                 });
             } catch (error) {
-                if (global.console && console.error) console.error('[EndlessMode] 打开首题失败:', error);
+                if (global.console && console.error) console.error('[EndlessMode] Failed to open first exam:', error);
             }
         } else {
             win = openEndlessExam(firstExam, null);
@@ -1017,7 +1017,7 @@
         if (!win || !endlessState) {
             stopEndlessPractice({ silent: true });
             if (typeof global.showMessage === 'function') {
-                global.showMessage('\u65e0\u5c3d\u6a21\u5f0f\uff1a\u65e0\u6cd5\u6253\u5f00\u7ec3\u4e60\u7a97\u53e3', 'error');
+                global.showMessage('Endless mode: unable to open practice window', 'error');
             }
             return;
         }
@@ -1045,7 +1045,7 @@
         stopEndlessPractice: stopEndlessPractice
     });
 
-    // 挂载到全局（向后兼容）
+    // Expose globals for backward compatibility
     global.startSuitePractice = startSuitePractice;
     global.continueSuitePractice = continueSuitePractice;
     global.openExamWithFallback = openExamWithFallback;

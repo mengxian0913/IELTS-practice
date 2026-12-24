@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-24",
   "meta": {
-    "title": "Rubber 橡胶",
+    "title": "Rubber",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "12. P1 - Rubber 橡胶【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/12. P1 - Rubber 橡胶【高】/",
-    "legacyFilename": "12. P1 - Rubber 橡胶【高】.html",
+    "pdfFilename": "12. P1 - Rubber.pdf",
+    "legacyPath": "",
+    "legacyFilename": "12. P1 - Rubber.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "mass production"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/12. P1 - Rubber 橡胶【高】/12. P1 - Rubber 橡胶【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/12. P1 - Rubber 橡胶【高】/12. P1 - Rubber 橡胶【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/12. P1 - Rubber/12. P1 - Rubber.html",
+    "pdf": "/2. (11.20)[192 ]/12. P1 - Rubber/12. P1 - Rubber.pdf",
     "ieltsHtml": "IELTS/P1/Rubber.html",
     "passageRelease": {
       "passageId": "passage.b011.new-006.rubber",

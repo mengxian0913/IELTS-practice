@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-128",
   "meta": {
-    "title": "How Well Do We Concentrate_  多任务处理",
+    "title": "How Well Do We Concentrate_",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "40. P2 - How Well Do We Concentrate_  多任务处理【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/40. P2 - How Well Do We Concentrate_  多任务处理【高】/",
-    "legacyFilename": "40. P2 - How Well Do We Concentrate_  多任务处理【高】.html",
+    "pdfFilename": "40. P2 - How Well Do We Concentrate_.pdf",
+    "legacyPath": "",
+    "legacyFilename": "40. P2 - How Well Do We Concentrate_.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q13": "meetings"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/40. P2 - How Well Do We Concentrate_  多任务处理【高】/40. P2 - How Well Do We Concentrate_  多任务处理【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/40. P2 - How Well Do We Concentrate_  多任务处理【高】/40. P2 - How Well Do We Concentrate_  多任务处理【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/40. P2 - How Well Do We Concentrate_/40. P2 - How Well Do We Concentrate_.html",
+    "pdf": "/2. (11.20)[192 ]/40. P2 - How Well Do We Concentrate_/40. P2 - How Well Do We Concentrate_.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b007.p2-050.how-well-do-people-concentrate",

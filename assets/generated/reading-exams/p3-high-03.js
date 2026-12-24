@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-03",
   "meta": {
-    "title": "What makes a musical expert_ 音乐天赋",
+    "title": "What makes a musical expert_",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "100. P3 - What makes a musical expert_ 音乐天赋【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/100. P3 - What makes a musical expert_ 音乐天赋【高】/",
-    "legacyFilename": "100. P3 - What makes a musical expert_ 音乐天赋【高】.html",
+    "pdfFilename": "100. P3 - What makes a musical expert_.pdf",
+    "legacyPath": "",
+    "legacyFilename": "100. P3 - What makes a musical expert_.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,8 +81,8 @@
     "q14": "G"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/100. P3 - What makes a musical expert_ 音乐天赋【高】/100. P3 - What makes a musical expert_ 音乐天赋【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/100. P3 - What makes a musical expert_ 音乐天赋【高】/100. P3 - What makes a musical expert_ 音乐天赋【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/100. P3 - What makes a musical expert_/100. P3 - What makes a musical expert_.html",
+    "pdf": "/2. (11.20)[192 ]/100. P3 - What makes a musical expert_/100. P3 - What makes a musical expert_.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b006.p3-015.musical-expert",

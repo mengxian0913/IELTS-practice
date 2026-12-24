@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-180",
   "meta": {
-    "title": "The fluoridation controversy 氟化水争议",
+    "title": "The fluoridation controversy",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "88. P3 - The fluoridation controversy 氟化水争议【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/88. P3 - The fluoridation controversy 氟化水争议【高】/",
-    "legacyFilename": "88. P3 - The fluoridation controversy 氟化水争议【高】.html",
+    "pdfFilename": "88. P3 - The fluoridation controversy.pdf",
+    "legacyPath": "",
+    "legacyFilename": "88. P3 - The fluoridation controversy.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -79,8 +79,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/88. P3 - The fluoridation controversy 氟化水争议【高】/88. P3 - The fluoridation controversy 氟化水争议【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/88. P3 - The fluoridation controversy 氟化水争议【高】/88. P3 - The fluoridation controversy 氟化水争议【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/88. P3 - The fluoridation controversy/88. P3 - The fluoridation controversy.html",
+    "pdf": "/2. (11.20)[192 ]/88. P3 - The fluoridation controversy/88. P3 - The fluoridation controversy.pdf",
     "ieltsHtml": null
   },
   "audit": {

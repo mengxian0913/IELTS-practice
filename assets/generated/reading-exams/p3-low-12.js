@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-12",
   "meta": {
-    "title": "Humanities and the health professional 人文医学",
+    "title": "Humanities and the health professional",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "109. P3 - Humanities and the health professional 人文医学.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/109. P3 - Humanities and the health professional 人文医学/",
-    "legacyFilename": "109. P3 - Humanities and the health professional 人文医学.html",
+    "pdfFilename": "109. P3 - Humanities and the health professional.pdf",
+    "legacyPath": "",
+    "legacyFilename": "109. P3 - Humanities and the health professional.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -80,8 +80,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/109. P3 - Humanities and the health professional 人文医学/109. P3 - Humanities and the health professional 人文医学.html",
-    "pdf": "ReadingPractice/PDF/109. P3 - Humanities and the health professional 人文医学.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/109. P3 - Humanities and the health professional/109. P3 - Humanities and the health professional.html",
+    "pdf": "ReadingPractice/PDF/109. P3 - Humanities and the health professional.pdf",
     "ieltsHtml": null
   },
   "audit": {

@@ -35,7 +35,7 @@
             this.events.delegate('click', `${this.containerSelector} [data-action="browse-category"]`, function (event) {
                 event.preventDefault();
                 if (typeof view.actions.onBrowseCategory === 'function') {
-                    // 传递 filterMode 和 path 参数（如果存在）
+                    // Pass filterMode and path parameters if present
                     view.actions.onBrowseCategory(
                         this.dataset.category,
                         this.dataset.type,
@@ -90,7 +90,7 @@
 
             const fragment = document.createDocumentFragment();
             const readingSection = this.createSection({
-                title: '阅读',
+                title: 'Reading',
                 icon: '📖',
                 entries: stats?.reading || [],
                 style: { gridColumn: '1 / -1' },
@@ -102,7 +102,7 @@
             const listeningEntries = (stats?.listening || []).filter((entry) => entry.total > 0);
             if (listeningEntries.length > 0) {
                 fragment.appendChild(this.createSection({
-                    title: '听力',
+                    title: 'Listening',
                     icon: '🎧',
                     entries: listeningEntries,
                     style: { gridColumn: '1 / -1', marginTop: '40px' },
@@ -110,11 +110,11 @@
                 }));
             }
 
-            // [DISABLED] 听力练习 - 频率分类入口已禁用
+            // [DISABLED] Listening practice - frequency category entry disabled
             // const specialListeningEntries = (stats?.specialListening || []).filter((entry) => entry.total > 0);
             // if (specialListeningEntries.length > 0) {
             //     fragment.appendChild(this.createSection({
-            //         title: '听力练习 - 频率分类',
+            //         title: 'Listening Practice - Frequency Categories',
             //         icon: '🎧',
             //         entries: specialListeningEntries,
             //         style: { gridColumn: '1 / -1', marginTop: '40px' },
@@ -128,7 +128,7 @@
         createSection({ title, icon, entries, style, rightButton, rightButtons, isSpecial = false }) {
             const sectionFragment = document.createDocumentFragment();
 
-            // 创建标题容器，支持右侧按钮
+            // Create title container supporting right-side action buttons
             const titleContainer = this.dom.create('div', {
                 style: {
                     display: 'flex',
@@ -145,7 +145,7 @@
             }, title));
 
 
-            // 支持单个 rightButton（向后兼容）或多个 rightButtons
+            // Support single rightButton (backward compatible) or multiple rightButtons
             const buttons = rightButtons || (rightButton ? [rightButton] : []);
             if (buttons.length > 0) {
                 const btnGroup = this.dom.create('div', {
@@ -171,17 +171,17 @@
         createCategoryCard({ icon, entry, isSpecial = false }) {
             const actions = this.createCardActions(entry, isSpecial);
 
-            // 特殊卡片使用不同的标题格式
+            // Special cards use a different title format
             const titleText = isSpecial
                 ? entry.category
-                : `${entry.category} ${entry.type === 'reading' ? '阅读' : '听力'}`;
+                : `${entry.category} ${entry.type === 'reading' ? 'Reading' : 'Listening'}`;
 
             const content = [
                 this.dom.create('div', { className: 'category-header' }, [
                     this.dom.create('div', { className: 'category-icon' }, icon),
                     this.dom.create('div', {}, [
                         this.dom.create('div', { className: 'category-title' }, titleText),
-                        this.dom.create('div', { className: 'category-meta' }, `${entry.total} 篇`)
+                        this.dom.create('div', { className: 'category-meta' }, `${entry.total} ${entry.total === 1 ? 'item' : 'items'}`)
                     ])
                 ]),
                 actions
@@ -191,7 +191,7 @@
         }
 
         createCardActions(entry, isSpecial = false) {
-            // 特殊卡片需要传递 filterMode 参数
+            // Special cards require passing filterMode parameter
             const browseDataset = isSpecial ? {
                 action: 'browse-category',
                 category: entry.category,
@@ -208,7 +208,7 @@
                 className: 'btn',
                 type: 'button',
                 dataset: browseDataset
-            }, '📚 浏览题库');
+            }, '📚 Browse Library');
 
             const randomDataset = isSpecial ? {
                 action: 'start-random-practice',
@@ -226,7 +226,7 @@
                 className: 'btn btn-secondary',
                 type: 'button',
                 dataset: randomDataset
-            }, '🎲 随机练习');
+            }, '🎲 Random Practice');
 
             return this.dom.create('div', {
                 className: 'category-actions',
@@ -264,7 +264,7 @@
                 }
             }, [
                 this.createSvgIcon('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path><path d="M8 13h8M8 17h6"></path>'),
-                this.dom.create('span', {}, '套题模式')
+                this.dom.create('span', {}, 'Suite Mode')
             ]);
         }
 
@@ -284,7 +284,7 @@
                 }
             }, [
                 this.createSvgIcon('<path d="M20 6v5h-5"></path><path d="M4 18v-5h5"></path><path d="M6.2 11a6 6 0 0 1 10.6-2.4L20 11"></path><path d="M17.8 13a6 6 0 0 1-10.6 2.4L4 13"></path>'),
-                this.dom.create('span', {}, '无尽模式')
+                this.dom.create('span', {}, 'Endless Mode')
             ]);
         }
     }

@@ -1548,7 +1548,7 @@ body.hero-body {
         0 2px 8px rgba(0, 0, 0, 0.05),
         inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
     border-radius: var(--shui-radius-sm) !important;
-    /* 圆角矩形，与卡片、筛选按钮统一 */
+    /* Rounded rectangle matching cards and filter buttons */
     color: #1d1d1f !important;
     font-weight: 600 !important;
     padding: 8px 16px !important;
@@ -1755,8 +1755,8 @@ body.hero-body {
     color: rgba(51, 65, 85, 0.62);
 }
 
-/* data-mgmt-btn 静止态已并入 main.css .shui-capsule-btn 共享规则；
-   语义色 hover 见下方 #settings-view .data-mgmt-btn:hover */
+/* data-mgmt-btn resting state is consolidated into main.css .shui-capsule-btn;
+   semantic hover colors are defined below in #settings-view .data-mgmt-btn:hover */
 
 .category-card .btn[data-action="browse-category"],
 .category-card .btn[data-action="start-random-practice"] {
@@ -2110,8 +2110,8 @@ body.hero-body {
     border-color: transparent;
 }
 
-/* data-mgmt 静止态玻璃胶囊由 main.css .shui-capsule-btn 提供；
-   此处只保留深色语义文字 + 深色 hover */
+/* data-mgmt resting glass capsule comes from main.css .shui-capsule-btn;
+   keep only dark semantic text and dark hover here */
 #settings-view .data-mgmt-btn {
     color: var(--bauhaus-accent-dark) !important;
 }

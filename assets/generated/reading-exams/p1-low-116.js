@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-116",
   "meta": {
-    "title": "Advertising Needs Attention 广告的吸引力",
+    "title": "Advertising Needs Attention",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "3. P1 - Advertising Needs Attention 广告的吸引力.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/3. P1 - Advertising Needs Attention 广告的吸引力/",
-    "legacyFilename": "3. P1 - Advertising Needs Attention 广告的吸引力.html",
+    "pdfFilename": "3. P1 - Advertising Needs Attention.pdf",
+    "legacyPath": "",
+    "legacyFilename": "3. P1 - Advertising Needs Attention.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -70,8 +70,8 @@
     "q13": "holiday season"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/3. P1 - Advertising Needs Attention 广告的吸引力/3. P1 - Advertising Needs Attention 广告的吸引力.html",
-    "pdf": "ReadingPractice/PDF/3. P1 - Advertising Needs Attention 广告的吸引力.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/3. P1 - Advertising Needs Attention/3. P1 - Advertising Needs Attention.html",
+    "pdf": "ReadingPractice/PDF/3. P1 - Advertising Needs Attention.pdf",
     "ieltsHtml": null
   },
   "audit": {

@@ -1,15 +1,15 @@
 /**
- * SpellingErrorCollector - 拼写错误收集组件
+ * SpellingErrorCollector - Spelling Error Collection Component
  * 
- * 功能：
- * 1. 检测听力填空题中的单词拼写错误
- * 2. 收集错误单词并存储到词表
- * 3. 管理多个词表（P1、P4、综合）
- * 4. 支持错误次数统计和去重
+ * Features:
+ * 1. Detect spelling errors in listening gap-fill questions
+ * 2. Collect misspelled words and save them to vocabulary lists
+ * 3. Manage multiple vocabulary lists (P1, P4, Master)
+ * 4. Support error count tracking and deduplication
  * 
- * 数据结构：
- * - SpellingError: 单个拼写错误记录
- * - VocabularyList: 词表结构
+ * Data structures:
+ * - SpellingError: Individual spelling error record
+ * - VocabularyList: Vocabulary list structure
  */
 
 (function() {
@@ -21,44 +21,44 @@
     ]);
 
     /**
-     * 拼写错误记录数据结构
+     * Spelling error record data structure
      * @typedef {Object} SpellingError
-     * @property {string} word - 正确单词
-     * @property {string} userInput - 用户输入的错误拼写
-     * @property {string} questionId - 题目ID
-     * @property {string} suiteId - 套题ID（可选）
-     * @property {string} examId - 考试ID
-     * @property {number} timestamp - 错误发生时间戳
-     * @property {number} errorCount - 错误次数
-     * @property {string} source - 来源标识 ('p1' | 'p4' | 'other')
-     * @property {Object} [metadata] - 额外元数据
-     * @property {string} [metadata.context] - 上下文信息
-     * @property {string} [metadata.difficulty] - 难度级别
+     * @property {string} word - Correct word
+     * @property {string} userInput - User's misspelled input
+     * @property {string} questionId - Question ID
+     * @property {string} suiteId - Suite ID (optional)
+     * @property {string} examId - Exam ID
+     * @property {number} timestamp - Error timestamp
+     * @property {number} errorCount - Number of errors
+     * @property {string} source - Source identifier ('p1' | 'p4' | 'other')
+     * @property {Object} [metadata] - Additional metadata
+     * @property {string} [metadata.context] - Context information
+     * @property {string} [metadata.difficulty] - Difficulty level
      */
 
     /**
-     * 词表数据结构
+     * Vocabulary list data structure
      * @typedef {Object} VocabularyList
-     * @property {string} id - 词表唯一标识
-     * @property {string} name - 词表名称
-     * @property {string} source - 来源标识 ('p1' | 'p4' | 'all' | 'user')
-     * @property {SpellingError[]} words - 单词列表
-     * @property {number} createdAt - 创建时间戳
-     * @property {number} updatedAt - 最后更新时间戳
-     * @property {Object} stats - 统计信息
-     * @property {number} stats.totalWords - 总单词数
-     * @property {number} stats.masteredWords - 已掌握单词数
-     * @property {number} stats.reviewingWords - 复习中单词数
+     * @property {string} id - Unique list ID
+     * @property {string} name - List name
+     * @property {string} source - Source identifier ('p1' | 'p4' | 'all' | 'user')
+     * @property {SpellingError[]} words - Word list
+     * @property {number} createdAt - Creation timestamp
+     * @property {number} updatedAt - Last updated timestamp
+     * @property {Object} stats - Statistics
+     * @property {number} stats.totalWords - Total words
+     * @property {number} stats.masteredWords - Mastered words
+     * @property {number} stats.reviewingWords - Reviewing words
      */
 
     /**
-     * SpellingErrorCollector 类
+     * SpellingErrorCollector class
      */
     class SpellingErrorCollector {
         constructor() {
-            console.log('[SpellingErrorCollector] 初始化拼写错误收集器');
+            console.log('[SpellingErrorCollector] Initializing spelling error collector');
             
-            // 错误缓存，用于临时存储检测到的错误
+            // Temporary cache for detected errors
             this.errorCache = new Map();
             
             this.collectionIds = {
@@ -71,30 +71,30 @@
             this.lexiconCache = null;
             this.lexiconLoadingPromise = null;
             
-            // 初始化完成标志
+            // Initialization complete flag
             this.initialized = false;
             
-            // 执行初始化
+            // Run initialization
             this.init();
         }
 
         /**
-         * 初始化方法
+         * Initialize component
          */
         async init() {
             try {
                 if (!window.AppData || !window.AppData.vocab) throw new Error('AppData.vocab is unavailable');
                 await window.AppData.ready;
                 this.initialized = true;
-                console.log('[SpellingErrorCollector] 初始化完成');
+                console.log('[SpellingErrorCollector] Initialization complete');
             } catch (error) {
-                console.error('[SpellingErrorCollector] 初始化失败:', error);
+                console.error('[SpellingErrorCollector] Initialization failed:', error);
                 this.initialized = false;
             }
         }
 
         /**
-         * 确保初始化完成
+         * Ensure initialization is complete
          * @returns {Promise<void>}
          */
         async ensureInitialized() {
@@ -102,7 +102,7 @@
                 return;
             }
             
-            // 等待初始化完成
+            // Wait for initialization to complete
             let attempts = 0;
             while (!this.initialized && attempts < 50) {
                 await new Promise(resolve => setTimeout(resolve, 100));
@@ -110,14 +110,14 @@
             }
             
             if (!this.initialized) {
-                throw new Error('SpellingErrorCollector 初始化超时');
+                throw new Error('SpellingErrorCollector initialization timed out');
             }
         }
 
         /**
-         * 从examId中检测来源（p1或p4）
-         * @param {string} examId - 考试ID
-         * @returns {string} 来源标识 ('p1' | 'p4' | 'other')
+         * Detect source (p1 or p4) from examId
+         * @param {string} examId - Exam ID
+         * @returns {string} Source identifier ('p1' | 'p4' | 'other')
          */
         detectSource(examId) {
             if (!examId || typeof examId !== 'string') {
@@ -126,17 +126,17 @@
             
             const lowerExamId = examId.toLowerCase();
             
-            // 检测P1
+            // Detect P1
             if (lowerExamId.includes('p1') || lowerExamId.includes('part1') || lowerExamId.includes('part-1')) {
                 return 'p1';
             }
             
-            // 检测P4
+            // Detect P4
             if (lowerExamId.includes('p4') || lowerExamId.includes('part4') || lowerExamId.includes('part-4')) {
                 return 'p4';
             }
             
-            // 检测路径中的P1/P4
+            // Detect P1/P4 in path
             if (lowerExamId.includes('100 p1') || lowerExamId.includes('100p1')) {
                 return 'p1';
             }
@@ -149,22 +149,22 @@
         }
 
         /**
-         * 创建空词表
-         * @param {string} listId - 词表ID
-         * @param {string} source - 来源标识
-         * @returns {VocabularyList} 新创建的词表对象
+         * Create an empty vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @param {string} source - Source identifier
+         * @returns {VocabularyList} Newly created vocabulary list object
          */
         createEmptyList(listId, source) {
             const names = {
-                p1: 'P1 拼写错误词表',
-                p4: 'P4 拼写错误词表',
-                master: '综合拼写错误词表',
-                custom: '自定义词表'
+                p1: 'P1 Spelling Errors',
+                p4: 'P4 Spelling Errors',
+                master: 'All Spelling Errors',
+                custom: 'Custom Wordlist'
             };
             
             return {
                 id: listId,
-                name: names[listId] || names[source] || '词表',
+                name: names[listId] || names[source] || 'Wordlist',
                 source: source,
                 words: [],
                 createdAt: Date.now(),
@@ -327,7 +327,7 @@
                         const payload = await this.readJsonViaXHR(url);
                         this.lexiconCache = Array.isArray(payload) ? payload : [];
                     } catch (xhrError) {
-                        console.warn('[SpellingErrorCollector] 核心词库加载失败，使用错词占位释义:', xhrError.message || fetchError.message || xhrError);
+                        console.warn('[SpellingErrorCollector] Failed to load core lexicon; using placeholder definitions:', xhrError.message || fetchError.message || xhrError);
                         this.lexiconCache = [];
                     }
                 } finally {
@@ -364,10 +364,10 @@
         }
 
         buildSpellingNote(entry, errorCount) {
-            const userInput = entry && entry.userInput ? String(entry.userInput).trim() : '(未记录)';
-            let note = `你曾拼写为: ${userInput}`;
+            const userInput = entry && entry.userInput ? String(entry.userInput).trim() : '(not recorded)';
+            let note = `You spelled: ${userInput}`;
             if (errorCount > 1) {
-                note += ` (错误${errorCount}次)`;
+                note += ` (${errorCount} mistakes)`;
             }
             return note;
         }
@@ -375,16 +375,16 @@
         buildSourceNote(entry) {
             const sourceParts = [];
             if (entry && entry.examId) {
-                sourceParts.push(`来源: ${entry.examId}`);
+                sourceParts.push(`Source: ${entry.examId}`);
             }
             if (entry && entry.questionId) {
-                sourceParts.push(`题目 ${entry.questionId}`);
+                sourceParts.push(`Question ${entry.questionId}`);
             }
             return sourceParts.join(' - ');
         }
 
         isGeneratedSpellingNote(note) {
-            return typeof note === 'string' && note.trim().startsWith('你曾拼写为:');
+            return typeof note === 'string' && note.trim().startsWith('You spelled:');
         }
 
         buildVocabEntryFromError(error, existing, listSource) {
@@ -405,7 +405,7 @@
             const errorMeaning = typeof error.meaning === 'string' ? error.meaning.trim() : '';
             const meaning = lexiconEntry && typeof lexiconEntry.meaning === 'string' && lexiconEntry.meaning.trim()
                 ? lexiconEntry.meaning.trim()
-                : (errorMeaning || existingMeaning || '暂无中文释义');
+                : (errorMeaning || existingMeaning || 'No definition available');
             const example = lexiconEntry && typeof lexiconEntry.example === 'string' && lexiconEntry.example.trim()
                 ? lexiconEntry.example.trim()
                 : (error.example || existing?.example || this.buildSourceNote(error));
@@ -426,7 +426,7 @@
                 word,
                 meaning,
                 example,
-                note: noteParts.filter(Boolean).join('；'),
+                note: noteParts.filter(Boolean).join('; '),
                 spellingNote,
                 source,
                 errorCount,
@@ -444,9 +444,9 @@
         }
 
         /**
-         * 加载词表
-         * @param {string} listId - 词表ID
-         * @returns {Promise<VocabularyList|null>} 词表对象或null
+         * Load vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<VocabularyList|null>} Vocabulary list object or null
          */
         async loadVocabList(listId) {
             try {
@@ -458,22 +458,22 @@
                 const normalizedList = this.normalizeVocabListShape(list, listId, listId);
                 
                 if (normalizedList) {
-                    console.log(`[SpellingErrorCollector] 加载词表成功: ${listId}, 单词数: ${normalizedList.words.length}`);
+                    console.log(`[SpellingErrorCollector] Loaded vocabulary list: ${listId}, words: ${normalizedList.words.length}`);
                     return normalizedList;
                 }
                 
-                console.log(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                console.log(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                 return null;
             } catch (error) {
-                console.error(`[SpellingErrorCollector] 加载词表失败: ${listId}`, error);
+                console.error(`[SpellingErrorCollector] Failed to load vocabulary list: ${listId}`, error);
                 throw error;
             }
         }
 
         /**
-         * 保存词表
-         * @param {VocabularyList} vocabList - 词表对象
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save vocabulary list
+         * @param {VocabularyList} vocabList - Vocabulary list object
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveVocabList(vocabList) {
             try {
@@ -482,18 +482,18 @@
                 if (!vocabList) return false;
                 const collectionId = this.collectionIds[vocabList.id] || vocabList.id;
                 await window.AppData.vocab.saveCollection(collectionId, vocabList);
-                console.log(`[SpellingErrorCollector] 保存词表成功: ${vocabList.id}, 单词数: ${vocabList.words.length}`);
+                console.log(`[SpellingErrorCollector] Saved vocabulary list: ${vocabList.id}, words: ${vocabList.words.length}`);
                 
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 保存词表失败:', error);
+                console.error('[SpellingErrorCollector] Failed to save vocabulary list:', error);
                 return false;
             }
         }
 
         prepareVocabList(vocabList) {
             if (!vocabList || !vocabList.id) {
-                console.error('[SpellingErrorCollector] 无效的词表对象');
+                console.error('[SpellingErrorCollector] Invalid vocabulary list object');
                 return null;
             }
             if (!Array.isArray(vocabList.words)) vocabList.words = [];
@@ -505,41 +505,41 @@
         }
 
         /**
-         * 获取词表单词数量
-         * @param {string} listId - 词表ID
-         * @returns {Promise<number>} 单词数量
+         * Get word count for a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<number>} Word count
          */
         async getWordCount(listId) {
             try {
                 const list = await this.loadVocabList(listId);
                 return list ? list.words.length : 0;
             } catch (error) {
-                console.error(`[SpellingErrorCollector] 获取词表单词数失败: ${listId}`, error);
+                console.error(`[SpellingErrorCollector] Failed to get word count: ${listId}`, error);
                 throw error;
             }
         }
 
         /**
-         * 检测答案比较中的拼写错误
-         * @param {Object} answerComparison - 答案比较对象，格式: { questionId: { userAnswer, correctAnswer, isCorrect } }
-         * @param {string} suiteId - 套题ID（可选）
-         * @param {string} examId - 考试ID
-         * @returns {SpellingError[]} 检测到的拼写错误数组
+         * Detect spelling errors from an answer comparison map
+         * @param {Object} answerComparison - Answer comparison map: { questionId: { userAnswer, correctAnswer, isCorrect } }
+         * @param {string} suiteId - Suite ID (optional)
+         * @param {string} examId - Exam ID
+         * @returns {SpellingError[]} Array of detected spelling errors
          */
         detectErrors(answerComparison, suiteId, examId) {
-            console.log('[SpellingErrorCollector] 开始检测拼写错误');
+            console.log('[SpellingErrorCollector] Detecting spelling errors');
 
             if (!answerComparison || typeof answerComparison !== 'object') {
-                console.warn('[SpellingErrorCollector] 无效的答案比较对象');
+                console.warn('[SpellingErrorCollector] Invalid answer comparison object');
                 return [];
             }
 
             const errors = [];
             const source = this.detectSource(examId);
 
-            // 遍历所有答案比较
+            // Iterate over all answer comparisons
             for (const [questionId, comparison] of Object.entries(answerComparison)) {
-                // 跳过正确答案
+                // Skip correct answers
                 if (comparison.isCorrect) {
                     continue;
                 }
@@ -567,18 +567,18 @@
                     };
 
                     errors.push(error);
-                    console.log(`[SpellingErrorCollector] 检测到拼写错误: ${questionId} - "${detected.userInput}" → "${detected.word}"`);
+                    console.log(`[SpellingErrorCollector] Detected spelling error: ${questionId} - "${detected.userInput}" -> "${detected.word}"`);
                 }
             }
 
-            console.log(`[SpellingErrorCollector] 检测完成，共发现 ${errors.length} 个拼写错误`);
+            console.log(`[SpellingErrorCollector] Detection complete: found ${errors.length} spelling errors`);
             return errors;
         }
 
         /**
-         * 判断答案比较是否为拼写错误
-         * @param {Object} comparison - 答案比较对象 { userAnswer, correctAnswer, isCorrect }
-         * @returns {boolean} 如果是拼写错误返回true
+         * Determine whether an answer comparison represents a spelling error
+         * @param {Object} comparison - Answer comparison object { userAnswer, correctAnswer, isCorrect }
+         * @returns {boolean} True if it is a spelling error
          */
         isSpellingError(comparison) {
             return !!this.findSpellingError(comparison);
@@ -796,75 +796,75 @@
         }
 
         /**
-         * 判断文本是否为单词
-         * 排除数字、长短语、特殊符号等
-         * @param {string} text - 要检查的文本
-         * @returns {boolean} 如果是单词返回true
+         * Determine whether text is a single vocabulary word
+         * Excludes numbers, long phrases, special symbols, etc.
+         * @param {string} text - Text to check
+         * @returns {boolean} True if text is a word
          */
         isWord(text) {
-            // 空值检查
+            // Empty value check
             if (!text || typeof text !== 'string') {
                 return false;
             }
             
             const trimmed = text.trim();
             
-            // 空字符串
+            // Empty string
             if (!trimmed) {
                 return false;
             }
             
-            // 排除纯数字
+            // Exclude pure numbers
             if (/^\d+$/.test(trimmed)) {
                 return false;
             }
             
-            // 排除日期格式 (如 "2023-01-01", "01/01/2023")
+            // Exclude date formats (e.g. "2023-01-01", "01/01/2023")
             if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}$/.test(trimmed)) {
                 return false;
             }
             
-            // 排除时间格式 (如 "10:30", "10:30:45")
+            // Exclude time formats (e.g. "10:30", "10:30:45")
             if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(trimmed)) {
                 return false;
             }
             
-            // 排除长短语（超过3个单词）
+            // Exclude long phrases (more than 3 words)
             const words = trimmed.split(/\s+/);
             if (words.length > 3) {
                 return false;
             }
             
-            // 排除包含特殊符号的文本（但允许连字符和撇号）
+            // Exclude text with special symbols (allow hyphens and apostrophes)
             if (/[^a-zA-Z\s'-]/.test(trimmed)) {
                 return false;
             }
             
-            // 排除过短的文本（少于2个字符）
+            // Exclude overly short text (fewer than 2 characters)
             if (trimmed.length < 2) {
                 return false;
             }
             
-            // 排除过长的文本（超过50个字符，可能是句子）
+            // Exclude overly long text (more than 50 characters, likely a sentence)
             if (trimmed.length > 50) {
                 return false;
             }
             
-            // 必须包含至少一个字母
+            // Must contain at least one letter
             if (!/[a-zA-Z]/.test(trimmed)) {
                 return false;
             }
             
-            // 通过所有检查，认为是单词
+            // Passed all checks; treat as a word
             return true;
         }
 
         /**
-         * 检查拼写相似度
-         * 使用编辑距离算法判断两个单词是否拼写相似
-         * @param {string} input - 用户输入
-         * @param {string} correct - 正确答案
-         * @returns {boolean} 如果拼写相似返回true
+         * Check spelling similarity
+         * Uses edit distance to determine whether two words are spelled similarly
+         * @param {string} input - User input
+         * @param {string} correct - Correct answer
+         * @returns {boolean} True if spellings are similar
          */
         isSimilarSpelling(input, correct) {
             const analysis = this.analyzeTokenSimilarity(input, correct);
@@ -908,7 +908,7 @@
             const threshold = this.resolveSimilarityThreshold(maxLen);
             const isSimilar = similarity >= threshold;
             if (isSimilar) {
-                console.log(`[SpellingErrorCollector] 拼写相似: "${input}" vs "${correct}", 相似度: ${(similarity * 100).toFixed(1)}%`);
+                console.log(`[SpellingErrorCollector] Similar spelling: "${input}" vs "${correct}", similarity: ${(similarity * 100).toFixed(1)}%`);
                 return {
                     isSimilar: true,
                     reasonCode: this.isAdjacentTransposition(inputNorm, correctNorm) ? 'transpose' : 'edit',
@@ -981,54 +981,54 @@
         }
 
         /**
-         * 计算两个字符串的Levenshtein编辑距离
-         * 编辑距离表示将一个字符串转换为另一个字符串所需的最少单字符编辑操作次数
-         * 操作包括：插入、删除、替换
+         * Compute the Levenshtein edit distance between two strings.
+         * Edit distance is the minimum number of single-character edits
+         * (insertions, deletions, or substitutions) required to transform one string into another.
          * 
-         * @param {string} a - 第一个字符串
-         * @param {string} b - 第二个字符串
-         * @returns {number} 编辑距离
+         * @param {string} a - First string
+         * @param {string} b - Second string
+         * @returns {number} Edit distance
          */
         levenshteinDistance(a, b) {
-            // 边界情况
+            // Edge cases
             if (!a) return b ? b.length : 0;
             if (!b) return a.length;
             
             const aLen = a.length;
             const bLen = b.length;
             
-            // 创建距离矩阵
-            // matrix[i][j] 表示 a[0..i-1] 转换为 b[0..j-1] 的编辑距离
+            // Create distance matrix
+            // matrix[i][j] is the edit distance from a[0..i-1] to b[0..j-1]
             const matrix = [];
             
-            // 初始化第一列（从空字符串到b的前缀）
+            // Initialize first column (empty string to prefixes of b)
             for (let i = 0; i <= bLen; i++) {
                 matrix[i] = [i];
             }
             
-            // 初始化第一行（从空字符串到a的前缀）
+            // Initialize first row (empty string to prefixes of a)
             for (let j = 0; j <= aLen; j++) {
                 matrix[0][j] = j;
             }
             
-            // 填充矩阵
+            // Fill matrix
             for (let i = 1; i <= bLen; i++) {
                 for (let j = 1; j <= aLen; j++) {
-                    // 如果字符相同，不需要操作
+                    // No operation needed when characters match
                     if (b.charAt(i - 1) === a.charAt(j - 1)) {
                         matrix[i][j] = matrix[i - 1][j - 1];
                     } else {
-                        // 取三种操作的最小值
+                        // Take minimum of the three operations
                         matrix[i][j] = Math.min(
-                            matrix[i - 1][j - 1] + 1, // 替换
-                            matrix[i][j - 1] + 1,     // 插入
-                            matrix[i - 1][j] + 1      // 删除
+                            matrix[i - 1][j - 1] + 1, // substitution
+                            matrix[i][j - 1] + 1,     // insertion
+                            matrix[i - 1][j] + 1      // deletion
                         );
                     }
                 }
             }
             
-            // 返回右下角的值，即完整字符串的编辑距离
+            // Return bottom-right cell, the edit distance for the full strings
             return matrix[bLen][aLen];
         }
 
@@ -1070,15 +1070,15 @@
         }
 
         /**
-         * 保存拼写错误到词表
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save spelling errors to vocabulary lists
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveErrors(errors) {
-            console.log('[SpellingErrorCollector] 开始保存拼写错误');
+            console.log('[SpellingErrorCollector] Saving spelling errors');
             
             if (!errors || !Array.isArray(errors) || errors.length === 0) {
-                console.log('[SpellingErrorCollector] 没有错误需要保存');
+                console.log('[SpellingErrorCollector] No errors to save');
                 return true;
             }
             
@@ -1092,7 +1092,7 @@
                     if (!vocabList) vocabList = this.createEmptyList(source, source);
                     this.mergeErrorsToList(vocabList, sourceErrors);
                     const prepared = this.prepareVocabList(vocabList);
-                    if (!prepared) throw new Error(`生成 ${source} 错词词表失败`);
+                    if (!prepared) throw new Error(`Failed to prepare ${source} spelling error list`);
                     pendingCollections[this.collectionIds[source] || source] = prepared;
                 }
 
@@ -1100,23 +1100,23 @@
                 if (!masterList) masterList = this.createEmptyList('master', 'all');
                 this.mergeErrorsToList(masterList, errors);
                 const preparedMaster = this.prepareVocabList(masterList);
-                if (!preparedMaster) throw new Error('生成综合错词词表失败');
+                if (!preparedMaster) throw new Error('Failed to prepare master spelling error list');
                 pendingCollections[this.collectionIds.master] = preparedMaster;
 
                 await window.AppData.vocab.saveCollections(pendingCollections);
                 
-                console.log(`[SpellingErrorCollector] 保存完成，共保存 ${errors.length} 个错误`);
+                console.log(`[SpellingErrorCollector] Saved ${errors.length} spelling errors`);
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 保存错误失败:', error);
+                console.error('[SpellingErrorCollector] Failed to save errors:', error);
                 return false;
             }
         }
 
         /**
-         * 按来源分组错误
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Object} 分组后的错误对象 { source: errors[] }
+         * Group errors by source
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Object} Grouped errors { source: errors[] }
          */
         groupErrorsBySource(errors) {
             const grouped = {};
@@ -1133,122 +1133,122 @@
         }
 
         /**
-         * 保存错误到指定来源的词表
-         * @param {string} source - 来源标识 ('p1' | 'p4' | 'other')
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 保存是否成功
+         * Save errors to the vocabulary list for a specific source
+         * @param {string} source - Source identifier ('p1' | 'p4' | 'other')
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether save succeeded
          */
         async saveErrorsToList(source, errors) {
             if (!errors || errors.length === 0) {
                 return true;
             }
             
-            const listId = source; // 'p1' 或 'p4'
+            const listId = source; // 'p1' or 'p4'
             
-            // 加载现有词表
+            // Load existing list
             let vocabList = await this.loadVocabList(listId);
             
-            // 如果词表不存在，创建新词表
+            // Create new list if it does not exist
             if (!vocabList) {
                 vocabList = this.createEmptyList(listId, source);
-                console.log(`[SpellingErrorCollector] 创建新词表: ${listId}`);
+                console.log(`[SpellingErrorCollector] Created new vocabulary list: ${listId}`);
             }
             
-            // 合并错误到词表
+            // Merge errors into list
             this.mergeErrorsToList(vocabList, errors);
             
-            // 保存词表
+            // Save list
             return await this.saveVocabList(vocabList);
         }
 
         /**
-         * 合并错误到词表
-         * 处理重复单词，更新错误次数
-         * @param {VocabularyList} vocabList - 词表对象
-         * @param {SpellingError[]} errors - 错误数组
+         * Merge errors into a vocabulary list
+         * Handles duplicate words and updates error counts
+         * @param {VocabularyList} vocabList - Vocabulary list object
+         * @param {SpellingError[]} errors - Array of errors
          */
         mergeErrorsToList(vocabList, errors) {
             for (const error of errors) {
                 if (!error || typeof error.word !== 'string' || !error.word.trim()) {
                     continue;
                 }
-                // 标准化单词（小写）
+                // Normalize word (lowercase)
                 const normalizedWord = error.word.toLowerCase().trim();
                 
-                // 查找是否已存在该单词
+                // Check if the word already exists
                 const existingIndex = vocabList.words.findIndex(w => 
                     w && typeof w.word === 'string' && w.word.toLowerCase().trim() === normalizedWord
                 );
                 
                 if (existingIndex !== -1) {
-                    // 单词已存在，更新错误次数和最新信息
+                    // Word exists; update error count and latest details
                     const existing = vocabList.words[existingIndex];
                     vocabList.words[existingIndex] = this.buildVocabEntryFromError(error, existing, vocabList.source);
                     
-                    console.log(`[SpellingErrorCollector] 更新已存在单词: ${error.word}, 错误次数: ${vocabList.words[existingIndex].errorCount}`);
+                    console.log(`[SpellingErrorCollector] Updated existing word: ${error.word}, errorCount: ${vocabList.words[existingIndex].errorCount}`);
                 } else {
-                    // 新单词，添加到词表
+                    // New word; add to list
                     const entry = this.buildVocabEntryFromError(error, null, vocabList.source);
                     if (!entry) {
                         continue;
                     }
                     vocabList.words.push(entry);
                     
-                    console.log(`[SpellingErrorCollector] 添加新单词: ${error.word}`);
+                    console.log(`[SpellingErrorCollector] Added new word: ${error.word}`);
                 }
             }
         }
 
         /**
-         * 同步错误到综合词表
-         * 综合词表包含所有来源的错误
-         * @param {SpellingError[]} errors - 错误数组
-         * @returns {Promise<boolean>} 同步是否成功
+         * Sync errors to the master vocabulary list
+         * The master list contains errors from all sources
+         * @param {SpellingError[]} errors - Array of errors
+         * @returns {Promise<boolean>} Whether sync succeeded
          */
         async syncToMasterList(errors) {
             if (!errors || errors.length === 0) {
                 return true;
             }
             
-            console.log('[SpellingErrorCollector] 同步到综合词表');
+            console.log('[SpellingErrorCollector] Syncing to master vocabulary list');
             
             const listId = 'master';
             
-            // 加载综合词表
+            // Load master list
             let masterList = await this.loadVocabList(listId);
             
-            // 如果不存在，创建新词表
+            // Create new list if it does not exist
             if (!masterList) {
                 masterList = this.createEmptyList(listId, 'all');
-                console.log('[SpellingErrorCollector] 创建综合词表');
+                console.log('[SpellingErrorCollector] Created master vocabulary list');
             }
             
-            // 合并所有错误
+            // Merge all errors
             this.mergeErrorsToList(masterList, errors);
             
-            // 保存综合词表
+            // Save master list
             return await this.saveVocabList(masterList);
         }
 
         /**
-         * 从词表中移除单词
-         * @param {string} listId - 词表ID
-         * @param {string} word - 要移除的单词
-         * @returns {Promise<boolean>} 移除是否成功
+         * Remove a word from a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @param {string} word - Word to remove
+         * @returns {Promise<boolean>} Whether removal succeeded
          */
         async removeWord(listId, word) {
             try {
                 const vocabList = await this.loadVocabList(listId);
                 
                 if (!vocabList) {
-                    console.warn(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                    console.warn(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                     return false;
                 }
                 
                 const normalizedWord = word.toLowerCase().trim();
                 const originalLength = vocabList.words.length;
                 
-                // 过滤掉要移除的单词
+                // Filter out the word to remove
                 vocabList.words = vocabList.words.filter(w => 
                     w.word.toLowerCase().trim() !== normalizedWord
                 );
@@ -1257,29 +1257,29 @@
                     if (!await this.saveVocabList(vocabList)) {
                         return false;
                     }
-                    console.log(`[SpellingErrorCollector] 从词表 ${listId} 移除单词: ${word}`);
+                    console.log(`[SpellingErrorCollector] Removed word from list ${listId}: ${word}`);
                     return true;
                 } else {
-                    console.log(`[SpellingErrorCollector] 词表 ${listId} 中未找到单词: ${word}`);
+                    console.log(`[SpellingErrorCollector] Word not found in list ${listId}: ${word}`);
                     return false;
                 }
             } catch (error) {
-                console.error('[SpellingErrorCollector] 移除单词失败:', error);
+                console.error('[SpellingErrorCollector] Failed to remove word:', error);
                 return false;
             }
         }
 
         /**
-         * 清空词表
-         * @param {string} listId - 词表ID
-         * @returns {Promise<boolean>} 清空是否成功
+         * Clear a vocabulary list
+         * @param {string} listId - Vocabulary list ID
+         * @returns {Promise<boolean>} Whether clearing succeeded
          */
         async clearList(listId) {
             try {
                 const vocabList = await this.loadVocabList(listId);
                 
                 if (!vocabList) {
-                    console.warn(`[SpellingErrorCollector] 词表不存在: ${listId}`);
+                    console.warn(`[SpellingErrorCollector] Vocabulary list not found: ${listId}`);
                     return false;
                 }
                 
@@ -1289,23 +1289,23 @@
                 if (!await this.saveVocabList(vocabList)) {
                     return false;
                 }
-                console.log(`[SpellingErrorCollector] 清空词表: ${listId}`);
+                console.log(`[SpellingErrorCollector] Cleared vocabulary list: ${listId}`);
                 
                 return true;
             } catch (error) {
-                console.error('[SpellingErrorCollector] 清空词表失败:', error);
+                console.error('[SpellingErrorCollector] Failed to clear vocabulary list:', error);
                 return false;
             }
         }
     }
 
-    // 导出到全局
+    // Export to global scope
     window.SpellingErrorCollector = SpellingErrorCollector;
     
-    // 创建全局实例
+    // Create global instance
     if (!window.spellingErrorCollector) {
         window.spellingErrorCollector = new SpellingErrorCollector();
-        console.log('[SpellingErrorCollector] 全局实例已创建');
+        console.log('[SpellingErrorCollector] Global instance created');
     }
 
 })();

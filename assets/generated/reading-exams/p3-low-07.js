@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-07",
   "meta": {
-    "title": "Star Performers 明星员工",
+    "title": "Star Performers",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "104. P3 - Star Performers 明星员工.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/104. P3 - Star Performers 明星员工/",
-    "legacyFilename": "104. P3 - Star Performers 明星员工.html",
+    "pdfFilename": "104. P3 - Star Performers.pdf",
+    "legacyPath": "",
+    "legacyFilename": "104. P3 - Star Performers.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "NOT GIVEN"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/104. P3 - Star Performers 明星员工/104. P3 - Star Performers 明星员工.html",
-    "pdf": "ReadingPractice/PDF/104. P3 - Star Performers 明星员工.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/104. P3 - Star Performers/104. P3 - Star Performers.html",
+    "pdf": "ReadingPractice/PDF/104. P3 - Star Performers.pdf",
     "ieltsHtml": "IELTS/P3/Star Performers.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-038.star-performers",

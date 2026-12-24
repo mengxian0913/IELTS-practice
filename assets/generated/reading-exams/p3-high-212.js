@@ -2,7 +2,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-212",
   "meta": {
-    "title": "Children’s literature studies today 儿童文学【高】",
+    "title": "Children’s literature studies today",
     "category": "P3",
     "frequency": "high",
     "frequencyMonth": "2026-12"

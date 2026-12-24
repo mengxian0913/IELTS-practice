@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-229",
   "meta": {
-    "title": "New Understanding of Giraffes in the Wild 野生长颈鹿",
+    "title": "New Understanding of Giraffes in the Wild",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "229. P1 - New Understanding of Giraffes in the Wild 野生长颈鹿.pdf",
+    "pdfFilename": "229. P1 - New Understanding of Giraffes in the Wild.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "229. P1 - New Understanding of Giraffes in the Wild 野生长颈鹿.pdf",
+    "legacyFilename": "229. P1 - New Understanding of Giraffes in the Wild.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -73,7 +73,7 @@
   },
   "sourceRefs": {
     "shuiHtml": null,
-    "pdf": "ReadingPractice/PDF/229. P1 - New Understanding of Giraffes in the Wild 野生长颈鹿.pdf",
+    "pdf": "ReadingPractice/PDF/229. P1 - New Understanding of Giraffes in the Wild.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.giraffe",

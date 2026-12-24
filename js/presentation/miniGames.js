@@ -2,26 +2,26 @@
     'use strict';
 
     var DEFAULT_VOCAB_SPARK_WORDS = [
-        { word: 'meticulous', meaning: '一丝不苟的' },
-        { word: 'resilient', meaning: '有韧性的' },
-        { word: 'articulate', meaning: '善于表达的' },
-        { word: 'pragmatic', meaning: '务实的' },
-        { word: 'immerse', meaning: '沉浸' },
-        { word: 'synthesize', meaning: '综合' },
-        { word: 'discern', meaning: '辨别' },
-        { word: 'alleviate', meaning: '缓解' },
-        { word: 'coherent', meaning: '连贯的' },
-        { word: 'scrutinize', meaning: '仔细审查' },
-        { word: 'fortify', meaning: '强化' },
-        { word: 'contemplate', meaning: '深思' },
-        { word: 'mitigate', meaning: '减轻' },
-        { word: 'propel', meaning: '推动' },
-        { word: 'elaborate', meaning: '详尽阐述' },
-        { word: 'culminate', meaning: '达到顶点' },
-        { word: 'bolster', meaning: '支撑' },
-        { word: 'artistry', meaning: '艺术技巧' },
-        { word: 'vigilant', meaning: '警觉的' },
-        { word: 'versatile', meaning: '多才多艺的' }
+        { word: 'meticulous', meaning: 'showing great attention to detail; very careful and precise' },
+        { word: 'resilient', meaning: 'able to recover quickly from difficulties or setbacks' },
+        { word: 'articulate', meaning: 'able to express ideas clearly and fluently' },
+        { word: 'pragmatic', meaning: 'dealing with things sensibly and realistically' },
+        { word: 'immerse', meaning: 'to involve oneself deeply in an activity or subject' },
+        { word: 'synthesize', meaning: 'to combine separate ideas or elements into a coherent whole' },
+        { word: 'discern', meaning: 'to recognize or perceive something clearly' },
+        { word: 'alleviate', meaning: 'to make pain, suffering, or a problem less severe' },
+        { word: 'coherent', meaning: 'logical, well-organized, and consistent' },
+        { word: 'scrutinize', meaning: 'to examine or inspect closely and thoroughly' },
+        { word: 'fortify', meaning: 'to strengthen or reinforce against challenge' },
+        { word: 'contemplate', meaning: 'to think deeply and carefully about something' },
+        { word: 'mitigate', meaning: 'to make something less severe, harmful, or painful' },
+        { word: 'propel', meaning: 'to drive or push something forward' },
+        { word: 'elaborate', meaning: 'to develop or explain in greater detail' },
+        { word: 'culminate', meaning: 'to reach a climax or highest point of development' },
+        { word: 'bolster', meaning: 'to support, strengthen, or prop up' },
+        { word: 'artistry', meaning: 'creative skill or refined artistic ability' },
+        { word: 'vigilant', meaning: 'keeping careful watch for possible danger or difficulties' },
+        { word: 'versatile', meaning: 'able to adapt to many different functions or activities' }
     ];
 
     var vocabSparkLexicon = null;
@@ -118,20 +118,20 @@
                     : [];
 
                 if (!normalized.length) {
-                    throw new Error('词汇表为空');
+                    throw new Error('Vocabulary list is empty');
                 }
 
                 vocabSparkLexicon = normalized;
                 resetVocabSparkDeck();
                 return vocabSparkLexicon.slice();
             } catch (error) {
-                console.warn('[VocabSpark] 词汇表加载失败，使用内置词库:', error);
+                console.warn('[VocabSpark] Failed to load vocabulary list; falling back to built-in wordlist:', error);
                 vocabSparkLexicon = DEFAULT_VOCAB_SPARK_WORDS.map(normalizeVocabEntry).filter(Boolean);
                 if (!vocabSparkLexicon.length) {
                     throw error;
                 }
                 if (!vocabSparkFallbackNoticeShown && typeof global.showMessage === 'function') {
-                    global.showMessage('词汇表加载失败，已使用内置词库', 'warning');
+                    global.showMessage('Failed to load vocabulary list; using built-in words instead', 'warning');
                     vocabSparkFallbackNoticeShown = true;
                 }
                 resetVocabSparkDeck();
@@ -212,7 +212,7 @@
 
         if (!modal || !questionEl || !feedbackEl || !progressEl || !inputWrapper || !answerInput || !nextBtn) {
             if (typeof global.showMessage === 'function') {
-                global.showMessage('小游戏容器缺失', 'error');
+                global.showMessage('Mini-game container is missing', 'error');
             }
             return;
         }
@@ -223,7 +223,7 @@
         modal.removeAttribute('hidden');
         modal.classList.add('active');
 
-        questionEl.textContent = '词库加载中，请稍候...';
+        questionEl.textContent = 'Loading vocabulary list, please wait...';
         questionEl.classList.remove('reveal');
         inputWrapper.classList.remove('hidden');
         answerInput.value = '';
@@ -231,19 +231,19 @@
         answerInput.classList.remove('is-error');
         feedbackEl.textContent = '';
         progressEl.textContent = '';
-        nextBtn.textContent = '下一题';
+        nextBtn.textContent = 'Next';
         nextBtn.disabled = true;
         nextBtn.dataset.gameAction = 'next';
 
         try {
             var lexicon = await ensureVocabSparkLexicon();
             if (!lexicon.length) {
-                throw new Error('词汇表为空');
+                throw new Error('Vocabulary list is empty');
             }
 
             var queue = drawVocabSparkQueue(lexicon, 10);
             if (!queue.length) {
-                throw new Error('词汇表为空');
+                throw new Error('Vocabulary list is empty');
             }
 
             vocabSparkState = {
@@ -258,9 +258,9 @@
 
             renderVocabSparkQuestion(true);
         } catch (error) {
-            console.error('[VocabSpark] 初始化失败:', error);
+            console.error('[VocabSpark] Initialization failed:', error);
             if (typeof global.showMessage === 'function') {
-                global.showMessage('词汇挑战初始化失败，请稍后重试', 'error');
+                global.showMessage('Failed to start vocabulary challenge. Please try again later.', 'error');
             }
             closeMiniGame();
         }
@@ -302,11 +302,11 @@
         answerInput.focus();
 
         feedbackEl.textContent = initial
-            ? '请根据中文释义输入英文单词'
-            : '继续输入下一题的英文拼写';
+            ? 'Type the English word that matches the definition'
+            : 'Type the English spelling for the next prompt';
 
-        progressEl.textContent = '第 ' + (vocabSparkState.completed + 1) + ' / ' + vocabSparkState.total + ' 题';
-        nextBtn.textContent = '下一题';
+        progressEl.textContent = 'Question ' + (vocabSparkState.completed + 1) + ' / ' + vocabSparkState.total;
+        nextBtn.textContent = 'Next';
         nextBtn.disabled = false;
         nextBtn.dataset.gameAction = 'next';
     }
@@ -325,16 +325,16 @@
 
         clearVocabSparkRevealTimer();
 
-        questionEl.textContent = '🎉 恭喜完成词汇火花挑战！';
+        questionEl.textContent = '🎉 Vocab Spark challenge complete!';
         questionEl.classList.remove('reveal');
         inputWrapper.classList.add('hidden');
         answerInput.disabled = true;
         answerInput.value = '';
         answerInput.classList.remove('is-error');
 
-        feedbackEl.textContent = '本轮共答对 ' + vocabSparkState.score + ' / ' + vocabSparkState.total + ' 题';
+        feedbackEl.textContent = 'You got ' + vocabSparkState.score + ' / ' + vocabSparkState.total + ' correct this round';
         progressEl.textContent = '';
-        nextBtn.textContent = '再来一局';
+        nextBtn.textContent = 'Play Again';
         nextBtn.disabled = false;
         nextBtn.dataset.gameAction = 'restart';
         vocabSparkState.phase = 'summary';
@@ -357,7 +357,7 @@
         var raw = answerInput.value || '';
         var normalized = raw.trim();
         if (!normalized) {
-            feedbackEl.textContent = '请先输入与释义对应的英文单词。';
+            feedbackEl.textContent = 'Please type the English word matching the definition first.';
             answerInput.focus();
             return;
         }
@@ -367,7 +367,7 @@
             vocabSparkState.queue.shift();
             vocabSparkState.completed += 1;
             vocabSparkState.score += 1;
-            feedbackEl.textContent = '✅ 正确，继续下一题！';
+            feedbackEl.textContent = '✅ Correct! Moving to the next word.';
             answerInput.value = '';
             answerInput.classList.remove('is-error');
 
@@ -382,12 +382,12 @@
             return;
         }
 
-        feedbackEl.textContent = '❌ 正确拼写：' + expected;
+        feedbackEl.textContent = '❌ Correct spelling: ' + expected;
         answerInput.classList.add('is-error');
         answerInput.disabled = true;
         nextBtn.disabled = true;
         questionEl.classList.add('reveal');
-        questionEl.textContent = '正确拼写：' + expected;
+        questionEl.textContent = 'Correct spelling: ' + expected;
         vocabSparkState.phase = 'revealing';
 
         clearVocabSparkRevealTimer();
@@ -402,7 +402,7 @@
             answerInput.value = '';
             answerInput.classList.remove('is-error');
             answerInput.focus();
-            feedbackEl.textContent = '再试一次，把拼写牢记于心。';
+            feedbackEl.textContent = 'Try again to lock in the spelling.';
             nextBtn.disabled = false;
             vocabSparkState.phase = 'answering';
         }, 3000);
@@ -447,7 +447,7 @@
         var answerInput = document.getElementById('mini-game-answer');
 
         if (questionEl) {
-            questionEl.textContent = '准备好点燃词汇力了吗？';
+            questionEl.textContent = 'Ready to spark your vocabulary?';
             questionEl.classList.remove('reveal');
         }
         if (feedbackEl) {
@@ -502,7 +502,7 @@
         }
 
         if (typeof global.showMessage === 'function') {
-            global.showMessage('小游戏即将上线，敬请期待', 'info');
+            global.showMessage('Mini-game coming soon. Stay tuned!', 'info');
         }
     }
 

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-167",
   "meta": {
-    "title": "Living dunes 流动沙丘",
+    "title": "Living dunes",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "76. P3 - Living dunes 流动沙丘【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/76. P3 - Living dunes 流动沙丘【高】/",
-    "legacyFilename": "76. P3 - Living dunes 流动沙丘【高】.html",
+    "pdfFilename": "76. P3 - Living dunes.pdf",
+    "legacyPath": "",
+    "legacyFilename": "76. P3 - Living dunes.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -82,8 +82,8 @@
     "q14": "minerals"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/76. P3 - Living dunes 流动沙丘【高】/76. P3 - Living dunes 流动沙丘【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/76. P3 - Living dunes 流动沙丘【高】/76. P3 - Living dunes 流动沙丘【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/76. P3 - Living dunes/76. P3 - Living dunes.html",
+    "pdf": "/2. (11.20)[192 ]/76. P3 - Living dunes/76. P3 - Living dunes.pdf",
     "ieltsHtml": "IELTS/P3/Living dunes.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-037.living-dunes",

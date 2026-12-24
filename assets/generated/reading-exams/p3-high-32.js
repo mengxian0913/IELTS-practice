@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-32",
   "meta": {
-    "title": "Science and Filmmaking 电影科学(CGI)",
+    "title": "Science and Filmmaking (CGI)",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "127. P3 - Science and Filmmaking 电影科学(CGI)【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/127. P3 - Science and Filmmaking 电影科学(CGI)【高】/",
-    "legacyFilename": "127. P3 - Science and Filmmaking 电影科学(CGI)【高】.html",
+    "pdfFilename": "127. P3 - Science and Filmmaking (CGI).pdf",
+    "legacyPath": "",
+    "legacyFilename": "127. P3 - Science and Filmmaking (CGI).html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -79,8 +79,8 @@
     "q14": "G"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/127. P3 - Science and Filmmaking 电影科学(CGI)【高】/127. P3 - Science and Filmmaking 电影科学(CGI)【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/127. P3 - Science and Filmmaking 电影科学(CGI)【高】/127. P3 - Science and Filmmaking 电影科学(CGI)【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/127. P3 - Science and Filmmaking (CGI)/127. P3 - Science and Filmmaking (CGI).html",
+    "pdf": "/2. (11.20)[192 ]/127. P3 - Science and Filmmaking (CGI)/127. P3 - Science and Filmmaking (CGI).pdf",
     "ieltsHtml": "IELTS/P3/Science and Filmmaking.html"
   },
   "audit": {

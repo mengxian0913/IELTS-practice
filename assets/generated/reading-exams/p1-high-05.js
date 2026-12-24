@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-05",
   "meta": {
-    "title": "Katherine Mansfield 新西兰作家",
+    "title": "Katherine Mansfield",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "102. P1 - Katherine Mansfield 新西兰作家.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/102. P1 - Katherine Mansfield 新西兰作家【高】/",
-    "legacyFilename": "102. P1 - Katherine Mansfield 新西兰作家【高】.html",
+    "pdfFilename": "102. P1 - Katherine Mansfield.pdf",
+    "legacyPath": "",
+    "legacyFilename": "102. P1 - Katherine Mansfield.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -72,8 +72,8 @@
     "q13": "husband"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/102. P1 - Katherine Mansfield 新西兰作家【高】/102. P1 - Katherine Mansfield 新西兰作家【高】.html",
-    "pdf": "ReadingPractice/PDF/102. P1 - Katherine Mansfield 新西兰作家.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/102. P1 - Katherine Mansfield/102. P1 - Katherine Mansfield.html",
+    "pdf": "ReadingPractice/PDF/102. P1 - Katherine Mansfield.pdf",
     "ieltsHtml": "IELTS/P1/Katherine Mansfield.html",
     "passageRelease": {
       "passageId": "passage.b002.p1-006.katherine-mansfield",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-69",
   "meta": {
-    "title": "An important language development 楔形文字",
+    "title": "An important language development",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "160. P1 - An important language development 楔形文字.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/160. P1 - An important language development 楔形文字/",
-    "legacyFilename": "160. P1 - An important language development 楔形文字.html",
+    "pdfFilename": "160. P1 - An important language development.pdf",
+    "legacyPath": "",
+    "legacyFilename": "160. P1 - An important language development.html",
     "questionIntroHtml": "<h3>Questions 1–5</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "paper"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/160. P1 - An important language development 楔形文字/160. P1 - An important language development 楔形文字.html",
-    "pdf": "ReadingPractice/PDF/160. P1 - An important language development 楔形文字.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/160. P1 - An important language development/160. P1 - An important language development.html",
+    "pdf": "ReadingPractice/PDF/160. P1 - An important language development.pdf",
     "ieltsHtml": "IELTS/P1/An important language development.html",
     "passageRelease": {
       "passageId": "passage.b003.p1-043.important-language-development",

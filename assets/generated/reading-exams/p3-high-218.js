@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-218",
   "meta": {
-    "title": "The Causes of Linguistic Change 语音的演变【高】",
+    "title": "The Causes of Linguistic Change",
     "category": "P3",
     "frequency": "high",
     "sourceDoc": "P3 - The Causes of Linguistic Change(1).docx",

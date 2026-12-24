@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-240",
   "meta": {
-    "title": "How a prehistoric predator took to the skies 翼龙飞行",
+    "title": "How a prehistoric predator took to the skies",
     "category": "P3",
     "frequency": "low",
     "pdfFilename": "P3 - How a prehistoric predator took to the skies.pdf",

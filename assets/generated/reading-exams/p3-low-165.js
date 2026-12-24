@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-165",
   "meta": {
-    "title": "Let’s teach them how to teach 教他们如何教学",
+    "title": "Let’s teach them how to teach",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "74. P3 - Let’s teach them how to teach 教他们如何教学.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/74. P3 - Let’s teach them how to teach 教他们如何教学/",
-    "legacyFilename": "74. P3 - Let’s teach them how to teach 教他们如何教学.html",
+    "pdfFilename": "74. P3 - Let’s teach them how to teach.pdf",
+    "legacyPath": "",
+    "legacyFilename": "74. P3 - Let’s teach them how to teach.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -79,8 +79,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/74. P3 - Let’s teach them how to teach 教他们如何教学/74. P3 - Let’s teach them how to teach 教他们如何教学.html",
-    "pdf": "ReadingPractice/PDF/74. P3 - Let’s teach them how to teach 教他们如何教学.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/74. P3 - Let’s teach them how to teach/74. P3 - Let’s teach them how to teach.html",
+    "pdf": "ReadingPractice/PDF/74. P3 - Let’s teach them how to teach.pdf",
     "ieltsHtml": null
   },
   "audit": {

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-09",
   "meta": {
-    "title": "Early Approaches to Organisational Design 组织设计",
+    "title": "Early Approaches to Organisational Design",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "106. P2 - Early Approaches to Organisational Design 组织设计【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/106. P2 - Early Approaches to Organisational Design 组织设计【高】/",
-    "legacyFilename": "106. P2 - Early Approaches to Organisational Design 组织设计【高】.html",
+    "pdfFilename": "106. P2 - Early Approaches to Organisational Design.pdf",
+    "legacyPath": "",
+    "legacyFilename": "106. P2 - Early Approaches to Organisational Design.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -93,8 +93,8 @@
     "q13": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/106. P2 - Early Approaches to Organisational Design 组织设计【高】/106. P2 - Early Approaches to Organisational Design 组织设计【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/106. P2 - Early Approaches to Organisational Design 组织设计【高】/106. P2 - Early Approaches to Organisational Design 组织设计【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/106. P2 - Early Approaches to Organisational Design/106. P2 - Early Approaches to Organisational Design.html",
+    "pdf": "/2. (11.20)[192 ]/106. P2 - Early Approaches to Organisational Design/106. P2 - Early Approaches to Organisational Design.pdf",
     "ieltsHtml": "IELTS/P2/Early Approaches to Organisational Design.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-029.organisational-design",

@@ -7,13 +7,13 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-176",
   "meta": {
-    "title": "The Analysis of Fear 猴子恐惧实验",
+    "title": "The Analysis of Fear",
     "category": "P3",
     "frequency": "low",
     "frequencyMonth": "2026-11",
-    "pdfFilename": "84. P3 - The Analysis of Fear 猴子恐惧实验【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/84. P3 - The Analysis of Fear 猴子恐惧实验【次】/",
-    "legacyFilename": "84. P3 - The Analysis of Fear 猴子恐惧实验【次】.html",
+    "pdfFilename": "84. P3 - The Analysis of Fear.pdf",
+    "legacyPath": "",
+    "legacyFilename": "84. P3 - The Analysis of Fear.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -80,8 +80,8 @@
     "q14": "mature monkeys"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/84. P3 - The Analysis of Fear 猴子恐惧实验【次】/84. P3 - The Analysis of Fear 猴子恐惧实验【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/84. P3 - The Analysis of Fear 猴子恐惧实验【次】/84. P3 - The Analysis of Fear 猴子恐惧实验【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/84. P3 - The Analysis of Fear/84. P3 - The Analysis of Fear.html",
+    "pdf": "/2. (11.20)[192 ]/84. P3 - The Analysis of Fear/84. P3 - The Analysis of Fear.pdf",
     "ieltsHtml": "IELTS/P3/The Analysis of Fear.html"
   },
   "audit": {

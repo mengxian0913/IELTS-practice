@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-125",
   "meta": {
-    "title": "Egypt’s ancient boat-builders 古埃及造船",
+    "title": "Egypt’s ancient boat-builders",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "38. P2 - Egypt’s ancient boat-builders 古埃及造船.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/38. P2 - Egypt’s ancient boat-builders 古埃及造船/",
-    "legacyFilename": "38. P2 - Egypt’s ancient boat-builders 古埃及造船.html",
+    "pdfFilename": "38. P2 - Egypt’s ancient boat-builders.pdf",
+    "legacyPath": "",
+    "legacyFilename": "38. P2 - Egypt’s ancient boat-builders.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -78,8 +78,8 @@
     "q13": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/38. P2 - Egypt’s ancient boat-builders 古埃及造船/38. P2 - Egypt’s ancient boat-builders 古埃及造船.html",
-    "pdf": "ReadingPractice/PDF/38. P2 - Egypt’s ancient boat-builders 古埃及造船.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/38. P2 - Egypt’s ancient boat-builders/38. P2 - Egypt’s ancient boat-builders.html",
+    "pdf": "ReadingPractice/PDF/38. P2 - Egypt’s ancient boat-builders.pdf",
     "ieltsHtml": null
   },
   "audit": {

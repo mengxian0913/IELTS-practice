@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-76",
   "meta": {
-    "title": "Sign, Baby, Sign! 美国手语",
+    "title": "Sign, Baby, Sign!",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "167. P3 - Sign, Baby, Sign! 美国手语.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/167. P3 - Sign, Baby, Sign! 美国手语/",
-    "legacyFilename": "167. P3 - Sign, Baby, Sign! 美国手语.html",
+    "pdfFilename": "167. P3 - Sign, Baby, Sign!.pdf",
+    "legacyPath": "",
+    "legacyFilename": "167. P3 - Sign, Baby, Sign!.html",
     "questionIntroHtml": "",
     "frequencyMonth": "2026-12"
   },
@@ -74,8 +74,8 @@
     "q14": "TRUE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/167. P3 - Sign, Baby, Sign! 美国手语/167. P3 - Sign, Baby, Sign! 美国手语.html",
-    "pdf": "ReadingPractice/PDF/167. P3 - Sign, Baby, Sign! 美国手语.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/167. P3 - Sign, Baby, Sign!/167. P3 - Sign, Baby, Sign!.html",
+    "pdf": "ReadingPractice/PDF/167. P3 - Sign, Baby, Sign!.pdf",
     "ieltsHtml": "IELTS/P3/Sign, Baby, Sign!.html",
     "passageRelease": {
       "passageId": "passage.owner.20261004.intake2.f13",

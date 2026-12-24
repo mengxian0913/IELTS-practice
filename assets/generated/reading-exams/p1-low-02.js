@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-02",
   "meta": {
-    "title": "Maori Fish Hooks 毛利鱼钩",
+    "title": "Maori Fish Hooks",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "10. P1 - Maori Fish Hooks 毛利鱼钩.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/10. P1 - Maori Fish Hooks 毛利鱼钩/",
-    "legacyFilename": "10. P1 - Maori Fish Hooks 毛利鱼钩.html",
+    "pdfFilename": "10. P1 - Maori Fish Hooks.pdf",
+    "legacyPath": "",
+    "legacyFilename": "10. P1 - Maori Fish Hooks.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -70,8 +70,8 @@
     "q13": "FALSE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/10. P1 - Maori Fish Hooks 毛利鱼钩/10. P1 - Maori Fish Hooks 毛利鱼钩.html",
-    "pdf": "ReadingPractice/PDF/10. P1 - Maori Fish Hooks 毛利鱼钩.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/10. P1 - Maori Fish Hooks/10. P1 - Maori Fish Hooks.html",
+    "pdf": "ReadingPractice/PDF/10. P1 - Maori Fish Hooks.pdf",
     "ieltsHtml": "IELTS/P1/Maori Fish Hooks.html"
   },
   "audit": {

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-228",
   "meta": {
-    "title": "On art and artists 艺术与艺术家",
+    "title": "On art and artists",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "228. P3 - On art and artists 艺术与艺术家.pdf",
+    "pdfFilename": "228. P3 - On art and artists.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "228. P3 - On art and artists 艺术与艺术家.pdf",
+    "legacyFilename": "228. P3 - On art and artists.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -82,8 +82,8 @@
     "q14": "interpretation"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/228. P3 - On art and artists 艺术与艺术家/228. P3 - On art and artists 艺术与艺术家.html",
-    "pdf": "ReadingPractice/PDF/228. P3 - On art and artists 艺术与艺术家.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/228. P3 - On art and artists/228. P3 - On art and artists.html",
+    "pdf": "ReadingPractice/PDF/228. P3 - On art and artists.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b006.p3-019.on-art-and-artists",

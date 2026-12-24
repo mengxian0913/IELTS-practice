@@ -155,9 +155,9 @@
             return;
         }
         if (typeof global.showMessage === 'function') {
-            global.showMessage('阅读背题入口未就绪，请稍后重试。', 'warning');
+            global.showMessage('Reading review mode is not ready yet. Please try again shortly.', 'warning');
         } else if (typeof global.alert === 'function') {
-            global.alert('阅读背题入口未就绪，请稍后重试。');
+            global.alert('Reading review mode is not ready yet. Please try again shortly.');
         }
     }
 
@@ -199,9 +199,9 @@
         }
 
         if (typeof global.showMessage === 'function') {
-            global.showMessage('未能打开词汇视图，请检查页面结构。', 'warning');
+            global.showMessage('Unable to open vocabulary view. Please check the page layout.', 'warning');
         } else if (typeof global.alert === 'function') {
-            global.alert('未能打开词汇视图，请检查页面结构。');
+            global.alert('Unable to open vocabulary view. Please check the page layout.');
         }
     }
 
@@ -813,7 +813,7 @@
     }
 
     function renderClockDial(ctx, radius) {
-        // 保留空实现以兼容原逻辑
+        // Kept as a no-op for backward compatibility
     }
 
     function renderClockTicks(ctx, radius) {
@@ -957,7 +957,7 @@
         var isActive = typeof active === 'boolean' ? active : isClockFullscreenActive();
         button.classList.toggle('is-fullscreen', isActive);
         button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        button.setAttribute('aria-label', isActive ? '退出全屏模式' : '切换全屏模式');
+        button.setAttribute('aria-label', isActive ? 'Exit fullscreen mode' : 'Toggle fullscreen mode');
     }
 
     function isClockFullscreenActive() {

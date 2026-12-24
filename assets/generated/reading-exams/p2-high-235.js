@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-235",
   "meta": {
-    "title": "The return of the black-footed ferret 黑足鼬",
+    "title": "The return of the black-footed ferret",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "235. P2 - The return of the black-footed ferret 黑足鼬.pdf",
+    "pdfFilename": "235. P2 - The return of the black-footed ferret.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "235. P2 - The return of the black-footed ferret 黑足鼬.pdf",
+    "legacyFilename": "235. P2 - The return of the black-footed ferret.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,7 +80,7 @@
   },
   "sourceRefs": {
     "shuiHtml": null,
-    "pdf": "ReadingPractice/PDF/235. P2 - The return of the black-footed ferret 黑足鼬.pdf",
+    "pdf": "ReadingPractice/PDF/235. P2 - The return of the black-footed ferret.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b004.p2-013.ferret",

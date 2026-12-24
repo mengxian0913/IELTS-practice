@@ -113,9 +113,8 @@
             return null;
         }
         const word = normalizeTerm(entry.w || entry.word);
-        const translation = cleanText(entry.t || entry.translation || entry.meaning);
-        const definition = cleanText(entry.d || entry.definition);
-        if (!word || (!translation && !definition)) {
+        const definition = cleanText(entry.d || entry.definition || entry.meaning);
+        if (!word || !definition) {
             return null;
         }
         return {
@@ -124,8 +123,10 @@
             source: ECDICT_SOURCE_ID,
             sourceLabel: 'ECDICT',
             license: 'MIT',
-            zh: translation,
+            definition,
+            meaning: definition,
             en: definition,
+            zh: '',
             phonetic: cleanText(entry.p || entry.phonetic),
             pos: cleanText(entry.pos),
             tags: Array.isArray(entry.tags) ? entry.tags.map(String).filter(Boolean) : [],
@@ -143,7 +144,7 @@
             return null;
         }
         const word = normalizeTerm(entry.word);
-        const meaning = cleanText(entry.meaning);
+        const meaning = cleanText(entry.meaning || entry.definition);
         if (!word || !meaning) {
             return null;
         }
@@ -151,12 +152,14 @@
             word,
             lemma: word,
             source: IELTS_SOURCE_ID,
-            sourceLabel: 'IELTS 核心词表',
+            sourceLabel: 'IELTS Core Wordlist',
             license: '',
-            zh: meaning,
-            en: '',
-            phonetic: '',
-            pos: '',
+            definition: meaning,
+            meaning,
+            en: meaning,
+            zh: '',
+            phonetic: cleanText(entry.phonetic),
+            pos: cleanText(entry.pos),
             example: cleanText(entry.example),
             tags: ['ielts-core'],
             rank: {
@@ -255,8 +258,10 @@
             source: entry.source,
             sourceLabel: entry.sourceLabel,
             license: entry.license,
-            zh: entry.zh,
-            en: entry.en,
+            definition: entry.definition || entry.en || '',
+            meaning: entry.meaning || entry.definition || entry.en || '',
+            en: entry.en || entry.definition || '',
+            zh: entry.zh || '',
             phonetic: entry.phonetic,
             pos: entry.pos,
             example: entry.example || '',
@@ -296,9 +301,11 @@
                 requested,
                 term: normalized,
                 source: 'compound',
-                sourceLabel: '本地词典',
-                zh: '',
+                sourceLabel: 'Local Dictionary',
+                definition: '',
+                meaning: '',
                 en: '',
+                zh: '',
                 phonetic: '',
                 pos: '',
                 parts

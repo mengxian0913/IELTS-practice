@@ -4,7 +4,7 @@
     if (!global.document || !document.querySelector('meta[name="ielts-backend"][content="1"]')) return;
     const app = global.AppData;
     const lockName = 'ielts-practice-cloud-sync';
-    const state = { phase: 'loading', user: null, message: '正在连接账号服务…', conflicts: [], lastSyncedAt: null };
+    const state = { phase: 'loading', user: null, message: 'Connecting to account service...', conflicts: [], lastSyncedAt: null };
     let csrfToken = null;
     let generation = 0;
     let running = null;
@@ -50,8 +50,8 @@
             headers: { ...(options.body ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken || '' } : {}), ...options.headers }
         });
         let data;
-        try { data = await response.json(); } catch (_) { throw new Error('服务器返回了无法识别的响应，请检查部署。'); }
-        if (!response.ok) throw Object.assign(new Error(data.error || `请求失败 (${response.status})`), { status: response.status, data });
+        try { data = await response.json(); } catch (_) { throw new Error('The server returned an unrecognized response. Please check the deployment.'); }
+        if (!response.ok) throw Object.assign(new Error(data.error || `Request failed (${response.status})`), { status: response.status, data });
         return data;
     }
     function withLock(task) {
@@ -59,7 +59,7 @@
     }
     function checkOwner(captured, userId) {
         if (captured.state.userId && captured.state.userId !== userId) {
-            throw new Error('此浏览器的记录已关联其他账号。请登录原账号，或在独立浏览器中使用当前账号。');
+            throw new Error('This browser\'s records are linked to another account. Sign in to the original account, or use this account in a separate browser profile.');
         }
     }
     function schedule() {
@@ -88,19 +88,19 @@
                 const captured = await app.cloudSync.capture();
                 checkOwner(captured, userId);
                 if (!captured.state.enabled) {
-                    setState('unbound', `此浏览器有 ${captured.records.length} 条本地记录。确认后会先创建本地备份，再与当前账号合并并启用自动同步。`);
+                    setState('unbound', `This browser has ${captured.records.length} local record(s). Confirming will create a local backup first, then merge with your account and enable automatic sync.`);
                     return;
                 }
-                setState('syncing', '正在同步完整练习记录…');
+                setState('syncing', 'Syncing full practice records...');
                 const remote = await request('/api/practice-records/sync');
                 if (!current()) return;
-                if (remote.userId !== userId) throw Object.assign(new Error('账号会话已改变，请重新登录。'), { status: 401 });
+                if (remote.userId !== userId) throw Object.assign(new Error('Account session changed. Please sign in again.'), { status: 401 });
                 if (syncRequested) continue;
                 const remoteRecords = app.cloudSync.normalize(remote.records);
                 const merged = merge(captured.state.baseline || [], captured.records, remoteRecords, choices);
                 if (merged.conflicts.length) {
                     state.conflicts = merged.conflicts;
-                    setState('conflict', `${merged.conflicts.length} 条记录在两台设备上有不同修改，已暂停同步。请选择保留哪个版本，双方数据在选择前都会保留。`);
+                    setState('conflict', `${merged.conflicts.length} record(s) have conflicting edits across devices. Sync is paused; choose which version to keep (both versions are preserved until you choose).`);
                     return;
                 }
                 let accepted = remote;
@@ -125,23 +125,23 @@
                 if (syncRequested) continue;
                 state.conflicts = [];
                 state.lastSyncedAt = nextState.lastSyncedAt;
-                setState('ready', `已同步 ${records.length} 条记录。新练习、答案、笔记、套题及删除操作会自动同步。`);
+                setState('ready', `Synced ${records.length} record(s). New practices, answers, notes, suites, and deletions will sync automatically.`);
                 return;
             }
-            if (current()) setState('offline', '记录正在被其他窗口修改，稍后自动重试；本地数据已保留。');
+            if (current()) setState('offline', 'Records are being modified in another window. Will retry automatically; local data is preserved.');
         }).catch(error => {
             if (!current()) return;
             if (error.status === 401 || error.status === 403) {
                 state.user = null; csrfToken = null; generation += 1;
-                setState('signed-out', '登录已失效或账号已改变，请重新登录。未同步的本地记录已保留。');
+                setState('signed-out', 'Session expired or account changed. Please sign in again. Unsynced local records are preserved.');
             } else {
-                setState('offline', `同步未完成：${error.message}。本地记录已保留，可重试。`);
+                setState('offline', `Sync incomplete: ${error.message}. Local records are preserved; you can retry.`);
             }
         }).finally(() => { running = null; render(); });
         return running;
     }
     async function connect() {
-        if (!state.user) throw new Error('请先登录。');
+        if (!state.user) throw new Error('Please sign in first.');
         const userId = state.user.id;
         const started = generation;
         await withLock(async () => {
@@ -168,7 +168,7 @@
         csrfToken = me.csrfToken;
         state.user = me.user;
         registrationAllowed = (await request('/api/auth/registration')).allowed;
-        if (!state.user) { setState('signed-out', '请登录同一账号以同步设备间的练习记录。未登录时仍可使用本地练习。'); return; }
+        if (!state.user) { setState('signed-out', 'Sign in with the same account to sync practice records across devices. You can still practice locally without signing in.'); return; }
         const captured = await app.cloudSync.capture();
         checkOwner(captured, state.user.id);
         if (!captured.state.userId && captured.records.length === 0) return connect();
@@ -187,7 +187,7 @@
         csrfToken = (await request('/api/auth/csrf')).csrfToken;
         await request('/api/auth/logout', { method: 'POST', body: '{}' });
         state.user = null; csrfToken = null; state.conflicts = [];
-        setState('signed-out', '已退出登录。此浏览器保留本地记录；再次登录原账号后继续同步。');
+        setState('signed-out', 'Signed out. Local records remain in this browser; sign in with the same account to resume syncing.');
     }
     function refreshViews() {
         if (typeof global.syncPracticeRecords === 'function') Promise.resolve(global.syncPracticeRecords()).catch(() => {});
@@ -198,15 +198,15 @@
         if (!panel) return;
         panel.hidden = false;
         panel.querySelector('[data-cloud-status]').textContent = state.message;
-        panel.querySelector('[data-cloud-user]').textContent = state.user ? `当前账号：${state.user.username}` : '尚未登录';
+        panel.querySelector('[data-cloud-user]').textContent = state.user ? `Signed in as: ${state.user.username}` : 'Not signed in';
         panel.querySelector('[data-cloud-login]').hidden = Boolean(state.user);
         panel.querySelector('[data-cloud-register]').hidden = !registrationAllowed;
         panel.querySelector('[data-cloud-connect]').hidden = state.phase !== 'unbound';
         panel.querySelector('[data-cloud-sync]').hidden = !state.user || state.phase === 'unbound';
         panel.querySelector('[data-cloud-logout]').hidden = !state.user;
         panel.querySelector('[data-cloud-conflicts]').hidden = state.phase !== 'conflict';
-        panel.querySelector('[data-cloud-conflict-list]').textContent = state.conflicts.map(item => item.title).join('、');
-        panel.querySelector('[data-cloud-time]').textContent = state.lastSyncedAt ? `最近同步：${new Date(state.lastSyncedAt).toLocaleString()}` : '';
+        panel.querySelector('[data-cloud-conflict-list]').textContent = state.conflicts.map(item => item.title).join(', ');
+        panel.querySelector('[data-cloud-time]').textContent = state.lastSyncedAt ? `Last synced: ${new Date(state.lastSyncedAt).toLocaleString()}` : '';
         for (const button of panel.querySelectorAll('button')) button.disabled = uiBusy || state.phase === 'syncing';
     }
     async function action(task) {

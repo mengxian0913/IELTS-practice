@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-68",
   "meta": {
-    "title": "The Clipper Races 帆船竞速",
+    "title": "The Clipper Races",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "16. P1 - The Clipper Races 帆船竞速.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/16. P1 - The Clipper Races 帆船竞速/",
-    "legacyFilename": "16. P1 - The Clipper Races 帆船竞速.html",
+    "pdfFilename": "16. P1 - The Clipper Races.pdf",
+    "legacyPath": "",
+    "legacyFilename": "16. P1 - The Clipper Races.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "money"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/16. P1 - The Clipper Races 帆船竞速/16. P1 - The Clipper Races 帆船竞速.html",
-    "pdf": "ReadingPractice/PDF/16. P1 - The Clipper Races 帆船竞速.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/16. P1 - The Clipper Races/16. P1 - The Clipper Races.html",
+    "pdf": "ReadingPractice/PDF/16. P1 - The Clipper Races.pdf",
     "ieltsHtml": "IELTS/P1/The Clipper Races.html",
     "passageRelease": {
       "passageId": "passage.b008.p1-045.clipper-races",

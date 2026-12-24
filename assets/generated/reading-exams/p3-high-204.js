@@ -2,7 +2,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-204",
   "meta": {
-    "title": "When people are ‘deaf’ to music 失乐症【高】",
+    "title": "When people are ‘deaf’ to music",
     "category": "P3",
     "frequency": "high",
     "frequencyMonth": "2026-12"

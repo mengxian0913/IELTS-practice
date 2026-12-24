@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-170",
   "meta": {
-    "title": "Pacific Navigation and Voyaging 太平洋航海",
+    "title": "Pacific Navigation and Voyaging",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "79. P3 - Pacific Navigation and Voyaging 太平洋航海【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/79. P3 - Pacific Navigation and Voyaging 太平洋航海【高】/",
-    "legacyFilename": "79. P3 - Pacific Navigation and Voyaging 太平洋航海【高】.html",
+    "pdfFilename": "79. P3 - Pacific Navigation and Voyaging.pdf",
+    "legacyPath": "",
+    "legacyFilename": "79. P3 - Pacific Navigation and Voyaging.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "E"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/79. P3 - Pacific Navigation and Voyaging 太平洋航海【高】/79. P3 - Pacific Navigation and Voyaging 太平洋航海【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/79. P3 - Pacific Navigation and Voyaging 太平洋航海【高】/79. P3 - Pacific Navigation and Voyaging 太平洋航海【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/79. P3 - Pacific Navigation and Voyaging/79. P3 - Pacific Navigation and Voyaging.html",
+    "pdf": "/2. (11.20)[192 ]/79. P3 - Pacific Navigation and Voyaging/79. P3 - Pacific Navigation and Voyaging.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b008.p3-065.pacific-navigation-and-voyaging",

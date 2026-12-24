@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-134",
   "meta": {
-    "title": "Roller coaster 过山车",
+    "title": "Roller coaster",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "46. P2 - Roller coaster 过山车【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/46. P2 - Roller coaster 过山车【高】/",
-    "legacyFilename": "46. P2 - Roller coaster 过山车【高】.html",
+    "pdfFilename": "46. P2 - Roller coaster.pdf",
+    "legacyPath": "",
+    "legacyFilename": "46. P2 - Roller coaster.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -78,8 +78,8 @@
     "q13": "TRUE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/46. P2 - Roller coaster 过山车【高】/46. P2 - Roller coaster 过山车【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/46. P2 - Roller coaster 过山车【高】/46. P2 - Roller coaster 过山车【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/46. P2 - Roller coaster/46. P2 - Roller coaster.html",
+    "pdf": "/2. (11.20)[192 ]/46. P2 - Roller coaster/46. P2 - Roller coaster.pdf",
     "ieltsHtml": "IELTS/P2/Roller coaster.html",
     "passageRelease": {
       "passageId": "passage.diagram.roller",

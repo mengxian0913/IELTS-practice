@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-245",
   "meta": {
-    "title": "Understanding climate change 理解气候变化",
+    "title": "Understanding climate change",
     "category": "P2",
     "frequency": "low",
     "pdfFilename": "",

@@ -120,8 +120,8 @@
             setReadingCandidateCodeStatus(
                 status,
                 preferences.mode === 'custom' && preferences.customCode
-                    ? '当前使用自定义编码：' + preferences.customCode
-                    : '当前使用自动生成：按练习会话生成 6 位编码。',
+                    ? 'Using custom code: ' + preferences.customCode
+                    : 'Using auto-generated code: a 6-digit code is generated per practice session.',
                 ''
             );
         }
@@ -148,14 +148,14 @@
             var mode = getSelectedMode();
             var code = input.value.replace(/\D/g, '').slice(0, 6);
             if (mode === 'custom' && !READING_CANDIDATE_CODE_PATTERN.test(code)) {
-                setReadingCandidateCodeStatus(status, '请输入 6 位数字编码。', 'error');
+                setReadingCandidateCodeStatus(status, 'Please enter a 6-digit numeric code.', 'error');
                 input.focus();
                 return;
             }
             await saveReadingCandidateCodePreferences({ mode: mode, customCode: code });
             setReadingCandidateCodeStatus(
                 status,
-                mode === 'custom' ? '已保存自定义编码：' + code : '已保存：自动生成。',
+                mode === 'custom' ? 'Saved custom code: ' + code : 'Saved: auto-generate.',
                 'success'
             );
         });
@@ -165,7 +165,7 @@
             setSelectedMode('custom');
             input.value = code;
             await saveReadingCandidateCodePreferences({ mode: 'custom', customCode: code });
-            setReadingCandidateCodeStatus(status, '已随机生成并保存：' + code, 'success');
+            setReadingCandidateCodeStatus(status, 'Generated and saved: ' + code, 'success');
         });
 
         syncFromStorage();
@@ -220,7 +220,7 @@
                     fields.limitMinutes.value = String(normalized.limitMinutes);
                     fields.expiryAction.value = normalized.expiryAction;
                     syncLimitState();
-                    setPracticeTimerStatus(status, '已保存', '');
+                    setPracticeTimerStatus(status, 'Saved', '');
                 }
 
                 function collect() {
@@ -249,9 +249,9 @@
                     try {
                         var saved = await manager.save(scope, collect());
                         apply(saved);
-                        setPracticeTimerStatus(status, '已保存', 'success');
+                        setPracticeTimerStatus(status, 'Saved', 'success');
                     } catch (error) {
-                        setPracticeTimerStatus(status, '保存失败', 'error');
+                        setPracticeTimerStatus(status, 'Save failed', 'error');
                     }
                 });
 
@@ -413,7 +413,7 @@
             try {
                 global.ExamSystemAppMixins.__applyToApp();
             } catch (error) {
-                console.warn('[MainEntry] 重新应用 mixins 失败:', error);
+                console.warn('[MainEntry] Failed to reapply mixins:', error);
             }
         }
     }
@@ -428,7 +428,7 @@
         try {
             return new global.BrowseStateManager();
         } catch (error) {
-            console.warn('[MainEntry] 初始化浏览状态管理器失败:', error);
+            console.warn('[MainEntry] Failed to initialize browse state manager:', error);
             return null;
         }
     }
@@ -987,7 +987,7 @@
             try {
                 global.setupBrowsePreferenceUI();
             } catch (error) {
-                console.warn('[MainEntry] 初始化题库偏好 UI 失败:', error);
+                console.warn('[MainEntry] Failed to initialize browse preferences UI:', error);
             }
         }
         browseRuntimePrepared = true;
@@ -1028,7 +1028,7 @@
                 }
                 return synchronizeActiveBrowseViewAfterLoad(requestedLease)
                     .catch(function onBrowseViewSyncError(error) {
-                        console.warn('[MainEntry] 恢复题库视图状态失败:', error);
+                        console.warn('[MainEntry] Failed to restore browse view state:', error);
                         return false;
                     })
                     .then(function browseViewSynchronized(synchronized) {
@@ -1080,7 +1080,7 @@
         return sessionSuitePromise;
     }
 
-    // 向后兼容：提供 window.ensureBrowseGroup，避免 main.js 注入垃圾 shim 警告
+    // Backward compatibility: provide window.ensureBrowseGroup to avoid main.js shim warnings
     if (typeof global.ensureBrowseGroup !== 'function') {
         global.ensureBrowseGroup = ensureBrowseGroup;
     }
@@ -1157,7 +1157,7 @@
                 });
             }
         } catch (error) {
-            console.warn('[MainEntry] 初始化导航失败:', error);
+            console.warn('[MainEntry] Failed to initialize navigation:', error);
         }
         if (controller && typeof document !== 'undefined') {
             var navRoot = document.querySelector('.main-nav');
@@ -1433,7 +1433,7 @@
         return proxy;
     }
 
-    // 保持对外接口
+    // Preserve public interface
     if (typeof global.normalizeRecordId !== 'function') {
         global.normalizeRecordId = function normalizeRecordId(id) {
             return id == null ? '' : String(id);
@@ -1446,7 +1446,7 @@
                 try {
                     global.AppBootScreen.setStage(message, progress);
                 } catch (error) {
-                    console.warn('[BootStage] 更新失败:', error);
+                    console.warn('[BootStage] Update failed:', error);
                 }
             }
         };
@@ -1584,23 +1584,23 @@
                     ? manager.loadLibrary(keyOrForceReload)
                     : undefined;
             },
-            showLibraryLoaderModal: function () { message('题库管理模块未就绪'); },
-            showThemeSwitcherModal: function () { message('主题切换模块未就绪'); },
-            filterByType: function () { message('题库筛选模块未就绪'); },
-            filterByFrequency: function () { message('题库筛选模块未就绪'); },
-            filterRecordsByType: function () { message('练习筛选模块未就绪'); },
+            showLibraryLoaderModal: function () { message('Library management module is not ready'); },
+            showThemeSwitcherModal: function () { message('Theme switcher module is not ready'); },
+            filterByType: function () { message('Library filter module is not ready'); },
+            filterByFrequency: function () { message('Library filter module is not ready'); },
+            filterRecordsByType: function () { message('Practice filter module is not ready'); },
             openExam: function (examId, options) {
                 if (global.app && typeof global.app.openExam === 'function') {
                     return global.app.openExam(examId, options);
                 }
-                message('题目模块未就绪');
+                message('Exam module is not ready');
                 return undefined;
             },
             viewPDF: function (examId) {
                 if (global.app && typeof global.app.viewPDF === 'function') {
                     return global.app.viewPDF(examId);
                 }
-                message('PDF 模块未就绪');
+                message('PDF module is not ready');
                 return examId;
             },
             searchExams: function (query) {
@@ -1624,9 +1624,9 @@
                 }
                 return undefined;
             },
-            toggleBulkDelete: function () { message('批量删除模块未就绪'); },
-            clearPracticeData: function () { message('练习数据模块未就绪'); },
-            showAchievements: function () { message('成就模块未就绪'); },
+            toggleBulkDelete: function () { message('Bulk delete module is not ready'); },
+            clearPracticeData: function () { message('Practice data module is not ready'); },
+            showAchievements: function () { message('Achievements module is not ready'); },
             hideAchievements: function () { },
             browseCategory: function (category, type, filterMode, path) {
                 if (global.app && typeof global.app.browseCategory === 'function') {
@@ -1648,14 +1648,14 @@
                 return global.__legacyLaunchMiniGame || global.launchMiniGame;
             }, function fallback(gameId) {
                 if (typeof global.showMessage === 'function') {
-                    global.showMessage('小游戏模块未就绪', 'info');
+                    global.showMessage('Mini-games module is not ready', 'info');
                 }
                 return gameId;
             });
         }
     }
 
-    // 懒加载代理（browse 组）
+    // Lazy-load proxies (browse group)
     if (typeof global.loadExamList !== 'function') {
         global.loadExamList = proxyAfterGroup(BROWSE_GROUP, function () {
             return global.__legacyLoadExamList || global.loadExamList;
@@ -1688,7 +1688,7 @@
                 global.updateOverview(list);
             }
         } catch (error) {
-            console.warn('[MainEntry] 同步总览数据失败:', error);
+            console.warn('[MainEntry] Failed to sync overview data:', error);
         }
     }
 
@@ -1842,7 +1842,7 @@
                     loading.style.display = 'none';
                 }
             }).catch(function handleBrowseLoadError(error) {
-                console.error('[MainEntry] browse-runtime 组加载失败:', error);
+                console.error('[MainEntry] Failed to load browse-runtime group:', error);
             });
             return;
         }
@@ -1853,7 +1853,7 @@
                     global.startPracticeRecordsSyncInBackground('exam-index-loaded', { forceRender: true });
                 }
             }).catch(function handlePracticeLoadError(error) {
-                console.error('[MainEntry] practice 视图模块加载失败:', error);
+                console.error('[MainEntry] Failed to load practice view modules:', error);
             });
         }
     }
@@ -1891,7 +1891,7 @@
                 return ensureExamData();
             })
             .catch(function onBackgroundBootstrapError(error) {
-                console.warn('[MainEntry] 后台题库引导失败:', error);
+                console.warn('[MainEntry] Background library bootstrap failed:', error);
             });
     }
 
@@ -1909,20 +1909,20 @@
 
         bootstrapCoreDataInBackground();
         ensurePracticeSuiteGroup().catch(function preloadPracticeSuiteError(err) {
-            console.warn('[MainEntry] 预加载 practice-suite 失败:', err);
+            console.warn('[MainEntry] Failed to preload practice-suite:', err);
         });
         ensureBrowseGroup().catch(function preloadError(error) {
-            console.warn('[MainEntry] 预加载 browse-runtime 失败:', error);
+            console.warn('[MainEntry] Failed to preload browse-runtime:', error);
         });
         if (typeof global.requestIdleCallback === 'function') {
             global.requestIdleCallback(function () {
                 ensureMoreToolsGroup().catch(function swallow(err) {
-                    console.warn('[MainEntry] 预加载 more-tools 失败:', err);
+                    console.warn('[MainEntry] Failed to preload more-tools:', err);
                 });
             }, { timeout: 5000 });
         }
 
-        // 初始化引导流程（在页面初始化完成后）
+        // Initialize onboarding tour after page initialization completes
         if (typeof global.OnboardingTour !== 'undefined') {
             global.OnboardingTour.init();
         }

@@ -1,6 +1,6 @@
 /**
- * 练习历史增强器
- * 为练习历史组件添加 Markdown 导出和详情弹窗功能
+ * Practice History Enhancer
+ * Adds Markdown export and record detail modal support to the practice history component
  */
 class PracticeHistoryEnhancer {
     constructor() {
@@ -8,49 +8,49 @@ class PracticeHistoryEnhancer {
     }
 
     /**
-     * 初始化增强功能
+     * Initialize enhancements
      */
     initialize() {
         if (this.initialized) {
-            console.log('[PracticeHistoryEnhancer] 已初始化，跳过重复初始化');
+            console.log('[PracticeHistoryEnhancer] Already initialized, skipping duplicate initialization');
             return;
         }
 
-        // 立即标记为初始化中，防止重复调用
+        // Mark as initialized immediately to prevent duplicate calls
         this.initialized = true;
 
         try {
-            console.log('[PracticeHistoryEnhancer] 开始初始化');
+            console.log('[PracticeHistoryEnhancer] Starting initialization');
 
-            // 等待练习历史组件加载
+            // Wait for the practice history component to load
             this.waitForPracticeHistory().then(() => {
                 this.enhancePracticeHistory();
-                console.log('[PracticeHistoryEnhancer] 练习历史增强功能已初始化');
+                console.log('[PracticeHistoryEnhancer] Practice history enhancements initialized');
             }).catch(error => {
-                console.error('[PracticeHistoryEnhancer] 初始化失败:', error);
-                // 提供降级功能
+                console.error('[PracticeHistoryEnhancer] Initialization failed:', error);
+                // Provide fallback functionality
                 this.initializeFallback();
             });
         } catch (error) {
-            console.error('[PracticeHistoryEnhancer] 初始化过程出错:', error);
+            console.error('[PracticeHistoryEnhancer] Error during initialization:', error);
             this.initializeFallback();
         }
     }
 
     /**
-     * 降级初始化
+     * Fallback initialization
      */
     initializeFallback() {
-        console.log('[PracticeHistoryEnhancer] 使用降级初始化');
+        console.log('[PracticeHistoryEnhancer] Using fallback initialization');
         
-        // 确保基本的全局函数可用
+        // Ensure basic global functions are available
         if (!window.showRecordDetails) {
             window.showRecordDetails = (recordId) => {
                 this.showRecordDetails(recordId);
             };
         }
         
-        // 确保导出功能可用
+        // Ensure export functionality is available
         if (!window.exportPracticeDataEnhanced) {
             window.exportPracticeDataEnhanced = () => {
                 this.showExportDialog();
@@ -58,21 +58,21 @@ class PracticeHistoryEnhancer {
         }
         
         this.initialized = true;
-        console.log('[PracticeHistoryEnhancer] 降级初始化完成');
+        console.log('[PracticeHistoryEnhancer] Fallback initialization complete');
     }
 
     /**
-     * 等待练习历史组件加载
+     * Wait for practice history component to load
      */
     async waitForPracticeHistory() {
         return new Promise((resolve, reject) => {
             let checkCount = 0;
-            const maxChecks = 50; // 最多检查50次（5秒）
+            const maxChecks = 50; // Up to 50 checks (5 seconds)
             
             const checkInterval = setInterval(() => {
                 checkCount++;
                 
-                // 检查是否有练习历史相关的函数或组件
+                // Check for practice history functions or components
                 const hasStandardComponent = window.app?.components?.practiceHistory;
                 const hasBasicStructure = document.querySelector('.practice-history') || 
                                         document.querySelector('#practice-records') ||
@@ -80,35 +80,35 @@ class PracticeHistoryEnhancer {
                 
                 if (hasStandardComponent || hasBasicStructure) {
                     clearInterval(checkInterval);
-                    console.log('[PracticeHistoryEnhancer] 检测到练习历史组件');
+                    console.log('[PracticeHistoryEnhancer] Practice history component detected');
                     resolve();
                     return;
                 }
                 
-                // 超时处理
+                // Handle timeout
                 if (checkCount >= maxChecks) {
                     clearInterval(checkInterval);
-                    console.warn('[PracticeHistoryEnhancer] 等待超时，继续初始化');
-                    resolve(); // 不reject，继续初始化
+                    console.warn('[PracticeHistoryEnhancer] Wait timed out, continuing initialization');
+                    resolve(); // Do not reject; continue initialization
                 }
             }, 100);
         });
     }
 
     /**
-     * 增强练习历史组件
+     * Enhance the practice history component
      */
     enhancePracticeHistory() {
         try {
-            // 检查是否有标准的练习历史组件
+            // Check whether the standard practice history component exists
             if (window.app?.components?.practiceHistory) {
                 const practiceHistory = window.app.components.practiceHistory;
                 
-                // 保存原始方法
+                // Preserve original methods
                 const originalCreateRecordItem = practiceHistory.createRecordItem?.bind(practiceHistory);
                 const originalExportHistory = practiceHistory.exportHistory?.bind(practiceHistory);
                 
-                // 增强 createRecordItem 方法，添加可点击标题
+                // Enhance createRecordItem to make titles clickable
                 if (originalCreateRecordItem) {
                     practiceHistory.createRecordItem = (record) => {
                         const html = originalCreateRecordItem(record);
@@ -118,42 +118,42 @@ class PracticeHistoryEnhancer {
                         }
                         return String(html).replace(
                             /<h4([^>]*\bclass=(["'])(?=[^"']*\brecord-title\b)[^"']*\2[^>]*)>([\s\S]*?)<\/h4>/i,
-                            `<h4$1 data-record-id="${safeId}" onclick="window.practiceHistoryEnhancer.showRecordDetails(this.dataset.recordId)" title="点击查看详情">$3</h4>`
+                            `<h4$1 data-record-id="${safeId}" onclick="window.practiceHistoryEnhancer.showRecordDetails(this.dataset.recordId)" title="Click to view details">$3</h4>`
                         );
                     };
                 }
 
-                // 增强导出功能，添加 Markdown 导出选项
+                // Enhance export functionality with Markdown export option
                 if (originalExportHistory) {
                     practiceHistory.exportHistory = () => {
                         this.showExportDialog();
                     };
                 }
 
-                // 添加显示记录详情的方法
+                // Add method to show record details
                 practiceHistory.showRecordDetails = (recordId) => {
                     this.showRecordDetails(recordId);
                 };
 
-                console.log('[PracticeHistoryEnhancer] 标准练习历史组件已增强');
+                console.log('[PracticeHistoryEnhancer] Standard practice history component enhanced');
             } else {
-                // 对于improved-working-system.html这样的系统，直接增强全局函数
+                // For systems like improved-working-system.html, enhance global functions directly
                 if (typeof window.exportPracticeData === 'function') {
-                    console.log('[PracticeHistoryEnhancer] 检测到全局导出函数');
+                    console.log('[PracticeHistoryEnhancer] Global export function detected');
                 }
                 
-                // 确保全局可以访问showRecordDetails方法
+                // Ensure showRecordDetails is accessible globally
                 if (!window.showRecordDetails) {
                     window.showRecordDetails = (recordId) => {
                         this.showRecordDetails(recordId);
                     };
                 }
                 
-                console.log('[PracticeHistoryEnhancer] 全局函数已增强');
+                console.log('[PracticeHistoryEnhancer] Global functions enhanced');
             }
         } catch (error) {
-            console.error('[PracticeHistoryEnhancer] 增强过程出错:', error);
-            // 确保基本功能可用
+            console.error('[PracticeHistoryEnhancer] Error during enhancement:', error);
+            // Ensure basic functionality remains available
             if (!window.showRecordDetails) {
                 window.showRecordDetails = (recordId) => {
                     this.showRecordDetails(recordId);
@@ -175,14 +175,14 @@ class PracticeHistoryEnhancer {
     }
 
     /**
-     * 显示导出选择对话框
+     * Show export format selection dialog
      */
     showExportDialog() {
         const dialogHtml = `
             <div id="export-dialog" class="modal-overlay">
                 <div class="modal-container" style="max-width: 500px;">
                     <div class="modal-header">
-                        <h3 class="modal-title">导出练习记录</h3>
+                        <h3 class="modal-title">Export Practice Records</h3>
                         <button class="modal-close" onclick="document.getElementById('export-dialog').remove()">
                             <i class="fas fa-times"></i>
                         </button>
@@ -190,20 +190,20 @@ class PracticeHistoryEnhancer {
                     
                     <div class="modal-body">
                         <div class="export-options">
-                            <h4>选择导出格式：</h4>
+                            <h4>Select export format:</h4>
                             <div class="format-options">
                                 <label class="format-option">
                                     <input type="radio" name="export-format" value="json" checked>
                                     <div class="option-content">
-                                        <strong>JSON 格式</strong>
-                                        <p>完整的数据格式，可用于备份和导入</p>
+                                        <strong>JSON Format</strong>
+                                        <p>Complete data format for backup and re-import</p>
                                     </div>
                                 </label>
                                 <label class="format-option">
                                     <input type="radio" name="export-format" value="markdown">
                                     <div class="option-content">
-                                        <strong>Markdown 格式</strong>
-                                        <p>易读的文档格式，包含详细的答题表格</p>
+                                        <strong>Markdown Format</strong>
+                                        <p>Readable document format with detailed answer tables</p>
                                     </div>
                                 </label>
                             </div>
@@ -212,10 +212,10 @@ class PracticeHistoryEnhancer {
                     
                     <div class="modal-footer">
                         <button class="btn btn-secondary" onclick="document.getElementById('export-dialog').remove()">
-                            取消
+                            Cancel
                         </button>
                         <button class="btn btn-primary" onclick="window.practiceHistoryEnhancer.performExport()">
-                            <i class="fas fa-download"></i> 导出
+                            <i class="fas fa-download"></i> Export
                         </button>
                     </div>
                 </div>
@@ -226,7 +226,7 @@ class PracticeHistoryEnhancer {
     }
 
     /**
-     * 执行导出
+     * Perform the selected export
      */
     async performExport() {
         try {
@@ -241,33 +241,33 @@ class PracticeHistoryEnhancer {
             document.getElementById('export-dialog')?.remove();
 
         } catch (error) {
-            console.error('导出失败:', error);
-            window.showMessage('导出失败: ' + error.message, 'error');
+            console.error('Export failed:', error);
+            window.showMessage('Export failed: ' + error.message, 'error');
         }
     }
 
     /**
-     * 导出为 Markdown 格式
+     * Export as Markdown format
      */
     async exportAsMarkdown() {
         if (!window.MarkdownExporter) {
-            throw new Error('MarkdownExporter 未加载');
+            throw new Error('MarkdownExporter is not loaded');
         }
         
         const exporter = new MarkdownExporter();
         await exporter.exportToMarkdown();
         
-        window.showMessage('Markdown 格式导出成功', 'success');
+        window.showMessage('Exported to Markdown successfully', 'success');
     }
 
     /**
-     * 导出为 JSON 格式
+     * Export as JSON format
      */
     async exportAsJSON() {
         try {
             const practiceRecords = await window.AppData.practice.list({ projection: 'light' });
             if (!Array.isArray(practiceRecords) || practiceRecords.length === 0) {
-                throw new Error('没有练习记录可导出');
+                throw new Error('No practice records available to export');
             }
             const data = await window.AppData.backups.export({ domains: ['practice'] });
 
@@ -282,19 +282,19 @@ class PracticeHistoryEnhancer {
             URL.revokeObjectURL(url);
             
             if (window.showMessage) {
-                window.showMessage('JSON 格式导出成功', 'success');
+                window.showMessage('Exported to JSON successfully', 'success');
             }
             
         } catch (error) {
-            console.error('JSON导出失败:', error);
+            console.error('JSON export failed:', error);
             throw error;
         }
     }
 
     /**
-     * 从统一练习记录 API 获取练习记录，避免 legacy storage 影子键回灌。
-     * 默认 medium 投影：详情答案层，不含 highlights/notes。
-     * 回顾模式请用 fetchRecordById(id, { projection: 'full' })。
+     * Fetch a practice record from the unified Practice Records API to avoid legacy storage shadow keys.
+     * Defaults to 'detail' projection (answer details without highlights/notes).
+     * For replay mode, call fetchRecordById(id, { projection: 'full' }).
      */
     async fetchRecordById(recordId, options = {}) {
         const toIdStr = (v) => v == null ? '' : String(v);
@@ -305,44 +305,44 @@ class PracticeHistoryEnhancer {
     }
 
     /**
-      * 显示记录详情
-      */
+     * Show record details
+     */
     async showRecordDetails(recordId) {
         try {
             const record = await this.fetchRecordById(recordId);
             
             if (!record) {
-                throw new Error('记录不存在');
+                throw new Error('Record not found');
             }
             
-            // 使用练习记录弹窗组件显示详情
+            // Display details using the practice record modal component
             if (window.practiceRecordModal) {
                 window.practiceRecordModal.show(record);
             } else {
-                throw new Error('PracticeRecordModal 组件未加载');
+                throw new Error('PracticeRecordModal component is not loaded');
             }
             
         } catch (error) {
-            console.error('显示记录详情失败:', error);
+            console.error('Failed to show record details:', error);
             if (window.showMessage) {
-                window.showMessage('无法显示记录详情: ' + error.message, 'error');
+                window.showMessage('Unable to display record details: ' + error.message, 'error');
             } else {
-                alert('无法显示记录详情: ' + error.message);
+                alert('Unable to display record details: ' + error.message);
             }
         }
     }
 }
 
-// 创建全局实例
+// Create global instance
 window.practiceHistoryEnhancer = new PracticeHistoryEnhancer();
 
-// 统一初始化逻辑
+// Unified initialization logic
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         window.practiceHistoryEnhancer.initialize();
     });
 } else {
-    // 页面已加载完成，延迟初始化
+    // Page already loaded; initialize after a short delay
     setTimeout(() => {
         window.practiceHistoryEnhancer.initialize();
     }, 100);

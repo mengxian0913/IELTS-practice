@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-88",
   "meta": {
-    "title": "1025纸笔Translating a key to international understanding 翻译的艺术",
+    "title": "1025 Translating a key to international understanding",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "178. 1025纸笔P3 - Translating a key to international understanding 翻译的艺术.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/178. 1025纸笔P3 - Translating a key to international understanding 翻译的艺术/",
-    "legacyFilename": "178. 1025纸笔P3 - Translating a key to international understanding 翻译的艺术.html",
+    "pdfFilename": "178. 1025 P3 - Translating a key to international understanding.pdf",
+    "legacyPath": "",
+    "legacyFilename": "178. 1025 P3 - Translating a key to international understanding.html",
     "questionIntroHtml": ""
   },
   "passage": {
@@ -86,8 +86,8 @@
     "q14": "F"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/178. 1025纸笔P3 - Translating a key to international understanding 翻译的艺术/178. 1025纸笔P3 - Translating a key to international understanding 翻译的艺术.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/178. 1025纸笔P3 - Translating a key to international understanding 翻译的艺术/178. 1025纸笔P3 - Translating a key to international understanding 翻译的艺术.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/178. 1025 P3 - Translating a key to international understanding/178. 1025 P3 - Translating a key to international understanding.html",
+    "pdf": "/2. (11.20)[192 ]/178. 1025 P3 - Translating a key to international understanding/178. 1025 P3 - Translating a key to international understanding.pdf",
     "ieltsHtml": null
   },
   "audit": {

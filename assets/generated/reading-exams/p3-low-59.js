@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-59",
   "meta": {
-    "title": "Inside the mind of a fan 观赛心境",
+    "title": "Inside the mind of a fan",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "151. P3 - Inside the mind of a fan 观赛心境.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/151. P3 - Inside the mind of a fan 观赛心境/",
-    "legacyFilename": "151. P3 - Inside the mind of a fan 观赛心境.html",
+    "pdfFilename": "151. P3 - Inside the mind of a fan.pdf",
+    "legacyPath": "",
+    "legacyFilename": "151. P3 - Inside the mind of a fan.html",
     "questionIntroHtml": "",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q14": "YES"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/151. P3 - Inside the mind of a fan 观赛心境/151. P3 - Inside the mind of a fan 观赛心境.html",
-    "pdf": "ReadingPractice/PDF/151. P3 - Inside the mind of a fan 观赛心境.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/151. P3 - Inside the mind of a fan/151. P3 - Inside the mind of a fan.html",
+    "pdf": "ReadingPractice/PDF/151. P3 - Inside the mind of a fan.pdf",
     "ieltsHtml": "IELTS/P3/Inside the mind of a fan.html",
     "passageRelease": {
       "passageId": "passage.b007.p3-048.inside-the-mind-of-a-fan",

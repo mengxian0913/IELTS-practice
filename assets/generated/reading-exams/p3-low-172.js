@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-172",
   "meta": {
-    "title": "Rebranding art museums 博物馆品牌重塑",
+    "title": "Rebranding art museums",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "80. P3 - Rebranding art museums 博物馆品牌重塑.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/80. P3 - Rebranding art museums 博物馆品牌重塑/",
-    "legacyFilename": "80. P3 - Rebranding art museums 博物馆品牌重塑.html",
+    "pdfFilename": "80. P3 - Rebranding art museums.pdf",
+    "legacyPath": "",
+    "legacyFilename": "80. P3 - Rebranding art museums.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/80. P3 - Rebranding art museums 博物馆品牌重塑/80. P3 - Rebranding art museums 博物馆品牌重塑.html",
-    "pdf": "ReadingPractice/PDF/80. P3 - Rebranding art museums 博物馆品牌重塑.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/80. P3 - Rebranding art museums/80. P3 - Rebranding art museums.html",
+    "pdf": "ReadingPractice/PDF/80. P3 - Rebranding art museums.pdf",
     "ieltsHtml": "IELTS/P3/Rebranding art museums.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-010.rebranding-art-museums",

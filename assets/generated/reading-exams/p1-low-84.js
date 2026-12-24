@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-84",
   "meta": {
-    "title": "Why good ideas fail TF公司",
+    "title": "Why good ideas fail TF",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "174. P1 - Why good ideas fail TF公司.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/174. P1 - Why good ideas fail TF公司/",
-    "legacyFilename": "174. P1 - Why good ideas fail TF公司.html",
+    "pdfFilename": "174. P1 - Why good ideas fail TF.pdf",
+    "legacyPath": "",
+    "legacyFilename": "174. P1 - Why good ideas fail TF.html",
     "questionIntroHtml": "<h3>Questions 1–5</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "instincts"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/174. P1 - Why good ideas fail TF公司/174. P1 - Why good ideas fail TF公司.html",
-    "pdf": "ReadingPractice/PDF/174. P1 - Why good ideas fail TF公司.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/174. P1 - Why good ideas fail TF/174. P1 - Why good ideas fail TF.html",
+    "pdf": "ReadingPractice/PDF/174. P1 - Why good ideas fail TF.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b003.p1-049.why-good-ideas-fail",

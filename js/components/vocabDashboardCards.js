@@ -40,19 +40,19 @@
         const reviewLimit = Number(stats.reviewLimit) || 0;
         const cards = [
             createCard({
-                title: '词库总量',
+                title: 'Total Words',
                 value: totalWords,
-                description: `掌握 ${masteredCount} · 待学习 ${Math.max(totalWords - masteredCount, 0)}`
+                description: `Mastered ${masteredCount} · To Learn ${Math.max(totalWords - masteredCount, 0)}`
             }),
             createCard({
-                title: '今日复习',
+                title: 'Due Today',
                 value: dueCount,
-                description: `复习上限 ${reviewLimit}`
+                description: `Review limit ${reviewLimit}`
             }),
             createCard({
-                title: '新词计划',
+                title: 'New Word Plan',
                 value: dailyNew,
-                description: '每日新词目标'
+                description: 'Daily new word goal'
             })
         ];
         cards.forEach((card) => target.appendChild(card));

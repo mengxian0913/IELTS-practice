@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-186",
   "meta": {
-    "title": "The Robbers Cave Study (山洞)群体行为实验",
+    "title": "The Robbers Cave Study",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "93. P3 - The Robbers Cave Study (山洞)群体行为实验.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/93. P3 - The Robbers Cave Study (山洞)群体行为实验/",
-    "legacyFilename": "93. P3 - The Robbers Cave Study (山洞)群体行为实验.html",
+    "pdfFilename": "93. P3 - The Robbers Cave Study.pdf",
+    "legacyPath": "",
+    "legacyFilename": "93. P3 - The Robbers Cave Study.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -88,8 +88,8 @@
     "q14": "E"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/93. P3 - The Robbers Cave Study (山洞)群体行为实验/93. P3 - The Robbers Cave Study (山洞)群体行为实验.html",
-    "pdf": "ReadingPractice/PDF/93. P3 - The Robbers Cave Study (山洞)群体行为实验.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/93. P3 - The Robbers Cave Study /93. P3 - The Robbers Cave Study .html",
+    "pdf": "ReadingPractice/PDF/93. P3 - The Robbers Cave Study .pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b007.p3-046.the-robbers-cave-study",

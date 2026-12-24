@@ -7,8 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-256",
   "meta": {
-    "title": "The controversy about the origins of money – did it really originate from bartering? 关于货币起源的争论：货币真的源于物物交换吗？",
-    "titleZh": "关于货币起源的争论：货币真的源于物物交换吗？",
+    "title": "The controversy about the origins of money – did it really originate from bartering?",
     "category": "P3",
     "frequency": "high",
     "frequencyMonth": "2026-12",

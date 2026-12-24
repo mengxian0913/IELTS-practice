@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-93",
   "meta": {
-    "title": "Antarctic research 南极考察",
+    "title": "Antarctic research",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "182. P2 - Antarctic research 南极考察.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/182. P2 - Antarctic research 南极考察【次】/",
-    "legacyFilename": "182. P2 - Antarctic research 南极考察.html",
+    "pdfFilename": "182. P2 - Antarctic research.pdf",
+    "legacyPath": "",
+    "legacyFilename": "182. P2 - Antarctic research.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "B"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/182. P2 - Antarctic research 南极考察【次】/182. P2 - Antarctic research 南极考察.html",
-    "pdf": "ReadingPractice/PDF/182. P2 - Antarctic research 南极考察.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/182. P2 - Antarctic research/182. P2 - Antarctic research.html",
+    "pdf": "ReadingPractice/PDF/182. P2 - Antarctic research.pdf",
     "ieltsHtml": "IELTS/P2/Antarctic research.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-047.antarctic-research",

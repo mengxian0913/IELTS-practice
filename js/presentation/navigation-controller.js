@@ -24,7 +24,7 @@
         try {
             return global.ensureLegacyNavigationController(mergedOptions);
         } catch (error) {
-            console.warn('[NavigationController] 初始化失败:', error);
+            console.warn('[NavigationController] Initialization failed:', error);
             return null;
         }
     }

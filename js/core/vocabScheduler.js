@@ -1,5 +1,5 @@
 (function(window) {
-    // SuperMemo SM-2 算法常量
+    // SuperMemo SM-2 algorithm constants
     const SM2_CONSTANTS = Object.freeze({
         MIN_EASE_FACTOR: 1.3,
         MAX_EASE_FACTOR: 3.0,
@@ -9,29 +9,29 @@
         MAX_INTRA_CYCLES: 12
     });
 
-    // 三档起始难度因子
+    // Three-tier initial ease factors
     const INITIAL_EASE_FACTORS = Object.freeze({
-        easy: 2.8,    // 简单：高起始难度因子，间隔长
-        good: 2.5,    // 一般：标准起始难度因子
-        hard: 1.8     // 困难：低起始难度因子，间隔短，需要更多复习
+        easy: 2.8,    // Easy: high initial ease factor, longer interval
+        good: 2.5,    // Good: standard initial ease factor
+        hard: 1.8     // Hard: low initial ease factor, shorter interval, more review needed
     });
 
-    // 轮内循环的EF调整
+    // Ease factor adjustments during intra-session cycles
     const INTRA_EF_ADJUSTMENTS = Object.freeze({
-        easy: 0.15,   // 简单：提升难度因子
-        good: 0.05,   // 一般：小幅提升
-        hard: -0.10   // 困难：降低难度因子
+        easy: 0.15,   // Easy: increase ease factor
+        good: 0.05,   // Good: slight increase
+        hard: -0.10   // Hard: decrease ease factor
     });
 
-    // 质量评分映射（简化为 3 档）
+    // Quality rating mapping (simplified to 3 passing tiers + wrong)
     const QUALITY_RATINGS = Object.freeze({
-        wrong: 0,      // 完全错误
-        hard: 3,       // 正确但很困难
-        good: 4,       // 正确但有犹豫
-        easy: 5        // 完美回忆（秒答）
+        wrong: 0,      // Completely wrong
+        hard: 3,       // Correct with difficulty
+        good: 4,       // Correct with hesitation
+        easy: 5        // Instant perfect recall
     });
 
-    // 向后兼容：旧的 Leitner 箱号
+    // Backward compatibility: legacy Leitner box bounds
     const MAX_BOX = 5;
     const MIN_BOX = 1;
 
@@ -50,19 +50,19 @@
     }
 
     /**
-     * SM-2 算法：计算难度因子
-     * @param {number} oldEF - 旧难度因子
-     * @param {number} quality - 质量评分 (0-5)
-     * @returns {number} 新难度因子 (1.3-2.5)
+     * SM-2 algorithm: calculate updated ease factor.
+     * @param {number} oldEF - Previous ease factor
+     * @param {number} quality - Quality rating (0-5)
+     * @returns {number} New ease factor (clamped to [MIN_EASE_FACTOR, MAX_EASE_FACTOR])
      */
     function calculateEaseFactor(oldEF, quality) {
         const q = Math.max(0, Math.min(5, Number(quality) || 0));
         const ef = oldEF || SM2_CONSTANTS.DEFAULT_EASE_FACTOR;
         
-        // SM-2 公式：EF' = EF + (0.1 - (5 - q) × (0.08 + (5 - q) × 0.02))
+        // SM-2 formula: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
         const newEF = ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
         
-        // 限制在 [1.3, 2.5] 范围内
+        // Clamp to [MIN_EASE_FACTOR, MAX_EASE_FACTOR]
         return Math.max(
             SM2_CONSTANTS.MIN_EASE_FACTOR,
             Math.min(SM2_CONSTANTS.MAX_EASE_FACTOR, newEF)
@@ -70,11 +70,11 @@
     }
 
     /**
-     * SM-2 算法：计算下次复习间隔（天）
-     * @param {number} repetitions - 连续正确次数
-     * @param {number} oldInterval - 旧间隔（天）
-     * @param {number} easeFactor - 难度因子
-     * @returns {number} 新间隔（天）
+     * SM-2 algorithm: calculate next review interval in days.
+     * @param {number} repetitions - Consecutive correct count
+     * @param {number} oldInterval - Previous interval (days)
+     * @param {number} easeFactor - Ease factor
+     * @returns {number} New interval (days)
      */
     function calculateInterval(repetitions, oldInterval, easeFactor) {
         const reps = Number(repetitions) || 0;
@@ -87,15 +87,15 @@
         if (reps === 1) {
             return SM2_CONSTANTS.SECOND_INTERVAL_DAYS;
         }
-        // reps >= 2: 间隔 = 上次间隔 × 难度因子
+        // reps >= 2: interval = previous interval * ease factor
         return Math.round(interval * ef);
     }
 
     /**
-     * 计算下次复习时间
-     * @param {number} intervalDays - 间隔天数
-     * @param {Date|string} referenceTime - 基准时间
-     * @returns {Date} 下次复习时间
+     * Calculate next review timestamp.
+     * @param {number} intervalDays - Interval in days
+     * @param {Date|string} referenceTime - Base timestamp
+     * @returns {Date} Next review timestamp
      */
     function calculateNextReview(intervalDays, referenceTime) {
         const base = toDate(referenceTime, new Date());
@@ -106,19 +106,19 @@
     }
 
     /**
-     * 归一化词条数据
-     * @param {Object} word - 词条对象
-     * @returns {Object} 归一化后的词条
+     * Normalize a word entry.
+     * @param {Object} word - Word entry object
+     * @returns {Object} Normalized word entry
      */
     function normalizeWord(word) {
         if (!word || typeof word !== 'object') {
             return null;
         }
 
-        // SM-2 字段
+        // SM-2 fields
         const easeFactor = typeof word.easeFactor === 'number' 
             ? word.easeFactor 
-            : null; // 新词没有EF，将根据首次判断设置
+            : null; // New words have no EF yet; set on initial rating
         
         const interval = typeof word.interval === 'number' 
             ? word.interval 
@@ -128,7 +128,7 @@
             ? word.repetitions 
             : 0;
 
-        // 轮内循环状态
+        // Intra-session cycle state
         const intraCycles = typeof word.intraCycles === 'number'
             ? word.intraCycles
             : 0;
@@ -143,10 +143,10 @@
     }
 
     /**
-     * 设置新词的起始难度因子
-     * @param {Object} word - 词条对象
-     * @param {string} initialQuality - 首次认识质量 ('easy'|'good'|'hard')
-     * @returns {Object} 更新后的词条
+     * Set initial ease factor for a new word.
+     * @param {Object} word - Word entry object
+     * @param {string} initialQuality - Initial rating ('easy'|'good'|'hard')
+     * @returns {Object} Updated word entry
      */
     function setInitialEaseFactor(word, initialQuality) {
         const normalized = normalizeWord(word);
@@ -159,15 +159,15 @@
         return {
             ...normalized,
             easeFactor: initialEF,
-            intraCycles: initialQuality === 'easy' ? 0 : 1 // easy不进入轮内循环
+            intraCycles: initialQuality === 'easy' ? 0 : 1 // 'easy' skips intra-session cycling
         };
     }
 
     /**
-     * 轮内循环调整难度因子
-     * @param {Object} word - 词条对象
-     * @param {string} quality - 质量评分 ('easy'|'good'|'hard')
-     * @returns {Object} 更新后的词条
+     * Adjust ease factor during an intra-session cycle.
+     * @param {Object} word - Word entry object
+     * @param {string} quality - Quality rating ('easy'|'good'|'hard')
+     * @returns {Object} Updated word entry
      */
     function adjustIntraCycleEF(word, quality) {
         const normalized = normalizeWord(word);
@@ -191,11 +191,11 @@
     }
 
     /**
-     * SM-2 算法：根据回忆质量更新词条
-     * @param {Object} word - 词条对象
-     * @param {string} quality - 质量评分 ('wrong'|'hard'|'good'|'easy')
-     * @param {Date|string} referenceTime - 基准时间
-     * @returns {Object} 更新后的词条
+     * SM-2 algorithm: update word schedule after a recall result.
+     * @param {Object} word - Word entry object
+     * @param {string} quality - Quality rating ('wrong'|'hard'|'good'|'easy')
+     * @param {Date|string} referenceTime - Base timestamp
+     * @returns {Object} Updated word entry
      */
     function scheduleAfterResult(word, quality, referenceTime = new Date()) {
         const normalized = normalizeWord(word);
@@ -203,7 +203,7 @@
             return word;
         }
 
-        // 如果是新词（没有EF），设置起始难度因子
+        // For new words without an EF, set the initial ease factor
         if (normalized.easeFactor === null) {
             return setInitialEaseFactor(normalized, quality);
         }
@@ -214,7 +214,7 @@
 
         const reviewedAt = toDate(referenceTime, new Date()).toISOString();
 
-        // 质量评分 < 3 视为失败，重置进度
+        // Quality < 3 counts as a lapse: reset progress
         if (q < 3) {
             return {
                 ...normalized,
@@ -224,14 +224,14 @@
                 ),
                 interval: SM2_CONSTANTS.INITIAL_INTERVAL_DAYS,
                 repetitions: 0,
-                intraCycles: 1, // 重新进入轮内循环
+                intraCycles: 1, // Re-enter intra-session cycling
                 correctCount: 0,
                 lastReviewed: reviewedAt,
                 nextReview: calculateNextReview(SM2_CONSTANTS.INITIAL_INTERVAL_DAYS, reviewedAt).toISOString()
             };
         }
 
-        // 质量评分 >= 3，更新难度因子和间隔
+        // Quality >= 3: update ease factor and interval
         const newEF = calculateEaseFactor(normalized.easeFactor, q);
         const newReps = normalized.repetitions + 1;
         const newInterval = calculateInterval(newReps, normalized.interval, newEF);
@@ -242,7 +242,7 @@
             easeFactor: newEF,
             interval: newInterval,
             repetitions: newReps,
-            intraCycles: 0, // 完成学习，退出轮内循环
+            intraCycles: 0, // Completed review; exit intra-session cycling
             correctCount: (normalized.correctCount || 0) + 1,
             lastReviewed: reviewedAt,
             nextReview: nextReviewDate.toISOString()
@@ -250,16 +250,16 @@
     }
 
     /**
-     * 向后兼容：旧的 promote 函数（已废弃）
-     * @deprecated 使用 scheduleAfterResult(word, 'good') 替代
+     * Backward compatibility: legacy promote function (deprecated).
+     * @deprecated Use scheduleAfterResult(word, 'good') instead
      */
     function promote(word) {
         return scheduleAfterResult(word, 'good');
     }
 
     /**
-     * 向后兼容：旧的 demote 函数（已废弃）
-     * @deprecated 使用 scheduleAfterResult(word, 'wrong') 替代
+     * Backward compatibility: legacy demote function (deprecated).
+     * @deprecated Use scheduleAfterResult(word, 'wrong') instead
      */
     function demote(word) {
         return scheduleAfterResult(word, 'wrong');
@@ -329,7 +329,7 @@
     }
 
     const api = Object.freeze({
-        // SM-2 算法核心
+        // SM-2 algorithm core
         SM2_CONSTANTS,
         QUALITY_RATINGS,
         INITIAL_EASE_FACTORS,
@@ -342,10 +342,10 @@
         setInitialEaseFactor,
         adjustIntraCycleEF,
         
-        // 任务生成
+        // Task generation
         pickDailyTask,
         
-        // 向后兼容（已废弃）
+        // Backward compatibility (deprecated)
         promote,
         demote,
         MAX_BOX,

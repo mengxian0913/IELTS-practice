@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-169",
   "meta": {
-    "title": "（无题目）  Music Language We All Speak 音乐语言",
+    "title": "Music Language We All Speak",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "78. P3 (仅原文无题) - Music Language We All Speak 音乐语言【次】.pdf",
-    "legacyPath": "睡着过项目组/1.11月高频文章[94篇+18背景]/P3 （29高+6次高）/2. P3次高频 (6篇)/78. P3 (仅原文无题) - Music Language We All Speak 音乐语言【次】/",
-    "legacyFilename": "78. P3 (仅原文无题) - Music Language We All Speak 音乐语言【次】.html",
+    "pdfFilename": "78. P3 - Music Language We All Speak.pdf",
+    "legacyPath": "",
+    "legacyFilename": "78. P3 - Music Language We All Speak.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-11"
   },
@@ -82,8 +82,8 @@
     "q14": "B"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/1.11月高频文章[94篇+18背景]/P3 （29高+6次高）/2. P3次高频 (6篇)/78. P3 (仅原文无题) - Music Language We All Speak 音乐语言【次】/78. P3 (仅原文无题) - Music Language We All Speak 音乐语言【次】.html",
-    "pdf": "睡着过项目组/1.11月高频文章[94篇+18背景]/P3 （29高+6次高）/2. P3次高频 (6篇)/78. P3 (仅原文无题) - Music Language We All Speak 音乐语言【次】/78. P3 (仅原文无题) - Music Language We All Speak 音乐语言【次】.pdf",
+    "shuiHtml": "/1.11 [94 +18 ]/P3 29 +6/2. P3 (6 )/78. P3 - Music Language We All Speak/78. P3 - Music Language We All Speak.html",
+    "pdf": "/1.11 [94 +18 ]/P3 29 +6/2. P3 (6 )/78. P3 - Music Language We All Speak/78. P3 - Music Language We All Speak.pdf",
     "ieltsHtml": "IELTS/P3/Music Language We All Speak.html"
   },
   "audit": {

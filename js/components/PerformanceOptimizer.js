@@ -1,6 +1,6 @@
 /**
- * 虚拟滚动器组件
- * 用于处理大量数据的高性能渲染
+ * Virtual Scroller Component
+ * High-performance rendering for large datasets
  */
 class VirtualScroller {
     constructor(container, items, renderer, options = {}) {
@@ -28,10 +28,10 @@ class VirtualScroller {
     }
     
     /**
-     * 初始化虚拟滚动器
+     * Initialize virtual scroller
      */
     initialize() {
-        console.log('[VirtualScroller] 初始化虚拟滚动器', {
+        console.log('[VirtualScroller] Initializing virtual scroller', {
             items: this.items.length,
             itemHeight: this.itemHeight,
             containerHeight: this.containerHeight
@@ -44,15 +44,15 @@ class VirtualScroller {
     }
     
     /**
-     * 设置滚动容器
+     * Set up scroll container
      */
     setupScrollContainer() {
         this.updateLayoutMetrics();
 
-        // 计算总高度
+        // Calculate total height
         this.totalHeight = this.getTotalHeight();
 
-        // 设置容器样式
+        // Configure container styles
         this.container.style.display = 'block';
         this.container.style.gridTemplateColumns = 'none';
         this.container.style.gap = '0px';
@@ -61,19 +61,19 @@ class VirtualScroller {
         this.container.style.overflowX = 'hidden';
         this.container.style.height = `${this.containerHeight}px`;
 
-        // 创建虚拟内容区域
+        // Create virtual content viewport
         this.viewport = document.createElement('div');
         this.viewport.style.position = 'relative';
         this.viewport.style.height = `${this.totalHeight}px`;
         this.viewport.style.width = '100%';
 
-        // 清空容器并添加视窗
+        // Clear container and append viewport
         this.container.innerHTML = '';
         this.container.appendChild(this.viewport);
     }
     
     /**
-     * 计算可见范围
+     * Calculate visible item range
      */
     calculateVisibleRange() {
         const scrollTop = this.container.scrollTop;
@@ -94,7 +94,7 @@ class VirtualScroller {
     }
     
     /**
-     * 渲染可见元素
+     * Render visible elements
      */
     renderVisible() {
         const applyPosition = (element, index) => {
@@ -124,7 +124,7 @@ class VirtualScroller {
             element.style.boxSizing = 'border-box';
         };
 
-        // 清理不可见的元素
+        // Remove elements outside the visible range
         this.renderedItems.forEach((element, index) => {
             if (index < this.visibleStart || index > this.visibleEnd) {
                 element.remove();
@@ -132,7 +132,7 @@ class VirtualScroller {
             }
         });
         
-        // 渲染可见的元素
+        // Render visible elements
         for (let i = this.visibleStart; i <= this.visibleEnd; i++) {
             let element = this.renderedItems.get(i);
             if (!element) {
@@ -147,13 +147,13 @@ class VirtualScroller {
     }
     
     /**
-     * 设置滚动监听器
+     * Set up scroll listener
      */
     setupScrollListener() {
         let scrollTimer = null;
 
         const onScroll = () => {
-            // 使用防抖优化滚动性能
+            // Debounce to optimize scroll performance
             if (scrollTimer) {
                 clearTimeout(scrollTimer);
             }
@@ -171,7 +171,7 @@ class VirtualScroller {
     }
 
     /**
-     * 更新数据
+     * Update item list
      */
     updateItems(newItems) {
         this.items = newItems;
@@ -179,17 +179,17 @@ class VirtualScroller {
         this.totalHeight = this.getTotalHeight();
         this.viewport.style.height = `${this.totalHeight}px`;
 
-        // 清除所有渲染的元素
+        // Clear all rendered elements
         this.renderedItems.forEach(element => element.remove());
         this.renderedItems.clear();
 
-        // 重新计算并渲染
+        // Recalculate and render
         this.calculateVisibleRange();
         this.renderVisible();
     }
 
     /**
-     * 重新计算布局
+     * Recalculate layout
      */
     recalculateLayout() {
         this.updateLayoutMetrics();
@@ -202,14 +202,14 @@ class VirtualScroller {
     }
 
     /**
-     * 对外暴露的重新计算方法
+     * Public recalculate method
      */
     recalculate() {
         this.recalculateLayout();
     }
     
     /**
-     * 滚动到指定索引
+     * Scroll to specified index
      */
     scrollToIndex(index) {
         const targetScrollTop = index * this.itemHeight;
@@ -217,34 +217,34 @@ class VirtualScroller {
     }
     
     /**
-     * 获取容器高度
+     * Get container height
      */
     getContainerHeight() {
         const computedStyle = window.getComputedStyle(this.container);
         const height = parseFloat(computedStyle.height);
-        return height > 0 ? height : 600; // 默认600px
+        return height > 0 ? height : 600; // Default 600px
     }
     
     /**
-     * 销毁虚拟滚动器
+     * Destroy virtual scroller
      */
     destroy() {
-        console.log('[VirtualScroller] 销毁虚拟滚动器');
+        console.log('[VirtualScroller] Destroying virtual scroller');
 
-        // 清除所有渲染的元素
+        // Clear all rendered elements
         this.renderedItems.forEach(element => element.remove());
         this.renderedItems.clear();
 
-        // 移除滚动监听器
+        // Remove scroll and resize listeners
         this.container.removeEventListener('scroll', this.handleScroll);
         window.removeEventListener('resize', this.handleResize);
 
-        // 清空容器
+        // Clear container
         this.container.innerHTML = '';
     }
 
     /**
-     * 计算元素位置
+     * Compute item position
      */
     getItemPosition(index) {
         if (this.layoutMetrics && typeof this.layoutMetrics.positionFor === 'function') {
@@ -296,7 +296,7 @@ class VirtualScroller {
                 return;
             }
         } catch (error) {
-            console.warn('[VirtualScroller] layoutCalculator 计算失败，回退至单列布局', error);
+            console.warn('[VirtualScroller] layoutCalculator failed; falling back to single-column layout', error);
         }
 
         this.layoutMetrics = null;
@@ -312,8 +312,8 @@ class VirtualScroller {
 }
 
 /**
- * 性能优化器
- * 提供各种性能优化功能
+ * Performance Optimizer
+ * Provides caching, batching, throttling, and performance monitoring utilities
  */
 class PerformanceOptimizer {
     constructor() {
@@ -321,7 +321,7 @@ class PerformanceOptimizer {
         this.cacheTTL = new Map();
         this.observers = new Map();
         
-        // 性能监控
+        // Performance monitoring metrics
         this.performanceMetrics = {
             renderTime: [],
             scrollPerformance: [],
@@ -333,41 +333,41 @@ class PerformanceOptimizer {
     }
     
     /**
-     * 初始化性能优化器
+     * Initialize performance optimizer
      */
     initialize() {
-        console.log('[PerformanceOptimizer] 初始化性能优化器');
+        console.log('[PerformanceOptimizer] Initializing performance optimizer');
         
-        // 设置缓存清理定时器
+        // Set up periodic cache cleanup timer
         setInterval(() => {
             this.cleanExpiredCache();
-        }, 60000); // 每分钟清理一次过期缓存
+        }, 60000); // Clean expired cache every minute
         
-        // 监控性能指标
+        // Set up performance monitoring
         this.setupPerformanceMonitoring();
     }
     
     /**
-     * 设置缓存
+     * Set a cache entry
      */
     setCache(key, value, options = {}) {
-        const ttl = options.ttl || 300000; // 默认5分钟
+        const ttl = options.ttl || 300000; // Default 5 minutes
         
         this.cache.set(key, value);
         this.cacheTTL.set(key, Date.now() + ttl);
         
-        console.log(`[PerformanceOptimizer] 缓存已设置: ${key}`);
+        console.log(`[PerformanceOptimizer] Cache set: ${key}`);
     }
     
     /**
-     * 获取缓存
+     * Get a cache entry
      */
     getCache(key) {
         const now = Date.now();
         const expiry = this.cacheTTL.get(key);
         
         if (expiry && now > expiry) {
-            // 缓存已过期
+            // Cache entry expired
             this.cache.delete(key);
             this.cacheTTL.delete(key);
             this.performanceMetrics.cacheMisses++;
@@ -384,7 +384,7 @@ class PerformanceOptimizer {
     }
     
     /**
-     * 清理过期缓存
+     * Clean expired cache entries
      */
     cleanExpiredCache() {
         const now = Date.now();
@@ -399,12 +399,12 @@ class PerformanceOptimizer {
         });
         
         if (cleanedCount > 0) {
-            console.log(`[PerformanceOptimizer] 清理了 ${cleanedCount} 个过期缓存项`);
+            console.log(`[PerformanceOptimizer] Cleaned ${cleanedCount} expired cache entries`);
         }
     }
     
     /**
-     * 批量处理大数据
+     * Process large datasets in batches
      */
     batchProcess(items, processor, batchSize = 10, delay = 5) {
         return new Promise((resolve) => {
@@ -433,7 +433,7 @@ class PerformanceOptimizer {
     }
     
     /**
-     * 防抖函数
+     * Debounce helper
      */
     debounce(func, wait) {
         let timeout;
@@ -449,7 +449,7 @@ class PerformanceOptimizer {
     }
     
     /**
-     * 节流函数
+     * Throttle helper
      */
     throttle(func, limit) {
         let inThrottle;
@@ -463,7 +463,7 @@ class PerformanceOptimizer {
     }
     
     /**
-     * 预加载图片
+     * Preload images
      */
     preloadImages(imageUrls) {
         const promises = imageUrls.map(url => {
@@ -479,20 +479,20 @@ class PerformanceOptimizer {
     }
     
     /**
-     * 创建虚拟滚动器
+     * Create a virtual scroller instance
      */
     createVirtualScroller(container, items, renderer, options) {
         return new VirtualScroller(container, items, renderer, options);
     }
     
     /**
-     * 优化渲染性能
+     * Optimize render performance
      */
     optimizeRender(renderFunc) {
         return (...args) => {
             const startTime = performance.now();
             
-            // 使用requestAnimationFrame优化渲染
+            // Use requestAnimationFrame to optimize rendering
             requestAnimationFrame(() => {
                 renderFunc(...args);
                 
@@ -501,7 +501,7 @@ class PerformanceOptimizer {
                 
                 this.performanceMetrics.renderTime.push(renderTime);
                 
-                // 只保留最近100次的性能数据
+                // Keep only the last 100 samples
                 if (this.performanceMetrics.renderTime.length > 100) {
                     this.performanceMetrics.renderTime.shift();
                 }
@@ -510,10 +510,10 @@ class PerformanceOptimizer {
     }
     
     /**
-     * 设置性能监控
+     * Set up performance monitoring
      */
     setupPerformanceMonitoring() {
-        // 监控页面性能
+        // Monitor page performance measures
         if (typeof PerformanceObserver !== 'undefined') {
             const observer = new PerformanceObserver((list) => {
                 for (const entry of list.getEntries()) {
@@ -529,7 +529,7 @@ class PerformanceOptimizer {
     }
     
     /**
-     * 获取性能统计
+     * Get performance statistics
      */
     getPerformanceStats() {
         const renderTimes = this.performanceMetrics.renderTime;
@@ -551,44 +551,44 @@ class PerformanceOptimizer {
     }
     
     /**
-     * 记录加载时间 - 向后兼容API修复
+     * Record load time - backward-compatible API
      */
     recordLoadTime(loadTime) {
-        console.log(`[PerformanceOptimizer] 记录加载时间: ${loadTime}ms`);
+        console.log(`[PerformanceOptimizer] Recorded load time: ${loadTime}ms`);
         this.performanceMetrics.loadTime = this.performanceMetrics.loadTime || [];
         this.performanceMetrics.loadTime.push(loadTime);
 
-        // 只保留最近100次记录
+        // Keep only the last 100 records
         if (this.performanceMetrics.loadTime.length > 100) {
             this.performanceMetrics.loadTime.shift();
         }
     }
 
     /**
-     * 记录渲染时间 - 向后兼容API修复
+     * Record render time - backward-compatible API
      */
     recordRenderTime(renderTime) {
-        console.log(`[PerformanceOptimizer] 记录渲染时间: ${renderTime}ms`);
+        console.log(`[PerformanceOptimizer] Recorded render time: ${renderTime}ms`);
 
-        // 复用现有的renderTime数组
+        // Reuse the existing renderTime array
         this.performanceMetrics.renderTime.push(renderTime);
 
-        // 只保留最近100次记录
+        // Keep only the last 100 records
         if (this.performanceMetrics.renderTime.length > 100) {
             this.performanceMetrics.renderTime.shift();
         }
     }
 
     /**
-     * 清理资源 - 向后兼容API修复
+     * Clean up resources - backward-compatible API
      */
     cleanup() {
-        console.log('[PerformanceOptimizer] 清理资源');
+        console.log('[PerformanceOptimizer] Cleaning up resources');
 
-        // 清理过期缓存
+        // Clean expired cache entries
         this.cleanExpiredCache();
 
-        // 清理性能指标（保留基础结构）
+        // Reset performance metrics (preserving base structure)
         this.performanceMetrics = {
             renderTime: [],
             scrollPerformance: [],
@@ -599,14 +599,14 @@ class PerformanceOptimizer {
     }
 
     /**
-     * 获取性能报告 - 兼容性修复：恢复旧字段结构
+     * Get performance report - compatibility fix restoring legacy fields
      */
     getPerformanceReport() {
         const stats = this.getPerformanceStats();
         const loadTimes = this.performanceMetrics.loadTime || [];
         const renderTimes = this.performanceMetrics.renderTime;
 
-        // 计算平均值
+        // Calculate averages
         const avgLoadTime = loadTimes.length > 0
             ? loadTimes.reduce((a, b) => a + b, 0) / loadTimes.length
             : 0;
@@ -614,11 +614,11 @@ class PerformanceOptimizer {
             ? renderTimes.reduce((a, b) => a + b, 0) / renderTimes.length
             : 0;
 
-        // 估算缓存大小（简化计算）
-        const estimatedCacheSize = this.cache.size * 1024; // 假设每项1KB
+        // Estimate cache size (simplified calculation)
+        const estimatedCacheSize = this.cache.size * 1024; // Assume 1KB per entry
 
         return {
-            // 新结构（保留）
+            // New structure (retained)
             timestamp: new Date().toISOString(),
             summary: {
                 averageRenderTime: parseFloat(stats.averageRenderTime),
@@ -634,7 +634,7 @@ class PerformanceOptimizer {
             },
             recommendations: this.generateRecommendations(stats),
 
-            // 旧结构（兼容性修复）
+            // Legacy structure (backward compatibility)
             cache: {
                 itemCount: this.cache.size,
                 totalSize: estimatedCacheSize,
@@ -649,13 +649,13 @@ class PerformanceOptimizer {
             memory: {
                 used: Math.round(estimatedCacheSize / 1024 / 1024), // MB
                 total: Math.round(estimatedCacheSize / 1024 / 1024), // MB
-                limit: 100 // MB，假设限制
+                limit: 100 // MB, assumed limit
             }
         };
     }
 
     /**
-     * 生成性能建议
+     * Generate performance recommendations
      */
     generateRecommendations(stats) {
         const recommendations = [];
@@ -663,41 +663,41 @@ class PerformanceOptimizer {
         if (parseFloat(stats.cacheHitRate) < 70) {
             recommendations.push({
                 type: 'cache',
-                message: '缓存命中率较低，建议增加缓存时间或预加载策略'
+                message: 'Low cache hit rate; consider increasing cache TTL or adding a preloading strategy'
             });
         }
 
         if (parseFloat(stats.averageRenderTime) > 100) {
             recommendations.push({
                 type: 'render',
-                message: '平均渲染时间较长，建议使用虚拟滚动或减少DOM操作'
+                message: 'High average render time; consider using virtual scrolling or reducing DOM operations'
             });
         }
 
         if (stats.cacheSize > 1000) {
             recommendations.push({
                 type: 'memory',
-                message: '缓存项较多，建议定期清理或优化缓存策略'
+                message: 'Large number of cache entries; consider periodic cleanup or optimizing caching strategy'
             });
         }
 
         return recommendations.length > 0 ? recommendations : [{
             type: 'good',
-            message: '系统性能良好，无明显问题'
+            message: 'System performance is healthy with no noticeable issues'
         }];
     }
 
     /**
-     * 销毁性能优化器
+     * Destroy performance optimizer
      */
     destroy() {
-        console.log('[PerformanceOptimizer] 销毁性能优化器');
+        console.log('[PerformanceOptimizer] Destroying performance optimizer');
 
-        // 清理缓存
+        // Clear caches
         this.cache.clear();
         this.cacheTTL.clear();
 
-        // 断开观察者
+        // Disconnect observers
         this.observers.forEach(observer => {
             observer.disconnect();
         });
@@ -705,6 +705,6 @@ class PerformanceOptimizer {
     }
 }
 
-// 导出到全局
+// Export to global scope
 window.VirtualScroller = VirtualScroller;
 window.PerformanceOptimizer = PerformanceOptimizer;

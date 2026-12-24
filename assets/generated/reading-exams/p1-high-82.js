@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-82",
   "meta": {
-    "title": "Think Small 微观科学",
+    "title": "Think Small",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "172. P1 - Think Small 微观科学.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/172. P1 - Think Small 微观科学【高】/",
-    "legacyFilename": "172. P1 - Think Small 微观科学.html",
+    "pdfFilename": "172. P1 - Think Small.pdf",
+    "legacyPath": "",
+    "legacyFilename": "172. P1 - Think Small.html",
     "questionIntroHtml": "<h3>Questions 1–7</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "training"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/172. P1 - Think Small 微观科学【高】/172. P1 - Think Small 微观科学.html",
-    "pdf": "ReadingPractice/PDF/172. P1 - Think Small 微观科学.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/172. P1 - Think Small/172. P1 - Think Small.html",
+    "pdf": "ReadingPractice/PDF/172. P1 - Think Small.pdf",
     "ieltsHtml": "IELTS/P1/Think Small.html",
     "passageRelease": {
       "passageId": "passage.b007.p1-055.think-small",

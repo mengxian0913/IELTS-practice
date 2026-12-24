@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-227",
   "meta": {
-    "title": "The Whale Goes to Court 鲸鱼油",
+    "title": "The Whale Goes to Court",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "227. P1 - The Whale Goes to Court 鲸鱼油.pdf",
+    "pdfFilename": "227. P1 - The Whale Goes to Court.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "227. P1 - The Whale Goes to Court 鲸鱼油.pdf",
+    "legacyFilename": "227. P1 - The Whale Goes to Court.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "climate"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/227. P1 - The Whale Goes to Court 鲸鱼油/227. P1 - The Whale Goes to Court 鲸鱼油.html",
-    "pdf": "ReadingPractice/PDF/227. P1 - The Whale Goes to Court 鲸鱼油.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/227. P1 - The Whale Goes to Court/227. P1 - The Whale Goes to Court.html",
+    "pdf": "ReadingPractice/PDF/227. P1 - The Whale Goes to Court.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b002.p1-025.whale-goes-to-court",

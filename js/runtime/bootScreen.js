@@ -61,12 +61,12 @@
     }
 
     function complete() {
-        setStage('系统就绪', 100);
+        setStage('System ready', 100);
         setTimeout(hideOverlay, 480);
     }
 
     function fail(errorMessage) {
-        setStage(errorMessage || '启动异常，已启用降级模式', 100);
+        setStage(errorMessage || 'Startup error, running in fallback mode', 100);
         setTimeout(hideOverlay, 800);
     }
 
@@ -86,7 +86,7 @@
             return;
         }
         safetyTimer = setTimeout(function failSafe() {
-            console.warn('[BootScreen] 超过 10 秒未完成，自动隐藏加载层');
+            console.warn('[BootScreen] Timed out after 10s; hiding loading overlay');
             hideOverlay();
         }, 10000);
     }

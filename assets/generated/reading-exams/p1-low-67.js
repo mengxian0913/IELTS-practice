@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-67",
   "meta": {
-    "title": "Scented Plants 植物的味道",
+    "title": "Scented Plants",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "159. P1 - Scented Plants 植物的味道.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/159. P1 - Scented Plants 植物的味道/",
-    "legacyFilename": "159. P1 - Scented Plants 植物的味道.html",
+    "pdfFilename": "159. P1 - Scented Plants.pdf",
+    "legacyPath": "",
+    "legacyFilename": "159. P1 - Scented Plants.html",
     "questionIntroHtml": "",
     "frequencyMonth": "2026-12"
   },
@@ -77,8 +77,8 @@
     "q13": "FALSE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/159. P1 - Scented Plants 植物的味道/159. P1 - Scented Plants 植物的味道.html",
-    "pdf": "ReadingPractice/PDF/159. P1 - Scented Plants 植物的味道.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/159. P1 - Scented Plants/159. P1 - Scented Plants.html",
+    "pdf": "ReadingPractice/PDF/159. P1 - Scented Plants.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b008.p1-063.scented-plants",

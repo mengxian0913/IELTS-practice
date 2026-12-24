@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-08",
   "meta": {
-    "title": "How the Petri dish supports scientific advances 培养皿",
+    "title": "How the Petri dish supports scientific advances",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "105. P2 - How the Petri dish supports scientific advances 培养皿.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/105. P2 - How the Petri dish supports scientific advances 培养皿/",
-    "legacyFilename": "105. P2 - How the Petri dish supports scientific advances 培养皿.html",
+    "pdfFilename": "105. P2 - How the Petri dish supports scientific advances.pdf",
+    "legacyPath": "",
+    "legacyFilename": "105. P2 - How the Petri dish supports scientific advances.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -84,8 +84,8 @@
     "q16": "species"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/105. P2 - How the Petri dish supports scientific advances 培养皿/105. P2 - How the Petri dish supports scientific advances 培养皿.html",
-    "pdf": "ReadingPractice/PDF/105. P2 - How the Petri dish supports scientific advances 培养皿.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/105. P2 - How the Petri dish supports scientific advances/105. P2 - How the Petri dish supports scientific advances.html",
+    "pdf": "ReadingPractice/PDF/105. P2 - How the Petri dish supports scientific advances.pdf",
     "ieltsHtml": null
   },
   "audit": {

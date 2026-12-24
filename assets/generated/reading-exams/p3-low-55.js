@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-55",
   "meta": {
-    "title": "Improving Patient Safety 药品包装设计",
+    "title": "Improving Patient Safety",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "148. P3 - Improving Patient Safety 药品包装设计.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/148. P3 - Improving Patient Safety 药品包装设计/",
-    "legacyFilename": "148. P3 - Improving Patient Safety 药品包装设计.html",
+    "pdfFilename": "148. P3 - Improving Patient Safety.pdf",
+    "legacyPath": "",
+    "legacyFilename": "148. P3 - Improving Patient Safety.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -82,8 +82,8 @@
     "q14": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/148. P3 - Improving Patient Safety 药品包装设计/148. P3 - Improving Patient Safety 药品包装设计.html",
-    "pdf": "ReadingPractice/PDF/148. P3 - Improving Patient Safety 药品包装设计.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/148. P3 - Improving Patient Safety/148. P3 - Improving Patient Safety.html",
+    "pdf": "ReadingPractice/PDF/148. P3 - Improving Patient Safety.pdf",
     "ieltsHtml": "IELTS/P3/Improving Patient Safety.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-032.patient-safety",

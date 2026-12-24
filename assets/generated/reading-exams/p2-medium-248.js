@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-248",
   "meta": {
-    "title": "Introduction to a book about the assessment of carbon footprints 碳足迹",
+    "title": "Introduction to a book about the assessment of carbon footprints",
     "category": "P2",
     "frequency": "high",
     "pdfFilename": "",

@@ -34,7 +34,6 @@
     ];
     const NO_ANSWER_MARKERS = new Set([
         'no answer',
-        '未作答',
         'none',
         'n/a',
         'null',
@@ -71,7 +70,7 @@
 
         const lowered = original.toLowerCase();
 
-        // 处理范围题号（如 q21-22 或 21-22），保留完整键用于展示
+        // Handle question ranges (e.g. q21-22 or 21-22), preserving the full key for display
         const rangeMatch = lowered.match(/^q?(\d+)\s*-\s*(\d+)$/);
         if (rangeMatch) {
             const start = parseInt(rangeMatch[1], 10);
@@ -167,7 +166,7 @@
             if (value.value != null) {
                 return normalizeForComparison(value.value);
             }
-            // 无法提取有效值的对象，返回null
+            // Object with no extractable value; return null
             return { display: null, normalized: null };
         }
 
@@ -178,7 +177,7 @@
 
         const collapsed = str.replace(/\s+/g, ' ').trim();
 
-        // 过滤 [object Object] 这样的无效字符串
+        // Filter out invalid strings like [object Object]
         if (/^\[object\s/i.test(collapsed)) {
             return { display: null, normalized: null };
         }
@@ -689,7 +688,7 @@
             return {
                 category: 'Unknown',
                 frequency: 'unknown',
-                examTitle: record && record.examId ? record.examId : '未知题目'
+                examTitle: record && record.examId ? record.examId : 'Unknown Exam'
             };
         }
 
@@ -724,7 +723,7 @@
         }
 
         if (!metadata.examTitle) {
-            metadata.examTitle = record.title || record.examId || '未知题目';
+            metadata.examTitle = record.title || record.examId || 'Unknown Exam';
         }
 
         metadata.__enrichedMetadata = true;

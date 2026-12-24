@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-249",
   "meta": {
-    "title": "Mystery Drawing 达芬奇画作",
+    "title": "Mystery Drawing",
     "category": "P1",
     "frequency": "medium",
     "frequencyMonth": "2026-12",

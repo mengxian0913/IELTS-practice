@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-144",
   "meta": {
-    "title": "The plan to bring an asteroid to Earth 捕获小行星",
+    "title": "The plan to bring an asteroid to Earth",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "55. P2 - The plan to bring an asteroid to Earth 捕获小行星【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/55. P2 - The plan to bring an asteroid to Earth 捕获小行星【次】/",
-    "legacyFilename": "55. P2 - The plan to bring an asteroid to Earth 捕获小行星【次】.html",
+    "pdfFilename": "55. P2 - The plan to bring an asteroid to Earth.pdf",
+    "legacyPath": "",
+    "legacyFilename": "55. P2 - The plan to bring an asteroid to Earth.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "water"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/55. P2 - The plan to bring an asteroid to Earth 捕获小行星【次】/55. P2 - The plan to bring an asteroid to Earth 捕获小行星【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/55. P2 - The plan to bring an asteroid to Earth 捕获小行星【次】/55. P2 - The plan to bring an asteroid to Earth 捕获小行星【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/55. P2 - The plan to bring an asteroid to Earth/55. P2 - The plan to bring an asteroid to Earth.html",
+    "pdf": "/2. (11.20)[192 ]/55. P2 - The plan to bring an asteroid to Earth/55. P2 - The plan to bring an asteroid to Earth.pdf",
     "ieltsHtml": "IELTS/P2/The plan to bring an asteroid to Earth.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-034.asteroid-earth",

@@ -1,6 +1,6 @@
 {
   "reading": {
-    "root": "三月/",
+    "root": "reading/",
     "exceptions": {
       "special-cases": []
     }

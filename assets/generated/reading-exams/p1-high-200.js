@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-200",
   "meta": {
-    "title": "Australia’s Airborne Dentists 澳洲飞行牙医",
+    "title": "Australia’s Airborne Dentists",
     "category": "P1",
     "frequency": "high",
     "frequencyMonth": "2026-12"

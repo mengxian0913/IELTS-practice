@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-123",
   "meta": {
-    "title": "Bird Migration 鸟类迁徙",
+    "title": "Bird Migration",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "36. P2 - Bird Migration 鸟类迁徙.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/36. P2 - Bird Migration 鸟类迁徙【高】/",
-    "legacyFilename": "36. P2 - Bird Migration 鸟类迁徙【高】.html",
+    "pdfFilename": "36. P2 - Bird Migration.pdf",
+    "legacyPath": "",
+    "legacyFilename": "36. P2 - Bird Migration.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "lost"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/36. P2 - Bird Migration 鸟类迁徙【高】/36. P2 - Bird Migration 鸟类迁徙【高】.html",
-    "pdf": "ReadingPractice/PDF/36. P2 - Bird Migration 鸟类迁徙.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/36. P2 - Bird Migration/36. P2 - Bird Migration.html",
+    "pdf": "ReadingPractice/PDF/36. P2 - Bird Migration.pdf",
     "ieltsHtml": "IELTS/P2/Bird Migration.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-010.bird-migration",
@@ -99,7 +99,7 @@
     "matchStatus": "matched",
     "matchConfidence": 1,
     "verifiedAt": "2026-04-30T00:00:00.000Z",
-    "notes": "Updated from ReadingPractice/PDF/36. P2 - Bird Migration 鸟类迁徙.pdf via pdftotext and pypdf extraction."
+    "notes": "Updated from ReadingPractice/PDF/36. P2 - Bird Migration.pdf via pdftotext and pypdf extraction."
   },
   "questionOrder": [
     "q1",

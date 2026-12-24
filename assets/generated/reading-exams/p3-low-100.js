@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-100",
   "meta": {
-    "title": "Mirror 镜子研究",
+    "title": "Mirror",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "189. P3 - Mirror 镜子研究.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/189. P3 - Mirror 镜子研究/",
-    "legacyFilename": "189. P3 - Mirror 镜子研究.html",
+    "pdfFilename": "189. P3 - Mirror.pdf",
+    "legacyPath": "",
+    "legacyFilename": "189. P3 - Mirror.html",
     "questionIntroHtml": ""
   },
   "passage": {
@@ -78,8 +78,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/189. P3 - Mirror 镜子研究/189. P3 - Mirror 镜子研究.html",
-    "pdf": "ReadingPractice/PDF/189. P3 - Mirror 镜子研究.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/189. P3 - Mirror/189. P3 - Mirror.html",
+    "pdf": "ReadingPractice/PDF/189. P3 - Mirror.pdf",
     "ieltsHtml": null
   },
   "audit": {

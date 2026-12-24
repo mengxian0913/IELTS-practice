@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-188",
   "meta": {
-    "title": "The Significant Role of Mother Tongue in Education 母语教育",
+    "title": "The Significant Role of Mother Tongue in Education",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "95. P3 - The Significant Role of Mother Tongue in Education 母语教育【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/95. P3 - The Significant Role of Mother Tongue in Education 母语教育【次】/",
-    "legacyFilename": "95. P3 - The Significant Role of Mother Tongue in Education 母语教育【次】.html",
+    "pdfFilename": "95. P3 - The Significant Role of Mother Tongue in Education.pdf",
+    "legacyPath": "",
+    "legacyFilename": "95. P3 - The Significant Role of Mother Tongue in Education.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,8 +81,8 @@
     "q14": "YES"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/95. P3 - The Significant Role of Mother Tongue in Education 母语教育【次】/95. P3 - The Significant Role of Mother Tongue in Education 母语教育【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/95. P3 - The Significant Role of Mother Tongue in Education 母语教育【次】/95. P3 - The Significant Role of Mother Tongue in Education 母语教育【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/95. P3 - The Significant Role of Mother Tongue in Education/95. P3 - The Significant Role of Mother Tongue in Education.html",
+    "pdf": "/2. (11.20)[192 ]/95. P3 - The Significant Role of Mother Tongue in Education/95. P3 - The Significant Role of Mother Tongue in Education.pdf",
     "ieltsHtml": "IELTS/P3/The Significant Role of Mother Tongue in Education.html",
     "passageRelease": {
       "passageId": "passage.b011.new-018.the-significant-role-of-mother-tongue-in-education",

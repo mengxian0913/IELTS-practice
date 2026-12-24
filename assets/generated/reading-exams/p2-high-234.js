@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-234",
   "meta": {
-    "title": "How do plants talk to each other 植物交流",
+    "title": "How do plants talk to each other",
     "category": "P2",
     "frequency": "high",
     "sourceDoc": "P2 - How do plants talk to each other(2).docx",

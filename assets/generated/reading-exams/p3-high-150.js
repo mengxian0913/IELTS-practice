@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-150",
   "meta": {
-    "title": "A closer examination of a study on verbal and non-verbal messages 语言表达研究",
+    "title": "A closer examination of a study on verbal and non-verbal messages",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "60. P3 - A closer examination of a study on verbal and non-verbal messages 语言表达研究【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/60. P3 - A closer examination of a study on verbal and non-verbal messages 语言表达研究【高】/",
-    "legacyFilename": "60. P3 - A closer examination of a study on verbal and non-verbal messages 语言表达研究【高】.html",
+    "pdfFilename": "60. P3 - A closer examination of a study on verbal and non-verbal messages.pdf",
+    "legacyPath": "",
+    "legacyFilename": "60. P3 - A closer examination of a study on verbal and non-verbal messages.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,8 +81,8 @@
     "q14": "C"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/60. P3 - A closer examination of a study on verbal and non-verbal messages 语言表达研究【高】/60. P3 - A closer examination of a study on verbal and non-verbal messages 语言表达研究【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/60. P3 - A closer examination of a study on verbal and non-verbal messages 语言表达研究【高】/60. P3 - A closer examination of a study on verbal and non-verbal messages 语言表达研究【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/60. P3 - A closer examination of a study on verbal and non-verbal messages/60. P3 - A closer examination of a study on verbal and non-verbal messages.html",
+    "pdf": "/2. (11.20)[192 ]/60. P3 - A closer examination of a study on verbal and non-verbal messages/60. P3 - A closer examination of a study on verbal and non-verbal messages.pdf",
     "ieltsHtml": "IELTS/P3/A closer examination of a study on verbal and non-verbal messages.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-005.verbal-messages",

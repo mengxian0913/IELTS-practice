@@ -7,11 +7,11 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-240",
   "meta": {
-    "title": "Coins - the first form of money 硬币起源",
+    "title": "Coins - the first form of money",
     "category": "P2",
     "frequency": "medium",
     "pdfFilename": "",
-    "legacyPath": "/Users/hissin/工程/lelts-new/",
+    "legacyPath": "",
     "legacyFilename": "P2 - Coins.docx",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
@@ -79,7 +79,7 @@
     "q13": "inflation"
   },
   "sourceRefs": {
-    "docx": "/Users/hissin/工程/lelts-new/P2 - Coins.docx",
+    "docx": "/Users/hissin//lelts-new/P2 - Coins.docx",
     "passageRelease": {
       "passageId": "passage.b005.p2-045.coins-first-money",
       "month": "2026-12",

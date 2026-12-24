@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-40",
   "meta": {
-    "title": "Dyes and fabric dyeing 染料的历史",
+    "title": "Dyes and fabric dyeing",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "134. P1 - Dyes and fabric dyeing 染料的历史.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/134. P1 - Dyes and fabric dyeing 染料的历史/",
-    "legacyFilename": "134. P1 - Dyes and fabric dyeing 染料的历史.html",
+    "pdfFilename": "134. P1 - Dyes and fabric dyeing.pdf",
+    "legacyPath": "",
+    "legacyFilename": "134. P1 - Dyes and fabric dyeing.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "chemistry"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/134. P1 - Dyes and fabric dyeing 染料的历史/134. P1 - Dyes and fabric dyeing 染料的历史.html",
-    "pdf": "ReadingPractice/PDF/134. P1 - Dyes and fabric dyeing 染料的历史.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/134. P1 - Dyes and fabric dyeing/134. P1 - Dyes and fabric dyeing.html",
+    "pdf": "ReadingPractice/PDF/134. P1 - Dyes and fabric dyeing.pdf",
     "ieltsHtml": "IELTS/P1/Dyes and fabric dyeing.html",
     "passageRelease": {
       "passageId": "passage.b003.p1-054.dyes-fabric-dyeing",

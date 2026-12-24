@@ -241,7 +241,7 @@
             const label = global.document.createElement('span');
             label.className = 'listening-suite-message';
             label.setAttribute('role', 'status');
-            label.textContent = notice || ({ simulation: '模拟模式 · 四个 Part 统一提交', classic: '经典模式 · 提交后自动进入下一 Part', stationary: '驻足模式 · 提交后回看，再进入下一 Part' })[mode];
+            label.textContent = notice || ({ simulation: 'Simulation Mode · Submit all 4 parts together', classic: 'Classic Mode · Auto-advance after submitting each part', stationary: 'Stationary Mode · Review after submitting, then continue' })[mode];
             toolbar.appendChild(label);
         }
 
@@ -372,7 +372,7 @@
             if (finished) return;
             if (pendingSubmission) {
                 post('SIMULATION_SUBMIT', pendingSubmission);
-                showNotice('正在保存整套听力结果…');
+                showNotice('Saving listening suite results...');
                 return;
             }
             const entries = [];
@@ -380,7 +380,7 @@
                 const slot = slots.get(entry.examId);
                 const snapshot = slot?.ready && slot.frame.contentWindow.__listeningBridgeSnapshot?.();
                 if (!snapshot?.scoreInfo?.total) {
-                    showNotice('Part 尚未加载完成或答案不可用，请等待后重试。');
+                    showNotice('Part is not ready or answers are unavailable. Please wait and try again.');
                     return;
                 }
                 const draft = draftFor(slot);
@@ -398,7 +398,7 @@
                 ...timerPayload()
             });
             post('SIMULATION_SUBMIT', pendingSubmission);
-            showNotice('正在保存整套听力结果…');
+            showNotice('Saving listening suite results...');
             [1200, 3000, 6000].forEach((delay) => retries.push(global.setTimeout(() => {
                 if (pendingSubmission && !finished) post('SIMULATION_SUBMIT', pendingSubmission);
             }, delay)));
@@ -464,9 +464,9 @@
                             finished = true;
                             clearRecovery();
                             retries.forEach(global.clearTimeout);
-                            showNotice('整套听力已保存。');
+                            showNotice('Listening suite saved.');
                             global.close();
-                        } else showNotice('保存失败，进度已保留。请点击 Retry submit 重试。');
+                        } else showNotice('Save failed. Your progress is preserved. Click Retry submit to try again.');
                         return true;
                     }
                     // The reused window can receive a previous part's receipt after navigation.

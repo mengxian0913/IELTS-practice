@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-211",
   "meta": {
-    "title": "Ahead of its time 新西兰头骨",
+    "title": "Ahead of its time",
     "category": "P1",
     "frequency": "medium",
     "frequencyMonth": "2026-12"

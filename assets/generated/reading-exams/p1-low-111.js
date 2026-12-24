@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-111",
   "meta": {
-    "title": "The Rise and Fall of Detective Stories 侦探小说的兴衰",
+    "title": "The Rise and Fall of Detective Stories",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "25. P1 - The Rise and Fall of Detective Stories 侦探小说的兴衰.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/25. P1 - The Rise and Fall of Detective Stories 侦探小说的兴衰/",
-    "legacyFilename": "25. P1 - The Rise and Fall of Detective Stories 侦探小说的兴衰.html",
+    "pdfFilename": "25. P1 - The Rise and Fall of Detective Stories.pdf",
+    "legacyPath": "",
+    "legacyFilename": "25. P1 - The Rise and Fall of Detective Stories.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "beneficial"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/25. P1 - The Rise and Fall of Detective Stories 侦探小说的兴衰/25. P1 - The Rise and Fall of Detective Stories 侦探小说的兴衰.html",
-    "pdf": "ReadingPractice/PDF/25. P1 - The Rise and Fall of Detective Stories 侦探小说的兴衰.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/25. P1 - The Rise and Fall of Detective Stories/25. P1 - The Rise and Fall of Detective Stories.html",
+    "pdf": "ReadingPractice/PDF/25. P1 - The Rise and Fall of Detective Stories.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b008.p1-064.rise-fall-detective-stories",

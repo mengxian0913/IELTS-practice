@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-73",
   "meta": {
-    "title": "The Power of Smell 嗅觉的力量",
+    "title": "The Power of Smell",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "164. P2 - The Power of Smell 嗅觉的力量.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/164. P2 - The Power of Smell 嗅觉的力量/",
-    "legacyFilename": "164. P2 - The Power of Smell 嗅觉的力量.html",
+    "pdfFilename": "164. P2 - The Power of Smell.pdf",
+    "legacyPath": "",
+    "legacyFilename": "164. P2 - The Power of Smell.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "childhood"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/164. P2 - The Power of Smell 嗅觉的力量/164. P2 - The Power of Smell 嗅觉的力量.html",
-    "pdf": "ReadingPractice/PDF/164. P2 - The Power of Smell 嗅觉的力量.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/164. P2 - The Power of Smell/164. P2 - The Power of Smell.html",
+    "pdf": "ReadingPractice/PDF/164. P2 - The Power of Smell.pdf",
     "ieltsHtml": "IELTS/P2/The Power of Smell.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-036.power-of-smell",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-06",
   "meta": {
-    "title": "Biomimicry 仿生学",
+    "title": "Biomimicry",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "103. P2 - Biomimicry 仿生学.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/103. P2 - Biomimicry 仿生学/",
-    "legacyFilename": "103. P2 - Biomimicry 仿生学.html",
+    "pdfFilename": "103. P2 - Biomimicry.pdf",
+    "legacyPath": "",
+    "legacyFilename": "103. P2 - Biomimicry.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "fans"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/103. P2 - Biomimicry 仿生学/103. P2 - Biomimicry 仿生学.html",
-    "pdf": "ReadingPractice/PDF/103. P2 - Biomimicry 仿生学.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/103. P2 - Biomimicry/103. P2 - Biomimicry.html",
+    "pdf": "ReadingPractice/PDF/103. P2 - Biomimicry.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b005.p2-052.biomimicry",

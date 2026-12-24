@@ -2,22 +2,22 @@
 
 /* ===== js/components/SystemDiagnostics.js ===== */
 /**
- * 系统诊断和修复工具
- * 合并了索引验证、通信测试、通信恢复和错误修复功能
+ * System Diagnostics and Repair Utility
+ * Combines index validation, communication testing, connection recovery, and error fixing
  */
 class SystemDiagnostics {
     constructor() {
-        // 索引验证相关
+        // Index validation state
         this.validationResults = [];
         this.totalChecked = 0;
         this.successCount = 0;
         this.failureCount = 0;
 
-        // 通信测试相关
+        // Communication testing state
         this.testResults = [];
         this.activeTests = new Map();
 
-        // 通信恢复相关
+        // Communication recovery state
         this.activeConnections = new Map();
         this.failedConnections = new Set();
         this.recoveryAttempts = new Map();
@@ -25,23 +25,23 @@ class SystemDiagnostics {
         this.heartbeatInterval = 5000;
         this.recoveryStrategies = new Map();
 
-        // 错误修复相关
+        // Error repair state
         this.fixStrategies = new Map();
         this.fixHistory = [];
         this.brokenExams = [];
 
-        // 初始化
+        // Initialize
         this.registerDefaultStrategies();
         this.registerRecoveryStrategies();
         this.startHeartbeat();
 
-        console.log('[SystemDiagnostics] 系统诊断工具已初始化');
+        console.log('[SystemDiagnostics] System diagnostics utility initialized');
     }
 
-    // ==================== 索引验证功能 ====================
+    // ==================== Index Validation ====================
 
     /**
-     * 验证单个题目文件
+     * Validate a single exam file
      */
     async validateExamFile(exam) {
         const fullPath = exam.path + exam.filename;
@@ -56,7 +56,7 @@ class SystemDiagnostics {
                     title: exam.title,
                     path: fullPath,
                     status: 'success',
-                    message: '文件存在且可访问'
+                    message: 'File exists and is accessible'
                 };
             } else {
                 this.failureCount++;
@@ -65,7 +65,7 @@ class SystemDiagnostics {
                     title: exam.title,
                     path: fullPath,
                     status: 'error',
-                    message: `HTTP ${response.status}: 文件不存在或无法访问`
+                    message: `HTTP ${response.status}: File not found or inaccessible`
                 };
             }
         } catch (error) {
@@ -75,16 +75,16 @@ class SystemDiagnostics {
                 title: exam.title,
                 path: fullPath,
                 status: 'error',
-                message: `网络错误: ${error.message}`
+                message: `Network error: ${error.message}`
             };
         }
     }
 
     /**
-     * 验证所有题目
+     * Validate all exams
      */
     async validateAllExams(examIndex) {
-        console.log('[SystemDiagnostics] 开始验证题目索引...');
+        console.log('[SystemDiagnostics] Starting exam index validation...');
         this.validationResults = [];
         this.totalChecked = 0;
         this.successCount = 0;
@@ -97,13 +97,13 @@ class SystemDiagnostics {
 
         this.validationResults = await Promise.all(promises);
         const report = this.generateValidationReport();
-        console.log('[SystemDiagnostics] 验证完成:', report);
+        console.log('[SystemDiagnostics] Validation complete:', report);
 
         return report;
     }
 
     /**
-     * 生成验证报告
+     * Generate validation report
      */
     generateValidationReport() {
         const failedExams = this.validationResults.filter(result => result.status === 'error');
@@ -120,10 +120,10 @@ class SystemDiagnostics {
         };
     }
 
-    // ==================== 通信测试功能 ====================
+    // ==================== Communication Testing ====================
 
     /**
-     * 测试单个题目的通信功能
+     * Test communication for a single exam
      */
     async testExamCommunication(examId, timeout = 10000, examIndex = null) {
         const index = Array.isArray(examIndex)
@@ -134,17 +134,17 @@ class SystemDiagnostics {
             return {
                 examId,
                 success: false,
-                error: '题目不存在于索引中',
+                error: 'Exam not found in index',
                 timestamp: Date.now()
             };
         }
 
-        console.log(`[SystemDiagnostics] 开始测试题目通信: ${exam.title}`);
+        console.log(`[SystemDiagnostics] Starting communication test for exam: ${exam.title}`);
 
         try {
             const fullPath = exam.path + exam.filename;
 
-            // 打开题目页面
+            // Open exam page
             const examWindow = window.open(fullPath, `comm_test_${examId}`,
                 'width=1000,height=700,scrollbars=yes,resizable=yes');
 
@@ -153,26 +153,26 @@ class SystemDiagnostics {
                     examId,
                     examTitle: exam.title,
                     success: false,
-                    error: '无法打开题目窗口，请检查弹窗设置',
+                    error: 'Unable to open exam window; please check popup settings',
                     timestamp: Date.now()
                 };
             }
 
-            // 等待页面加载
+            // Wait for page to load
             await this.sleep(3000);
 
-            // 检查窗口是否仍然打开
+            // Check if window is still open
             if (examWindow.closed) {
                 return {
                     examId,
                     examTitle: exam.title,
                     success: false,
-                    error: '题目窗口意外关闭',
+                    error: 'Exam window closed unexpectedly',
                     timestamp: Date.now()
                 };
             }
 
-            // 发送测试消息
+            // Send test message
             const testMessage = {
                 type: 'COMMUNICATION_TEST',
                 data: {
@@ -187,7 +187,7 @@ class SystemDiagnostics {
                 window.location.protocol === 'file:' ? '*' : window.location.origin
             );
 
-            // 等待响应
+            // Wait for response
             const result = await new Promise((resolve) => {
                 const timeoutId = setTimeout(() => {
                     cleanup();
@@ -195,7 +195,7 @@ class SystemDiagnostics {
                         examId,
                         examTitle: exam.title,
                         success: false,
-                        error: '通信测试超时',
+                        error: 'Communication test timed out',
                         timestamp: Date.now()
                     });
                 }, timeout);
@@ -241,10 +241,10 @@ class SystemDiagnostics {
     }
 
     /**
-     * 批量测试通信功能
+     * Batch test communication
      */
     async testMultipleExams(examIds, concurrency = 3, examIndex = null) {
-        console.log(`[SystemDiagnostics] 开始批量测试 ${examIds.length} 个题目的通信功能`);
+        console.log(`[SystemDiagnostics] Starting batch communication test for ${examIds.length} exams`);
 
         const index = Array.isArray(examIndex)
             ? examIndex
@@ -269,14 +269,14 @@ class SystemDiagnostics {
             timestamp: Date.now()
         };
 
-        console.log('[SystemDiagnostics] 批量通信测试完成:', report.summary);
+        console.log('[SystemDiagnostics] Batch communication test complete:', report.summary);
         return report;
     }
 
-    // ==================== 通信恢复功能 ====================
+    // ==================== Communication Recovery ====================
 
     /**
-     * 注册恢复策略
+     * Register recovery strategies
      */
     registerRecoveryStrategies() {
         this.recoveryStrategies.set('connection_lost', this.recoverConnectionLost.bind(this));
@@ -286,7 +286,7 @@ class SystemDiagnostics {
     }
 
     /**
-     * 启动心跳检测
+     * Start heartbeat checks
      */
     startHeartbeat() {
         setInterval(() => {
@@ -295,7 +295,7 @@ class SystemDiagnostics {
     }
 
     /**
-     * 检查连接状态
+     * Check active connection statuses
      */
     checkConnections() {
         this.activeConnections.forEach((connection, examId) => {
@@ -303,7 +303,7 @@ class SystemDiagnostics {
                 if (connection.window && connection.window.closed) {
                     this.handleConnectionLost(examId, 'window_closed');
                 } else {
-                    // 发送心跳消息
+                    // Send heartbeat message
                     connection.window.postMessage({
                         type: 'HEARTBEAT',
                         timestamp: Date.now()
@@ -316,10 +316,10 @@ class SystemDiagnostics {
     }
 
     /**
-     * 处理连接丢失
+     * Handle lost connection
      */
     handleConnectionLost(examId, reason) {
-        console.warn(`[SystemDiagnostics] 连接丢失: ${examId}, 原因: ${reason}`);
+        console.warn(`[SystemDiagnostics] Connection lost: ${examId}, reason: ${reason}`);
 
         this.failedConnections.add(examId);
         const connection = this.activeConnections.get(examId);
@@ -327,18 +327,18 @@ class SystemDiagnostics {
             this.activeConnections.delete(examId);
         }
 
-        // 尝试恢复
+        // Attempt recovery
         this.attemptRecovery(examId, reason);
     }
 
     /**
-     * 尝试恢复连接
+     * Attempt to recover connection
      */
     async attemptRecovery(examId, reason) {
         const attempts = this.recoveryAttempts.get(examId) || 0;
 
         if (attempts >= this.maxRecoveryAttempts) {
-            console.error(`[SystemDiagnostics] 恢复失败，已达到最大尝试次数: ${examId}`);
+            console.error(`[SystemDiagnostics] Recovery failed; max attempts reached: ${examId}`);
             return;
         }
 
@@ -348,73 +348,73 @@ class SystemDiagnostics {
         if (strategy) {
             await strategy(examId);
         } else {
-            console.warn(`[SystemDiagnostics] 未找到恢复策略: ${reason}`);
+            console.warn(`[SystemDiagnostics] No recovery strategy found: ${reason}`);
         }
     }
 
     /**
-     * 恢复策略：连接丢失
+     * Recovery strategy: connection lost
      */
     async recoverConnectionLost(examId) {
-        console.log(`[SystemDiagnostics] 尝试恢复连接: ${examId}`);
-        // 重新建立连接的逻辑
+        console.log(`[SystemDiagnostics] Attempting to recover connection: ${examId}`);
+        // Logic to re-establish connection
     }
 
     /**
-     * 恢复策略：消息超时
+     * Recovery strategy: message timeout
      */
     async recoverMessageTimeout(examId) {
-        console.log(`[SystemDiagnostics] 恢复消息超时: ${examId}`);
-        // 重新发送消息的逻辑
+        console.log(`[SystemDiagnostics] Recovering from message timeout: ${examId}`);
+        // Logic to resend message
     }
 
     /**
-     * 恢复策略：窗口关闭
+     * Recovery strategy: window closed
      */
     async recoverWindowClosed(examId) {
-        console.log(`[SystemDiagnostics] 恢复关闭窗口: ${examId}`);
-        // 重新打开窗口的逻辑
+        console.log(`[SystemDiagnostics] Recovering from closed window: ${examId}`);
+        // Logic to reopen window
     }
 
     /**
-     * 恢复策略：权限拒绝
+     * Recovery strategy: permission denied
      */
     async recoverPermissionDenied(examId) {
-        console.log(`[SystemDiagnostics] 恢复权限拒绝: ${examId}`);
-        // 请求权限或使用替代方案
+        console.log(`[SystemDiagnostics] Recovering from permission denied: ${examId}`);
+        // Request permission or use an alternative approach
     }
 
-    // ==================== 错误修复功能 ====================
+    // ==================== Error Repair ====================
 
     /**
-     * 注册修复策略
+     * Register default fix strategies
      */
     registerDefaultStrategies() {
-        // 索引验证修复策略
+        // Index validation fix strategies
         this.registerFixStrategy('file_not_found', this.fixFileNotFound.bind(this));
         this.registerFixStrategy('path_format_error', this.fixPathFormat.bind(this));
         this.registerFixStrategy('filename_mismatch', this.fixFilenameMismatch.bind(this));
         this.registerFixStrategy('missing_field', this.fixMissingField.bind(this));
 
-        // 通信错误修复策略
+        // Communication error fix strategies
         this.registerFixStrategy('connection_lost', this.fixConnectionLost.bind(this));
         this.registerFixStrategy('message_timeout', this.fixMessageTimeout.bind(this));
         this.registerFixStrategy('window_blocked', this.fixWindowBlocked.bind(this));
     }
 
     /**
-     * 注册修复策略
+     * Register a fix strategy
      */
     registerFixStrategy(errorType, strategy) {
         this.fixStrategies.set(errorType, strategy);
     }
 
     /**
-     * 修复文件不存在错误
+     * Fix file-not-found error
      */
     async fixFileNotFound(exam) {
-        console.log(`[SystemDiagnostics] 修复文件不存在: ${exam.title}`);
-        // 实现文件路径修复逻辑
+        console.log(`[SystemDiagnostics] Fixing missing file: ${exam.title}`);
+        // Implement file path repair logic
         return {
             examId: exam.id,
             fixed: true,
@@ -424,11 +424,11 @@ class SystemDiagnostics {
     }
 
     /**
-     * 修复路径格式错误
+     * Fix path format error
      */
     async fixPathFormat(exam) {
-        console.log(`[SystemDiagnostics] 修复路径格式: ${exam.title}`);
-        // 实现路径格式修复逻辑
+        console.log(`[SystemDiagnostics] Fixing path format: ${exam.title}`);
+        // Implement path format repair logic
         return {
             examId: exam.id,
             fixed: true,
@@ -437,11 +437,11 @@ class SystemDiagnostics {
     }
 
     /**
-     * 修复文件名不匹配
+     * Fix filename mismatch
      */
     async fixFilenameMismatch(exam) {
-        console.log(`[SystemDiagnostics] 修复文件名不匹配: ${exam.title}`);
-        // 实现文件名修复逻辑
+        console.log(`[SystemDiagnostics] Fixing filename mismatch: ${exam.title}`);
+        // Implement filename repair logic
         return {
             examId: exam.id,
             fixed: true,
@@ -450,11 +450,11 @@ class SystemDiagnostics {
     }
 
     /**
-     * 修复缺失字段
+     * Fix missing field
      */
     async fixMissingField(exam, field) {
-        console.log(`[SystemDiagnostics] 修复缺失字段: ${exam.title}, 字段: ${field}`);
-        // 实现字段补充逻辑
+        console.log(`[SystemDiagnostics] Fixing missing field: ${exam.title}, field: ${field}`);
+        // Implement missing field backfill logic
         return {
             examId: exam.id,
             fixed: true,
@@ -464,27 +464,27 @@ class SystemDiagnostics {
     }
 
     /**
-     * 修复连接丢失
+     * Fix lost connection
      */
     async fixConnectionLost(examId) {
-        console.log(`[SystemDiagnostics] 修复连接丢失: ${examId}`);
+        console.log(`[SystemDiagnostics] Fixing lost connection: ${examId}`);
         return await this.recoverConnectionLost(examId);
     }
 
     /**
-     * 修复消息超时
+     * Fix message timeout
      */
     async fixMessageTimeout(examId) {
-        console.log(`[SystemDiagnostics] 修复消息超时: ${examId}`);
+        console.log(`[SystemDiagnostics] Fixing message timeout: ${examId}`);
         return await this.recoverMessageTimeout(examId);
     }
 
     /**
-     * 修复窗口被阻止
+     * Fix blocked window
      */
     async fixWindowBlocked(examId) {
-        console.log(`[SystemDiagnostics] 修复窗口被阻止: ${examId}`);
-        // 实现替代方案
+        console.log(`[SystemDiagnostics] Fixing blocked window: ${examId}`);
+        // Implement fallback strategy
         return {
             examId: examId,
             fixed: true,
@@ -493,10 +493,10 @@ class SystemDiagnostics {
     }
 
     /**
-     * 自动修复检测到的问题
+     * Automatically repair detected issues
      */
     async autoFixIssues(issues) {
-        console.log(`[SystemDiagnostics] 开始自动修复 ${issues.length} 个问题`);
+        console.log(`[SystemDiagnostics] Starting auto-fix for ${issues.length} issues`);
 
         const results = [];
         for (const issue of issues) {
@@ -506,7 +506,7 @@ class SystemDiagnostics {
                     const result = await strategy(issue.exam, issue.details);
                     results.push(result);
                 } catch (error) {
-                    console.error(`[SystemDiagnostics] 修复失败:`, error);
+                    console.error(`[SystemDiagnostics] Fix failed:`, error);
                     results.push({
                         examId: issue.exam.id,
                         fixed: false,
@@ -514,26 +514,26 @@ class SystemDiagnostics {
                     });
                 }
             } else {
-                console.warn(`[SystemDiagnostics] 未找到修复策略: ${issue.type}`);
+                console.warn(`[SystemDiagnostics] No fix strategy found: ${issue.type}`);
                 results.push({
                     examId: issue.exam.id,
                     fixed: false,
-                    error: `未找到修复策略: ${issue.type}`
+                    error: `No fix strategy found: ${issue.type}`
                 });
             }
         }
 
-        console.log(`[SystemDiagnostics] 修复完成，成功: ${results.filter(r => r.fixed).length}/${results.length}`);
+        console.log(`[SystemDiagnostics] Auto-fix complete, succeeded: ${results.filter(r => r.fixed).length}/${results.length}`);
         return results;
     }
 
-    // ==================== 综合诊断功能 ====================
+    // ==================== Full Diagnostics ====================
 
     /**
-     * 执行完整的系统诊断
+     * Run full system diagnostics
      */
     async fullSystemDiagnostics() {
-        console.log('[SystemDiagnostics] 开始完整系统诊断...');
+        console.log('[SystemDiagnostics] Starting full system diagnostics...');
 
         const examIndex = await window.resolveActiveLibraryIndex();
         const diagnosticReport = {
@@ -544,35 +544,35 @@ class SystemDiagnostics {
             recommendations: []
         };
 
-        // 1. 索引验证
+        // 1. Index validation
         if (examIndex.length > 0) {
             try {
                 diagnosticReport.indexValidation = await this.validateAllExams(examIndex);
 
-                // 如果有失败的题目，进行通信测试
+                // If any exams failed, run communication tests
                 if (diagnosticReport.indexValidation.failedExams.length > 0) {
                     const failedExamIds = diagnosticReport.indexValidation.failedExams.map(exam => exam.id);
-                    diagnosticReport.communicationTest = await this.testMultipleExams(failedExamIds.slice(0, 5), 3, examIndex); // 限制测试数量
+                    diagnosticReport.communicationTest = await this.testMultipleExams(failedExamIds.slice(0, 5), 3, examIndex); // Limit test count
                 }
             } catch (error) {
-                console.error('[SystemDiagnostics] 索引验证失败:', error);
+                console.error('[SystemDiagnostics] Index validation failed:', error);
                 diagnosticReport.issues.push({
                     type: 'validation_error',
-                    message: `索引验证失败: ${error.message}`
+                    message: `Index validation failed: ${error.message}`
                 });
             }
         }
 
-        // 2. 生成问题分析和建议
+        // 2. Analyze issues and generate recommendations
         diagnosticReport.issues = this.analyzeIssues(diagnosticReport);
         diagnosticReport.recommendations = this.generateRecommendations(diagnosticReport);
 
-        console.log('[SystemDiagnostics] 系统诊断完成');
+        console.log('[SystemDiagnostics] System diagnostics complete');
         return diagnosticReport;
     }
 
     /**
-     * 分析问题
+     * Analyze detected issues
      */
     analyzeIssues(report) {
         const issues = [];
@@ -583,12 +583,12 @@ class SystemDiagnostics {
                 if (summary.successRate < 50) {
                     issues.push({
                         type: 'critical',
-                        message: `超过50%的题目文件无法访问，成功率仅${summary.successRate}%`
+                        message: `Over 50% of exam files are inaccessible (success rate: ${summary.successRate}%)`
                     });
                 } else if (summary.successRate < 80) {
                     issues.push({
                         type: 'warning',
-                        message: `部分题目文件无法访问，成功率为${summary.successRate}%`
+                        message: `Some exam files are inaccessible (success rate: ${summary.successRate}%)`
                     });
                 }
             }
@@ -599,7 +599,7 @@ class SystemDiagnostics {
             if (summary.failed > 0) {
                 issues.push({
                     type: 'communication_error',
-                    message: `${summary.failed}个题目通信测试失败`
+                    message: `${summary.failed} exam(s) failed the communication test`
                 });
             }
         }
@@ -608,7 +608,7 @@ class SystemDiagnostics {
     }
 
     /**
-     * 生成建议
+     * Generate recommendations
      */
     generateRecommendations(report) {
         const recommendations = [];
@@ -616,14 +616,14 @@ class SystemDiagnostics {
         if (report.indexValidation && report.indexValidation.failedExams.length > 0) {
             recommendations.push({
                 type: 'file_check',
-                message: '检查题目文件路径和文件是否存在',
+                message: 'Verify exam file paths and confirm the files exist',
                 action: 'verify_file_paths'
             });
 
             if (report.communicationTest && report.communicationTest.summary.failed > 0) {
                 recommendations.push({
                     type: 'communication_config',
-                    message: '检查浏览器弹窗设置和跨窗口通信配置',
+                    message: 'Check browser popup settings and cross-window communication configuration',
                     action: 'check_browser_settings'
                 });
             }
@@ -632,37 +632,37 @@ class SystemDiagnostics {
         return recommendations;
     }
 
-    // ==================== 工具方法 ====================
+    // ==================== Utilities ====================
 
     /**
-     * 延迟函数
+     * Delay helper
      */
     sleep(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
 
     /**
-     * 生成诊断报告HTML
+     * Generate diagnostic report HTML
      */
     generateReportHTML(report) {
         return `
             <div class="system-diagnostics-report">
-                <h3>系统诊断报告</h3>
-                <p><strong>诊断时间:</strong> ${new Date(report.timestamp).toLocaleString()}</p>
+                <h3>System Diagnostics Report</h3>
+                <p><strong>Run Time:</strong> ${new Date(report.timestamp).toLocaleString()}</p>
 
                 ${report.indexValidation ? `
                 <div class="validation-results">
-                    <h4>索引验证结果</h4>
-                    <p>总计: ${report.indexValidation.summary.total} |
-                       成功: ${report.indexValidation.summary.success} |
-                       失败: ${report.indexValidation.summary.failed} |
-                       成功率: ${report.indexValidation.summary.successRate}%</p>
+                    <h4>Index Validation Results</h4>
+                    <p>Total: ${report.indexValidation.summary.total} |
+                       Passed: ${report.indexValidation.summary.success} |
+                       Failed: ${report.indexValidation.summary.failed} |
+                       Success Rate: ${report.indexValidation.summary.successRate}%</p>
                 </div>
                 ` : ''}
 
                 ${report.issues.length > 0 ? `
                 <div class="issues">
-                    <h4>发现的问题</h4>
+                    <h4>Detected Issues</h4>
                     <ul>
                         ${report.issues.map(issue => `<li class="issue-${issue.type}">${issue.message}</li>`).join('')}
                     </ul>
@@ -671,7 +671,7 @@ class SystemDiagnostics {
 
                 ${report.recommendations.length > 0 ? `
                 <div class="recommendations">
-                    <h4>建议</h4>
+                    <h4>Recommendations</h4>
                     <ul>
                         ${report.recommendations.map(rec => `<li>${rec.message}</li>`).join('')}
                     </ul>
@@ -682,17 +682,17 @@ class SystemDiagnostics {
     }
 
     /**
-     * 销毁诊断工具
+     * Destroy diagnostics utility
      */
     destroy() {
-        // 清理活动连接
+        // Close active connections
         this.activeConnections.forEach((connection) => {
             if (connection.window && !connection.window.closed) {
                 connection.window.close();
             }
         });
 
-        // 清理数据
+        // Clear state
         this.activeConnections.clear();
         this.failedConnections.clear();
         this.recoveryAttempts.clear();
@@ -700,18 +700,18 @@ class SystemDiagnostics {
         this.validationResults = [];
         this.fixHistory = [];
 
-        console.log('[SystemDiagnostics] 系统诊断工具已销毁');
+        console.log('[SystemDiagnostics] System diagnostics utility destroyed');
     }
 }
 
-// 导出到全局
+// Export to global scope
 window.SystemDiagnostics = SystemDiagnostics;
 
 
 /* ===== js/components/PerformanceOptimizer.js ===== */
 /**
- * 虚拟滚动器组件
- * 用于处理大量数据的高性能渲染
+ * Virtual Scroller Component
+ * High-performance rendering for large datasets
  */
 class VirtualScroller {
     constructor(container, items, renderer, options = {}) {
@@ -739,10 +739,10 @@ class VirtualScroller {
     }
 
     /**
-     * 初始化虚拟滚动器
+     * Initialize virtual scroller
      */
     initialize() {
-        console.log('[VirtualScroller] 初始化虚拟滚动器', {
+        console.log('[VirtualScroller] Initializing virtual scroller', {
             items: this.items.length,
             itemHeight: this.itemHeight,
             containerHeight: this.containerHeight
@@ -755,15 +755,15 @@ class VirtualScroller {
     }
 
     /**
-     * 设置滚动容器
+     * Set up scroll container
      */
     setupScrollContainer() {
         this.updateLayoutMetrics();
 
-        // 计算总高度
+        // Calculate total height
         this.totalHeight = this.getTotalHeight();
 
-        // 设置容器样式
+        // Configure container styles
         this.container.style.display = 'block';
         this.container.style.gridTemplateColumns = 'none';
         this.container.style.gap = '0px';
@@ -772,19 +772,19 @@ class VirtualScroller {
         this.container.style.overflowX = 'hidden';
         this.container.style.height = `${this.containerHeight}px`;
 
-        // 创建虚拟内容区域
+        // Create virtual content viewport
         this.viewport = document.createElement('div');
         this.viewport.style.position = 'relative';
         this.viewport.style.height = `${this.totalHeight}px`;
         this.viewport.style.width = '100%';
 
-        // 清空容器并添加视窗
+        // Clear container and append viewport
         this.container.innerHTML = '';
         this.container.appendChild(this.viewport);
     }
 
     /**
-     * 计算可见范围
+     * Calculate visible item range
      */
     calculateVisibleRange() {
         const scrollTop = this.container.scrollTop;
@@ -805,7 +805,7 @@ class VirtualScroller {
     }
 
     /**
-     * 渲染可见元素
+     * Render visible elements
      */
     renderVisible() {
         const applyPosition = (element, index) => {
@@ -835,7 +835,7 @@ class VirtualScroller {
             element.style.boxSizing = 'border-box';
         };
 
-        // 清理不可见的元素
+        // Remove elements outside the visible range
         this.renderedItems.forEach((element, index) => {
             if (index < this.visibleStart || index > this.visibleEnd) {
                 element.remove();
@@ -843,7 +843,7 @@ class VirtualScroller {
             }
         });
 
-        // 渲染可见的元素
+        // Render visible elements
         for (let i = this.visibleStart; i <= this.visibleEnd; i++) {
             let element = this.renderedItems.get(i);
             if (!element) {
@@ -858,13 +858,13 @@ class VirtualScroller {
     }
 
     /**
-     * 设置滚动监听器
+     * Set up scroll listener
      */
     setupScrollListener() {
         let scrollTimer = null;
 
         const onScroll = () => {
-            // 使用防抖优化滚动性能
+            // Debounce to optimize scroll performance
             if (scrollTimer) {
                 clearTimeout(scrollTimer);
             }
@@ -882,7 +882,7 @@ class VirtualScroller {
     }
 
     /**
-     * 更新数据
+     * Update item list
      */
     updateItems(newItems) {
         this.items = newItems;
@@ -890,17 +890,17 @@ class VirtualScroller {
         this.totalHeight = this.getTotalHeight();
         this.viewport.style.height = `${this.totalHeight}px`;
 
-        // 清除所有渲染的元素
+        // Clear all rendered elements
         this.renderedItems.forEach(element => element.remove());
         this.renderedItems.clear();
 
-        // 重新计算并渲染
+        // Recalculate and render
         this.calculateVisibleRange();
         this.renderVisible();
     }
 
     /**
-     * 重新计算布局
+     * Recalculate layout
      */
     recalculateLayout() {
         this.updateLayoutMetrics();
@@ -913,14 +913,14 @@ class VirtualScroller {
     }
 
     /**
-     * 对外暴露的重新计算方法
+     * Public recalculate method
      */
     recalculate() {
         this.recalculateLayout();
     }
 
     /**
-     * 滚动到指定索引
+     * Scroll to specified index
      */
     scrollToIndex(index) {
         const targetScrollTop = index * this.itemHeight;
@@ -928,34 +928,34 @@ class VirtualScroller {
     }
 
     /**
-     * 获取容器高度
+     * Get container height
      */
     getContainerHeight() {
         const computedStyle = window.getComputedStyle(this.container);
         const height = parseFloat(computedStyle.height);
-        return height > 0 ? height : 600; // 默认600px
+        return height > 0 ? height : 600; // Default 600px
     }
 
     /**
-     * 销毁虚拟滚动器
+     * Destroy virtual scroller
      */
     destroy() {
-        console.log('[VirtualScroller] 销毁虚拟滚动器');
+        console.log('[VirtualScroller] Destroying virtual scroller');
 
-        // 清除所有渲染的元素
+        // Clear all rendered elements
         this.renderedItems.forEach(element => element.remove());
         this.renderedItems.clear();
 
-        // 移除滚动监听器
+        // Remove scroll and resize listeners
         this.container.removeEventListener('scroll', this.handleScroll);
         window.removeEventListener('resize', this.handleResize);
 
-        // 清空容器
+        // Clear container
         this.container.innerHTML = '';
     }
 
     /**
-     * 计算元素位置
+     * Compute item position
      */
     getItemPosition(index) {
         if (this.layoutMetrics && typeof this.layoutMetrics.positionFor === 'function') {
@@ -1007,7 +1007,7 @@ class VirtualScroller {
                 return;
             }
         } catch (error) {
-            console.warn('[VirtualScroller] layoutCalculator 计算失败，回退至单列布局', error);
+            console.warn('[VirtualScroller] layoutCalculator failed; falling back to single-column layout', error);
         }
 
         this.layoutMetrics = null;
@@ -1023,8 +1023,8 @@ class VirtualScroller {
 }
 
 /**
- * 性能优化器
- * 提供各种性能优化功能
+ * Performance Optimizer
+ * Provides caching, batching, throttling, and performance monitoring utilities
  */
 class PerformanceOptimizer {
     constructor() {
@@ -1032,7 +1032,7 @@ class PerformanceOptimizer {
         this.cacheTTL = new Map();
         this.observers = new Map();
 
-        // 性能监控
+        // Performance monitoring metrics
         this.performanceMetrics = {
             renderTime: [],
             scrollPerformance: [],
@@ -1044,41 +1044,41 @@ class PerformanceOptimizer {
     }
 
     /**
-     * 初始化性能优化器
+     * Initialize performance optimizer
      */
     initialize() {
-        console.log('[PerformanceOptimizer] 初始化性能优化器');
+        console.log('[PerformanceOptimizer] Initializing performance optimizer');
 
-        // 设置缓存清理定时器
+        // Set up periodic cache cleanup timer
         setInterval(() => {
             this.cleanExpiredCache();
-        }, 60000); // 每分钟清理一次过期缓存
+        }, 60000); // Clean expired cache every minute
 
-        // 监控性能指标
+        // Set up performance monitoring
         this.setupPerformanceMonitoring();
     }
 
     /**
-     * 设置缓存
+     * Set a cache entry
      */
     setCache(key, value, options = {}) {
-        const ttl = options.ttl || 300000; // 默认5分钟
+        const ttl = options.ttl || 300000; // Default 5 minutes
 
         this.cache.set(key, value);
         this.cacheTTL.set(key, Date.now() + ttl);
 
-        console.log(`[PerformanceOptimizer] 缓存已设置: ${key}`);
+        console.log(`[PerformanceOptimizer] Cache set: ${key}`);
     }
 
     /**
-     * 获取缓存
+     * Get a cache entry
      */
     getCache(key) {
         const now = Date.now();
         const expiry = this.cacheTTL.get(key);
 
         if (expiry && now > expiry) {
-            // 缓存已过期
+            // Cache entry expired
             this.cache.delete(key);
             this.cacheTTL.delete(key);
             this.performanceMetrics.cacheMisses++;
@@ -1095,7 +1095,7 @@ class PerformanceOptimizer {
     }
 
     /**
-     * 清理过期缓存
+     * Clean expired cache entries
      */
     cleanExpiredCache() {
         const now = Date.now();
@@ -1110,12 +1110,12 @@ class PerformanceOptimizer {
         });
 
         if (cleanedCount > 0) {
-            console.log(`[PerformanceOptimizer] 清理了 ${cleanedCount} 个过期缓存项`);
+            console.log(`[PerformanceOptimizer] Cleaned ${cleanedCount} expired cache entries`);
         }
     }
 
     /**
-     * 批量处理大数据
+     * Process large datasets in batches
      */
     batchProcess(items, processor, batchSize = 10, delay = 5) {
         return new Promise((resolve) => {
@@ -1144,7 +1144,7 @@ class PerformanceOptimizer {
     }
 
     /**
-     * 防抖函数
+     * Debounce helper
      */
     debounce(func, wait) {
         let timeout;
@@ -1160,7 +1160,7 @@ class PerformanceOptimizer {
     }
 
     /**
-     * 节流函数
+     * Throttle helper
      */
     throttle(func, limit) {
         let inThrottle;
@@ -1174,7 +1174,7 @@ class PerformanceOptimizer {
     }
 
     /**
-     * 预加载图片
+     * Preload images
      */
     preloadImages(imageUrls) {
         const promises = imageUrls.map(url => {
@@ -1190,20 +1190,20 @@ class PerformanceOptimizer {
     }
 
     /**
-     * 创建虚拟滚动器
+     * Create a virtual scroller instance
      */
     createVirtualScroller(container, items, renderer, options) {
         return new VirtualScroller(container, items, renderer, options);
     }
 
     /**
-     * 优化渲染性能
+     * Optimize render performance
      */
     optimizeRender(renderFunc) {
         return (...args) => {
             const startTime = performance.now();
 
-            // 使用requestAnimationFrame优化渲染
+            // Use requestAnimationFrame to optimize rendering
             requestAnimationFrame(() => {
                 renderFunc(...args);
 
@@ -1212,7 +1212,7 @@ class PerformanceOptimizer {
 
                 this.performanceMetrics.renderTime.push(renderTime);
 
-                // 只保留最近100次的性能数据
+                // Keep only the last 100 samples
                 if (this.performanceMetrics.renderTime.length > 100) {
                     this.performanceMetrics.renderTime.shift();
                 }
@@ -1221,10 +1221,10 @@ class PerformanceOptimizer {
     }
 
     /**
-     * 设置性能监控
+     * Set up performance monitoring
      */
     setupPerformanceMonitoring() {
-        // 监控页面性能
+        // Monitor page performance measures
         if (typeof PerformanceObserver !== 'undefined') {
             const observer = new PerformanceObserver((list) => {
                 for (const entry of list.getEntries()) {
@@ -1240,7 +1240,7 @@ class PerformanceOptimizer {
     }
 
     /**
-     * 获取性能统计
+     * Get performance statistics
      */
     getPerformanceStats() {
         const renderTimes = this.performanceMetrics.renderTime;
@@ -1262,44 +1262,44 @@ class PerformanceOptimizer {
     }
 
     /**
-     * 记录加载时间 - 向后兼容API修复
+     * Record load time - backward-compatible API
      */
     recordLoadTime(loadTime) {
-        console.log(`[PerformanceOptimizer] 记录加载时间: ${loadTime}ms`);
+        console.log(`[PerformanceOptimizer] Recorded load time: ${loadTime}ms`);
         this.performanceMetrics.loadTime = this.performanceMetrics.loadTime || [];
         this.performanceMetrics.loadTime.push(loadTime);
 
-        // 只保留最近100次记录
+        // Keep only the last 100 records
         if (this.performanceMetrics.loadTime.length > 100) {
             this.performanceMetrics.loadTime.shift();
         }
     }
 
     /**
-     * 记录渲染时间 - 向后兼容API修复
+     * Record render time - backward-compatible API
      */
     recordRenderTime(renderTime) {
-        console.log(`[PerformanceOptimizer] 记录渲染时间: ${renderTime}ms`);
+        console.log(`[PerformanceOptimizer] Recorded render time: ${renderTime}ms`);
 
-        // 复用现有的renderTime数组
+        // Reuse the existing renderTime array
         this.performanceMetrics.renderTime.push(renderTime);
 
-        // 只保留最近100次记录
+        // Keep only the last 100 records
         if (this.performanceMetrics.renderTime.length > 100) {
             this.performanceMetrics.renderTime.shift();
         }
     }
 
     /**
-     * 清理资源 - 向后兼容API修复
+     * Clean up resources - backward-compatible API
      */
     cleanup() {
-        console.log('[PerformanceOptimizer] 清理资源');
+        console.log('[PerformanceOptimizer] Cleaning up resources');
 
-        // 清理过期缓存
+        // Clean expired cache entries
         this.cleanExpiredCache();
 
-        // 清理性能指标（保留基础结构）
+        // Reset performance metrics (preserving base structure)
         this.performanceMetrics = {
             renderTime: [],
             scrollPerformance: [],
@@ -1310,14 +1310,14 @@ class PerformanceOptimizer {
     }
 
     /**
-     * 获取性能报告 - 兼容性修复：恢复旧字段结构
+     * Get performance report - compatibility fix restoring legacy fields
      */
     getPerformanceReport() {
         const stats = this.getPerformanceStats();
         const loadTimes = this.performanceMetrics.loadTime || [];
         const renderTimes = this.performanceMetrics.renderTime;
 
-        // 计算平均值
+        // Calculate averages
         const avgLoadTime = loadTimes.length > 0
             ? loadTimes.reduce((a, b) => a + b, 0) / loadTimes.length
             : 0;
@@ -1325,11 +1325,11 @@ class PerformanceOptimizer {
             ? renderTimes.reduce((a, b) => a + b, 0) / renderTimes.length
             : 0;
 
-        // 估算缓存大小（简化计算）
-        const estimatedCacheSize = this.cache.size * 1024; // 假设每项1KB
+        // Estimate cache size (simplified calculation)
+        const estimatedCacheSize = this.cache.size * 1024; // Assume 1KB per entry
 
         return {
-            // 新结构（保留）
+            // New structure (retained)
             timestamp: new Date().toISOString(),
             summary: {
                 averageRenderTime: parseFloat(stats.averageRenderTime),
@@ -1345,7 +1345,7 @@ class PerformanceOptimizer {
             },
             recommendations: this.generateRecommendations(stats),
 
-            // 旧结构（兼容性修复）
+            // Legacy structure (backward compatibility)
             cache: {
                 itemCount: this.cache.size,
                 totalSize: estimatedCacheSize,
@@ -1360,13 +1360,13 @@ class PerformanceOptimizer {
             memory: {
                 used: Math.round(estimatedCacheSize / 1024 / 1024), // MB
                 total: Math.round(estimatedCacheSize / 1024 / 1024), // MB
-                limit: 100 // MB，假设限制
+                limit: 100 // MB, assumed limit
             }
         };
     }
 
     /**
-     * 生成性能建议
+     * Generate performance recommendations
      */
     generateRecommendations(stats) {
         const recommendations = [];
@@ -1374,41 +1374,41 @@ class PerformanceOptimizer {
         if (parseFloat(stats.cacheHitRate) < 70) {
             recommendations.push({
                 type: 'cache',
-                message: '缓存命中率较低，建议增加缓存时间或预加载策略'
+                message: 'Low cache hit rate; consider increasing cache TTL or adding a preloading strategy'
             });
         }
 
         if (parseFloat(stats.averageRenderTime) > 100) {
             recommendations.push({
                 type: 'render',
-                message: '平均渲染时间较长，建议使用虚拟滚动或减少DOM操作'
+                message: 'High average render time; consider using virtual scrolling or reducing DOM operations'
             });
         }
 
         if (stats.cacheSize > 1000) {
             recommendations.push({
                 type: 'memory',
-                message: '缓存项较多，建议定期清理或优化缓存策略'
+                message: 'Large number of cache entries; consider periodic cleanup or optimizing caching strategy'
             });
         }
 
         return recommendations.length > 0 ? recommendations : [{
             type: 'good',
-            message: '系统性能良好，无明显问题'
+            message: 'System performance is healthy with no noticeable issues'
         }];
     }
 
     /**
-     * 销毁性能优化器
+     * Destroy performance optimizer
      */
     destroy() {
-        console.log('[PerformanceOptimizer] 销毁性能优化器');
+        console.log('[PerformanceOptimizer] Destroying performance optimizer');
 
-        // 清理缓存
+        // Clear caches
         this.cache.clear();
         this.cacheTTL.clear();
 
-        // 断开观察者
+        // Disconnect observers
         this.observers.forEach(observer => {
             observer.disconnect();
         });
@@ -1416,15 +1416,15 @@ class PerformanceOptimizer {
     }
 }
 
-// 导出到全局
+// Export to global scope
 window.VirtualScroller = VirtualScroller;
 window.PerformanceOptimizer = PerformanceOptimizer;
 
 
 /* ===== js/utils/dataConsistencyManager.js ===== */
 /**
- * 数据一致性管理器
- * 确保弹窗显示和导出数据的一致性
+ * Data Consistency Manager
+ * Ensures consistency between modal displays and exported practice data
  */
 class DataConsistencyManager {
     constructor() {
@@ -1480,7 +1480,7 @@ class DataConsistencyManager {
     }
 
     /**
-     * 验证记录数据完整性
+     * Validate record data integrity
      */
     validateRecordData(record) {
         const target = record && typeof record === 'object' ? record : {};
@@ -1492,42 +1492,42 @@ class DataConsistencyManager {
             dataQuality: 'good'
         };
 
-        // 检查必需字段
+        // Check required fields
         this.validationRules.requiredFields.forEach(field => {
             if (!target[field]) {
-                validation.errors.push(`缺少必需字段: ${field}`);
+                validation.errors.push(`Missing required field: ${field}`);
                 validation.missingFields.push(field);
                 validation.isValid = false;
             }
         });
 
-        // 检查答案数据
+        // Check user answers
         if (this.isAnswerMap(target.answers)) {
             const answerValidation = this.validateAnswers(target.answers);
             if (!answerValidation.isValid) {
-                validation.warnings.push('用户答案数据存在问题');
+                validation.warnings.push('User answer data has issues');
                 validation.dataQuality = 'fair';
             }
         }
 
-        // 检查正确答案数据
+        // Check correct answers
         const correctAnswerMap = this.getCorrectAnswerMap(target);
         if (Object.keys(correctAnswerMap).length > 0) {
             const correctAnswerValidation = this.validateAnswers(correctAnswerMap);
             if (!correctAnswerValidation.isValid) {
-                validation.warnings.push('正确答案数据存在问题');
+                validation.warnings.push('Correct answer data has issues');
             }
         } else {
-            validation.warnings.push('缺少正确答案数据');
+            validation.warnings.push('Missing correct answer data');
             validation.dataQuality = 'poor';
         }
 
-        // 检查答案比较数据
+        // Check answer comparison data
         if (!this.hasAnswerComparison(target.answerComparison) && target.answers && Object.keys(correctAnswerMap).length > 0) {
-            validation.warnings.push('缺少答案比较数据，将自动生成');
+            validation.warnings.push('Missing answer comparison data; it will be generated automatically');
         }
 
-        // 设置数据质量等级
+        // Determine data quality level
         if (validation.errors.length > 0) {
             validation.dataQuality = 'invalid';
         } else if (validation.warnings.length > 2) {
@@ -1536,22 +1536,22 @@ class DataConsistencyManager {
             validation.dataQuality = 'fair';
         }
 
-        console.log('[DataConsistencyManager] 数据验证结果:', validation);
+        console.log('[DataConsistencyManager] Validation result:', validation);
         return validation;
     }
 
     /**
-     * 补充缺失的数据
+     * Enrich missing fields on a record
      */
     enrichRecordData(record) {
-        console.log('[DataConsistencyManager] 开始数据补充:', record && record.id);
+        console.log('[DataConsistencyManager] Enriching record data:', record && record.id);
 
         const enriched = this.cloneRecordData(record) || {};
         const numericCorrectCount = typeof enriched.correctAnswers === 'number'
             ? enriched.correctAnswers
             : null;
 
-        // 标准化答案格式
+        // Standardize answer format
         if (this.isAnswerMap(enriched.answers)) {
             enriched.answers = this.standardizeAnswerFormat(enriched.answers);
         }
@@ -1564,26 +1564,26 @@ class DataConsistencyManager {
             enriched.answerComparison = enriched.realData.answerComparison;
         }
 
-        // 生成缺失的答案比较数据
+        // Generate missing answer comparison data
         if (!this.hasAnswerComparison(enriched.answerComparison) && this.isAnswerMap(enriched.answers) && Object.keys(correctAnswerMap).length > 0) {
             enriched.answerComparison = this.generateAnswerComparison(
                 enriched.answers,
                 correctAnswerMap
             );
-            console.log('[DataConsistencyManager] 生成答案比较数据');
+            console.log('[DataConsistencyManager] Generated answer comparison data');
         }
 
-        // 修复分数信息
+        // Repair score info
         if (!enriched.scoreInfo && this.hasAnswerComparison(enriched.answerComparison)) {
             enriched.scoreInfo = this.calculateScoreFromComparison(enriched.answerComparison);
-            console.log('[DataConsistencyManager] 从答案比较计算分数');
+            console.log('[DataConsistencyManager] Calculated score from answer comparison');
         }
-        // 从 realData.scoreInfo 合并缺失项
+        // Merge missing fields from realData.scoreInfo
         if (enriched.realData && enriched.realData.scoreInfo) {
             enriched.scoreInfo = { ...(enriched.scoreInfo || {}), ...enriched.realData.scoreInfo };
         }
 
-        // 顶层字段兜底：score / totalQuestions / accuracy / percentage
+        // Top-level field fallbacks: score / totalQuestions / accuracy / percentage
         if (typeof enriched.score !== 'number') {
             if (enriched.scoreInfo && typeof enriched.scoreInfo.correct === 'number') {
                 enriched.score = enriched.scoreInfo.correct;
@@ -1617,7 +1617,7 @@ class DataConsistencyManager {
             }
         }
 
-        // 时间信息兜底：start/end/duration（秒）
+        // Timing fallbacks: start/end/duration (seconds)
         if (!enriched.startTime) {
             const rs = enriched.realData && enriched.realData.startTime;
             if (rs) enriched.startTime = new Date(rs).toISOString();
@@ -1636,12 +1636,12 @@ class DataConsistencyManager {
             }
         }
 
-        // 标题/分类兜底
+        // Title/category fallbacks
         if (!enriched.title && enriched.metadata && enriched.metadata.examTitle) enriched.title = enriched.metadata.examTitle;
         if (!enriched.category && enriched.metadata && enriched.metadata.category) enriched.category = enriched.metadata.category;
         if (!enriched.frequency && enriched.metadata && enriched.metadata.frequency) enriched.frequency = enriched.metadata.frequency;
 
-        // 确保realData结构的兼容性
+        // Ensure realData structure compatibility
         if (!enriched.realData) {
             enriched.realData = {
                 answers: this.isAnswerMap(enriched.answers) ? enriched.answers : {},
@@ -1651,7 +1651,7 @@ class DataConsistencyManager {
                 scoreInfo: enriched.scoreInfo || null
             };
         } else {
-            // 更新realData以包含新数据
+            // Update realData with enriched values
             enriched.realData.correctAnswers = Object.keys(correctAnswerMap).length > 0
                 ? correctAnswerMap
                 : (this.isAnswerMap(enriched.realData.correctAnswers) ? enriched.realData.correctAnswers : {});
@@ -1662,12 +1662,12 @@ class DataConsistencyManager {
                 ? enriched.realData.answerComparison : (enriched.answerComparison || {});
         }
 
-        console.log('[DataConsistencyManager] 数据补充完成');
+        console.log('[DataConsistencyManager] Data enrichment completed');
         return enriched;
     }
 
     /**
-     * 标准化答案格式
+     * Standardize answer format
      */
     standardizeAnswerFormat(answers) {
         const standardized = {};
@@ -1676,18 +1676,18 @@ class DataConsistencyManager {
             let normalizedKey = key;
             let value = answers[key];
 
-            // 标准化键名 - 确保以q开头
+            // Normalize key names to start with 'q'
             if (/^\d+$/.test(normalizedKey)) {
                 normalizedKey = 'q' + normalizedKey;
             } else if (normalizedKey.startsWith('question')) {
                 normalizedKey = normalizedKey.replace('question', 'q');
             }
 
-            // 标准化值
+            // Normalize values
             if (value !== null && value !== undefined) {
                 value = String(value).trim();
 
-                // 标准化常见答案格式
+                // Standardize common answer formats
                 if (value.toLowerCase() === 'true') value = 'TRUE';
                 if (value.toLowerCase() === 'false') value = 'FALSE';
                 if (value.toLowerCase() === 'not given') value = 'NOT GIVEN';
@@ -1700,7 +1700,7 @@ class DataConsistencyManager {
     }
 
     /**
-     * 验证答案数据
+     * Validate answer data
      */
     validateAnswers(answers) {
         const validation = {
@@ -1713,19 +1713,19 @@ class DataConsistencyManager {
 
         if (!answers || typeof answers !== 'object') {
             validation.isValid = false;
-            validation.errors.push('答案数据不是有效对象');
+            validation.errors.push('Answer data is not a valid object');
             return validation;
         }
 
         Object.keys(answers).forEach(key => {
             validation.answerCount++;
 
-            // 检查键名格式
+            // Check key format
             if (!key.match(/^q\d+$/) && !key.match(/^question\d+$/)) {
                 validation.invalidKeys.push(key);
             }
 
-            // 检查值
+            // Check value
             const value = answers[key];
             if (!value || String(value).trim() === '') {
                 validation.emptyAnswers++;
@@ -1733,24 +1733,24 @@ class DataConsistencyManager {
         });
 
         if (validation.invalidKeys.length > 0) {
-            validation.errors.push(`无效的键名格式: ${validation.invalidKeys.join(', ')}`);
+            validation.errors.push(`Invalid key format: ${validation.invalidKeys.join(', ')}`);
         }
 
         if (validation.emptyAnswers > validation.answerCount * 0.5) {
             validation.isValid = false;
-            validation.errors.push('超过50%的答案为空');
+            validation.errors.push('More than 50% of answers are empty');
         }
 
         return validation;
     }
 
     /**
-     * 生成答案比较数据
+     * Generate answer comparison data
      */
     generateAnswerComparison(userAnswers, correctAnswers) {
         const comparison = {};
 
-        // 获取所有问题键
+        // Collect all question keys
         const allKeys = new Set([
             ...Object.keys(userAnswers || {}),
             ...Object.keys(correctAnswers || {})
@@ -1773,7 +1773,7 @@ class DataConsistencyManager {
     }
 
     /**
-     * 从答案比较计算分数
+     * Calculate score from answer comparison
      */
     calculateScoreFromComparison(answerComparison) {
         let correct = 0;
@@ -1798,50 +1798,50 @@ class DataConsistencyManager {
     }
 
     /**
-     * 比较两个答案
+     * Compare two answers
      */
     compareAnswers(userAnswer, correctAnswer) {
         if (!userAnswer || !correctAnswer) {
             return false;
         }
 
-        // 标准化比较
+        // Normalized comparison
         const normalize = (str) => String(str).trim().toLowerCase();
         return normalize(userAnswer) === normalize(correctAnswer);
     }
 
     /**
-     * 修复数据不一致问题
+     * Fix data inconsistencies across records
      */
     fixDataInconsistencies(records) {
-        console.log('[DataConsistencyManager] 开始修复数据不一致问题');
+        console.log('[DataConsistencyManager] Starting data inconsistency repair');
 
         const fixed = records.map(record => {
             const projection = this.cloneRecordData(record);
             const validation = this.validateRecordData(projection);
 
             if (!validation.isValid || validation.dataQuality !== 'good') {
-                console.log(`[DataConsistencyManager] 修复记录: ${record.id}`);
+                console.log(`[DataConsistencyManager] Repairing record: ${record.id}`);
                 return this.enrichRecordData(projection);
             }
 
             return projection;
         });
 
-        console.log('[DataConsistencyManager] 数据修复完成');
+        console.log('[DataConsistencyManager] Data repair completed');
         return fixed;
     }
 
     /**
-     * 确保弹窗和导出数据一致性
+     * Ensure modal and export data consistency
      */
     ensureConsistency(record) {
         const projection = this.cloneRecordData(record);
 
-        // 验证数据
+        // Validate data
         const validation = this.validateRecordData(projection);
 
-        // 如果数据有问题，进行修复
+        // Repair if issues are detected
         if (!validation.isValid || validation.dataQuality !== 'good') {
             return this.enrichRecordData(projection);
         }
@@ -1850,7 +1850,7 @@ class DataConsistencyManager {
     }
 
     /**
-     * 获取数据质量报告
+     * Generate a data quality report
      */
     getDataQualityReport(records) {
         const list = Array.isArray(records) ? records : [];
@@ -1895,49 +1895,49 @@ class DataConsistencyManager {
 
         report.averageAnswerCount = list.length > 0 ? totalAnswers / list.length : 0;
 
-        console.log('[DataConsistencyManager] 数据质量报告:', report);
+        console.log('[DataConsistencyManager] Data quality report:', report);
         return report;
     }
 }
 
-// 导出类
+// Export class
 window.DataConsistencyManager = DataConsistencyManager;
 
 
 /* ===== js/utils/performance.js ===== */
 /**
- * 性能优化工具库 - Linus式实用主义
- * 整合所有性能相关的重复代码
+ * Performance Optimization Utilities
+ * Consolidates shared caching, throttling, render monitoring, and memory helpers
  */
 
 /**
- * 统一缓存系统
+ * Unified cache manager
  */
 class CacheManager {
     constructor(options = {}) {
         this.cache = new Map();
         this.maxSize = options.maxSize || 100;
-        this.defaultTTL = options.defaultTTL || 300000; // 5分钟
+        this.defaultTTL = options.defaultTTL || 300000; // 5 minutes
         this.timers = new Map();
         this.hitCount = 0;
         this.missCount = 0;
     }
 
     /**
-     * 设置缓存
-     * @param {string} key 键
-     * @param {any} value 值
-     * @param {number} ttl 过期时间(毫秒)
+     * Set a cache entry
+     * @param {string} key Cache key
+     * @param {any} value Cache value
+     * @param {number} ttl Time to live (ms)
      */
     set(key, value, ttl = this.defaultTTL) {
-        // 清理过期的定时器
+        // Clear any existing expiration timer
         if (this.timers.has(key)) {
             clearTimeout(this.timers.get(key));
         }
 
-        // 检查容量
+        // Check capacity
         if (this.cache.size >= this.maxSize && !this.cache.has(key)) {
-            // LRU: 删除最旧的条目
+            // LRU: evict oldest entry
             const firstKey = this.cache.keys().next().value;
             this.delete(firstKey);
         }
@@ -1948,7 +1948,7 @@ class CacheManager {
             ttl
         });
 
-        // 设置过期定时器
+        // Schedule expiration timer
         if (ttl > 0) {
             const timer = setTimeout(() => {
                 this.delete(key);
@@ -1958,7 +1958,7 @@ class CacheManager {
     }
 
     /**
-     * 获取缓存
+     * Get a cache entry
      */
     get(key) {
         const item = this.cache.get(key);
@@ -1967,14 +1967,14 @@ class CacheManager {
             return null;
         }
 
-        // 检查过期
+        // Check expiration
         if (item.ttl > 0 && Date.now() - item.timestamp > item.ttl) {
             this.delete(key);
             this.missCount++;
             return null;
         }
 
-        // LRU: 移到最后
+        // LRU: move to end
         this.cache.delete(key);
         this.cache.set(key, item);
         this.hitCount++;
@@ -1983,7 +1983,7 @@ class CacheManager {
     }
 
     /**
-     * 删除缓存
+     * Delete a cache entry
      */
     delete(key) {
         this.cache.delete(key);
@@ -1994,7 +1994,7 @@ class CacheManager {
     }
 
     /**
-     * 清空缓存
+     * Clear the cache
      */
     clear() {
         this.cache.clear();
@@ -2005,7 +2005,7 @@ class CacheManager {
     }
 
     /**
-     * 获取缓存统计
+     * Get cache statistics
      */
     getStats() {
         return {
@@ -2017,12 +2017,12 @@ class CacheManager {
     }
 
     /**
-     * 估算内存使用
+     * Estimate memory usage
      */
     estimateMemoryUsage() {
         let total = 0;
         for (const [key, item] of this.cache) {
-            total += key.length * 2; // 字符串大小估算
+            total += key.length * 2; // Estimated string size
             total += JSON.stringify(item.value).length * 2;
         }
         return total;
@@ -2030,7 +2030,7 @@ class CacheManager {
 }
 
 /**
- * 防抖和节流管理器
+ * Debounce and throttle manager
  */
 class ThrottleManager {
     constructor() {
@@ -2040,7 +2040,7 @@ class ThrottleManager {
     }
 
     /**
-     * 防抖函数
+     * Debounce helper
      */
     debounce(key, func, wait, immediate = false) {
         const existing = this.debounces.get(key);
@@ -2063,12 +2063,12 @@ class ThrottleManager {
     }
 
     /**
-     * 节流函数
+     * Throttle helper
      */
     throttle(key, func, limit) {
         const existing = this.throttles.get(key);
         if (existing) {
-            return existing; // 返回相同的包装函数
+            return existing; // Return the existing wrapped function
         }
 
         let inThrottle = false;
@@ -2087,11 +2087,11 @@ class ThrottleManager {
     }
 
     /**
-     * RAF节流
+     * RAF throttle
      */
     raf(key, func) {
         if (this.rafCallbacks.has(func)) {
-            return; // 已经在队列中
+            return; // Already queued
         }
 
         this.rafCallbacks.add(func);
@@ -2105,7 +2105,7 @@ class ThrottleManager {
     }
 
     /**
-     * 清理所有定时器
+     * Clean up all timers
      */
     cleanup() {
         for (const { timer } of this.debounces.values()) {
@@ -2118,7 +2118,7 @@ class ThrottleManager {
 }
 
 /**
- * 渲染性能监控
+ * Render performance monitor
  */
 class RenderMonitor {
     constructor() {
@@ -2132,7 +2132,7 @@ class RenderMonitor {
     }
 
     /**
-     * 开始监控渲染
+     * Start monitoring a render pass
      */
     startRender(name = 'unknown') {
         return {
@@ -2142,7 +2142,7 @@ class RenderMonitor {
     }
 
     /**
-     * 结束监控渲染
+     * End monitoring a render pass
      */
     endRender(renderContext) {
         const duration = performance.now() - renderContext.startTime;
@@ -2158,19 +2158,19 @@ class RenderMonitor {
                 timestamp: Date.now()
             });
 
-            // 只保留最近100个慢渲染
+            // Keep only the last 100 slow renders
             if (this.metrics.slowRenders.length > 100) {
                 this.metrics.slowRenders.shift();
             }
 
-            console.warn(`[RenderMonitor] 慢渲染检测: ${renderContext.name} 耗时 ${duration.toFixed(2)}ms`);
+            console.warn(`[RenderMonitor] Slow render detected: ${renderContext.name} took ${duration.toFixed(2)}ms`);
         }
 
         return duration;
     }
 
     /**
-     * 获取渲染统计
+     * Get render statistics
      */
     getStats() {
         const avgRenderTime = this.metrics.renderCount > 0
@@ -2186,7 +2186,7 @@ class RenderMonitor {
     }
 
     /**
-     * 清理统计数据
+     * Clear statistics
      */
     clear() {
         this.metrics = {
@@ -2199,7 +2199,7 @@ class RenderMonitor {
 }
 
 /**
- * 内存泄漏检测
+ * Memory leak detector
  */
 class MemoryLeakDetector {
     constructor() {
@@ -2209,7 +2209,7 @@ class MemoryLeakDetector {
     }
 
     /**
-     * 跟踪对象引用
+     * Track an object reference
      */
     track(key, object, description = '') {
         this.references.set(key, {
@@ -2220,14 +2220,14 @@ class MemoryLeakDetector {
     }
 
     /**
-     * 释放对象引用
+     * Release a tracked object reference
      */
     release(key) {
         this.references.delete(key);
     }
 
     /**
-     * 跟踪定时器
+     * Track a timer
      */
     trackTimer(timerId, description = '') {
         this.timers.add({
@@ -2238,7 +2238,7 @@ class MemoryLeakDetector {
     }
 
     /**
-     * 清理定时器
+     * Clear a tracked timer
      */
     clearTimer(timerId) {
         for (const timer of this.timers) {
@@ -2252,16 +2252,16 @@ class MemoryLeakDetector {
     }
 
     /**
-     * 检查潜在泄漏
+     * Check for potential leaks
      */
     detectLeaks() {
         const now = Date.now();
         const leaks = [];
 
-        // 检查长时间存活的对象引用
+        // Check long-lived object references
         for (const [key, ref] of this.references) {
             const age = now - ref.timestamp;
-            if (age > 300000) { // 5分钟
+            if (age > 300000) { // 5 minutes
                 leaks.push({
                     type: 'object',
                     key,
@@ -2271,10 +2271,10 @@ class MemoryLeakDetector {
             }
         }
 
-        // 检查长时间存活的定时器
+        // Check long-lived timers
         for (const timer of this.timers) {
             const age = now - timer.timestamp;
-            if (age > 60000) { // 1分钟
+            if (age > 60000) { // 1 minute
                 leaks.push({
                     type: 'timer',
                     id: timer.id,
@@ -2288,22 +2288,22 @@ class MemoryLeakDetector {
     }
 
     /**
-     * 清理所有跟踪的资源
+     * Clean up all tracked resources
      */
     cleanup() {
-        // 清理所有定时器
+        // Clear all timers
         for (const timer of this.timers) {
             clearTimeout(timer.id);
         }
         this.timers.clear();
 
-        // 清理所有引用
+        // Clear all references
         this.references.clear();
     }
 }
 
 /**
- * 全局性能工具实例
+ * Global performance utilities instance
  */
 const Performance = {
     cache: new CacheManager({ maxSize: 200, defaultTTL: 300000 }),
@@ -2311,7 +2311,7 @@ const Performance = {
     render: new RenderMonitor(),
     memory: new MemoryLeakDetector(),
 
-    // 便捷方法
+    // Convenience methods
     debounce: (key, func, wait, immediate) => Performance.throttle.debounce(key, func, wait, immediate),
     throttle: (key, func, limit) => Performance.throttle.throttle(key, func, limit),
     raf: (key, func) => Performance.throttle.raf(key, func),
@@ -2323,7 +2323,7 @@ const Performance = {
     release: (key) => Performance.memory.release(key),
     trackTimer: (timerId, description) => Performance.memory.trackTimer(timerId, description),
 
-    // 性能报告
+    // Performance report
     getReport() {
         return {
             cache: Performance.cache.getStats(),
@@ -2337,7 +2337,7 @@ const Performance = {
         };
     },
 
-    // 清理资源
+    // Clean up resources
     cleanup() {
         Performance.cache.clear();
         Performance.throttle.cleanup();
@@ -2346,16 +2346,16 @@ const Performance = {
     }
 };
 
-// 导出到全局 (避免覆盖浏览器原生Performance API)
+// Export globally (avoiding collision with browser native Performance API)
 window.AppPerformance = Performance;
 
-// 向后兼容别名
+// Backward compatibility aliases
 window.CacheManager = CacheManager;
 window.ThrottleManager = ThrottleManager;
 window.RenderMonitor = RenderMonitor;
 window.MemoryLeakDetector = MemoryLeakDetector;
 
-console.log('[AppPerformance] 性能工具库已加载，统一缓存、防抖节流、渲染监控和内存管理');
+console.log('[AppPerformance] Performance utilities loaded: unified caching, throttling, render monitoring, and memory tracking');
 
 
 /* ===== bundle provided script markers ===== */

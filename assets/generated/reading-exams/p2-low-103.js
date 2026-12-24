@@ -7,13 +7,13 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-103",
   "meta": {
-    "title": "The economic effect of climate 气候对经济的影响",
+    "title": "The economic effect of climate",
     "category": "P2",
     "frequency": "low",
     "frequencyMonth": "2026-11",
-    "pdfFilename": "191. P2 - The economic effect of climate 气候对经济的影响.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/191. P2 - The economic effect of climate 气候对经济的影响/",
-    "legacyFilename": "191. P2 - The economic effect of climate 气候对经济的影响.html",
+    "pdfFilename": "191. P2 - The economic effect of climate.pdf",
+    "legacyPath": "",
+    "legacyFilename": "191. P2 - The economic effect of climate.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -72,8 +72,8 @@
     "q13": "administrative systems"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/191. P2 - The economic effect of climate 气候对经济的影响/191. P2 - The economic effect of climate 气候对经济的影响.html",
-    "pdf": "ReadingPractice/PDF/191. P2 - The economic effect of climate 气候对经济的影响.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/191. P2 - The economic effect of climate/191. P2 - The economic effect of climate.html",
+    "pdf": "ReadingPractice/PDF/191. P2 - The economic effect of climate.pdf",
     "ieltsHtml": "IELTS/P2/The economic effect of climate.html"
   },
   "audit": {

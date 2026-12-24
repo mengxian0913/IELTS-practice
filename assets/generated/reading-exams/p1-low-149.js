@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-149",
   "meta": {
-    "title": "Categorizing societies 社会分类",
+    "title": "Categorizing societies",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "6. P1 - Categorizing societies 社会分类.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/6. P1 - Categorizing societies 社会分类/",
-    "legacyFilename": "6. P1 - Categorizing societies 社会分类html.html",
+    "pdfFilename": "6. P1 - Categorizing societies.pdf",
+    "legacyPath": "",
+    "legacyFilename": "6. P1 - Categorizing societies html.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -70,8 +70,8 @@
     "q13": "agricultural workers"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/6. P1 - Categorizing societies 社会分类/6. P1 - Categorizing societies 社会分类html.html",
-    "pdf": "ReadingPractice/PDF/6. P1 - Categorizing societies 社会分类.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/6. P1 - Categorizing societies/6. P1 - Categorizing societies html.html",
+    "pdf": "ReadingPractice/PDF/6. P1 - Categorizing societies.pdf",
     "ieltsHtml": null
   },
   "audit": {

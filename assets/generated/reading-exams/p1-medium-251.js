@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-251",
   "meta": {
-    "title": "Learning by example 动物学习",
+    "title": "Learning by example",
     "category": "P1",
     "frequency": "low",
     "frequencyMonth": "2026-12",

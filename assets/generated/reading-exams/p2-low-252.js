@@ -7,8 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-252",
   "meta": {
-    "title": "Goya's portraits Goya的肖像画",
-    "titleZh": "Goya的肖像画",
+    "title": "Goya's portraits Goya",
     "category": "P2",
     "frequency": "low",
     "frequencyMonth": "2026-12",

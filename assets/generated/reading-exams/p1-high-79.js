@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-79",
   "meta": {
-    "title": "The Development of The Silk Industry 丝绸产业发展",
+    "title": "The Development of The Silk Industry",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "17. P1 - The Development of The Silk Industry 丝绸产业发展【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/17. P1 - The Development of The Silk Industry 丝绸产业发展【高】/",
-    "legacyFilename": "17. P1 - The Development of The Silk Industry 丝绸产业发展【高】.html",
+    "pdfFilename": "17. P1 - The Development of The Silk Industry.pdf",
+    "legacyPath": "",
+    "legacyFilename": "17. P1 - The Development of The Silk Industry.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "FALSE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/17. P1 - The Development of The Silk Industry 丝绸产业发展【高】/17. P1 - The Development of The Silk Industry 丝绸产业发展【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/17. P1 - The Development of The Silk Industry 丝绸产业发展【高】/17. P1 - The Development of The Silk Industry 丝绸产业发展【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/17. P1 - The Development of The Silk Industry/17. P1 - The Development of The Silk Industry.html",
+    "pdf": "/2. (11.20)[192 ]/17. P1 - The Development of The Silk Industry/17. P1 - The Development of The Silk Industry.pdf",
     "ieltsHtml": "IELTS/P1/The Development of The Silk Industry.html",
     "passageRelease": {
       "passageId": "passage.b003.p1-038.silk-industry",

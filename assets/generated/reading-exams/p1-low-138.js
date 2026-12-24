@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-138",
   "meta": {
-    "title": "Australian artist Margaret Preston 澳大利亚艺术家",
+    "title": "Australian artist Margaret Preston",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "5. P1 - Australian artist Margaret Preston 澳大利亚艺术家.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/5. P1 - Australian artist Margaret Preston 澳大利亚艺术家/",
-    "legacyFilename": "5. P1 - Australian artist Margaret Preston 澳大利亚艺术家.html",
+    "pdfFilename": "5. P1 - Australian artist Margaret Preston.pdf",
+    "legacyPath": "",
+    "legacyFilename": "5. P1 - Australian artist Margaret Preston.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -70,8 +70,8 @@
     "q13": "400"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/5. P1 - Australian artist Margaret Preston 澳大利亚艺术家/5. P1 - Australian artist Margaret Preston 澳大利亚艺术家.html",
-    "pdf": "ReadingPractice/PDF/5. P1 - Australian artist Margaret Preston 澳大利亚艺术家.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/5. P1 - Australian artist Margaret Preston/5. P1 - Australian artist Margaret Preston.html",
+    "pdf": "ReadingPractice/PDF/5. P1 - Australian artist Margaret Preston.pdf",
     "ieltsHtml": null
   },
   "audit": {

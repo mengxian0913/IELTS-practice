@@ -7,8 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-255",
   "meta": {
-    "title": "Songs of Ourselves 属于我们自己的歌",
-    "titleZh": "属于我们自己的歌",
+    "title": "Songs of Ourselves",
     "category": "P3",
     "frequency": "high",
     "frequencyMonth": "2026-12",

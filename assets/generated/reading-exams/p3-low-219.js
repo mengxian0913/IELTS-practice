@@ -2,7 +2,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-219",
   "meta": {
-    "title": "The origin of language 语言的起源",
+    "title": "The origin of language",
     "category": "P3",
     "frequency": "high",
     "frequencyMonth": "2026-12"

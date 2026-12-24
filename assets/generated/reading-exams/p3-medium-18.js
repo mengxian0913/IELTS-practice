@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-18",
   "meta": {
-    "title": "Unlocking the mystery of dreams 梦的解析",
+    "title": "Unlocking the mystery of dreams",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "114. P3 - Unlocking the mystery of dreams 梦的解析【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/114. P3 - Unlocking the mystery of dreams 梦的解析【次】/",
-    "legacyFilename": "114. P3 - Unlocking the mystery of dreams 梦的解析【次】.html",
+    "pdfFilename": "114. P3 - Unlocking the mystery of dreams.pdf",
+    "legacyPath": "",
+    "legacyFilename": "114. P3 - Unlocking the mystery of dreams.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -80,8 +80,8 @@
     "q14": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/114. P3 - Unlocking the mystery of dreams 梦的解析【次】/114. P3 - Unlocking the mystery of dreams 梦的解析【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/114. P3 - Unlocking the mystery of dreams 梦的解析【次】/114. P3 - Unlocking the mystery of dreams 梦的解析【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/114. P3 - Unlocking the mystery of dreams/114. P3 - Unlocking the mystery of dreams.html",
+    "pdf": "/2. (11.20)[192 ]/114. P3 - Unlocking the mystery of dreams/114. P3 - Unlocking the mystery of dreams.pdf",
     "ieltsHtml": null
   },
   "audit": {

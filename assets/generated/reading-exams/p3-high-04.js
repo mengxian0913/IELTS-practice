@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-04",
   "meta": {
-    "title": "Yawning 打呵欠",
+    "title": "Yawning",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "101. P3 - Yawning 打呵欠【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/101. P3 - Yawning 打呵欠【高】/",
-    "legacyFilename": "101. P3 - Yawning 打呵欠【高】.html",
+    "pdfFilename": "101. P3 - Yawning.pdf",
+    "legacyPath": "",
+    "legacyFilename": "101. P3 - Yawning.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "YES"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/101. P3 - Yawning 打呵欠【高】/101. P3 - Yawning 打呵欠【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/101. P3 - Yawning 打呵欠【高】/101. P3 - Yawning 打呵欠【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/101. P3 - Yawning/101. P3 - Yawning.html",
+    "pdf": "/2. (11.20)[192 ]/101. P3 - Yawning/101. P3 - Yawning.pdf",
     "ieltsHtml": "IELTS/P3/Yawning.html",
     "passageRelease": {
       "passageId": "passage.b008.p3-068.yawning",

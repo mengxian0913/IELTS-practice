@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-27",
   "meta": {
-    "title": "Footprints in the Mud 恐龙脚印",
+    "title": "Footprints in the Mud",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "122. P1 - Footprints in the Mud 恐龙脚印【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/122. P1 - Footprints in the Mud 恐龙脚印【高】/",
-    "legacyFilename": "122. P1 - Footprints in the Mud 恐龙脚印【高】.html",
+    "pdfFilename": "122. P1 - Footprints in the Mud.pdf",
+    "legacyPath": "",
+    "legacyFilename": "122. P1 - Footprints in the Mud.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "misdated"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/122. P1 - Footprints in the Mud 恐龙脚印【高】/122. P1 - Footprints in the Mud 恐龙脚印【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/122. P1 - Footprints in the Mud 恐龙脚印【高】/122. P1 - Footprints in the Mud 恐龙脚印【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/122. P1 - Footprints in the Mud/122. P1 - Footprints in the Mud.html",
+    "pdf": "/2. (11.20)[192 ]/122. P1 - Footprints in the Mud/122. P1 - Footprints in the Mud.pdf",
     "ieltsHtml": "IELTS/P1/Footprints in the Mud.html",
     "passageRelease": {
       "passageId": "passage.b007.p1-033.footprints-in-the-mud",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-high-240",
   "meta": {
-    "title": "The Origins of Weather Forecasting 天气预报",
+    "title": "The Origins of Weather Forecasting",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "240. P1 - The Origins of Weather Forecasting 天气预报.pdf",
+    "pdfFilename": "240. P1 - The Origins of Weather Forecasting.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "240. P1 - The Origins of Weather Forecasting 天气预报.pdf",
+    "legacyFilename": "240. P1 - The Origins of Weather Forecasting.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,7 +71,7 @@
     "q13": "book"
   },
   "sourceRefs": {
-    "pdf": "ReadingPractice/PDF/240. P1 - The Origins of Weather Forecasting 天气预报.pdf",
+    "pdf": "ReadingPractice/PDF/240. P1 - The Origins of Weather Forecasting.pdf",
     "passageRelease": {
       "passageId": "passage.b002.p1-026.weather-forecasting",
       "month": "2026-12",

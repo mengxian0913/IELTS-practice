@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-41",
   "meta": {
-    "title": "The Myth of the Eight-hour Sleep 八小时睡眠",
+    "title": "The Myth of the Eight-hour Sleep",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "135. P2 - The Myth of the Eight-hour Sleep 八小时睡眠.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/135. P2 - The Myth of the Eight-hour Sleep 八小时睡眠/",
-    "legacyFilename": "135. P2 - The Myth of the Eight-hour Sleep 八小时睡眠.html",
+    "pdfFilename": "135. P2 - The Myth of the Eight-hour Sleep.pdf",
+    "legacyPath": "",
+    "legacyFilename": "135. P2 - The Myth of the Eight-hour Sleep.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q13": "thieves"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/135. P2 - The Myth of the Eight-hour Sleep 八小时睡眠/135. P2 - The Myth of the Eight-hour Sleep 八小时睡眠.html",
-    "pdf": "ReadingPractice/PDF/135. P2 - The Myth of the Eight-hour Sleep 八小时睡眠.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/135. P2 - The Myth of the Eight-hour Sleep/135. P2 - The Myth of the Eight-hour Sleep.html",
+    "pdf": "ReadingPractice/PDF/135. P2 - The Myth of the Eight-hour Sleep.pdf",
     "ieltsHtml": "IELTS/P2/The Myth of the Eight-hour Sleep.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-043.myth-eight-hour-sleep",

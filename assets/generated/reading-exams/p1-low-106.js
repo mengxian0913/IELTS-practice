@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-106",
   "meta": {
-    "title": "The Importance of Business Cards 名片的重要性",
+    "title": "The Importance of Business Cards",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "20. P1 - The Importance of Business Cards 名片的重要性.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/20. P1 - The Importance of Business Cards 名片的重要性/",
-    "legacyFilename": "20. P1 - The Importance of Business Cards 名片的重要性.html",
+    "pdfFilename": "20. P1 - The Importance of Business Cards.pdf",
+    "legacyPath": "",
+    "legacyFilename": "20. P1 - The Importance of Business Cards.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "tradition"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/20. P1 - The Importance of Business Cards 名片的重要性/20. P1 - The Importance of Business Cards 名片的重要性.html",
-    "pdf": "ReadingPractice/PDF/20. P1 - The Importance of Business Cards 名片的重要性.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/20. P1 - The Importance of Business Cards/20. P1 - The Importance of Business Cards.html",
+    "pdf": "ReadingPractice/PDF/20. P1 - The Importance of Business Cards.pdf",
     "ieltsHtml": "IELTS/P1/The Importance of Business Cards.html",
     "passageRelease": {
       "passageId": "passage.b003.p1-036.business-cards",

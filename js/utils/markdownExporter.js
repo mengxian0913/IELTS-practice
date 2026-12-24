@@ -1,20 +1,20 @@
 /**
- * Markdown 导出器
- * 用于将练习数据导出为 Markdown 格式
+ * Markdown Exporter
+ * Exports practice records into Markdown format
  */
 class MarkdownExporter {
     normalizeTitle(rawTitle) {
-        if (!rawTitle) return '未知题目';
+        if (!rawTitle) return 'Unknown Exam';
         const title = String(rawTitle).trim();
-        if (!title) return '未知题目';
+        if (!title) return 'Unknown Exam';
 
-        // 兼容类似 "IELTS Listening Practice - Part 4 Leatherback Turtles" 的标题
+        // Support titles like "IELTS Listening Practice - Part 4 Leatherback Turtles"
         const practiceMatch = title.match(/ielts\s+listening\s+practice\s*-\s*part\s*\d+\s*[:\-]?\s*(.+)$/i);
         if (practiceMatch && practiceMatch[1]) {
             return practiceMatch[1].trim();
         }
 
-        // 通用的 “A - B” 结构，优先取末尾部分
+        // For generic "A - B" titles, prefer the trailing segment
         if (title.includes(' - ')) {
             const segments = title.split(' - ').map(s => s.trim()).filter(Boolean);
             if (segments.length > 1) {
@@ -39,7 +39,7 @@ class MarkdownExporter {
         return Object.prototype.toString.call(value) === '[object Object]';
     }
 
-    // 合并 comparison 与其他来源以补全缺失 correctAnswer
+    // Merge comparison entries with other sources to fill missing correctAnswer values
     mergeComparisonWithCorrections(record) {
         const comparison = JSON.parse(JSON.stringify(record.answerComparison || {}));
         const sources = [this.getCorrectAnswers(record)].filter(source => this.isAnswerMap(source));
@@ -59,7 +59,7 @@ class MarkdownExporter {
             if (item.correctAnswer == null) item.correctAnswer = '';
             comparison[key] = item;
         });
-        // 映射 qa.. 到可能对应的数值区间 q14..q20
+        // Map letter keys (qa..) to corresponding numeric ranges (e.g. q14..q20)
         const letterKeys = Object.keys(comparison).filter(k => /^q[a-z]$/i.test(k));
         if (letterKeys.length > 0) {
             let numericKeys = Object.keys(comparison).filter(k => /q\d+$/i.test(k));
@@ -106,23 +106,23 @@ class MarkdownExporter {
     }
 
     /**
-     * 导出所有练习记录为 Markdown 格式
+     * Export all practice records as Markdown
      */
     exportToMarkdown() {
         return new Promise((resolve, reject) => {
             try {
-                console.log('[MarkdownExporter] 开始导出过程');
+                console.log('[MarkdownExporter] Starting export');
                 
-                // 显示进度指示器
+                // Show progress indicator
                 this.showProgressIndicator();
                 
-                // 设置超时机制
+                // Set timeout safeguard
                 const timeout = setTimeout(() => {
                     this.hideProgressIndicator();
-                    reject(new Error('导出超时，请尝试减少数据量'));
-                }, 30000); // 30秒超时
+                    reject(new Error('Export timed out. Please try exporting fewer records.'));
+                }, 30000); // 30s timeout
                 
-                // 使用setTimeout避免阻塞UI
+                // Defer slightly with setTimeout to avoid blocking the UI
                 setTimeout(() => {
                     try {
                         this.performExport()
@@ -143,7 +143,7 @@ class MarkdownExporter {
                 }, 100);
                 
             } catch (error) {
-                console.error('Markdown导出失败:', error);
+                console.error('Markdown export failed:', error);
                 this.hideProgressIndicator();
                 reject(error);
             }
@@ -151,62 +151,61 @@ class MarkdownExporter {
     }
 
     /**
-     * 执行实际的导出操作
+     * Perform the export workflow
      */
     async performExport() {
         try {
             let practiceRecords = [];
             
-            this.updateProgress('正在加载数据...');
+            this.updateProgress('Loading data...');
             
-            // 让出控制权
+            // Yield control back to the event loop
             await new Promise(resolve => setTimeout(resolve, 10));
             
-            // 只使用统一 practice domain 数据
+            // Read exclusively from the unified practice domain
             practiceRecords = await this.getPracticeRecordsUnified();
             
             if (practiceRecords.length === 0) {
-                throw new Error('没有练习记录可导出');
+                throw new Error('No practice records to export');
             }
 
-            console.log(`[MarkdownExporter] 找到 ${practiceRecords.length} 条记录`);
+            console.log(`[MarkdownExporter] Found ${practiceRecords.length} records`);
             
-            // 限制记录数量避免卡死
-            // 不再强制截断，保留全部记录（当前数据量约160条）
+            // Keep all records without forced truncation
 
-            this.updateProgress('正在处理数据...');
+            this.updateProgress('Processing data...');
             await new Promise(resolve => setTimeout(resolve, 10));
             
-            // 使用数据一致性管理器确保数据质量
+            // Ensure data quality using DataConsistencyManager
             if (window.DataConsistencyManager) {
                 const manager = new DataConsistencyManager();
                 
-                // 生成数据质量报告
+                // Generate data quality report
                 const qualityReport = manager.getDataQualityReport(practiceRecords);
-                console.log('[MarkdownExporter] 数据质量报告:', qualityReport);
+                console.log('[MarkdownExporter] Data quality report:', qualityReport);
                 
-                // 修复数据不一致问题
+                // Fix data inconsistencies
                 practiceRecords = await this.processRecordsInBatches(practiceRecords, manager);
-                console.log('[MarkdownExporter] 数据一致性修复完成');
+                console.log('[MarkdownExporter] Data consistency repair completed');
                 
-                // 验证修复结果
+                // Verify repaired results
                 const postFixReport = manager.getDataQualityReport(practiceRecords);
-                console.log('[MarkdownExporter] 修复后质量报告:', postFixReport);
+                console.log('[MarkdownExporter] Post-repair quality report:', postFixReport);
             }
 
-            this.updateProgress('正在生成内容...');
+            this.updateProgress('Generating content...');
             await new Promise(resolve => setTimeout(resolve, 10));
             
-            // 按日期分组记录
+            // Group records by date
             const recordsByDate = await this.groupRecordsByDateAsync(practiceRecords);
             
-            // 生成 Markdown 内容
+            // Generate Markdown content
             const markdownContent = await this.generateMarkdownContentAsync(recordsByDate);
             
-            this.updateProgress('正在下载文件...');
+            this.updateProgress('Downloading file...');
             await new Promise(resolve => setTimeout(resolve, 10));
             
-            // 下载文件
+            // Download file
             this.downloadMarkdownFile(markdownContent);
             
             this.hideProgressIndicator();
@@ -214,14 +213,14 @@ class MarkdownExporter {
             return markdownContent;
             
         } catch (error) {
-            console.error('Markdown导出失败:', error);
+            console.error('Markdown export failed:', error);
             this.hideProgressIndicator();
             throw error;
         }
     }
 
     /**
-     * 批量处理记录以避免阻塞
+     * Process records in batches to avoid blocking the main thread
      */
     async processRecordsInBatches(practiceRecords, manager) {
         const batchSize = 10;
@@ -236,15 +235,15 @@ class MarkdownExporter {
                     const processed = manager.ensureConsistency ? manager.ensureConsistency(record) : record;
                     processedRecords.push(processed);
                 } catch (error) {
-                    console.warn('[MarkdownExporter] 处理记录失败:', error);
-                    processedRecords.push(record); // 使用原始记录
+                    console.warn('[MarkdownExporter] Failed to process record:', error);
+                    processedRecords.push(record); // Fall back to original record
                 }
             }
             
-            // 每处理一批就让出控制权
+            // Yield between batches
             if (i + batchSize < practiceRecords.length) {
                 await new Promise(resolve => setTimeout(resolve, 10));
-                this.updateProgress(`正在处理数据... (${Math.min(i + batchSize, practiceRecords.length)}/${practiceRecords.length})`);
+                this.updateProgress(`Processing data... (${Math.min(i + batchSize, practiceRecords.length)}/${practiceRecords.length})`);
             }
         }
         
@@ -252,7 +251,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 异步按日期分组记录
+     * Resolve exam metadata for a practice record
      */
     async resolveExamForRecord(record) {
         if (typeof window.resolveExamForPracticeRecord !== 'function') {
@@ -268,7 +267,7 @@ class MarkdownExporter {
         return {
             ...record,
             examInfo: exam || {},
-            title: record.title || metadata.examTitle || exam?.title || '未知题目',
+            title: record.title || metadata.examTitle || exam?.title || 'Unknown Exam',
             category: record.category || metadata.category || exam?.category || 'Unknown',
             frequency: record.frequency || metadata.frequency || exam?.frequency || 'unknown'
         };
@@ -280,7 +279,7 @@ class MarkdownExporter {
         for (let i = 0; i < practiceRecords.length; i++) {
             const record = practiceRecords[i];
             
-            // 获取日期字符串 (YYYY-MM-DD)
+            // Extract date string (YYYY-MM-DD)
             const date = new Date(record.startTime || record.date).toISOString().split('T')[0];
             
             if (!grouped[date]) {
@@ -292,7 +291,7 @@ class MarkdownExporter {
             
             grouped[date].push(enhancedRecord);
             
-            // 每处理20条记录就让出控制权
+            // Yield every 20 records
             if (i % 20 === 19) {
                 await new Promise(resolve => setTimeout(resolve, 5));
             }
@@ -302,13 +301,13 @@ class MarkdownExporter {
     }
 
     /**
-     * 按日期分组记录（同步版本，保持兼容性）
+     * Group records by date (synchronous version for compatibility)
      */
     groupRecordsByDate(practiceRecords) {
         const grouped = {};
         
         practiceRecords.forEach(record => {
-            // 获取日期字符串 (YYYY-MM-DD)
+            // Extract date string (YYYY-MM-DD)
             const date = new Date(record.startTime || record.date).toISOString().split('T')[0];
             
             if (!grouped[date]) {
@@ -324,29 +323,29 @@ class MarkdownExporter {
     }
 
     /**
-     * 异步生成 Markdown 内容
+     * Asynchronously generate Markdown content
      */
     async generateMarkdownContentAsync(recordsByDate) {
-        let markdown = '# 练习记录导出\n\n';
-        markdown += `导出时间: ${new Date().toLocaleString()}\n\n`;
+        let markdown = '# Practice Records Export\n\n';
+        markdown += `Exported at: ${new Date().toLocaleString()}\n\n`;
         
-        // 按日期排序（最新的在前）
+        // Sort dates descending (newest first)
         const sortedDates = Object.keys(recordsByDate).sort((a, b) => b.localeCompare(a));
         
-        // 处理全部日期（当前数据量可承受）
+        // Process all dates
         const datesToProcess = sortedDates;
         
         for (let i = 0; i < datesToProcess.length; i++) {
             const date = datesToProcess[i];
             const records = recordsByDate[date];
             
-            // 更新进度
-            this.updateProgress(`正在处理 ${date} 的记录... (${i + 1}/${datesToProcess.length})`);
+            // Update progress
+            this.updateProgress(`Processing records for ${date}... (${i + 1}/${datesToProcess.length})`);
             
-            // 添加日期标题
+            // Add date heading
             markdown += `## ${date}\n\n`;
             
-            // 处理当天全部记录
+            // Process all records for this date
             const recordsToProcess = records;
             
             for (let j = 0; j < recordsToProcess.length; j++) {
@@ -354,19 +353,19 @@ class MarkdownExporter {
                 try {
                     const recordMarkdown = this.generateRecordMarkdown(record);
                     markdown += recordMarkdown;
-                    markdown += '\n\n'; // 记录之间空两行
+                    markdown += '\n\n'; // Separate records with two blank lines
                 } catch (error) {
-                    console.warn('[MarkdownExporter] 生成记录Markdown失败:', error);
-                    markdown += `### 记录处理失败: ${record.id || 'unknown'}\n\n`;
+                    console.warn('[MarkdownExporter] Failed to generate Markdown for record:', error);
+                    markdown += `### Failed to process record: ${record.id || 'unknown'}\n\n`;
                 }
                 
-                // 每处理5条记录就让出控制权
+                // Yield every 5 records
                 if (j % 5 === 4) {
                     await new Promise(resolve => setTimeout(resolve, 5));
                 }
             }
             
-            // 每处理完一个日期就让出控制权
+            // Yield after each date group
             await new Promise(resolve => setTimeout(resolve, 10));
         }
         
@@ -374,26 +373,26 @@ class MarkdownExporter {
     }
 
     /**
-     * 生成 Markdown 内容（同步版本，保持兼容性）
+     * Generate Markdown content (synchronous version for compatibility)
      */
     generateMarkdownContent(recordsByDate) {
-        let markdown = '# 练习记录导出\n\n';
-        markdown += `导出时间: ${new Date().toLocaleString()}\n\n`;
+        let markdown = '# Practice Records Export\n\n';
+        markdown += `Exported at: ${new Date().toLocaleString()}\n\n`;
         
-        // 按日期排序（最新的在前）
+        // Sort dates descending (newest first)
         const sortedDates = Object.keys(recordsByDate).sort((a, b) => b.localeCompare(a));
         
         for (let i = 0; i < sortedDates.length; i++) {
             const date = sortedDates[i];
             const records = recordsByDate[date];
             
-            // 添加日期标题
+            // Add date heading
             markdown += `## ${date}\n\n`;
             
             for (let j = 0; j < records.length; j++) {
                 const record = records[j];
                 markdown += this.generateRecordMarkdown(record);
-                markdown += '\n\n'; // 记录之间空两行
+                markdown += '\n\n'; // Separate records with two blank lines
             }
         }
         
@@ -401,7 +400,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 生成单个记录的 Markdown
+     * Generate Markdown for a single record
      */
     generateRecordMarkdown(record) {
         const { title, category, frequency } = record;
@@ -411,23 +410,23 @@ class MarkdownExporter {
             || metadata.title
             || title
             || record.examId
-            || '未知题目'
+            || 'Unknown Exam'
         );
         const categoryLabel = metadata.category || category || 'Unknown';
         const frequencyLabel = metadata.frequency || frequency || 'unknown';
         const metrics = this.resolveScoreMetrics(record);
         
-        // 标题行
+        // Heading line
         let markdown = `### ${categoryLabel}-${frequencyLabel}-${displayTitle} ${metrics.correct}/${metrics.total} (${metrics.percentage}%)\n\n`;
         
-        // 如果有详细答题数据，生成表格
+        // Generate answer table if detailed answer data is available
         if (this.hasAnswerDetails(record)) {
             markdown += this.generateAnswerTable(record.realData || {}, record);
         } else {
-            // 如果没有详细数据，显示基本信息
-            markdown += `**分数:** ${metrics.correct}/${metrics.total}\n`;
-            markdown += `**准确率:** ${metrics.percentage}%\n`;
-            markdown += `**用时:** ${record.duration || 0}秒\n`;
+            // Otherwise display summary metrics
+            markdown += `**Score:** ${metrics.correct}/${metrics.total}\n`;
+            markdown += `**Accuracy:** ${metrics.percentage}%\n`;
+            markdown += `**Duration:** ${record.duration || 0}s\n`;
         }
         
         return markdown;
@@ -478,7 +477,7 @@ class MarkdownExporter {
         if (percentage == null) percentage = 0;
 
         if (total > 0 && correct > total) {
-            // 说明 score 字段可能是百分比
+            // The score field may actually be a percentage
             correct = Math.round((percentage / 100) * total);
         }
 
@@ -490,11 +489,11 @@ class MarkdownExporter {
     }
 
     /**
-     * 生成答题表格
+     * Generate answer table
      */
     generateAnswerTable(realData, record) {
         try {
-            // 优先使用answerComparison数据确保一致性（若有则合并补全缺失正确答案）
+            // Prefer answerComparison for consistency (merging missing correct answers when available)
             const comparison = record.answerComparison || realData?.answerComparison || null;
             const hasComparison = comparison && Object.keys(comparison).length > 0;
             if (hasComparison) {
@@ -502,7 +501,7 @@ class MarkdownExporter {
                 return this.generateTableFromComparison(merged, record);
             }
             
-            // 降级到原有逻辑（包含 detailSources）
+            // Fall back to legacy logic (including detailSources)
             const answers = record.answers || realData?.answers || {};
             const correctAnswers = this.getCorrectAnswers(record);
             const detailSources = record.answerDetails
@@ -513,19 +512,19 @@ class MarkdownExporter {
             let table = '| Question | Your Answer | Correct Answer | Result |\n';
             table += '| -------- | ----------- | -------------- | ------ |\n';
             
-            // 获取所有题目编号并排序
+            // Collect and sort all question numbers
             const questionNumbers = this.extractQuestionNumbers(
                 answers && Object.keys(answers).length ? answers : {},
                 correctAnswers,
                 comparison || {}
             );
             
-            // 限制题目数量避免表格过大
+            // Limit question count to avoid oversized tables
             const maxQuestions = 50;
             const questionsToProcess = questionNumbers.slice(0, maxQuestions);
             
             if (questionNumbers.length > maxQuestions) {
-                console.warn(`[MarkdownExporter] 题目过多，只显示前${maxQuestions}题`);
+                console.warn(`[MarkdownExporter] Too many questions; showing only the first ${maxQuestions}`);
             }
             
             for (let i = 0; i < questionsToProcess.length; i++) {
@@ -548,29 +547,29 @@ class MarkdownExporter {
                     const correctAnswer = this.getCorrectAnswer(correctAnswers, qNum);
                     const result = this.compareAnswers(userAnswer, correctAnswer) ? '✓' : '✗';
                     
-                    // 清理答案文本，避免Markdown格式问题
+                    // Sanitize answer text for Markdown compatibility
                     const cleanUserAnswer = this.cleanAnswerText(userAnswer || 'No Answer');
                     const cleanCorrectAnswer = this.cleanAnswerText(correctAnswer || 'N/A');
                     
                     table += `| ${qNum} | ${cleanUserAnswer} | ${cleanCorrectAnswer} | ${result} |\n`;
                 } catch (error) {
-                    console.warn('[MarkdownExporter] 处理题目失败:', qNum, error);
+                    console.warn('[MarkdownExporter] Failed to process question:', qNum, error);
                     table += `| ${qNum} | Error | Error | ✗ |\n`;
                 }
             }
             
             return table;
         } catch (error) {
-            console.error('[MarkdownExporter] 生成答题表格失败:', error);
-            return '答题详情生成失败\n';
+            console.error('[MarkdownExporter] Failed to generate answer table:', error);
+            return 'Failed to generate answer details\n';
         }
     }
 
     /**
-     * 从answerComparison生成表格
+     * Generate table from answerComparison
      */
     generateTableFromComparison(answerComparison, record = null) {
-        // 支持将 keys 中的非数字后缀/前缀保留下来，比如 qa/qb 显示为 a/b
+        // Preserve non-numeric suffixes/prefixes in keys (e.g. qa/qb displayed as a/b)
 
         try {
             let table = '| Question | Your Answer | Correct Answer | Result |\n';
@@ -578,7 +577,7 @@ class MarkdownExporter {
             const noiseKeys = new Set(['volume-slider', 'playback-speed', 'playbackspeed', 'volume']);
             const correctMap = record ? this.getCorrectAnswers(record) : {};
             
-            // 按问题编号排序
+            // Sort by question number
             const sortedKeys = Object.keys(answerComparison)
                 .filter(k => !noiseKeys.has(k))
                 .filter(k => {
@@ -591,7 +590,7 @@ class MarkdownExporter {
                     return numA - numB;
                 });
             
-            // 限制处理的题目数量
+            // Limit number of questions processed
             const maxQuestions = 50;
             const keysToProcess = sortedKeys.slice(0, maxQuestions);
             
@@ -599,7 +598,7 @@ class MarkdownExporter {
                 const key = keysToProcess[i];
                 try {
                     const comparison = answerComparison[key];
-                    // 如果没有数字，fallback 使用去掉前缀 q 的字母编号
+                    // Fall back to letter identifier without leading 'q' when no digits exist
                     let questionNum = key.replace(/\D/g, '');
                     if (!questionNum) {
                         questionNum = key.replace(/^q/i, '');
@@ -612,39 +611,39 @@ class MarkdownExporter {
                         ? (this.compareAnswers(userAnswer, canonicalCorrect) ? '✓' : '✗')
                         : (comparison.isCorrect ? '✓' : '✗');
 
-                    // 清理答案文本
+                    // Sanitize answer text
                     const cleanUserAnswer = this.cleanAnswerText(userAnswer);
                     const cleanCorrectAnswer = this.cleanAnswerText(correctAnswer);
                     
                     table += `| ${questionNum} | ${cleanUserAnswer} | ${cleanCorrectAnswer} | ${result} |\n`;
                 } catch (error) {
-                    console.warn('[MarkdownExporter] 处理比较数据失败:', key, error);
+                    console.warn('[MarkdownExporter] Failed to process comparison entry:', key, error);
                 }
             }
             
             return table;
         } catch (error) {
-            console.error('[MarkdownExporter] 从比较数据生成表格失败:', error);
-            return '答题详情生成失败\n';
+            console.error('[MarkdownExporter] Failed to generate table from comparison:', error);
+            return 'Failed to generate answer details\n';
         }
     }
 
     /**
-     * 清理答案文本，避免Markdown格式问题
+     * Sanitize answer text for Markdown table safety
      */
     cleanAnswerText(text) {
         if (!text) return '';
         
         return String(text)
-            .replace(/\|/g, '\\|')  // 转义管道符
-            .replace(/\n/g, ' ')    // 替换换行符
-            .replace(/\r/g, '')     // 移除回车符
+            .replace(/\|/g, '\\|')  // Escape pipe characters
+            .replace(/\n/g, ' ')    // Replace newlines
+            .replace(/\r/g, '')     // Strip carriage returns
             .trim()
-            .substring(0, 100);     // 限制长度
+            .substring(0, 100);     // Limit length
     }
 
     /**
-     * 获取正确答案
+     * Resolve correct answers map
      */
     getCorrectAnswers(record) {
         const coreContracts = window.PracticeCore && window.PracticeCore.contracts;
@@ -656,19 +655,19 @@ class MarkdownExporter {
             return correctAnswers;
         }
         
-        // fallback：若answers有值且无正确答案，至少返回题号以生成表格
+        // Fallback: if answers exist without a key, return stub keys so a table can still render
         if (record.answers && Object.keys(record.answers).length > 0) {
             const stub = {};
             Object.keys(record.answers).forEach(key => { stub[key] = ''; });
             return stub;
         }
         
-        console.warn('[MarkdownExporter] 未找到正确答案数据，记录ID:', record.id);
+        console.warn('[MarkdownExporter] No correct answer data found for record ID:', record.id);
         return {};
     }
 
     /**
-     * 提取题目编号
+     * Extract question numbers
      */
     extractQuestionNumbers(userAnswers, correctAnswers, comparison = {}) {
         const allQuestions = new Set();
@@ -680,17 +679,17 @@ class MarkdownExporter {
             });
         };
         
-        // 从用户答案/正确答案提取
+        // Extract from user answers, correct answers, and comparisons
         addFrom(userAnswers || {});
         addFrom(correctAnswers || {});
         addFrom(comparison || {});
         
-        // 如果没有找到题目，生成默认序号
+        // Generate default question numbers if none were found
         if (allQuestions.size === 0) {
             const maxQuestions = Math.max(
                 Object.keys(userAnswers).length,
                 Object.keys(correctAnswers).length,
-                13 // 默认最大题目数
+                13 // Default max question count
             );
             for (let i = 1; i <= maxQuestions; i++) {
                 allQuestions.add(i);
@@ -701,7 +700,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 从键名中提取数字
+     * Extract numeric question ID from key
      */
     extractNumber(key) {
         const match = key.match(/(\d+)/);
@@ -709,16 +708,16 @@ class MarkdownExporter {
     }
 
     /**
-     * 获取用户答案
+     * Get user answer for a question number
      */
     getUserAnswer(answers, questionNum) {
-        // 尝试不同的键名格式
+        // Try multiple key formats
         const possibleKeys = [`q${questionNum}`, `question${questionNum}`, questionNum.toString()];
         
         for (const key of possibleKeys) {
             if (answers[key] !== undefined) {
                 const answer = answers[key];
-                // 如果是数组（历史记录），取最后一个
+                // If an array (history), use the latest entry
                 if (Array.isArray(answer)) {
                     return answer[answer.length - 1]?.value || answer[answer.length - 1];
                 }
@@ -730,7 +729,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 获取正确答案
+     * Get correct answer for a question number
      */
     getCorrectAnswer(correctAnswers, questionNum) {
         const possibleKeys = [`q${questionNum}`, `question${questionNum}`, questionNum.toString()];
@@ -745,23 +744,23 @@ class MarkdownExporter {
     }
 
     /**
-     * 比较答案
+     * Compare user and correct answers
      */
     compareAnswers(userAnswer, correctAnswer) {
         if (!userAnswer || !correctAnswer) {
             return false;
         }
         
-        // 标准化答案进行比较
+        // Normalize before comparing
         const normalize = (str) => String(str).trim().toLowerCase();
         return normalize(userAnswer) === normalize(correctAnswer);
     }
 
     /**
-     * 显示进度指示器
+     * Show progress indicator overlay
      */
     showProgressIndicator() {
-        // 移除已存在的进度指示器
+        // Remove any existing progress indicator
         this.hideProgressIndicator();
         
         const progressHtml = `
@@ -795,7 +794,7 @@ class MarkdownExporter {
                             margin: 0 auto;
                         "></div>
                     </div>
-                    <div id="export-progress-text">正在准备导出...</div>
+                    <div id="export-progress-text">Preparing export...</div>
                 </div>
             </div>
             <style>
@@ -810,7 +809,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 更新进度文本
+     * Update progress text
      */
     updateProgress(text) {
         const progressText = document.getElementById('export-progress-text');
@@ -820,7 +819,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 隐藏进度指示器
+     * Hide progress indicator
      */
     hideProgressIndicator() {
         const overlay = document.getElementById('export-progress-overlay');
@@ -830,7 +829,7 @@ class MarkdownExporter {
     }
 
     /**
-     * 下载 Markdown 文件
+     * Download Markdown file
      */
     downloadMarkdownFile(content) {
         try {
@@ -845,13 +844,13 @@ class MarkdownExporter {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
             
-            console.log('[MarkdownExporter] 文件下载完成');
+            console.log('[MarkdownExporter] File download completed');
         } catch (error) {
-            console.error('[MarkdownExporter] 文件下载失败:', error);
+            console.error('[MarkdownExporter] File download failed:', error);
             throw error;
         }
     }
 }
 
-// 导出类
+// Export class
 window.MarkdownExporter = MarkdownExporter;

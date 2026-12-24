@@ -4,7 +4,7 @@
     const READING_CATEGORIES = ['P1', 'P2', 'P3'];
     const LISTENING_CATEGORIES = ['P1', 'P2', 'P3', 'P4'];
 
-    // 新增：100 P1 和 100 P4 特殊分类
+    // Special listening categories: 100 P1 and 100 P4
     const SPECIAL_LISTENING_CATEGORIES = [
         { id: 'listening-p1-100', category: '100 P1', type: 'listening', path: 'ListeningPractice/100 P1', filterMode: 'frequency-p1' },
         { id: 'listening-p4-100', category: '100 P4', type: 'listening', path: 'ListeningPractice/100 P4', filterMode: 'frequency-p4' }
@@ -51,7 +51,7 @@
         const readingUnknownEntries = [];
         const listeningUnknownEntries = [];
 
-        // 统计特殊听力分类（100 P1 和 100 P4）
+        // Count special listening categories (100 P1 and 100 P4)
         const specialListening = new Map();
         SPECIAL_LISTENING_CATEGORIES.forEach((spec) => {
             specialListening.set(spec.path, {
@@ -73,7 +73,7 @@
             const type = exam.type;
             const path = exam.path || '';
 
-            // 检查是否属于特殊听力分类
+            // Check whether exam belongs to a special listening category
             let matchedSpecial = false;
             for (const [specPath, specData] of specialListening.entries()) {
                 if (path.includes(specPath)) {
@@ -83,7 +83,7 @@
                 }
             }
 
-            // 如果不属于特殊分类，按原有逻辑处理
+            // Otherwise process using standard category rules
             if (!matchedSpecial) {
                 if (type === 'reading') {
                     if (reading.has(category)) {

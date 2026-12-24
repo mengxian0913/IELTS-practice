@@ -2,7 +2,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-197",
   "meta": {
-    "title": "Australia’s Megafauna Controversy 巨兽灭绝【次】",
+    "title": "Australia’s Megafauna Controversy",
     "category": "P3",
     "frequency": "medium",
     "frequencyMonth": "2026-12"

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-113",
   "meta": {
-    "title": "Thomas Young The last man who knew everything 托马斯·杨",
+    "title": "Thomas Young The last man who knew everything",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "27. P1 - Thomas Young The last man who knew everything 托马斯·杨.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/27. P1 - Thomas Young The last man who knew everything 托马斯·杨/",
-    "legacyFilename": "27. P1 - Thomas Young The last man who knew everything 托马斯·杨.html",
+    "pdfFilename": "27. P1 - Thomas Young The last man who knew everything.pdf",
+    "legacyPath": "",
+    "legacyFilename": "27. P1 - Thomas Young The last man who knew everything.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "gas lighting"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/27. P1 - Thomas Young The last man who knew everything 托马斯·杨/27. P1 - Thomas Young The last man who knew everything 托马斯·杨.html",
-    "pdf": "ReadingPractice/PDF/27. P1 - Thomas Young The last man who knew everything 托马斯·杨.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/27. P1 - Thomas Young The last man who knew everything/27. P1 - Thomas Young The last man who knew everything.html",
+    "pdf": "ReadingPractice/PDF/27. P1 - Thomas Young The last man who knew everything.pdf",
     "ieltsHtml": "IELTS/P1/Thomas Young The last man who knew everything.html",
     "passageRelease": {
       "passageId": "passage.b007.p1-061.the-last-man-who-knew-everything",

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-97",
   "meta": {
-    "title": "Saving languages 拯救濒危语言",
+    "title": "Saving languages",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "186. P3 - Saving languages 拯救濒危语言.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/186. P3 - Saving languages 拯救濒危语言/",
-    "legacyFilename": "186. P3 - Saving languages 拯救濒危语言.html",
+    "pdfFilename": "186. P3 - Saving languages.pdf",
+    "legacyPath": "",
+    "legacyFilename": "186. P3 - Saving languages.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -81,8 +81,8 @@
     "q14": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/186. P3 - Saving languages 拯救濒危语言/186. P3 - Saving languages 拯救濒危语言.html",
-    "pdf": "ReadingPractice/PDF/186. P3 - Saving languages 拯救濒危语言.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/186. P3 - Saving languages/186. P3 - Saving languages.html",
+    "pdf": "ReadingPractice/PDF/186. P3 - Saving languages.pdf",
     "ieltsHtml": null
   },
   "audit": {

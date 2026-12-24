@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-medium-146",
   "meta": {
-    "title": "The Tasmanian Tiger 袋狼",
+    "title": "The Tasmanian Tiger",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "57. P2 - The Tasmanian Tiger 袋狼【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/57. P2 - The Tasmanian Tiger 袋狼【次】/",
-    "legacyFilename": "57. P2 - The Tasmanian Tiger 袋狼【次】.html",
+    "pdfFilename": "57. P2 - The Tasmanian Tiger.pdf",
+    "legacyPath": "",
+    "legacyFilename": "57. P2 - The Tasmanian Tiger.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/57. P2 - The Tasmanian Tiger 袋狼【次】/57. P2 - The Tasmanian Tiger 袋狼【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/57. P2 - The Tasmanian Tiger 袋狼【次】/57. P2 - The Tasmanian Tiger 袋狼【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/57. P2 - The Tasmanian Tiger/57. P2 - The Tasmanian Tiger.html",
+    "pdf": "/2. (11.20)[192 ]/57. P2 - The Tasmanian Tiger/57. P2 - The Tasmanian Tiger.pdf",
     "ieltsHtml": "IELTS/P2/The Tasmanian Tiger.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-003.tasmanian-tiger",

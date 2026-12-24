@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-98",
   "meta": {
-    "title": "Petrol power an eco-revolution 交通的革命",
+    "title": "Petrol power an eco-revolution",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "187. P3 - Petrol power an eco-revolution 交通的革命.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/187. P3 - Petrol power an eco-revolution 交通的革命/",
-    "legacyFilename": "187. P3 - Petrol power an eco-revolution 交通的革命.html",
+    "pdfFilename": "187. P3 - Petrol power an eco-revolution.pdf",
+    "legacyPath": "",
+    "legacyFilename": "187. P3 - Petrol power an eco-revolution.html",
     "questionIntroHtml": "<h3>Questions 27–40</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "YES"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/187. P3 - Petrol power an eco-revolution 交通的革命/187. P3 - Petrol power an eco-revolution 交通的革命.html",
-    "pdf": "ReadingPractice/PDF/187. P3 - Petrol power an eco-revolution 交通的革命.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/187. P3 - Petrol power an eco-revolution/187. P3 - Petrol power an eco-revolution.html",
+    "pdf": "ReadingPractice/PDF/187. P3 - Petrol power an eco-revolution.pdf",
     "ieltsHtml": "IELTS/P3/Petrol power an eco-revolution.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-023.petrol-power",

@@ -87,7 +87,7 @@
   function sendMessage(type, data) {
     var pw = state.parentWindow || findParentWindow();
     if (!pw) {
-      warn('无法 send message — no parent window');
+      warn('Cannot send message — no parent window');
       return false;
     }
     try {
@@ -95,7 +95,7 @@
         ? state.parentOrigin
         : (state.expectedParentOrigin || (window.location.protocol === 'file:' ? '*' : ''));
       if (!targetOrigin) {
-        warn('无法 send message — trusted parent origin is unavailable');
+        warn('Cannot send message — trusted parent origin is unavailable');
         return false;
       }
       var secureData = Object.assign({}, data || {}, {
@@ -269,7 +269,7 @@
   function cleanAnswer(text) {
     var value = String(text || '').replace(/\s+/g, ' ').trim();
     if (!value) return '';
-    if (/^(?:No Answer|未作答|[-—–]+)$/i.test(value)) return '';
+    if (/^(?:No Answer|Unanswered|[-—–]+)$/i.test(value)) return '';
     return value;
   }
 
@@ -384,7 +384,7 @@
   function normalizeQuestionLabel(rawQuestion, fallbackIndex) {
     var raw = String(rawQuestion != null ? rawQuestion : '').replace(/\s+/g, ' ').trim();
     if (!raw) return String((fallbackIndex || 0) + 1);
-    var explicitKey = raw.match(/[（(]\s*(q?\d{1,3}(?:\s*[-–—_]\s*\d{1,3})?)\s*[）)]/i);
+    var explicitKey = raw.match(/\(\s*(q?\d{1,3}(?:\s*[-–—_]\s*\d{1,3})?)\s*\)/i);
     if (explicitKey) {
       return explicitKey[1].replace(/\s+/g, '').replace(/^Q/, 'q');
     }
@@ -1170,7 +1170,7 @@
 
   function findFinishControl(el) {
     var doc = window.document;
-    var finishPattern = /\b(?:finish|submit|check(?:\s+answers?)?|review|grade|score)\b|完成|提交|交卷|查看答案|批改|评分/i;
+    var finishPattern = /\b(?:finish|submit|check(?:\s+answers?)?|review|grade|score)\b/i;
     var actionNamePattern = /(?:^|[\s_-])(?:finish|submit|check|review|grade)(?:[\s_-]|$)|(?:finish|submit|check|review|grade)[\s_-]*(?:btn|button)|(?:btn|button)[\s_-]*(?:finish|submit|check|review|grade)/i;
 
     function readAttr(node, name) {

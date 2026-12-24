@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-medium-152",
   "meta": {
-    "title": "Charles Darwin and Evolutionary Psychology 进化心理学",
+    "title": "Charles Darwin and Evolutionary Psychology",
     "category": "P3",
     "frequency": "medium",
-    "pdfFilename": "62. P3 - Charles Darwin and Evolutionary Psychology 进化心理学【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/62. P3 - Charles Darwin and Evolutionary Psychology 进化心理学【次】/",
-    "legacyFilename": "62. P3 - Charles Darwin and Evolutionary Psychology 进化心理学【次】.html",
+    "pdfFilename": "62. P3 - Charles Darwin and Evolutionary Psychology.pdf",
+    "legacyPath": "",
+    "legacyFilename": "62. P3 - Charles Darwin and Evolutionary Psychology.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "I"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/62. P3 - Charles Darwin and Evolutionary Psychology 进化心理学【次】/62. P3 - Charles Darwin and Evolutionary Psychology 进化心理学【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/62. P3 - Charles Darwin and Evolutionary Psychology 进化心理学【次】/62. P3 - Charles Darwin and Evolutionary Psychology 进化心理学【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/62. P3 - Charles Darwin and Evolutionary Psychology/62. P3 - Charles Darwin and Evolutionary Psychology.html",
+    "pdf": "/2. (11.20)[192 ]/62. P3 - Charles Darwin and Evolutionary Psychology/62. P3 - Charles Darwin and Evolutionary Psychology.pdf",
     "ieltsHtml": "IELTS/P3/Charles Darwin and Evolutionary Psychology.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-018.charles-darwin-evolutionary-psychology",

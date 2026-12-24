@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-33",
   "meta": {
-    "title": "The Pyramid of Cestius 罗马金字塔",
+    "title": "The Pyramid of Cestius",
     "category": "P1",
     "frequency": "high",
-    "pdfFilename": "128. P1 - The Pyramid of Cestius 罗马金字塔【次】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/128. P1 - The Pyramid of Cestius 罗马金字塔【次】/",
-    "legacyFilename": "128. P1 - The Pyramid of Cestius 罗马金字塔【次】.html",
+    "pdfFilename": "128. P1 - The Pyramid of Cestius.pdf",
+    "legacyPath": "",
+    "legacyFilename": "128. P1 - The Pyramid of Cestius.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "pollution"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/128. P1 - The Pyramid of Cestius 罗马金字塔【次】/128. P1 - The Pyramid of Cestius 罗马金字塔【次】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/128. P1 - The Pyramid of Cestius 罗马金字塔【次】/128. P1 - The Pyramid of Cestius 罗马金字塔【次】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/128. P1 - The Pyramid of Cestius/128. P1 - The Pyramid of Cestius.html",
+    "pdf": "/2. (11.20)[192 ]/128. P1 - The Pyramid of Cestius/128. P1 - The Pyramid of Cestius.pdf",
     "ieltsHtml": "IELTS/P1/The Pyramid of Cestius.html",
     "passageRelease": {
       "passageId": "passage.b007.p1-028.the-pyramid-of-cestius",

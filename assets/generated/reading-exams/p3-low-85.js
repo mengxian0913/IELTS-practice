@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-85",
   "meta": {
-    "title": "Music soothes and awes 音乐疗愈",
+    "title": "Music soothes and awes",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "175. P3 - Music soothes and awes 音乐疗愈.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/175. P3 - Music soothes and awes 音乐疗愈/",
-    "legacyFilename": "175. P3 - Music soothes and awes 音乐疗愈.html",
+    "pdfFilename": "175. P3 - Music soothes and awes.pdf",
+    "legacyPath": "",
+    "legacyFilename": "175. P3 - Music soothes and awes.html",
     "questionIntroHtml": ""
   },
   "passage": {
@@ -79,8 +79,8 @@
     "q14": "H"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/175. P3 - Music soothes and awes 音乐疗愈/175. P3 - Music soothes and awes 音乐疗愈.html",
-    "pdf": "ReadingPractice/PDF/175. P3 - Music soothes and awes 音乐疗愈.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/175. P3 - Music soothes and awes/175. P3 - Music soothes and awes.html",
+    "pdf": "ReadingPractice/PDF/175. P3 - Music soothes and awes.pdf",
     "ieltsHtml": null
   },
   "audit": {

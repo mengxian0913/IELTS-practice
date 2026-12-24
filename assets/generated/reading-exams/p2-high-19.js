@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-19",
   "meta": {
-    "title": "Mind Music 脑海中的音乐(心灵音乐)",
+    "title": "Mind Music",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "115. P2 - Mind Music 脑海中的音乐(心灵音乐)【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/115. P2 - Mind Music 脑海中的音乐(心灵音乐)【高】/",
-    "legacyFilename": "115. P2 - Mind Music 脑海中的音乐(心灵音乐)【高】.html",
+    "pdfFilename": "115. P2 - Mind Music.pdf",
+    "legacyPath": "",
+    "legacyFilename": "115. P2 - Mind Music.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -79,8 +79,8 @@
     "q13": "B"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/115. P2 - Mind Music 脑海中的音乐(心灵音乐)【高】/115. P2 - Mind Music 脑海中的音乐(心灵音乐)【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/115. P2 - Mind Music 脑海中的音乐(心灵音乐)【高】/115. P2 - Mind Music 脑海中的音乐(心灵音乐)【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/115. P2 - Mind Music /115. P2 - Mind Music .html",
+    "pdf": "/2. (11.20)[192 ]/115. P2 - Mind Music /115. P2 - Mind Music .pdf",
     "ieltsHtml": "IELTS/P2/Mind Music.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-021.mind-music",

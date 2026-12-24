@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-232",
   "meta": {
-    "title": "The origin and development of applause 掌声的历史",
+    "title": "The origin and development of applause",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "232. P2 - The origin and development of applause 掌声的历史.pdf",
+    "pdfFilename": "232. P2 - The origin and development of applause.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "232. P2 - The origin and development of applause 掌声的历史.pdf",
+    "legacyFilename": "232. P2 - The origin and development of applause.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,7 +80,7 @@
   },
   "sourceRefs": {
     "shuiHtml": null,
-    "pdf": "ReadingPractice/PDF/232. P2 - The origin and development of applause 掌声的历史.pdf",
+    "pdf": "ReadingPractice/PDF/232. P2 - The origin and development of applause.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.origin-and-development-of-applause",

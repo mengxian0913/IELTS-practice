@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-35",
   "meta": {
-    "title": "Sweet Trouble 澳洲制糖产业",
+    "title": "Sweet Trouble",
     "category": "P1",
     "frequency": "low",
-    "pdfFilename": "13. P1 - Sweet Trouble 澳洲制糖产业.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/13. P1 - Sweet Trouble 澳洲制糖产业/",
-    "legacyFilename": "13. P1 - Sweet Trouble 澳洲制糖产业.html",
+    "pdfFilename": "13. P1 - Sweet Trouble.pdf",
+    "legacyPath": "",
+    "legacyFilename": "13. P1 - Sweet Trouble.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -77,8 +77,8 @@
     "q13": "FALSE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/13. P1 - Sweet Trouble 澳洲制糖产业/13. P1 - Sweet Trouble 澳洲制糖产业.html",
-    "pdf": "ReadingPractice/PDF/13. P1 - Sweet Trouble 澳洲制糖产业.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/13. P1 - Sweet Trouble/13. P1 - Sweet Trouble.html",
+    "pdf": "ReadingPractice/PDF/13. P1 - Sweet Trouble.pdf",
     "ieltsHtml": null
   },
   "audit": {

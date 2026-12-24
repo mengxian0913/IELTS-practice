@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-high-139",
   "meta": {
-    "title": "The conquest of malaria in Italy 意大利疟疾防治",
+    "title": "The conquest of malaria in Italy",
     "category": "P2",
     "frequency": "high",
-    "pdfFilename": "50. P2 - The conquest of malaria in Italy 意大利疟疾防治【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/50. P2 - The conquest of malaria in Italy 意大利疟疾防治【高】/",
-    "legacyFilename": "50. P2 - The conquest of malaria in Italy 意大利疟疾防治【高】.html",
+    "pdfFilename": "50. P2 - The conquest of malaria in Italy.pdf",
+    "legacyPath": "",
+    "legacyFilename": "50. P2 - The conquest of malaria in Italy.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -78,8 +78,8 @@
     "q13": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/50. P2 - The conquest of malaria in Italy 意大利疟疾防治【高】/50. P2 - The conquest of malaria in Italy 意大利疟疾防治【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/50. P2 - The conquest of malaria in Italy 意大利疟疾防治【高】/50. P2 - The conquest of malaria in Italy 意大利疟疾防治【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/50. P2 - The conquest of malaria in Italy/50. P2 - The conquest of malaria in Italy.html",
+    "pdf": "/2. (11.20)[192 ]/50. P2 - The conquest of malaria in Italy/50. P2 - The conquest of malaria in Italy.pdf",
     "ieltsHtml": "IELTS/P2/The conquest of malaria in Italy.html",
     "passageRelease": {
       "passageId": "passage.b005.p2-033.malaria-italy",

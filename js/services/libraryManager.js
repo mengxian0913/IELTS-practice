@@ -70,7 +70,7 @@
                 global.refreshListeningAvailabilityUI(Array.isArray(index) ? index : []);
                 return;
             } catch (error) {
-                console.warn('[LibraryManager] 刷新听力入口状态失败:', error);
+                console.warn('[LibraryManager] Failed to refresh listening entry state:', error);
             }
         }
         const listeningAvailable = hasActiveListeningLibrary(index);
@@ -165,7 +165,7 @@
 
         async getLibraryConfigurations() {
             const configurations = await global.AppData.library.listConfigurations();
-            return [{ name: '默认题库', key: '', id: null, builtIn: true, sourceType: 'built-in-manifest' }]
+            return [{ name: 'Default Library', key: '', id: null, builtIn: true, sourceType: 'built-in-manifest' }]
                 .concat(Array.isArray(configurations) ? configurations : []);
         }
 
@@ -177,7 +177,7 @@
                     id: key, key, name, examCount, timestamp: Date.now()
                 }));
             } catch (error) {
-                console.error('[LibraryManager] 保存题库配置失败:', error);
+                console.error('[LibraryManager] Failed to save library configurations:', error);
             }
         }
 
@@ -189,7 +189,7 @@
                         return index.map((exam) => Object.assign({}, exam, { type: 'reading' }));
                     }
                 } catch (error) {
-                    console.warn('[LibraryManager] 读取阅读题库 manifest 失败:', error);
+                    console.warn('[LibraryManager] Failed to read reading library manifest:', error);
                 }
             }
             if (Array.isArray(global.__READING_EXAM_INDEX__)) {
@@ -213,7 +213,7 @@
 
         resolveScriptPathRoot(type) {
             const defaultRoot = type === 'reading'
-                ? '睡着过项目组/2. 所有文章(11.20)[192篇]/'
+                ? 'ReadingPractice/'
                 : 'ListeningPractice/';
             try {
                 if (type === 'reading') {
@@ -241,7 +241,7 @@
 
         defaultPathRoot(type) {
             return type === 'reading'
-                ? '睡着过项目组/2. 所有文章(11.20)[192篇]/'
+                ? 'ReadingPractice/'
                 : 'ListeningPractice/';
         }
 
@@ -274,7 +274,7 @@
         finishLibraryLoading(startTime, index) {
             const loadTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() - startTime : 0;
             if (typeof global.reportBootStage === 'function') {
-                global.reportBootStage('题库装载完成', 75);
+                global.reportBootStage('Library loaded', 75);
             }
             try { global.updateOverview && global.updateOverview(index); } catch (_) { }
             refreshListeningAvailabilityUI(index);
@@ -323,23 +323,22 @@
 
         async resolveIndexForRecord(record) {
             const provenance = this.getRecordLibraryProvenance(record);
-            // 记录带明确题库来源时严格按来源解析——多题库场景下这能防止同一 examId
-            // 被解析到别的库里的错误题目。
+            // Strictly resolve by library provenance when known so the same examId never
+            // resolves to a different exam across multiple libraries.
             if (provenance.known) {
                 return this.resolveIndexForConfiguration(provenance.configurationId);
             }
-            // 来源未知（几乎都是 v1 迁移来的旧记录：迁移时无法唯一确定来源就不会补
-            // libraryConfigurationId）。条件降级：只有当用户没有任何自定义题库时，
-            // examId 只可能对应默认库里的唯一题目，回退到当前活动题库解析是安全的
-            // （即 v1 一贯行为，修复旧记录回顾/详情/导出全部失败）。一旦存在自定义
-            // 题库，同一 examId 可能在多个库指向不同题目，无来源就无法安全判定，
-            // 保守返回空索引，由调用方按“题目不可用”提示，绝不静默解析到错题。
+            // Unknown provenance (mostly legacy records migrated from v1 without a
+            // libraryConfigurationId): safely fall back to the active library only when no
+            // custom libraries exist (so examId can only map to the default library). Once any
+            // custom library exists, the same examId may point to different exams, so return an
+            // empty index conservatively and let the caller report "exam unavailable".
             let customConfigCount = 0;
             try {
                 const configurations = await global.AppData.library.listConfigurations();
                 customConfigCount = Array.isArray(configurations) ? configurations.length : 0;
             } catch (_) {
-                // 读配置失败时按保守处理，不回退。
+                // Fail conservatively without falling back if reading configurations fails.
                 return [];
             }
             if (customConfigCount === 0) {
@@ -368,7 +367,7 @@
         async loadActiveLibrary(forceReload = false) {
             const startTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
             if (typeof global.reportBootStage === 'function') {
-                global.reportBootStage('加载题库索引', 35);
+                global.reportBootStage('Loading library index', 35);
             }
 
             const rawKey = await this.getActiveLibraryConfigurationKey();
@@ -383,7 +382,7 @@
                     await global.AppData.library.activate(null);
                 }
             } catch (error) {
-                console.warn('[LibraryManager] 读取题库缓存失败:', error);
+                console.warn('[LibraryManager] Failed to read library cache:', error);
             }
 
             if (!isDefaultConfig && Array.isArray(cachedData) && cachedData.length > 0) {
@@ -397,7 +396,7 @@
             if (!isDefaultConfig) {
                 const normalized = Array.isArray(cachedData) ? cachedData : [];
                 if (!normalized.length && typeof global.showMessage === 'function') {
-                    global.showMessage('当前题库配置没有数据，已自动切换至默认题库。', 'warning');
+                    global.showMessage('The selected library configuration has no data; switched back to the default library.', 'warning');
                 }
                 // Continue through the built-in manifest path.  Returning the empty
                 // custom index here used to dispatch examIndexLoaded([]) and left an
@@ -409,18 +408,18 @@
                     try {
                         await global.ensureExamDataScripts();
                     } catch (loadError) {
-                        console.warn('[LibraryManager] 默认题库脚本部分加载失败，继续解析已可用数据:', loadError);
+                        console.warn('[LibraryManager] Some default library scripts failed to load; continuing with available data:', loadError);
                     }
                 }
                 if (typeof global.reportBootStage === 'function') {
-                    global.reportBootStage('解析题库数据', 55);
+                    global.reportBootStage('Parsing library data', 55);
                 }
 
                 const readingExams = this.getDefaultReadingIndex();
                 const listeningExams = this.resolveDefaultTypeIndex('listening');
 
                 if (!readingExams.length && !listeningExams.length) {
-                    console.warn('[LibraryManager] 未检测到默认题库脚本中的题源数据');
+                    console.warn('[LibraryManager] No exam sources detected in default library scripts');
                     this.finishLibraryLoading(startTime, []);
                     return [];
                 }
@@ -456,9 +455,9 @@
                 this.finishLibraryLoading(startTime, updatedIndex);
                 return updatedIndex;
             } catch (error) {
-                console.error('[LibraryManager] 加载默认题库失败:', error);
+                console.error('[LibraryManager] Failed to load default library:', error);
                 if (typeof global.showMessage === 'function') {
-                    global.showMessage('题库刷新失败: ' + (error && error.message ? error.message : error), 'error');
+                    global.showMessage('Failed to refresh library: ' + (error && error.message ? error.message : error), 'error');
                 }
                 this.finishLibraryLoading(startTime, []);
                 return [];
@@ -506,7 +505,7 @@
                     if (target) await global.AppData.library.updateConfiguration(target);
                 }
             } catch (error) {
-                console.warn('[LibraryManager] 无法刷新题库配置元数据', error);
+                console.warn('[LibraryManager] Failed to refresh library configuration metadata', error);
             }
         }
 
@@ -517,7 +516,7 @@
                     : await global.AppData.library.getIndex(key);
                 return Array.isArray(dataset) ? dataset : [];
             } catch (error) {
-                console.warn('[LibraryManager] 无法读取题库数据:', key, error);
+                console.warn('[LibraryManager] Failed to read library data:', key, error);
                 return [];
             }
         }
@@ -596,8 +595,8 @@
         }
 
         buildImportedConfigName(type, mode, label) {
-            const typeLabel = type === 'reading' ? '阅读' : '听力';
-            const modeLabel = mode === 'incremental' ? '增量' : '全量';
+            const typeLabel = type === 'reading' ? 'Reading' : 'Listening';
+            const modeLabel = mode === 'incremental' ? 'Incremental' : 'Full';
             const suffix = label && String(label).trim()
                 ? ` · ${String(label).trim()}`
                 : '';
@@ -647,10 +646,10 @@
             const mode = options.mode === 'incremental' ? 'incremental' : 'full';
             const additions = Array.isArray(options.additions) ? options.additions.slice() : [];
             if (!type) {
-                throw new Error('未知的题库类型');
+                throw new Error('Unknown library type');
             }
             if (!additions.length) {
-                throw new Error('没有可导入的题源');
+                throw new Error('No exam sources available to import');
             }
 
             const activeKey = await this.getActiveLibraryConfigurationKey();
@@ -717,7 +716,7 @@
             const exams = Array.isArray(dataset) ? dataset.slice() : await this.fetchLibraryDataset(key);
             if (!Array.isArray(exams) || exams.length === 0) {
                 if (typeof global.showMessage === 'function') {
-                    global.showMessage('目标题库没有题目，请先加载数据', 'warning');
+                    global.showMessage('Target library has no exams; please load data first', 'warning');
                 }
                 return false;
             }
@@ -750,7 +749,7 @@
             try {
                 global.dispatchEvent(new CustomEvent('examIndexLoaded', { detail: { key, index: cloneArray(exams) } }));
             } catch (error) {
-                console.warn('[LibraryManager] 题库切换事件派发失败', error);
+                console.warn('[LibraryManager] Failed to dispatch library switch event', error);
             }
             if (typeof global.startPracticeRecordsSyncInBackground === 'function') {
                 global.startPracticeRecordsSyncInBackground('library-loaded', { forceRender: true });
@@ -764,7 +763,7 @@
                             activeKey: key
                         });
                     } catch (error) {
-                        console.warn('[LibraryManager] 重渲染题库配置列表失败', error);
+                        console.warn('[LibraryManager] Failed to re-render library configuration list', error);
                     }
                 }, 0);
             }

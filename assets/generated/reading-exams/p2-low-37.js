@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-37",
   "meta": {
-    "title": "Keeping the water away 洪水防控",
+    "title": "Keeping the water away",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "131. P2 - Keeping the water away 洪水防控.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/131. P2 - Keeping the water away 洪水防控/",
-    "legacyFilename": "131. P2 - Keeping the water away 洪水防控.html",
+    "pdfFilename": "131. P2 - Keeping the water away.pdf",
+    "legacyPath": "",
+    "legacyFilename": "131. P2 - Keeping the water away.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -78,8 +78,8 @@
     "q13": "los angeles"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/131. P2 - Keeping the water away 洪水防控/131. P2 - Keeping the water away 洪水防控.html",
-    "pdf": "ReadingPractice/PDF/131. P2 - Keeping the water away 洪水防控.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/131. P2 - Keeping the water away/131. P2 - Keeping the water away.html",
+    "pdf": "ReadingPractice/PDF/131. P2 - Keeping the water away.pdf",
     "ieltsHtml": "IELTS/P2/Keeping the water away.html",
     "passageRelease": {
       "passageId": "passage.b007.p2-012.keeping-the-water-away",

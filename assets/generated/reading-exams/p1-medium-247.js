@@ -7,7 +7,7 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-medium-247",
   "meta": {
-    "title": "Building a castle 建造城堡",
+    "title": "Building a castle",
     "category": "P1",
     "frequency": "low",
     "pdfFilename": "",

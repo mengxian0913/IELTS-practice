@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,9 +22,9 @@
         <div class="ascii-bg-container" aria-hidden="true"></div>
         <div id="boot-overlay" role="status" aria-live="polite">
             <div class="boot-panel">
-                <div class="boot-logo">SHUI · IELTS</div>
+                <div class="boot-logo">IELTS Atlas</div>
                 <p class="boot-status" id="boot-status-text">
-                    正在唤醒 IELTS Atlas...
+                    Starting IELTS Atlas...
                 </p>
                 <div class="boot-progress">
                     <span
@@ -33,7 +33,7 @@
                     ></span>
                 </div>
                 <span class="boot-progress__text" id="boot-progress-text"
-                    >初始化资源...</span
+                    >Initializing resources...</span
                 >
             </div>
         </div>
@@ -52,19 +52,6 @@
 
                     </span>
                     <span class="hero-brand-text">IELTS Atlas</span>
-                    <span class="hero-brand-subtitle"
-                        >项目仅授权ZYZ Reading Walks
-                        提供分发，小红书号：276752989</span
-                    >
-                    <a
-                        href="https://www.xiaohongshu.com/user/profile/5b4d76744eacab058489e72f"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="hero-badge hero-badge--cta hero-badge--redbook"
-                        aria-label="小红书主页"
-                    >
-                        小红书
-                    </a>
                     <a
                         href="https://github.com/sallowayma-git/IELTS-practice"
                         target="_blank"
@@ -96,50 +83,50 @@
                     type="button"
                     data-view="overview"
                 >
-                    📊 总览
+                    📊 Overview
                 </button>
                 <button
                     class="nav-btn hero-nav__btn"
                     type="button"
                     data-view="browse"
                 >
-                    📚 题库浏览
+                    📚 Library
                 </button>
                 <button
                     class="nav-btn hero-nav__btn"
                     type="button"
                     data-view="practice"
                 >
-                    📝 练习记录
+                    📝 Practice History
                 </button>
                 <button
                     class="nav-btn hero-nav__btn"
                     type="button"
                     data-view="more"
                 >
-                    ✨ 更多
+                    ✨ More
                 </button>
                 <button
                     class="nav-btn hero-nav__btn"
                     type="button"
                     data-view="settings"
                 >
-                    ⚙️ 设置
+                    ⚙️ Settings
                 </button>
             </nav>
 
-            <!-- 总览页面 -->
+            <!-- Overview View -->
             <div id="overview-view" class="view active hero-panel hero-section">
                 <div class="hero-panel__header">
-                    <h2 class="hero-panel__title">📊 学习总览</h2>
+                    <h2 class="hero-panel__title">📊 Study Overview</h2>
                 </div>
 
                 <div class="category-grid" id="category-overview">
-                    <!-- 分类卡片将通过JavaScript动态生成 -->
+                    <!-- Category cards will be dynamically generated via JavaScript -->
                 </div>
             </div>
 
-            <!-- 题库浏览页面 -->
+            <!-- Library Browse View -->
             <div id="browse-view" class="view hero-panel hero-section">
                 <div class="browse-title-bar hero-panel__header">
                     <button
@@ -148,23 +135,23 @@
                         type="button"
                         aria-haspopup="true"
                         aria-expanded="false"
-                        title="列表偏好"
+                        title="List preferences"
                     >
                         📚<span
                             class="browse-title-dot"
                             aria-hidden="true"
                         ></span>
                     </button>
-                    <h2 id="browse-title" class="hero-panel__title">题库浏览</h2>
+                    <h2 id="browse-title" class="hero-panel__title">Question Library</h2>
                     <button
                         id="reading-memorize-exit-btn"
                         class="reading-memorize-exit-btn"
                         type="button"
                         hidden
-                        aria-label="退出阅读背题模式"
-                        title="退出阅读背题模式"
+                        aria-label="Exit reading study mode"
+                        title="Exit reading study mode"
                     >
-                        退出背题
+                        Exit Study Mode
                     </button>
                     <div
                         class="browse-preference-panel"
@@ -177,7 +164,7 @@
                                 id="browse-remember-position"
                             />
                             <span class="browse-preference-text"
-                                >列表位置记录</span
+                                >Remember scroll position</span
                             >
                         </label>
                     </div>
@@ -193,7 +180,7 @@
                             data-index-action="filter-exams"
                             data-action-value="all"
                         >
-                            全部
+                            All
                         </button>
                         <button
                             class="shui-segmented-btn"
@@ -203,7 +190,7 @@
                             data-index-action="filter-exams"
                             data-action-value="reading"
                         >
-                            阅读
+                            Reading
                         </button>
                         <button
                             class="shui-segmented-btn"
@@ -214,7 +201,7 @@
                             data-index-action="filter-exams"
                             data-action-value="listening"
                         >
-                            听力
+                            Listening
                         </button>
                     </div>
                 </div>
@@ -226,15 +213,15 @@
                                 type="text"
                                 class="search-input"
                                 id="exam-search-input"
-                                placeholder="搜索题目..."
-                                aria-label="搜索题目"
+                                placeholder="Search passages..."
+                                aria-label="Search passages"
                                 data-index-action="search-exams"
                             />
                             <button
                                 type="button"
                                 class="search-clear-btn"
                                 id="search-clear-btn"
-                                aria-label="清除搜索"
+                                aria-label="Clear search"
                                 hidden
                                 data-index-action="clear-search"
                             >
@@ -256,7 +243,7 @@
                         <div
                             class="browse-frequency-filter"
                             id="browse-frequency-filter-buttons"
-                            aria-label="频率筛选"
+                            aria-label="Filter by frequency"
                         >
                             <button
                                 class="browse-frequency-chip"
@@ -266,7 +253,7 @@
                                 data-index-action="filter-frequency"
                                 data-action-value="high"
                             >
-                                高频
+                                High Freq
                             </button>
                             <button
                                 class="browse-frequency-chip"
@@ -276,7 +263,7 @@
                                 data-index-action="filter-frequency"
                                 data-action-value="medium"
                             >
-                                中频
+                                Med Freq
                             </button>
                             <button
                                 class="browse-frequency-chip"
@@ -286,21 +273,21 @@
                                 data-index-action="filter-frequency"
                                 data-action-value="low"
                             >
-                                低频
+                                Low Freq
                             </button>
                         </div>
                         <div class="browse-sort-wrapper">
                             <select
                                 id="browse-sort-select"
                                 class="browse-sort-select"
-                                aria-label="题库排序"
+                                aria-label="Sort library"
                             >
-                                <option value="default">默认排序</option>
+                                <option value="default">Default Order</option>
                                 <option value="frequency-desc">
-                                    频率高→低
+                                    Frequency: High to Low
                                 </option>
                                 <option value="difficulty-desc">
-                                    难度高→低
+                                    Difficulty: High to Low
                                 </option>
                             </select>
                             <div class="browse-sort-icon">
@@ -327,15 +314,15 @@
                 <div id="exam-list-container"></div>
                 <div class="loading">
                     <div class="spinner"></div>
-                    <p>正在加载题目列表...</p>
+                    <p>Loading exam list...</p>
                 </div>
             </div>
 
-            <!-- 练习记录页面 -->
+            <!-- Practice Records View -->
             <div id="practice-view" class="view hero-panel hero-section">
                 <div class="hero-panel__header practice-view__header">
                     <div class="practice-view__title-row">
-                        <h2 class="hero-panel__title">📝 练习记录</h2>
+                        <h2 class="hero-panel__title">📝 Practice Records</h2>
                         <button
                             id="practice-summary-toggle"
                             class="practice-summary-toggle"
@@ -343,7 +330,7 @@
                             data-index-action="toggle-practice-summary"
                             aria-controls="practice-summary-region"
                             aria-expanded="true"
-                            aria-label="折叠练习统计卡片"
+                            aria-label="Collapse practice summary cards"
                         >
                             <span class="practice-summary-toggle__glyph" aria-hidden="true"></span>
                         </button>
@@ -353,26 +340,26 @@
                 <div id="practice-summary-region" class="practice-summary-region">
                     <div class="practice-stats hero-grid hero-grid--stats">
                         <div class="hero-card hero-card--stat">
-                            <div class="hero-card__label">已练习题目</div>
+                            <div class="hero-card__label">Completed Tests</div>
                             <div class="hero-card__value" id="total-practiced">
                                 0
                             </div>
-                            <div class="hero-card__meta">累计巩固练习</div>
+                            <div class="hero-card__meta">Total completed sessions</div>
                         </div>
                         <div class="hero-card hero-card--stat">
-                            <div class="hero-card__label">平均正确率</div>
+                            <div class="hero-card__label">Average Accuracy</div>
                             <div class="hero-card__value" id="avg-score">0%</div>
-                            <div class="hero-card__meta">近期待练表现</div>
+                            <div class="hero-card__meta">Recent practice accuracy</div>
                         </div>
                         <div class="hero-card hero-card--stat">
-                            <div class="hero-card__label">学习时长(分钟)</div>
+                            <div class="hero-card__label">Study Time (min)</div>
                             <div class="hero-card__value" id="study-time">0</div>
-                            <div class="hero-card__meta">聚焦沉浸时长</div>
+                            <div class="hero-card__meta">Total focused study time</div>
                         </div>
                         <div class="hero-card hero-card--stat">
-                            <div class="hero-card__label">连续学习天数</div>
+                            <div class="hero-card__label">Study Streak</div>
                             <div class="hero-card__value" id="streak-days">0</div>
-                            <div class="hero-card__meta">坚持天数</div>
+                            <div class="hero-card__meta">Consecutive days</div>
                         </div>
                     </div>
 
@@ -382,7 +369,7 @@
                             class="practice-trend-card"
                             role="button"
                             tabindex="0"
-                            aria-label="打开练习趋势筛选范围"
+                            aria-label="Open practice trend range filter"
                             aria-pressed="false"
                         >
                             <div class="practice-trend-card__rotor">
@@ -390,27 +377,27 @@
                                     <div class="practice-trend-card__header">
                                         <div class="practice-trend-card__title-line">
                                             <div>
-                                                <h3 class="practice-trend-card__title">练习趋势</h3>
+                                                <h3 class="practice-trend-card__title">Practice Trend</h3>
                                             </div>
                                             <div class="practice-trend-card__metrics">
                                                 <div>
                                                     <span class="practice-trend-card__metric-value" id="practice-trend-count">0</span>
-                                                    <span class="practice-trend-card__metric-label">记录</span>
+                                                    <span class="practice-trend-card__metric-label">Records</span>
                                                 </div>
                                                 <div>
                                                     <span class="practice-trend-card__metric-value" id="practice-trend-average">0%</span>
-                                                    <span class="practice-trend-card__metric-label">均值</span>
+                                                    <span class="practice-trend-card__metric-label">Average</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="practice-trend-card__range" id="practice-trend-range-label">
-                                            最近十次
+                                            Last 10
                                         </div>
                                     </div>
                                     <div class="practice-trend-chart-shell">
                                         <canvas id="practice-trend-canvas" aria-hidden="true"></canvas>
                                         <div id="practice-trend-empty" class="practice-trend-empty">
-                                            暂无趋势数据
+                                            No trend data yet
                                         </div>
                                     </div>
                                 </div>
@@ -418,17 +405,17 @@
                                     <div class="practice-trend-card__header">
                                         <div>
                                             <p class="practice-trend-card__eyebrow">Range</p>
-                                            <h3 class="practice-trend-card__title">筛选范围</h3>
+                                            <h3 class="practice-trend-card__title">Date Range</h3>
                                         </div>
                                     </div>
-                                    <div class="practice-trend-options" aria-label="练习趋势筛选范围">
+                                    <div class="practice-trend-options" aria-label="Practice trend range filter">
                                         <button
                                             class="practice-trend-option active"
                                             type="button"
                                             data-practice-trend-range="recent10"
                                             aria-pressed="true"
                                         >
-                                            最近十次
+                                            Last 10
                                         </button>
                                         <button
                                             class="practice-trend-option"
@@ -436,7 +423,7 @@
                                             data-practice-trend-range="last7d"
                                             aria-pressed="false"
                                         >
-                                            最近七天
+                                            Last 7 Days
                                         </button>
                                         <button
                                             class="practice-trend-option"
@@ -444,7 +431,7 @@
                                             data-practice-trend-range="last30d"
                                             aria-pressed="false"
                                         >
-                                            最近一月
+                                            Last 30 Days
                                         </button>
                                         <button
                                             class="practice-trend-option"
@@ -452,7 +439,7 @@
                                             data-practice-trend-range="recent20"
                                             aria-pressed="false"
                                         >
-                                            最近20次
+                                            Last 20
                                         </button>
                                     </div>
                                 </div>
@@ -466,20 +453,20 @@
                                 <div class="practice-trend-card__face practice-custom-card__front">
                                     <div class="practice-trend-card__header">
                                         <div>
-                                            <h3 class="practice-trend-card__title" id="practice-custom-card-title">练习热力图</h3>
+                                            <h3 class="practice-trend-card__title" id="practice-custom-card-title">Activity Heatmap</h3>
                                         </div>
                                         <div class="practice-custom-card__header-actions">
                                             <div
                                                 class="practice-heatmap-month-controls"
                                                 id="practice-heatmap-month-controls"
-                                                aria-label="切换热力图月份"
+                                                aria-label="Switch heatmap month"
                                             >
                                                 <button
                                                     class="practice-custom-card__icon-btn"
                                                     type="button"
                                                     data-practice-heatmap-month="prev"
-                                                    aria-label="查看上个月"
-                                                    title="上个月"
+                                                    aria-label="View previous month"
+                                                    title="Previous month"
                                                 >
                                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                                         <path d="m15 18-6-6 6-6"></path>
@@ -489,13 +476,13 @@
                                                     class="practice-heatmap-month-label"
                                                     id="practice-heatmap-month-label"
                                                     aria-live="polite"
-                                                >本月</span>
+                                                >This Month</span>
                                                 <button
                                                     class="practice-custom-card__icon-btn"
                                                     type="button"
                                                     data-practice-heatmap-month="next"
-                                                    aria-label="查看下个月"
-                                                    title="下个月"
+                                                    aria-label="View next month"
+                                                    title="Next month"
                                                 >
                                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                                         <path d="m9 18 6-6-6-6"></path>
@@ -505,8 +492,8 @@
                                             <button
                                                 class="practice-custom-card__flip-btn practice-custom-card__icon-btn"
                                                 type="button"
-                                                aria-label="配置自定义组件"
-                                                title="配置自定义组件"
+                                                aria-label="Configure custom widget"
+                                                title="Configure custom widget"
                                             >
                                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"></path>
@@ -524,25 +511,25 @@
                                         </div>
                                     </div>
                                     <div class="practice-custom-widget-content" data-widget-type="heatmap">
-                                        <div class="practice-heatmap" id="practice-heatmap" aria-label="练习活动热力图"></div>
+                                        <div class="practice-heatmap" id="practice-heatmap" aria-label="Practice activity heatmap"></div>
                                         <div class="practice-heatmap__footer">
-                                            <span id="practice-heatmap-summary">本月暂无练习记录</span>
-                                            <div class="practice-heatmap__legend" aria-label="做题量颜色图例">
-                                                <span>少</span>
+                                            <span id="practice-heatmap-summary">No practice records this month</span>
+                                            <div class="practice-heatmap__legend" aria-label="Activity intensity legend">
+                                                <span>Less</span>
                                                 <i class="practice-heatmap__legend-cell practice-heatmap__legend-cell--0"></i>
                                                 <i class="practice-heatmap__legend-cell practice-heatmap__legend-cell--1"></i>
                                                 <i class="practice-heatmap__legend-cell practice-heatmap__legend-cell--2"></i>
                                                 <i class="practice-heatmap__legend-cell practice-heatmap__legend-cell--3"></i>
                                                 <i class="practice-heatmap__legend-cell practice-heatmap__legend-cell--4"></i>
-                                                <span>多</span>
+                                                <span>More</span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="practice-custom-widget-content" data-widget-type="priority" hidden>
-                                    <div class="priority-progress-stack" aria-label="中高频练习进度">
+                                    <div class="priority-progress-stack" aria-label="High and medium frequency progress">
                                         <div class="priority-progress priority-progress--high">
                                             <div class="priority-progress__head">
-                                                <span>高频</span>
+                                                <span>High Frequency</span>
                                                 <strong id="practice-priority-high-count">0/0</strong>
                                             </div>
                                             <div class="priority-progress__track" aria-hidden="true">
@@ -554,7 +541,7 @@
                                         </div>
                                         <div class="priority-progress priority-progress--medium">
                                             <div class="priority-progress__head">
-                                                <span>中频</span>
+                                                <span>Medium Frequency</span>
                                                 <strong id="practice-priority-medium-count">0/0</strong>
                                             </div>
                                             <div class="priority-progress__track" aria-hidden="true">
@@ -565,14 +552,14 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="priority-accuracy" aria-label="中高频正确率">
+                                    <div class="priority-accuracy" aria-label="High and medium frequency accuracy">
                                         <div class="priority-accuracy__orb priority-accuracy__orb--high">
                                             <span id="practice-priority-high-accuracy">0%</span>
-                                            <small>高频正确率</small>
+                                            <small>High Freq Accuracy</small>
                                         </div>
                                         <div class="priority-accuracy__orb priority-accuracy__orb--medium">
                                             <span id="practice-priority-medium-accuracy">0%</span>
-                                            <small>中频正确率</small>
+                                            <small>Med Freq Accuracy</small>
                                         </div>
                                     </div>
                                     </div>
@@ -580,11 +567,11 @@
                                         <div class="practice-radar-chart-shell">
                                             <canvas id="practice-radar-canvas" aria-hidden="true"></canvas>
                                             <div id="practice-radar-empty" class="practice-trend-empty">
-                                                暂无阅读错题数据
+                                                No reading mistake data yet
                                             </div>
                                         </div>
                                         <p class="practice-radar-summary" id="practice-radar-summary">
-                                            最近10次阅读错题题型分布
+                                            Error distribution by question type (last 10 reading tests)
                                         </p>
                                     </div>
                                 </div>
@@ -592,14 +579,14 @@
                                     <div class="practice-trend-card__header">
                                         <div>
                                             <p class="practice-trend-card__eyebrow">Widgets</p>
-                                            <h3 class="practice-trend-card__title">自定义组件</h3>
+                                            <h3 class="practice-trend-card__title">Custom Widgets</h3>
                                         </div>
                                         <div class="practice-custom-card__header-actions">
                                             <button
                                                 class="practice-custom-card__flip-btn practice-custom-card__icon-btn"
                                                 type="button"
-                                                aria-label="关闭自定义练习组件选择"
-                                                title="关闭自定义练习组件选择"
+                                                aria-label="Close custom widget picker"
+                                                title="Close custom widget picker"
                                             >
                                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -608,7 +595,7 @@
                                             </button>
                                         </div>
                                     </div>
-                                    <div class="practice-custom-options" aria-label="自定义练习组件">
+                                    <div class="practice-custom-options" aria-label="Custom practice widgets">
                                         <button
                                             class="practice-custom-option active"
                                             type="button"
@@ -628,7 +615,7 @@
                                                 </svg>
                                             </span>
                                             <span class="practice-custom-option__body">
-                                                <strong>练习热力图</strong>
+                                                <strong>Activity Heatmap</strong>
                                             </span>
                                             <span class="practice-custom-option__check" aria-hidden="true"></span>
                                         </button>
@@ -647,7 +634,7 @@
                                                 </svg>
                                             </span>
                                             <span class="practice-custom-option__body">
-                                                <strong>中高频余量</strong>
+                                                <strong>Priority Progress</strong>
                                             </span>
                                             <span class="practice-custom-option__check" aria-hidden="true"></span>
                                         </button>
@@ -665,7 +652,7 @@
                                                 </svg>
                                             </span>
                                             <span class="practice-custom-option__body">
-                                                <strong>阅读错题雷达</strong>
+                                                <strong>Reading Error Radar</strong>
                                             </span>
                                             <span class="practice-custom-option__check" aria-hidden="true"></span>
                                         </button>
@@ -679,7 +666,7 @@
                 <div class="practice-history hero-panel hero-section">
                     <div class="hero-panel__header">
                         <h3 class="hero-panel__title">
-                            📈 练习历史
+                            📈 Practice History
                         </h3>
                         <div
                             id="record-type-filter-buttons"
@@ -693,7 +680,7 @@
                                 data-index-action="filter-records"
                                 data-action-value="all"
                             >
-                                全部
+                                All
                             </button>
                             <button
                                 class="shui-segmented-btn"
@@ -703,7 +690,7 @@
                                 data-index-action="filter-records"
                                 data-action-value="reading"
                             >
-                                阅读
+                                Reading
                             </button>
                             <button
                                 class="shui-segmented-btn"
@@ -713,7 +700,7 @@
                                 data-index-action="filter-records"
                                 data-action-value="listening"
                             >
-                                听力
+                                Listening
                             </button>
                         </div>
                         <div class="hero-panel__actions">
@@ -721,7 +708,7 @@
                                 class="btn btn-secondary"
                                 data-index-action="export-practice-markdown"
                             >
-                                📄 导出Markdown
+                                📄 Export Markdown
                             </button>
                             <button
                                 class="btn btn-info"
@@ -747,13 +734,13 @@
                                         d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
                                     ></path>
                                 </svg>
-                                批量删除
+                                Bulk Delete
                             </button>
                             <button
                                 class="btn btn-warning"
                                 data-index-action="clear-practice-data"
                             >
-                                🗑️ 清除记录
+                                🗑️ Clear Records
                             </button>
                         </div>
                     </div>
@@ -762,76 +749,76 @@
                             <div class="history-empty-placeholder__icon">
                                 📋
                             </div>
-                            <p>暂无练习记录</p>
+                            <p>No practice records yet</p>
                             <p class="history-empty-placeholder__note">
-                                开始练习后，记录将自动保存在这里
+                                Completed sessions will automatically be saved here
                             </p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 设置页面 -->
+            <!-- Settings View -->
             <div id="settings-view" class="view hero-panel hero-section">
                 <div class="hero-panel__header">
-                    <h2 class="hero-panel__title">⚙️ 系统设置</h2>
+                    <h2 class="hero-panel__title">⚙️ Settings</h2>
                 </div>
                 <section id="cloud-account-panel" class="hero-panel hero-section" hidden aria-labelledby="cloud-account-title">
-                    <h3 id="cloud-account-title">账号与多设备同步</h3>
-                    <p data-cloud-user>尚未登录</p>
-                    <p data-cloud-status role="status" aria-live="polite">正在连接账号服务…</p>
+                    <h3 id="cloud-account-title">Account &amp; Multi-Device Sync</h3>
+                    <p data-cloud-user>Not signed in</p>
+                    <p data-cloud-status role="status" aria-live="polite">Connecting to account service...</p>
                     <form data-cloud-login class="cloud-account-form">
-                        <label>用户名<input name="username" autocomplete="username" maxlength="80" required></label>
-                        <label>密码<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
-                        <p class="hero-panel__muted">首次注册：密码至少 8 个字符，包含大小写字母和数字。</p>
+                        <label>Username<input name="username" autocomplete="username" maxlength="80" required></label>
+                        <label>Password<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+                        <p class="hero-panel__muted">First-time registration: password must be at least 8 characters and include uppercase, lowercase, and a number.</p>
                         <div class="hero-settings-actions">
-                            <button class="btn" type="submit">登录</button>
-                            <button class="btn" type="button" data-cloud-register hidden>注册首个账号</button>
+                            <button class="btn" type="submit">Sign In</button>
+                            <button class="btn" type="button" data-cloud-register hidden>Register First Account</button>
                         </div>
                     </form>
                     <div class="hero-settings-actions">
-                        <button class="btn" type="button" data-cloud-connect hidden>备份并合并本地记录，启用同步</button>
-                        <button class="btn" type="button" data-cloud-sync hidden>立即同步</button>
-                        <button class="btn" type="button" data-cloud-refresh>刷新连接</button>
-                        <button class="btn" type="button" data-cloud-logout hidden>退出登录</button>
+                        <button class="btn" type="button" data-cloud-connect hidden>Back up &amp; merge local records to enable sync</button>
+                        <button class="btn" type="button" data-cloud-sync hidden>Sync Now</button>
+                        <button class="btn" type="button" data-cloud-refresh>Refresh Connection</button>
+                        <button class="btn" type="button" data-cloud-logout hidden>Sign Out</button>
                     </div>
                     <div data-cloud-conflicts hidden>
-                        <p>存在冲突的记录：<span data-cloud-conflict-list></span></p>
-                        <p class="hero-panel__muted">选择的版本会同步到其他设备；若该版本已删除，删除也会同步。</p>
+                        <p>Conflicting records: <span data-cloud-conflict-list></span></p>
+                        <p class="hero-panel__muted">The selected version will sync to other devices; if deleted, the deletion will also sync.</p>
                         <div class="hero-settings-actions">
-                            <button class="btn" type="button" data-cloud-resolve="local">保留这些记录的本地版本</button>
-                            <button class="btn" type="button" data-cloud-resolve="remote">使用这些记录的云端版本</button>
+                            <button class="btn" type="button" data-cloud-resolve="local">Keep Local Version</button>
+                            <button class="btn" type="button" data-cloud-resolve="remote">Use Cloud Version</button>
                         </div>
                     </div>
                     <p data-cloud-time class="hero-panel__muted"></p>
-                    <p class="hero-panel__muted">同步范围：完整练习记录、答案、笔记、标注、套题与删除。题库文件、设置和词汇仍保存在当前设备。断网时继续本地保存，恢复连接后重试。</p>
+                    <p class="hero-panel__muted">Sync scope: full practice records, answers, notes, highlights, test suites, and deletions. Question banks, settings, and vocabulary stay on this device. Changes save locally while offline and retry once reconnected.</p>
                 </section>
                 <div class="hero-settings-group">
                     <div
                         class="hero-panel hero-section system-management-panel"
                     >
-                        <h3>🔧 系统管理</h3>
-                        <p class="hero-panel__muted">系统工具和设置选项</p>
+                        <h3>🔧 System Management</h3>
+                        <p class="hero-panel__muted">System tools and preferences</p>
                         <div class="hero-settings-actions">
                             <button
                                 type="button"
                                 class="btn btn-warning"
                                 id="clear-cache-btn"
                             >
-                                🗑️ 清理数据
+                                🗑️ Clear Data
                             </button>
                             <button
                                 class="btn btn-warning"
                                 id="theme-switcher-btn-entry"
                             >
-                                🎨 主题切换
+                                🎨 Change Theme
                             </button>
                             <button
                                 class="btn btn-warning"
                                 id="practice-settings-entry-btn"
                                 type="button"
                             >
-                                ⚙️ 练习设置
+                                ⚙️ Practice Settings
                             </button>
                             <button
                                 class="btn btn-warning"
@@ -875,21 +862,21 @@
                                         y2="16"
                                     ></line>
                                 </svg>
-                                题库管理
+                                Library Manager
                             </button>
                             <button
                                 class="btn btn-warning"
                                 id="show-onboarding-btn"
                             >
-                                🎯 显示引导
+                                🎯 Show Guide
                             </button>
                         </div>
                     </div>
 
                     <div class="hero-panel hero-section data-management-panel">
-                        <h3>💾 数据管理</h3>
+                        <h3>💾 Data Management</h3>
                         <p class="hero-panel__muted">
-                            本地磁盘备份（推荐）、应用内快照、导入与导出。清理浏览器站点数据不会删除已写入磁盘的备份文件。
+                            Local disk backups (recommended), in-app snapshots, import, and export. Clearing browser site data will not delete backup files saved to disk.
                         </p>
                         <div class="hero-settings-actions">
                             <button
@@ -897,86 +884,66 @@
                                 id="external-backup-entry-btn"
                                 type="button"
                             >
-                                📁 本地磁盘备份
+                                📁 Local Disk Backup
                             </button>
                             <button
                                 class="btn data-mgmt-btn"
                                 id="create-backup-btn"
                             >
-                                💾 创建应用内备份
+                                💾 Create In-App Backup
                             </button>
                             <button
                                 class="btn data-mgmt-btn"
                                 id="backup-list-btn"
                             >
-                                📋 应用内备份列表
+                                📋 In-App Backups
                             </button>
                             <button
                                 class="btn data-mgmt-btn"
                                 id="export-data-btn"
                             >
-                                📤 导出到下载
+                                📤 Export to Downloads
                             </button>
                             <button
                                 class="btn data-mgmt-btn"
                                 id="import-data-btn"
                             >
-                                📥 导入数据
+                                📥 Import Data
                             </button>
                         </div>
                     </div>
 
                     <div class="hero-panel hero-section">
-                        <h3>📊 系统信息</h3>
+                        <h3>📊 System Info</h3>
                         <div class="hero-surface settings-system-info">
                             <div class="settings-system-info__status">
-                                题库状态: 已加载完整索引
+                                Library Status: Full index loaded
                             </div>
                             <div>
-                                题目总数: <span id="total-exams">239</span>
+                                Total Passages: <span id="total-exams">239</span>
                             </div>
                             <div>
-                                HTML题目: <span id="html-exams">239</span>
+                                HTML Passages: <span id="html-exams">239</span>
                             </div>
-                            <div>PDF题目: <span id="pdf-exams">220</span></div>
+                            <div>PDF Passages: <span id="pdf-exams">220</span></div>
                             <div>
-                                最后更新:
+                                Last Updated:
                                 <span id="last-update"
                                     >2026/11/18</span
                                 >
                             </div>
                         </div>
-
-                        <!-- 开发团队链接 -->
-                        <div class="settings-footer">
-                            <a
-                                href="https://docs.qq.com/doc/DSXZhWUtqeVN0d1ZT"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="inline-hover-link settings-footer__feedback"
-                            >
-                                问题反馈
-                            </a>
-                            <a
-                                href="https://github.com/sallowayma-git"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="settings-footer__author"
-                            >
-                                Salloway呈现
-                            </a>
-                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 更多页面 -->
+            <!-- More Tools View -->
             <div id="more-view" class="view hero-panel hero-section">
                 <div class="hero-panel__header">
-                    <h2 class="hero-panel__title">✨ 更多工具</h2>
+                    <h2 class="hero-panel__title">✨ More Tools</h2>
                 </div>
                 <p class="more-view-subtitle">
-                    探索额外的学习辅助功能，助你高效备考。
+                    Explore additional study tools to boost your IELTS preparation.
                 </p>
                 <div class="more-tools-grid">
                     <button
@@ -986,12 +953,12 @@
                     >
                         <div class="tool-card-icon">🕒</div>
                         <div class="tool-card-content">
-                            <h3>全屏时钟</h3>
+                            <h3>Fullscreen Clock</h3>
                             <p>
-                                沉浸式模拟指针时钟，实时同步系统时间，陪伴你的专注时刻。
+                                Immersive analog and digital clocks synced to system time for focused study sessions.
                             </p>
                         </div>
-                        <div class="tool-card-arrow">进入</div>
+                        <div class="tool-card-arrow">Open</div>
                     </button>
                     <button
                         class="tool-card"
@@ -1000,10 +967,10 @@
                     >
                         <div class="tool-card-icon">🧠</div>
                         <div class="tool-card-content">
-                            <h3>单词背诵</h3>
-                            <p>SM-2记忆算法，随时继续你的词汇任务。</p>
+                            <h3>Vocabulary Trainer</h3>
+                            <p>Spaced repetition powered by SM-2 to keep your vocabulary review on track.</p>
                         </div>
-                        <div class="tool-card-arrow">进入</div>
+                        <div class="tool-card-arrow">Open</div>
                     </button>
                     <button
                         class="tool-card"
@@ -1012,10 +979,10 @@
                     >
                         <div class="tool-card-icon">🧩</div>
                         <div class="tool-card-content">
-                            <h3>阅读背题</h3>
-                            <p>复用统一阅读页，查看答案、解析与定位高亮，并可切换测试。</p>
+                            <h3>Reading Study Mode</h3>
+                            <p>Review answers, explanations, and highlighted evidence in the reading view, or switch to test mode.</p>
                         </div>
-                        <div class="tool-card-arrow">进入</div>
+                        <div class="tool-card-arrow">Open</div>
                     </button>
                     <button
                         class="tool-card"
@@ -1024,10 +991,10 @@
                     >
                         <div class="tool-card-icon">🏆</div>
                         <div class="tool-card-content">
-                            <h3>成就</h3>
-                            <p>查看你解锁的徽章和荣誉。</p>
+                            <h3>Achievements</h3>
+                            <p>View your unlocked badges and milestones.</p>
                         </div>
-                        <div class="tool-card-arrow">查看</div>
+                        <div class="tool-card-arrow">View</div>
                     </button>
                 </div>
             </div>
@@ -1041,7 +1008,7 @@
             class="clock-overlay is-hidden"
             role="dialog"
             aria-modal="true"
-            aria-label="全屏时钟"
+            aria-label="Fullscreen clock"
         >
             <div
                 class="clock-overlay-inner controls-hidden"
@@ -1051,7 +1018,7 @@
                     class="clock-action-btn clock-fullscreen-btn"
                     type="button"
                     data-action="toggle-clock-fullscreen"
-                    aria-label="切换全屏模式"
+                    aria-label="Toggle fullscreen mode"
                     aria-pressed="false"
                 >
                     <svg
@@ -1085,7 +1052,7 @@
                     class="clock-action-btn clock-close-btn"
                     type="button"
                     data-action="close-clock"
-                    aria-label="关闭时钟"
+                    aria-label="Close clock"
                 >
                     <svg
                         class="fullscreen-icon icon-close"
@@ -1101,7 +1068,7 @@
                     <section
                         class="clock-view is-active"
                         data-clock-view="analog"
-                        aria-label="模拟指针时钟"
+                        aria-label="Analog clock"
                     >
                         <canvas
                             id="analog-clock-canvas"
@@ -1111,7 +1078,7 @@
                     <section
                         class="clock-view"
                         data-clock-view="flip"
-                        aria-label="翻页时钟"
+                        aria-label="Flip clock"
                     >
                         <div
                             class="flip-clock"
@@ -1122,7 +1089,7 @@
                     <section
                         class="clock-view"
                         data-clock-view="digital"
-                        aria-label="数字时钟"
+                        aria-label="Digital clock"
                     >
                         <div
                             class="digital-clock"
@@ -1133,7 +1100,7 @@
                     <section
                         class="clock-view"
                         data-clock-view="ambient"
-                        aria-label="低对比度数字时钟"
+                        aria-label="Ambient low-contrast digital clock"
                     >
                         <div
                             class="ambient-clock"
@@ -1151,39 +1118,39 @@
                         class="clock-dot is-active"
                         type="button"
                         data-target-view="analog"
-                        aria-label="切换到模拟指针时钟"
+                        aria-label="Switch to analog clock"
                     ></button>
                     <button
                         class="clock-dot"
                         type="button"
                         data-target-view="flip"
-                        aria-label="切换到翻页时钟"
+                        aria-label="Switch to flip clock"
                     ></button>
                     <button
                         class="clock-dot"
                         type="button"
                         data-target-view="digital"
-                        aria-label="切换到数字时钟"
+                        aria-label="Switch to digital clock"
                     ></button>
                     <button
                         class="clock-dot"
                         type="button"
                         data-target-view="ambient"
-                        aria-label="切换到低对比度数字时钟"
+                        aria-label="Switch to ambient digital clock"
                     ></button>
                 </div>
             </div>
         </div>
 
-        <!-- 主题切换弹窗 -->
+        <!-- Theme Switcher Modal -->
         <div id="theme-switcher-modal" class="theme-modal">
             <div class="theme-modal-content">
                 <div class="theme-modal-header">
-                    <h3>🎨 主题切换</h3>
+                    <h3>🎨 Change Theme</h3>
                     <button
                         class="theme-modal-close"
                         data-index-action="hide-theme-switcher"
-                        aria-label="关闭"
+                        aria-label="Close"
                     >
                         ×
                     </button>
@@ -1194,7 +1161,7 @@
                             class="theme-scroll-btn theme-scroll-btn-prev"
                             type="button"
                             data-theme-scroll="prev"
-                            aria-label="向左滚动主题列表"
+                            aria-label="Scroll themes left"
                             aria-controls="theme-options-scroller"
                         >
                             <svg
@@ -1217,57 +1184,57 @@
                             class="theme-options-glass"
                             id="theme-options-scroller"
                         >
-                            <!-- 晨雾群山 -->
+                            <!-- Misty Mountain -->
                             <div class="theme-card">
                                 <div class="theme-card-bg theme-bg-misty"></div>
                                 <div class="theme-card-glass-layer">
                                     <div class="theme-card-header">
                                         <h4 class="theme-card-title">
-                                            晨雾群山
+                                            Misty Mountain
                                         </h4>
                                         <div class="theme-card-subtitle">
-                                            <span>⛰️ Misty Mountain</span
+                                            <span>⛰️ Alpine Fog</span
                                             >
                                         </div>
                                     </div>
                                     <div class="theme-card-footer">
-                                        <span class="theme-card-tag">动态</span>
+                                        <span class="theme-card-tag">Animated</span>
                                         <button
                                             class="theme-card-btn"
                                             data-index-action="switch-bg-theme"
                                             data-action-value="misty-mountain"
                                         >
-                                            应用
+                                            Apply
                                         </button>
                                     </div>
                                 </div>
                             </div>
-                            <!-- 深海孤航 -->
+                            <!-- Teal Ocean -->
                             <div class="theme-card">
                                 <div class="theme-card-bg theme-bg-ocean"></div>
                                 <div class="theme-card-glass-layer">
                                     <div class="theme-card-header">
                                         <h4 class="theme-card-title">
-                                            深海孤航
+                                            Teal Ocean
                                         </h4>
                                         <div class="theme-card-subtitle">
-                                            <span>⛵ Teal Ocean</span
+                                            <span>⛵ Deep Sea</span
                                             >
                                         </div>
                                     </div>
                                     <div class="theme-card-footer">
-                                        <span class="theme-card-tag">动态</span>
+                                        <span class="theme-card-tag">Animated</span>
                                         <button
                                             class="theme-card-btn"
                                             data-index-action="switch-bg-theme"
                                             data-action-value="teal-ocean"
                                         >
-                                            应用
+                                            Apply
                                         </button>
                                     </div>
                                 </div>
                             </div>
-                            <!-- 落日雾花 -->
+                            <!-- Floral Bloom -->
                             <div class="theme-card">
                                 <div
                                     class="theme-card-bg theme-bg-floral"
@@ -1275,21 +1242,21 @@
                                 <div class="theme-card-glass-layer">
                                     <div class="theme-card-header">
                                         <h4 class="theme-card-title">
-                                            落日雾花
+                                            Floral Bloom
                                         </h4>
                                         <div class="theme-card-subtitle">
-                                            <span>🌸 Floral Bloom</span
+                                            <span>🌸 Sunset Petals</span
                                             >
                                         </div>
                                     </div>
                                     <div class="theme-card-footer">
-                                        <span class="theme-card-tag">静态</span>
+                                        <span class="theme-card-tag">Static</span>
                                         <button
                                             class="theme-card-btn"
                                             data-index-action="switch-bg-theme"
                                             data-action-value="floral-bloom"
                                         >
-                                            应用
+                                            Apply
                                         </button>
                                     </div>
                                 </div>
@@ -1306,12 +1273,12 @@
                                         </div>
                                     </div>
                                     <div class="theme-card-footer">
-                                        <span class="theme-card-tag">动态</span>
+                                        <span class="theme-card-tag">Animated</span>
                                         <button
                                             class="theme-card-btn"
                                             data-index-action="switch-bg-theme"
-                                            data-action-value="newjeans" > 应用 </button> </div> </div> </div>
-                            <!-- 墨染字花 -->
+                                            data-action-value="newjeans" > Apply </button> </div> </div> </div>
+                            <!-- Ink Bloom -->
                             <div class="theme-card">
                                 <div class="theme-card-bg theme-bg-ascii"></div>
                                 <div class="theme-preview-ascii" aria-hidden="true">
@@ -1345,23 +1312,23 @@
                                 </div>
                                 <div class="theme-card-glass-layer">
                                     <div class="theme-card-header">
-                                        <h4 class="theme-card-title">墨染字花</h4>
+                                        <h4 class="theme-card-title">Ink Bloom</h4>
                                         <div class="theme-card-subtitle">
-                                            <span>🌷 Ink Bloom</span>
+                                            <span>🌷 ASCII Art</span>
                                         </div>
                                     </div>
                                     <div class="theme-card-footer">
-                                        <span class="theme-card-tag">静态</span>
+                                        <span class="theme-card-tag">Static</span>
                                         <button
                                             class="theme-card-btn"
                                             data-index-action="switch-bg-theme"
-                                            data-action-value="ascii-flower" > 应用 </button> </div> </div> </div>
+                                            data-action-value="ascii-flower" > Apply </button> </div> </div> </div>
                         </div>
                         <button
                             class="theme-scroll-btn theme-scroll-btn-next"
                             type="button"
                             data-theme-scroll="next"
-                            aria-label="向右滚动主题列表"
+                            aria-label="Scroll themes right"
                             aria-controls="theme-options-scroller"
                         >
                             <svg
@@ -1385,28 +1352,28 @@
             </div>
         </div>
 
-        <!-- 启动与懒加载工具 -->
+        <!-- Bootstrap and lazy-loading utilities -->
         <script src="assets/vendor/three.min.js"></script>
         <script src="js/bundles/runtime-entry.bundle.js"></script>
 
-        <!-- 基础环境与日志 -->
+        <!-- Core foundation and logging -->
         <script src="js/bundles/core-foundation.bundle.js"></script>
 
-        <!-- 工具库与基础视图 -->
+        <!-- Utilities and base UI shell -->
         <script src="js/bundles/ui-shell.bundle.js"></script>
 
-        <!-- 入口与懒加载代理 -->
+        <!-- App entry and lazy-load proxy -->
         <script src="js/bundles/legacy-app.bundle.js"></script>
 
-        <!-- 成就系统模态框 -->
+        <!-- Achievements Modal -->
         <div id="achievements-modal" class="theme-modal">
             <div class="theme-modal-content achievements-modal-content">
                 <div class="theme-modal-header">
-                    <h3>🏆 我的成就</h3>
+                    <h3>🏆 My Achievements</h3>
                     <button
                         class="theme-modal-close"
                         data-index-action="hide-achievements"
-                        aria-label="关闭"
+                        aria-label="Close"
                     >
                         ×
                     </button>
@@ -1419,41 +1386,30 @@
             </div>
         </div>
 
-        <!-- 首次开源许可弹窗 -->
+        <!-- First-Run Open-Source License Modal -->
         <div id="license-modal">
             <div class="lm-card">
-                <h2 class="lm-title">开源项目使用须知</h2>
+                <h2 class="lm-title">Open-Source License Notice</h2>
                 <div class="lm-body">
                     <p>
-                        感谢使用！本项目是免费软件，采用
-                        <strong>GPL-3.0 License</strong> 发布。
+                        Thank you for using IELTS Atlas! This is free software released under the
+                        <strong>GPL-3.0 License</strong>.
                     </p>
                     <p class="lm-warning">
-                        我们明确反对任何形式的倒卖、改名后二次分发、牟利、使用该项目商业引流等行为。
+                        We strictly oppose any form of reselling, rebranding for redistribution, profiteering, or using this project for commercial traffic generation.
                     </p>
                     <p>
-                        本项目的初衷是自由使用、学习与改进，而不是作为倒卖工具获取不正当收益。
-                    </p>
-                    <p>
-                        腾讯文档：
-                        <a
-                            href="https://docs.qq.com/doc/DSXZhWUtqeVN0d1ZT"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="lm-warning"
-                            >问题反馈</a
-                        >
+                        This project is built for free use, learning, and improvement—not for unauthorized commercial resale.
                     </p>
                     <div class="lm-info-box">
                         <p>
-                            任何分发、修改或再发布行为，都必须遵守 GPL-3.0
-                            协议，包括<strong>公开源码、保留开源许可，并尊重用户的自由</strong>。
+                            Any distribution, modification, or republication must comply with the GPL-3.0 license, including <strong>disclosing source code, preserving the open-source license, and respecting user freedom</strong>.
                         </p>
                     </div>
                 </div>
                 <div class="lm-footer">
                     <button class="lm-btn" data-index-action="accept-license">
-                        我已了解
+                        I Understand
                     </button>
                 </div>
             </div>

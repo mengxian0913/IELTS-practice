@@ -1,25 +1,25 @@
 /**
- * 练习记录管理器
- * 负责练习会话管理、成绩记录和数据持久化
+ * Practice record manager
+ * Manages practice sessions, score recording, and data persistence
  */
 class PracticeRecorder {
     constructor() {
         this.activeSessions = new Map();
         this.sessionListeners = new Map();
         this.sessionStartGenerations = new WeakMap();
-        this.autoSaveInterval = 30000; // 30秒自动保存
+        this.autoSaveInterval = 30000; // Auto-save every 30s
         this.autoSaveTimer = null;
 
         this.practiceTypeCache = new Map();
 
-        // 异步初始化
+        // Async initialization
         this.ready = (async () => {
             await window.AppData.ready;
             await this.initialize();
         })();
 
         this.ready.catch(error => {
-            console.error('[PracticeRecorder] 初始化失败', error);
+            console.error('[PracticeRecorder] Initialization failed', error);
         });
     }
 
@@ -137,7 +137,7 @@ class PracticeRecorder {
                 return window.EnvironmentDetector.isInTestEnvironment();
             }
         } catch (error) {
-            console.warn('[PracticeRecorder] 环境探测失败，默认按生产环境处理:', error);
+            console.warn('[PracticeRecorder] Environment probe failed; defaulting to production mode:', error);
         }
         return false;
     }
@@ -190,7 +190,7 @@ class PracticeRecorder {
                 await window.AppData.recovery.discardRejectedCompletion(stale.id || stale.sessionId || stale.recordId);
             }
         } catch (error) {
-            console.warn('[PracticeRecorder] 记录拒绝的完成负载失败:', error);
+            console.warn('[PracticeRecorder] Failed to record rejected completion payload:', error);
         }
     }
 
@@ -334,33 +334,33 @@ class PracticeRecorder {
     }
 
     /**
-     * 初始化练习记录器
+     * Initialize practice recorder
      */
     async initialize() {
-        console.log('[PracticeRecorder] 初始化完成');
+        console.log('[PracticeRecorder] Initialization complete');
 
-        // 恢复活动会话
+        // Restore active sessions
         await this.restoreActiveSessions();
 
-        // 恢复临时存储的记录
+        // Recover temporary records
         await this.recoverTemporaryRecords();
 
-        // 设置消息监听器
+        // Set up message listeners
         this.setupMessageListeners();
 
-        // 启动自动保存
+        // Start auto-save
         this.startAutoSave();
 
-        // 页面卸载时保存数据 - 全局事件必须使用原生 addEventListener
+        // Save data on page unload (native addEventListener required for global events)
         window.addEventListener('beforeunload', () => {
             this.saveAllSessions().catch(error => {
-                console.error('[PracticeRecorder] 页面关闭时保存会话失败:', error);
+                console.error('[PracticeRecorder] Failed to save sessions on page unload:', error);
             });
         });
     }
 
     /**
-     * 恢复活动会话
+     * Restore active sessions
      */
     async restoreActiveSessions() {
         const raw = await window.AppData.recovery.listActiveSessions();
@@ -383,15 +383,15 @@ class PracticeRecorder {
     }
 
     /**
-     * 设置消息监听器
+     * Set up message listeners
      */
     setupMessageListeners() {
-        // 监听来自考试窗口的消息 - 全局事件必须使用原生 addEventListener
+        // Listen for messages from exam windows (native addEventListener required)
         window.addEventListener('message', (event) => {
             this.handleExamMessage(event);
         });
 
-        // 监听页面可见性变化 - 全局事件必须使用原生 addEventListener
+        // Listen for page visibility changes (native addEventListener required)
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) {
                 this.checkSessionStatus();
@@ -400,7 +400,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 处理来自考试窗口的消息
+     * Handle messages from exam windows
      */
     handleExamMessage(event) {
         const normalized = this.normalizeIncomingMessage(event && event.data);
@@ -466,7 +466,7 @@ class PracticeRecorder {
         if (normalizedType === 'session_completed') {
             const shaped = this.ensureCompletionPayloadShape(payload);
             if (!shaped) {
-                console.warn('[PracticeRecorder] 收到无法识别的练习完成数据，已忽略');
+                console.warn('[PracticeRecorder] Ignored unrecognized practice completion payload');
                 return null;
             }
             return { type: 'session_completed', data: shaped };
@@ -710,7 +710,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 开始练习会话
+     * Start a practice session
      */
     startPracticeSession(examId, examData = {}) {
         const requestedSessionId = examData && examData.sessionId != null
@@ -751,8 +751,8 @@ class PracticeRecorder {
                 userAgent: navigator.userAgent,
                 screenResolution: `${screen.width}x${screen.height}`,
                 timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                // 启动时捕获的题库配置 ID：mixin/调用方传入则写进会话 metadata，后续经
-                // handleSessionCompleted 的 buildRecordMetadata 透传到记录 metadata。
+                // Library configuration ID captured at launch: written into session metadata
+                // when provided and forwarded to record metadata via handleSessionCompleted.
                 libraryConfigurationId: (examData && examData.libraryConfigurationId != null)
                     ? examData.libraryConfigurationId
                     : null
@@ -765,25 +765,25 @@ class PracticeRecorder {
             sessionData.metadata.examTitle = examData.title;
         }
 
-        // 存储会话
+        // Store session
         this.activeSessions.set(examId, sessionData);
         this.persistActiveSession(sessionData, previousEntityId).catch(error => {
-            console.error('[PracticeRecorder] 保存活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save active session:', error);
         });
 
-        // 设置会话监听器
+        // Set up session listener
         this.setupSessionListener(examId);
 
         console.log(`Practice session started for exam: ${examId}`);
 
-        // 触发事件
+        // Dispatch event
         this.dispatchSessionEvent('sessionStarted', { examId, sessionData });
 
         return sessionData;
     }
 
     /**
-     * 处理会话开始
+     * Handle session start
      */
     handleSessionStarted(data) {
         const examId = data && data.examId != null ? String(data.examId).trim() : '';
@@ -834,14 +834,14 @@ class PracticeRecorder {
 
         this.activeSessions.set(examId, session);
         this.persistActiveSession(session, previousEntityId).catch(error => {
-            console.error('[PracticeRecorder] 保存活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save active session:', error);
         });
 
         console.log(`Session confirmed started: ${examId}`);
     }
 
     /**
-     * 处理会话进度更新
+     * Handle session progress update
      */
     handleSessionProgress(data) {
         const { examId, progress, answers } = data;
@@ -860,17 +860,17 @@ class PracticeRecorder {
 
         this.activeSessions.set(examId, session);
 
-        // 触发进度事件
+        // Dispatch progress event
         this.dispatchSessionEvent('sessionProgress', { examId, progress });
     }
 
     /**
-     * 处理会话完成
+     * Handle session completion
      */
     async handleSessionCompleted(rawData) {
         const payload = this.ensureCompletionPayloadShape(rawData);
         if (!payload) {
-            console.warn('[PracticeRecorder] 无法处理会话完成事件：缺少必要数据');
+            console.warn('[PracticeRecorder] Cannot handle session completion: missing required data');
             return;
         }
 
@@ -915,7 +915,7 @@ class PracticeRecorder {
         let syntheticSession = false;
         if (!session) {
             if (!this.isSyntheticSessionAllowed(payload)) {
-                console.error('[PracticeRecorder] 活动会话缺失，生产环境拒绝合成数据保存:', {
+                console.error('[PracticeRecorder] Active session missing; rejecting synthetic save in production:', {
                     resolvedExamId,
                     sessionId: payload.sessionId || null,
                     candidates: candidateExamIds
@@ -929,7 +929,7 @@ class PracticeRecorder {
             }
             session = this.buildSyntheticCompletionSession(resolvedExamId, results, payload.sessionId);
             syntheticSession = true;
-            console.warn('[PracticeRecorder] 未找到匹配的活动会话，测试环境启用合成数据保存:', resolvedExamId);
+            console.warn('[PracticeRecorder] No matching active session found; enabling synthetic save in test environment:', resolvedExamId);
         }
 
         const resolvedEndTime = (() => {
@@ -1081,7 +1081,7 @@ class PracticeRecorder {
             || metadata?.allowStandaloneSave;
 
         if (suiteSessionId && !allowSuiteStandaloneSave) {
-            console.log(`[PracticeRecorder] 套题模式条目 ${resolvedExamId} 属于 ${suiteSessionId}，跳过单篇记录保存。`);
+            console.log(`[PracticeRecorder] Suite entry ${resolvedExamId} belongs to ${suiteSessionId}; skipping standalone record save.`);
             if (!syntheticSession && this.activeSessions.has(resolvedExamId)) {
                 this.endPracticeSession(resolvedExamId);
             }
@@ -1106,11 +1106,11 @@ class PracticeRecorder {
 
             return savedRecord;
         } catch (error) {
-            console.error('[PracticeRecorder] 处理完成会话时出错:', error);
+            console.error('[PracticeRecorder] Error handling completed session:', error);
             try {
                 await this.saveToTemporaryStorage(practiceRecord);
             } catch (recoveryError) {
-                console.error('[PracticeRecorder] canonical 与 recovery 提交均失败:', recoveryError);
+                console.error('[PracticeRecorder] Both canonical and recovery commits failed:', recoveryError);
                 error.recoveryError = recoveryError;
             }
             throw error;
@@ -1147,13 +1147,13 @@ class PracticeRecorder {
                 }
             }
         } catch (error) {
-            console.warn('[PracticeRecorder] 无法从应用状态解析套题会话:', error);
+            console.warn('[PracticeRecorder] Failed to resolve suite session from app state:', error);
         }
         return null;
     }
 
     /**
-     * 处理会话暂停
+     * Handle session pause
      */
     handleSessionPaused(data) {
         const { examId } = data;
@@ -1166,14 +1166,14 @@ class PracticeRecorder {
 
         this.activeSessions.set(examId, session);
         this.saveActiveSessions().catch(error => {
-            console.error('[PracticeRecorder] 保存活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save active session:', error);
         });
 
         console.log(`Session paused: ${examId}`);
     }
 
     /**
-     * 处理会话恢复
+     * Handle session resume
      */
     handleSessionResumed(data) {
         const { examId } = data;
@@ -1186,14 +1186,14 @@ class PracticeRecorder {
 
         this.activeSessions.set(examId, session);
         this.saveActiveSessions().catch(error => {
-            console.error('[PracticeRecorder] 保存活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save active session:', error);
         });
 
         console.log(`Session resumed: ${examId}`);
     }
 
     /**
-     * 处理会话错误
+     * Handle session error
      */
     handleSessionError(data) {
         const { examId, error } = data;
@@ -1207,17 +1207,17 @@ class PracticeRecorder {
 
         this.activeSessions.set(examId, session);
         this.saveActiveSessions().catch(error => {
-            console.error('[PracticeRecorder] 保存活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save active session:', error);
         });
 
         console.error(`Session error for ${examId}:`, error);
 
-        // 触发错误事件
+        // Dispatch error event
         this.dispatchSessionEvent('sessionError', { examId, error });
     }
 
     /**
-     * 结束练习会话
+     * End practice session
      */
     async endPracticeSession(examId, reason = 'completed') {
         if (!this.activeSessions.has(examId)) return false;
@@ -1228,12 +1228,12 @@ class PracticeRecorder {
         try {
             sessionEntityId = this.activeSessionEntityId(session);
         } catch (error) {
-            console.error('[PracticeRecorder] 活动会话缺少稳定标识，已保留原检查点:', error);
+            console.error('[PracticeRecorder] Active session missing stable identifier; original checkpoint preserved:', error);
             this.dispatchSessionEvent('sessionError', { examId, error });
             return false;
         }
 
-        // 如果会话未完成，创建中断记录
+        // Create an interrupted record if the session did not finish
         if (reason !== 'completed' && session.status !== 'completed') {
             const endTime = new Date().toISOString();
             const duration = new Date(endTime) - new Date(session.startTime);
@@ -1259,7 +1259,7 @@ class PracticeRecorder {
                 // conversion (quota, backend loss, validation, etc.).
                 await this.saveInterruptedRecord(interruptedRecord);
             } catch (error) {
-                console.error('[PracticeRecorder] 保存中断记录失败:', error);
+                console.error('[PracticeRecorder] Failed to save interrupted record:', error);
                 this.dispatchSessionEvent('sessionError', { examId, error });
                 return false;
             }
@@ -1273,13 +1273,13 @@ class PracticeRecorder {
             return true;
         }
 
-        // 清理会话
+        // Clean up session
         this.activeSessions.delete(examId);
         this.cleanupSessionListener(examId);
         try {
             await window.AppData.recovery.discardActiveSession(sessionEntityId);
         } catch (error) {
-            console.error('[PracticeRecorder] 清理活动会话失败:', error);
+            console.error('[PracticeRecorder] Failed to clear active session:', error);
         }
 
         // A new session can also start while the old checkpoint is discarded.
@@ -1289,25 +1289,25 @@ class PracticeRecorder {
 
         console.log(`Practice session ended: ${examId} (${reason})`);
 
-        // 触发结束事件
+        // Dispatch end event
         this.dispatchSessionEvent('sessionEnded', { examId, reason });
         return true;
     }
 
     /**
-     * 设置会话监听器
+     * Set up session listener
      */
     setupSessionListener(examId) {
-        // 定期检查会话状态
+        // Periodically check session activity
         const listener = setInterval(() => {
             this.checkSessionActivity(examId);
-        }, 60000); // 每分钟检查一次
+        }, 60000); // Check every minute
 
         this.sessionListeners.set(examId, listener);
     }
 
     /**
-     * 清理会话监听器
+     * Clear session listener
      */
     cleanupSessionListener(examId) {
         if (this.sessionListeners.has(examId)) {
@@ -1317,7 +1317,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 检查会话活动状态
+     * Check session activity
      */
     checkSessionActivity(examId) {
         if (!this.activeSessions.has(examId)) return;
@@ -1327,7 +1327,7 @@ class PracticeRecorder {
         const lastActivity = new Date(session.lastActivity);
         const inactiveTime = now - lastActivity;
 
-        // 如果超过30分钟无活动，标记为超时
+        // Mark as timed out after 30 minutes of inactivity
         if (inactiveTime > 30 * 60 * 1000) {
             console.warn(`Session timeout detected for exam: ${examId}`);
             this.endPracticeSession(examId, 'timeout');
@@ -1335,7 +1335,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 检查所有会话状态
+     * Check status of all sessions
      */
     checkSessionStatus() {
         for (const examId of this.activeSessions.keys()) {
@@ -1344,7 +1344,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 启动自动保存
+     * Start auto-save
      */
     startAutoSave() {
         if (this.autoSaveTimer) {
@@ -1353,13 +1353,13 @@ class PracticeRecorder {
 
         this.autoSaveTimer = setInterval(() => {
             this.saveAllSessions().catch(error => {
-                console.error('[PracticeRecorder] 自动保存失败:', error);
+                console.error('[PracticeRecorder] Auto-save failed:', error);
             });
         }, this.autoSaveInterval);
     }
 
     /**
-     * 保存所有会话
+     * Save all sessions
      */
     async saveAllSessions() {
         await this.saveActiveSessions();
@@ -1367,7 +1367,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 保存活动会话到存储
+     * Save active sessions to storage
      */
     async saveActiveSessions() {
         for (const session of this.activeSessions.values()) {
@@ -1376,7 +1376,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 保存练习记录
+     * Save practice record
      */
     async savePracticeRecord(record, options = {}) {
         const maxRetries = 3;
@@ -1385,7 +1385,7 @@ class PracticeRecorder {
 
         for (let attempt = 1; attempt <= maxRetries; attempt++) {
             try {
-                console.log(`[PracticeRecorder] 开始保存练习记录(尝试 ${attempt}/${maxRetries}):`, record.id);
+                console.log(`[PracticeRecorder] Saving practice record (attempt ${attempt}/${maxRetries}):`, record.id);
 
                 const receipt = await window.AppData.practice.completeAttempt({
                     record: storageReadyRecord,
@@ -1393,18 +1393,18 @@ class PracticeRecorder {
                 });
                 const savedRawRecord = receipt.record;
                 const savedRecord = this.restoreRecordAnswerState(savedRawRecord, record);
-                console.log(`[PracticeRecorder] AppData.practice 保存成功: ${savedRecord.id}`);
+                console.log(`[PracticeRecorder] AppData.practice saved: ${savedRecord.id}`);
 
                 const verified = await this.verifyRecordSaved(savedRecord.id);
                 if (!verified) {
-                    console.warn('[PracticeRecorder] AppData.practice 保存后未立即检出，稍后将由同步任务纠正');
+                    console.warn('[PracticeRecorder] Record not immediately visible after save; background sync will reconcile');
                 } else {
-                    console.log('[PracticeRecorder] 记录保存验证成功');
+                    console.log('[PracticeRecorder] Record save verified');
                 }
                 return savedRecord;
             } catch (error) {
                 console.error(
-                    `[PracticeRecorder] AppData.practice 保存失败 (尝试 ${attempt}):`,
+                    `[PracticeRecorder] AppData.practice save failed (attempt ${attempt}):`,
                     {
                         error: error?.message,
                         validationErrors: error?.validationErrors || null,
@@ -1418,7 +1418,7 @@ class PracticeRecorder {
                 }
 
                 const delay = attempt * 100;
-                console.log(`[PracticeRecorder] 等待 ${delay}ms 后重试...`);
+                console.log(`[PracticeRecorder] Retrying after ${delay}ms...`);
                 await this.wait(delay);
             }
         }
@@ -1427,11 +1427,11 @@ class PracticeRecorder {
     }
 
     /**
-     * 用标准化后的 payload 再走统一 API 保存。
+     * Retry saving through the unified API using a standardized payload.
      */
     async retrySaveWithStandardizedRecord(record, operationId = null) {
         try {
-            console.log('[PracticeRecorder] 使用标准化记录重试保存');
+            console.log('[PracticeRecorder] Retrying save with standardized record');
 
             const examIndex = await window.resolveActiveLibraryIndex();
             const standardizedRecord = this.normalizeRecordForAppData(record, examIndex);
@@ -1441,7 +1441,7 @@ class PracticeRecorder {
             });
             return receipt.record;
         } catch (error) {
-            console.error('[PracticeRecorder] 标准化重试保存失败:', {
+            console.error('[PracticeRecorder] Standardized retry save failed:', {
                 error: error?.message,
                 validationErrors: error?.validationErrors || null,
                 recordSummary: this.buildRecordLogSummary(record)
@@ -1451,7 +1451,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 标准化记录格式（用于统一 API 重试保存）。
+     * Standardize record format for unified API retry save.
      */
     normalizeRecordForAppData(recordData, examIndex = []) {
         const now = new Date().toISOString();
@@ -1492,7 +1492,7 @@ class PracticeRecorder {
             || metadata.title
             || examEntry?.title
             || recordData.examId
-            || '未命名练习';
+            || 'Untitled Practice';
         const answerMap = this.mergeAnswerSources(
             recordData.answerMap,
             recordData.answers,
@@ -1523,19 +1523,19 @@ class PracticeRecorder {
         metadata.markedQuestions = this.clonePlainObject(annotations.markedQuestions);
 
         return {
-            // 基础信息
+            // Basic info
             id: recordData.id || this.generateRecordId(),
             examId: resolvedExamId,
             sessionId: recordData.sessionId,
             title: resolvedTitle,
 
-            // 时间信息
+            // Timing info
             startTime,
             endTime,
             duration: Number(recordData.duration) || 0,
             date: recordDate,
 
-            // 成绩信息
+            // Score info
             status: recordData.status || 'completed',
             type: inferredType,
             score: Number(recordData.score) || 0,
@@ -1543,7 +1543,7 @@ class PracticeRecorder {
             correctAnswers: resolvedCorrectAnswers,
             accuracy: Number(recordData.accuracy) || 0,
 
-            // 答题详情
+            // Answer details
             answers: answerMap,
             answerList: this.convertAnswerMapToArray(answerMap, correctAnswerMap),
             answerDetails,
@@ -1559,10 +1559,10 @@ class PracticeRecorder {
                 ...this.clonePlainObject(annotations)
             }),
 
-            // 元数据
+            // Metadata
             metadata,
 
-            // 系统信息
+            // System info
             version: '0.6.2-fix',
             createdAt: recordData.createdAt || now,
             updatedAt: now
@@ -1570,19 +1570,19 @@ class PracticeRecorder {
     }
 
     /**
-     * 验证记录是否已保存
+     * Verify whether a record was saved
      */
     async verifyRecordSaved(recordId) {
         try {
             return Boolean(await window.AppData.practice.get(recordId, { projection: 'light' }));
         } catch (error) {
-            console.error('[PracticeRecorder] 验证记录保存时出错', error);
+            console.error('[PracticeRecorder] Error verifying record save', error);
             return false;
         }
     }
 
     /**
-     * 判断是否为严重错误
+     * Check whether an error is fatal
      */
     isCriticalError(error) {
         const criticalMessages = [
@@ -1627,7 +1627,7 @@ class PracticeRecorder {
                 clone.metadata = Object.assign({}, clone.metadata || {}, { examId: inferredExamId });
             }
         }
-        // normalizeAnswerMap 已经自动过滤噪声键和无效值
+        // normalizeAnswerMap already filters noisy keys and invalid values
         const answerMap = this.mergeAnswerSources(
             record.answerMap,
             record.answers,
@@ -1730,20 +1730,20 @@ class PracticeRecorder {
     }
 
     /**
-     * 手动更新用户统计
+     * Manually update user statistics
      */
     async updateUserStatsManually(practiceRecord) {
         try {
             await this.updateUserStats(practiceRecord);
             return true;
         } catch (error) {
-            console.error('[PracticeRecorder] 手动更新用户统计失败:', error);
+            console.error('[PracticeRecorder] Failed to manually update user stats:', error);
             return false;
         }
     }
 
     /**
-     * 保存到临时存储
+     * Save to temporary recovery storage
      */
     async saveToTemporaryStorage(record) {
         const recordId = String(record && (record.id || record.sessionId) || `record-${Date.now()}`);
@@ -1765,14 +1765,14 @@ class PracticeRecorder {
                 await window.AppData.recovery.discardDraft(stale.id);
             }
         } catch (error) {
-            console.warn('[PracticeRecorder] recovery 草稿清理失败，不影响已提交草稿:', error);
+            console.warn('[PracticeRecorder] Failed to prune recovery drafts; committed draft unaffected:', error);
         }
-        console.log('[PracticeRecorder] 记录已保存到临时存储:', record.id);
+        console.log('[PracticeRecorder] Record saved to temporary storage:', record.id);
         return receipt;
     }
 
     /**
-     * 保存中断记录
+     * Save interrupted record
      */
     async saveInterruptedRecord(record) {
         await window.AppData.recovery.saveInterrupted(record);
@@ -1787,7 +1787,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 更新用户统计
+     * Update user statistics
      */
     async updateUserStats(practiceRecord) {
         await window.AppData.practice.getStats();
@@ -1799,20 +1799,20 @@ class PracticeRecorder {
     }
 
     /**
-     * 获取活动会话
+     * Get active sessions
      */
     getActiveSessions() {
         return Array.from(this.activeSessions.values());
     }
 
     /**
-     * 获取练习记录
+     * Get practice records
      */
     async getPracticeRecords(filters = {}) {
         try {
-            // 过滤条件（examId/metadata.category/startTime/date/accuracy）与唯一内部消费者
-            // getDataIntegrityReport -> validateRecordIntegrity（id/examId/startTime/endTime/accuracy/duration）
-            // 都在 light 投影覆盖范围内，不需要拉取答题详情。
+            // Filter fields (examId/metadata.category/startTime/date/accuracy) and the sole
+            // internal consumer getDataIntegrityReport -> validateRecordIntegrity
+            // (id/examId/startTime/endTime/accuracy/duration) are all covered by light projection.
             const records = await window.AppData.practice.list({ projection: 'light' });
             const list = Array.isArray(records) ? records : [];
             if (Object.keys(filters).length === 0) {
@@ -1852,9 +1852,9 @@ class PracticeRecorder {
         const list = Array.isArray(records) ? records : [];
         if (list.length === 0) return '';
         const headers = [
-            'ID', '考试ID', '开始时间', '结束时间', '用时(秒)',
-            '状态', '分数', '总题数', '正确数', '准确率',
-            '分类', '频率', '题目标题'
+            'ID', 'Exam ID', 'Start Time', 'End Time', 'Duration (s)',
+            'Status', 'Score', 'Total Questions', 'Correct', 'Accuracy',
+            'Category', 'Frequency', 'Exam Title'
         ];
         const rows = list.map(record => {
             const metadata = record && record.metadata ? record.metadata : {};
@@ -1880,14 +1880,14 @@ class PracticeRecorder {
     }
 
     /**
-     * 获取用户统计
+     * Get user statistics
      */
     async getUserStats() {
         return Object.assign(this.getDefaultUserStats(), await window.AppData.practice.getStats());
     }
 
     /**
-     * 导出练习数据
+     * Export practice data
      */
     async exportData(format = 'json') {
         const normalizedFormat = String(format || 'json').toLowerCase();
@@ -1903,7 +1903,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 导入练习数据
+     * Import practice data
      */
     async importData(data, options = {}) {
         const mergeMode = options.merge === false || options.mergeMode === 'replace'
@@ -1921,27 +1921,27 @@ class PracticeRecorder {
         try {
             await window.AppData.backups.recordImport({ type: preview.format, keys: preview.keys, backupId: backup && backup.id, practice: preview.practice });
         } catch (historyError) {
-            console.warn('[PracticeRecorder] 导入已提交，但历史记录写入失败:', historyError);
+            console.warn('[PracticeRecorder] Import committed, but failed to write import history:', historyError);
         }
         return Object.assign({}, receipt, { backupId: backup && backup.id });
     }
 
     /**
-     * 创建数据备份
+     * Create data backup
      */
     createBackup(backupName = null) {
         return window.AppData.backups.create({ id: backupName || undefined, type: 'practice-recorder' });
     }
 
     /**
-     * 恢复数据备份
+     * Restore data backup
      */
     restoreBackup(backupId) {
         return window.AppData.backups.restore(backupId);
     }
 
     /**
-     * 获取备份列表
+     * Get backup list
      */
     getBackups() {
         try {
@@ -1953,7 +1953,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 获取存储统计信息
+     * Get storage statistics
      */
     getStorageStats() {
         try {
@@ -1980,7 +1980,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 生成会话ID（可选带 examId 前缀，便于与宿主 expectedSessionId 对齐）
+     * Generate session ID (optionally prefixed with examId to align with host expectedSessionId)
      */
     generateSessionId(examId) {
         const suffix = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -2011,7 +2011,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 触发会话事件
+     * Dispatch session event
      */
     dispatchSessionEvent(eventType, data) {
         const event = new CustomEvent(`practice${eventType}`, {
@@ -2021,55 +2021,55 @@ class PracticeRecorder {
     }
 
     /**
-     * 处理真实练习数据（新增方法）
+     * Process real practice data
      */
     async handleRealPracticeData(examId, realData) {
-        console.log('[PracticeRecorder] 处理真实练习数据:', examId, realData);
+        console.log('[PracticeRecorder] Processing real practice data:', examId, realData);
 
         try {
-            // 验证数据完整性
+            // Validate data integrity
             const validatedData = this.validateRealData(realData);
 
             if (!validatedData) {
                 if (this.isSyntheticSessionAllowed(realData)) {
-                    console.warn('[PracticeRecorder] 数据验证失败，测试环境使用模拟数据');
+                    console.warn('[PracticeRecorder] Data validation failed; using fallback data in test environment');
                     return await this.handleFallbackData(examId);
                 }
-                console.error('[PracticeRecorder] 数据验证失败，生产环境拒绝模拟数据回退:', examId);
+                console.error('[PracticeRecorder] Data validation failed; rejecting fallback data in production:', examId);
                 return null;
             }
 
-            // 获取题目信息
+            // Look up exam metadata
             const examIndex = await window.resolveActiveLibraryIndex();
             const examList = Array.isArray(examIndex) ? examIndex : [];
             const exam = examList.find(e => e.id === examId);
 
             if (!exam) {
-                console.error('[PracticeRecorder] 无法找到题目信息:', examId);
+                console.error('[PracticeRecorder] Exam metadata not found:', examId);
                 return;
             }
 
-            // 构造增强的练习记录
+            // Build enhanced practice record
             const practiceRecord = this.createRealPracticeRecord(exam, validatedData);
 
-            // AppData 在权威提交后调度统计投影。
+            // AppData schedules stats projections after the authoritative commit.
             const savedRecord = await this.savePracticeRecord(practiceRecord);
 
-            // 清理活动会话
+            // Clean up active session
             this.endPracticeSession(examId);
 
-            // 触发完成事件
+            // Dispatch completion event
             this.dispatchSessionEvent('realDataProcessed', {
                 examId,
                 practiceRecord: savedRecord,
                 dataSource: 'real'
             });
 
-            console.log('[PracticeRecorder] 真实数据处理完成:', savedRecord.id);
+            console.log('[PracticeRecorder] Real data processed:', savedRecord.id);
             return savedRecord;
 
         } catch (error) {
-            console.error('[PracticeRecorder] 真实数据处理失败:', error);
+            console.error('[PracticeRecorder] Failed to process real data:', error);
             if (this.isSyntheticSessionAllowed(realData)) {
                 return await this.handleFallbackData(examId);
             }
@@ -2078,49 +2078,49 @@ class PracticeRecorder {
     }
 
     /**
-     * 验证真实数据
+     * Validate real practice data
      */
     validateRealData(realData) {
         if (!realData || typeof realData !== 'object') {
             return null;
         }
 
-        // 必需字段检查
+        // Check required fields
         const requiredFields = ['sessionId', 'duration'];
         for (const field of requiredFields) {
             if (!realData.hasOwnProperty(field)) {
-                console.warn(`[PracticeRecorder] 缺少必需字段: ${field}`);
+                console.warn(`[PracticeRecorder] Missing required field: ${field}`);
                 return null;
             }
         }
 
-        // 数据类型检查
+        // Check field types
         if (typeof realData.duration !== 'number' || realData.duration < 0) {
-            console.warn('[PracticeRecorder] 无效的练习时间');
+            console.warn('[PracticeRecorder] Invalid practice duration');
             return null;
         }
 
-        // 答案数据检查
+        // Check answers payload
         if (realData.answers && typeof realData.answers !== 'object') {
-            console.warn('[PracticeRecorder] 无效的答案数据格式');
+            console.warn('[PracticeRecorder] Invalid answers payload format');
             return null;
         }
 
-        // 分数信息检查
+        // Check score info
         if (realData.scoreInfo) {
             const { correct, total, accuracy, percentage } = realData.scoreInfo;
 
             if (correct !== undefined && total !== undefined) {
                 if (typeof correct !== 'number' || typeof total !== 'number' ||
                     correct < 0 || total < 0 || correct > total) {
-                    console.warn('[PracticeRecorder] 无效的分数数据');
+                    console.warn('[PracticeRecorder] Invalid score data');
                     return null;
                 }
             }
 
             if (accuracy !== undefined) {
                 if (typeof accuracy !== 'number' || accuracy < 0 || accuracy > 1) {
-                    console.warn('[PracticeRecorder] 无效的正确率数据');
+                    console.warn('[PracticeRecorder] Invalid accuracy value');
                     return null;
                 }
             }
@@ -2130,13 +2130,13 @@ class PracticeRecorder {
     }
 
     /**
-     * 创建真实练习记录
+     * Create real practice record
      */
     createRealPracticeRecord(exam, realData) {
         const now = new Date();
         const recordId = `real_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-        // 提取分数信息
+        // Extract score info
         const scoreInfo = realData.scoreInfo || {};
         const score = scoreInfo.correct || 0;
         const answerComparison = this.normalizeAnswerComparison(
@@ -2164,25 +2164,25 @@ class PracticeRecorder {
         const annotations = this.resolveAnnotationState(realData);
 
         const practiceRecord = {
-            // 基础信息
+            // Basic info
             id: recordId,
             examId: exam.id,
             sessionId: realData.sessionId,
 
-            // 时间信息
+            // Timing info
             startTime: realData.startTime ? new Date(realData.startTime).toISOString() :
                 new Date(Date.now() - realData.duration * 1000).toISOString(),
             endTime: realData.endTime ? new Date(realData.endTime).toISOString() : now.toISOString(),
             duration: realData.duration || 0,
 
-            // 成绩信息
+            // Score info
             status: 'completed',
             score: score,
             totalQuestions: totalQuestions,
-            correctAnswers: score, // 正确答案数等于分数
+            correctAnswers: score, // Correct answer count equals score
             accuracy: accuracy,
 
-            // 答题详情
+            // Answer details
             answers: answerList,
             correctAnswerMap,
             answerComparison,
@@ -2190,7 +2190,7 @@ class PracticeRecorder {
             questionTypePerformance: this.extractQuestionTypePerformance(realData),
             ...annotations,
 
-            // 元数据
+            // Metadata
             metadata: {
                 examTitle: exam.title || '',
                 category: exam.category || '',
@@ -2199,9 +2199,9 @@ class PracticeRecorder {
                 collectionMethod: 'automatic',
                 dataQuality: this.assessDataQuality(realData),
                 processingTime: Date.now(),
-                // 启动时捕获的题库配置 ID：优先取 realData 与其 metadata 显式透传的值；
-                // 若上游未透传则显式写入 null（保留 key），让 AppData 记录 provenance
-                // 不再回退读取当前激活题库，避免记录来源在提交时被切换题库影响。
+                // Library configuration ID captured at launch: prefer explicit value from
+                // realData/metadata; otherwise write null (preserving key) so AppData does
+                // not fall back to whichever library happens to be active at submit time.
                 libraryConfigurationId: (realData
                     && realData.libraryConfigurationId !== undefined
                     && realData.libraryConfigurationId !== null)
@@ -2214,7 +2214,7 @@ class PracticeRecorder {
                         : null
             },
 
-            // 额外的真实数据信息
+            // Additional real-data details
             realData: Object.assign({}, realData, {
                 sessionId: realData.sessionId,
                 answers: answerMap,
@@ -2231,7 +2231,7 @@ class PracticeRecorder {
                 source: scoreInfo.source || 'data_collector'
             }),
 
-            // 系统信息
+            // System info
             dataSource: 'real',
             isRealData: true,
             createdAt: now.toISOString()
@@ -2241,7 +2241,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 转换答案格式为 canonical record 格式
+     * Convert answer format to canonical record format
      */
     convertAnswersFormat(answers, correctAnswerMap = {}, answerComparison = {}, questionTypeMap = {}) {
         if (!answers || typeof answers !== 'object') {
@@ -2277,15 +2277,15 @@ class PracticeRecorder {
     }
 
     /**
-     * 提取题型表现数据
+     * Extract question-type performance data
      */
     extractQuestionTypePerformance(realData) {
-        // 从realData中提取题型表现，如果没有则返回空对象
+        // Extract question-type performance from realData, or return an empty object
         if (realData.questionTypePerformance) {
             return realData.questionTypePerformance;
         }
 
-        // 如果有scoreInfo，尝试从中提取
+        // Try extracting from scoreInfo if available
         if (realData.scoreInfo) {
             const { correct, total } = realData.scoreInfo;
             if (correct !== undefined && total !== undefined) {
@@ -2303,13 +2303,13 @@ class PracticeRecorder {
     }
 
     /**
-     * 评估数据质量
+     * Assess data quality
      */
     assessDataQuality(realData) {
         let quality = 'good';
         const issues = [];
 
-        // 检查数据完整性
+        // Check data completeness
         if (!realData.scoreInfo) {
             issues.push('no_score_info');
             quality = 'fair';
@@ -2325,11 +2325,11 @@ class PracticeRecorder {
             if (quality === 'good') quality = 'fair';
         }
 
-        // 检查时间合理性
-        if (realData.duration < 60) { // 少于1分钟
+        // Check duration sanity
+        if (realData.duration < 60) { // Under 1 minute
             issues.push('too_short');
             quality = 'questionable';
-        } else if (realData.duration > 7200) { // 超过2小时
+        } else if (realData.duration > 7200) { // Over 2 hours
             issues.push('too_long');
             if (quality === 'good') quality = 'fair';
         }
@@ -2342,7 +2342,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 计算数据可信度
+     * Calculate data reliability score
      */
     calculateConfidence(quality, issues) {
         const baseConfidence = {
@@ -2355,7 +2355,7 @@ class PracticeRecorder {
 
         let confidence = baseConfidence[quality] || 0.50;
 
-        // 根据问题调整可信度
+        // Adjust reliability based on detected issues
         const penaltyMap = {
             'no_score_info': 0.10,
             'no_answers': 0.20,
@@ -2372,39 +2372,39 @@ class PracticeRecorder {
     }
 
     /**
-     * 处理降级数据（当真实数据不可用时）
+     * Handle fallback data when real data is unavailable
      */
     async handleFallbackData(examId) {
-        console.log('[PracticeRecorder] 使用降级数据处理');
+        console.log('[PracticeRecorder] Using fallback data handler');
 
-        // 检查是否有活动会话
+        // Check for an active session
         if (this.activeSessions.has(examId)) {
             let session = this.activeSessions.get(examId);
 
-            // 生成模拟结果
+            // Generate simulated results
             const simulatedResults = this.generateSimulatedResults(session);
 
-            // 使用现有的完成处理逻辑
+            // Reuse standard completion handler
             return await this.handleSessionCompleted({
                 examId: examId,
                 results: simulatedResults
             });
         } else {
-            console.warn('[PracticeRecorder] 无活动会话，无法生成降级数据');
+            console.warn('[PracticeRecorder] No active session; cannot generate fallback data');
             return null;
         }
     }
 
     /**
-     * 生成模拟结果
+     * Generate simulated results
      */
     generateSimulatedResults(session) {
         const duration = Math.floor((Date.now() - new Date(session.startTime).getTime()) / 1000);
         const estimatedQuestions = session.progress.totalQuestions || 13;
 
-        // 生成合理的模拟分数
-        const baseScore = Math.floor(estimatedQuestions * 0.7); // 70%基准
-        const variation = Math.floor(Math.random() * (estimatedQuestions * 0.3)); // ±30%变化
+        // Generate a plausible simulated score
+        const baseScore = Math.floor(estimatedQuestions * 0.7); // 70% baseline
+        const variation = Math.floor(Math.random() * (estimatedQuestions * 0.3)); // +/-30% variance
         const score = Math.max(0, Math.min(estimatedQuestions, baseScore + variation - estimatedQuestions * 0.15));
 
         return {
@@ -2419,17 +2419,17 @@ class PracticeRecorder {
     }
 
     /**
-     * 建立与练习页面的通信（新增方法）
+     * Establish communication with a practice page
      */
     setupPracticePageCommunication(examWindow, sessionId) {
-        console.log('[PracticeRecorder] 建立练习页面通信:', sessionId);
+        console.log('[PracticeRecorder] Setting up practice page communication:', sessionId);
 
-        // 这个方法可以被ExamSystemApp调用来建立通信
-        // 实际的消息处理已经在initialize()中设置
+        // ExamSystemApp can call this to establish communication;
+        // actual message handling is already registered in initialize().
 
-        // 可以在这里添加特定于会话的通信设置
+        // Add session-specific handshake here if needed
         if (examWindow && !examWindow.closed) {
-            // 发送记录器就绪信号
+            // Send recorder-ready signal
             examWindow.postMessage({
                 type: 'RECORDER_READY',
                 data: {
@@ -2441,7 +2441,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 恢复临时存储的记录
+     * Recover records saved in temporary storage
      */
     async recoverTemporaryRecords() {
         try {
@@ -2452,11 +2452,11 @@ class PracticeRecorder {
             ));
 
             if (list.length === 0) {
-                console.log('[PracticeRecorder] 没有需要恢复的临时记录');
+                console.log('[PracticeRecorder] No temporary records to recover');
                 return;
             }
 
-            console.log(`[PracticeRecorder] 发现 ${list.length} 条临时记录，开始恢复`);
+            console.log(`[PracticeRecorder] Found ${list.length} temporary record(s); starting recovery`);
 
             let recoveredCount = 0;
             for (const tempRecord of list) {
@@ -2467,25 +2467,25 @@ class PracticeRecorder {
                     const { tempSavedAt, needsRecovery, kind, ...cleanRecord } = sourceRecord;
                     const sanitized = this.sanitizeRecoveredRecord(cleanRecord);
                     if (!sanitized) {
-                        console.warn('[PracticeRecorder] 跳过无法修正的临时记录（缺少 examId 或字段无效）', cleanRecord?.id);
+                        console.warn('[PracticeRecorder] Skipping unrecoverable temporary record (missing examId or invalid fields)', cleanRecord?.id);
                         continue;
                     }
 
-                    // 尝试正常保存
+                    // Try saving normally
                     await this.savePracticeRecord(sanitized);
                     await window.AppData.recovery.discardDraft(tempRecord.id);
                     recoveredCount++;
 
-                    console.log(`[PracticeRecorder] 恢复记录成功: ${sanitized.id}`);
+                    console.log(`[PracticeRecorder] Recovered record: ${sanitized.id}`);
 
                 } catch (error) {
-                    console.error(`[PracticeRecorder] 恢复记录失败: ${tempRecord.id}`, error);
+                    console.error(`[PracticeRecorder] Failed to recover record: ${tempRecord.id}`, error);
                 }
             }
-            console.log(`[PracticeRecorder] 已恢复 ${recoveredCount} 条临时记录`);
+            console.log(`[PracticeRecorder] Recovered ${recoveredCount} temporary record(s)`);
 
         } catch (error) {
-            console.error('[PracticeRecorder] 恢复临时记录时出错', error);
+            console.error('[PracticeRecorder] Error recovering temporary records', error);
         }
     }
 
@@ -2515,7 +2515,7 @@ class PracticeRecorder {
     }
 
     /**
-     * 获取数据完整性报告
+     * Get data integrity report
      */
     async getDataIntegrityReport() {
         try {
@@ -2541,7 +2541,7 @@ class PracticeRecorder {
                 }
             };
 
-            // 检查练习记录
+            // Check practice records
             const records = await this.getPracticeRecords();
             const recordList = Array.isArray(records) ? records : [];
             report.practiceRecords.total = recordList.length;
@@ -2554,26 +2554,26 @@ class PracticeRecorder {
                 }
             });
 
-            // 检查临时记录
+            // Check temporary records
             const tempRecords = await window.AppData.recovery.listDrafts();
             const tempList = Array.isArray(tempRecords) ? tempRecords : [];
             report.temporaryRecords.total = tempList.length;
             report.temporaryRecords.needsRecovery = tempList.filter(r => r && r.needsRecovery).length;
 
-            // 检查活动会话
+            // Check active sessions
             const now = Date.now();
             this.activeSessions.forEach(session => {
                 const lastActivity = new Date(session.lastActivity).getTime();
                 const inactiveTime = now - lastActivity;
 
-                if (inactiveTime < 30 * 60 * 1000) { // 30分钟内
+                if (inactiveTime < 30 * 60 * 1000) { // Within 30 minutes
                     report.activeSessions.active++;
                 } else {
                     report.activeSessions.stale++;
                 }
             });
 
-            // 检查存储状态
+            // Check storage status
             try {
                 const storageInfo = window.AppData.status();
                 report.storage.quota = storageInfo;
@@ -2584,13 +2584,13 @@ class PracticeRecorder {
             return report;
 
         } catch (error) {
-            console.error('[PracticeRecorder] 生成完整性报告失败', error);
+            console.error('[PracticeRecorder] Failed to generate integrity report', error);
             return null;
         }
     }
 
     /**
-     * 验证记录完整性
+     * Validate record integrity
      */
     validateRecordIntegrity(record) {
         const requiredFields = ['id', 'examId', 'startTime', 'endTime'];
@@ -2601,7 +2601,7 @@ class PracticeRecorder {
             }
         }
 
-        // 验证时间格式
+        // Validate timestamp format
         try {
             new Date(record.startTime);
             new Date(record.endTime);
@@ -2609,7 +2609,7 @@ class PracticeRecorder {
             return false;
         }
 
-        // 验证数值范围
+        // Validate numeric ranges
         if (record.accuracy !== undefined && (record.accuracy < 0 || record.accuracy > 1)) {
             return false;
         }
@@ -2622,30 +2622,30 @@ class PracticeRecorder {
     }
 
     /**
-     * 销毁练习记录器
+     * Destroy practice recorder
      */
     destroy() {
-        // 清理定时器
+        // Clear auto-save timer
         if (this.autoSaveTimer) {
             clearInterval(this.autoSaveTimer);
         }
 
-        // 清理会话监听器
+        // Clear session listeners
         for (const listener of this.sessionListeners.values()) {
             clearInterval(listener);
         }
         this.sessionListeners.clear();
 
-        // 保存所有数据
+        // Save all pending session data
         this.saveAllSessions().catch(error => {
-            console.error('[PracticeRecorder] 销毁时保存会话失败:', error);
+            console.error('[PracticeRecorder] Failed to save sessions on destroy:', error);
         });
 
         console.log('PracticeRecorder destroyed');
     }
 }
 
-// 确保全局可用
+// Expose globally
 window.PracticeRecorder = PracticeRecorder;
 // The practice bundle is loaded on demand and may arrive after the bootstrap
 // fallback's bounded polling window. Upgrade immediately when the real class

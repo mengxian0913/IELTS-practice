@@ -10,9 +10,9 @@
     "title": "Robert Louis Stevenson",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "81. P3 - Robert Louis Stevenson 苏格兰作家【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/81. P3 - Robert Louis Stevenson 苏格兰作家【高】/",
-    "legacyFilename": "81. P3 - Robert Louis Stevenson 苏格兰作家【高】.html",
+    "pdfFilename": "81. P3 - Robert Louis Stevenson.pdf",
+    "legacyPath": "",
+    "legacyFilename": "81. P3 - Robert Louis Stevenson.html",
     "questionIntroHtml": "<h3>Questions 27–31</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "I"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/81. P3 - Robert Louis Stevenson 苏格兰作家【高】/81. P3 - Robert Louis Stevenson 苏格兰作家【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/81. P3 - Robert Louis Stevenson 苏格兰作家【高】/81. P3 - Robert Louis Stevenson 苏格兰作家【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/81. P3 - Robert Louis Stevenson/81. P3 - Robert Louis Stevenson.html",
+    "pdf": "/2. (11.20)[192 ]/81. P3 - Robert Louis Stevenson/81. P3 - Robert Louis Stevenson.pdf",
     "ieltsHtml": "IELTS/P3/Robert Louis Stevenson.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-008.robert-louis-stevenson",

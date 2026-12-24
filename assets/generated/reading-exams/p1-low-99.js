@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p1-low-99",
   "meta": {
-    "title": "The history of the bar code 条形码的历史",
+    "title": "The history of the bar code",
     "category": "P1",
     "frequency": "medium",
-    "pdfFilename": "188. P1 - The history of the bar code 条形码的历史.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/188. P1 - The history of the bar code 条形码的历史/",
-    "legacyFilename": "188. P1 - The history of the bar code 条形码的历史.html",
+    "pdfFilename": "188. P1 - The history of the bar code.pdf",
+    "legacyPath": "",
+    "legacyFilename": "188. P1 - The history of the bar code.html",
     "questionIntroHtml": "<h3>Questions 1–8</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -71,8 +71,8 @@
     "q13": "TRUE"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/188. P1 - The history of the bar code 条形码的历史/188. P1 - The history of the bar code 条形码的历史.html",
-    "pdf": "ReadingPractice/PDF/188. P1 - The history of the bar code 条形码的历史.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/188. P1 - The history of the bar code/188. P1 - The history of the bar code.html",
+    "pdf": "ReadingPractice/PDF/188. P1 - The history of the bar code.pdf",
     "ieltsHtml": "IELTS/P1/The history of the bar code.html",
     "passageRelease": {
       "passageId": "passage.b002.p1-035.history-bar-code",

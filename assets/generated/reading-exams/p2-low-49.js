@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-49",
   "meta": {
-    "title": "Born to Trade 交易的本能",
+    "title": "Born to Trade",
     "category": "P2",
     "frequency": "low",
     "pdfFilename": "",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/142. P2 - Born to Trade 交易的本能/",
-    "legacyFilename": "142. P2 - Born to Trade 交易的本能.html",
+    "legacyPath": "",
+    "legacyFilename": "142. P2 - Born to Trade.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q13": "H"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/142. P2 - Born to Trade 交易的本能/142. P2 - Born to Trade 交易的本能.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/142. P2 - Born to Trade 交易的本能/",
+    "shuiHtml": "/2. (11.20)[192 ]/142. P2 - Born to Trade/142. P2 - Born to Trade.html",
+    "pdf": "/2. (11.20)[192 ]/142. P2 - Born to Trade/",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b008.p2-062.born-to-trade",

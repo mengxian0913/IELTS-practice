@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-low-42",
   "meta": {
-    "title": "The peopling of Patagonia 巴塔哥尼亚的人类迁徙",
+    "title": "The peopling of Patagonia",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "136. P3 - The peopling of Patagonia 巴塔哥尼亚的人类迁徙.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/136. P3 - The peopling of Patagonia 巴塔哥尼亚的人类迁徙/",
-    "legacyFilename": "136. P3 - The peopling of Patagonia 巴塔哥尼亚的人类迁徙.html",
+    "pdfFilename": "136. P3 - The peopling of Patagonia.pdf",
+    "legacyPath": "",
+    "legacyFilename": "136. P3 - The peopling of Patagonia.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,8 +81,8 @@
     "q14": "J"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/136. P3 - The peopling of Patagonia 巴塔哥尼亚的人类迁徙/136. P3 - The peopling of Patagonia 巴塔哥尼亚的人类迁徙.html",
-    "pdf": "ReadingPractice/PDF/136. P3 - The peopling of Patagonia 巴塔哥尼亚的人类迁徙.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/136. P3 - The peopling of Patagonia/136. P3 - The peopling of Patagonia.html",
+    "pdf": "ReadingPractice/PDF/136. P3 - The peopling of Patagonia.pdf",
     "ieltsHtml": "IELTS/P3/The peopling of Patagonia.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-047.peopling-patagonia",

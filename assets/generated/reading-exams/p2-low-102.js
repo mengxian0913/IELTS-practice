@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-102",
   "meta": {
-    "title": "The power of music 音乐的力量",
+    "title": "The power of music",
     "category": "P2",
     "frequency": "low",
-    "pdfFilename": "190. P2 - The power of music 音乐的力量.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/190. P2 - The power of music 音乐的力量/",
-    "legacyFilename": "190. P2 - The power of music 音乐的力量.html",
+    "pdfFilename": "190. P2 - The power of music.pdf",
+    "legacyPath": "",
+    "legacyFilename": "190. P2 - The power of music.html",
     "questionIntroHtml": "<h3>Questions</h3>"
   },
   "passage": {
@@ -78,8 +78,8 @@
     "q13": "B"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/190. P2 - The power of music 音乐的力量/190. P2 - The power of music 音乐的力量.html",
-    "pdf": "ReadingPractice/PDF/190. P2 - The power of music 音乐的力量.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/190. P2 - The power of music/190. P2 - The power of music.html",
+    "pdf": "ReadingPractice/PDF/190. P2 - The power of music.pdf",
     "ieltsHtml": "IELTS/P2/The power of music.html"
   },
   "audit": {

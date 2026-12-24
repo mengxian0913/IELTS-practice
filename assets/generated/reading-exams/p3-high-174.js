@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-174",
   "meta": {
-    "title": "Some views on the use of headphones 耳机使用",
+    "title": "Some views on the use of headphones",
     "category": "P3",
     "frequency": "high",
-    "pdfFilename": "82. P3 - Some views on the use of headphones 耳机使用【高】.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/82. P3 - Some views on the use of headphones 耳机使用【高】/",
-    "legacyFilename": "82. P3 - Some views on the use of headphones 耳机使用【高】.html",
+    "pdfFilename": "82. P3 - Some views on the use of headphones.pdf",
+    "legacyPath": "",
+    "legacyFilename": "82. P3 - Some views on the use of headphones.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -80,8 +80,8 @@
     "q14": "A"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/82. P3 - Some views on the use of headphones 耳机使用【高】/82. P3 - Some views on the use of headphones 耳机使用【高】.html",
-    "pdf": "睡着过项目组/2. 所有文章(11.20)[192篇]/82. P3 - Some views on the use of headphones 耳机使用【高】/82. P3 - Some views on the use of headphones 耳机使用【高】.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/82. P3 - Some views on the use of headphones/82. P3 - Some views on the use of headphones.html",
+    "pdf": "/2. (11.20)[192 ]/82. P3 - Some views on the use of headphones/82. P3 - Some views on the use of headphones.pdf",
     "ieltsHtml": "IELTS/P3/Some views on the use of headphones.html",
     "passageRelease": {
       "passageId": "passage.b006.p3-012.headphones",

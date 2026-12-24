@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-142",
   "meta": {
-    "title": "The fashion industry 时尚产业",
+    "title": "The fashion industry",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "53. P2 - The fashion industry 时尚产业.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/53. P2 - The fashion industry 时尚产业/",
-    "legacyFilename": "53. P2 - The fashion industry 时尚产业.html",
+    "pdfFilename": "53. P2 - The fashion industry.pdf",
+    "legacyPath": "",
+    "legacyFilename": "53. P2 - The fashion industry.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -78,8 +78,8 @@
     "q13": "D"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/53. P2 - The fashion industry 时尚产业/53. P2 - The fashion industry 时尚产业.html",
-    "pdf": "ReadingPractice/PDF/53. P2 - The fashion industry 时尚产业.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/53. P2 - The fashion industry/53. P2 - The fashion industry.html",
+    "pdf": "ReadingPractice/PDF/53. P2 - The fashion industry.pdf",
     "ieltsHtml": "IELTS/P2/The fashion industry.html",
     "passageRelease": {
       "passageId": "passage.b004.p2-018.fashion-industry",

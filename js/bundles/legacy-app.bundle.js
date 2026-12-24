@@ -62,11 +62,11 @@
       return Promise.resolve(delegate.call(context, options)).then(function (result) {
         return isBrowseResetAttemptCurrent(options) && result !== false;
       }).catch(function (error) {
-        console.warn('[Fallback] ' + label + '失败:', error);
+        console.warn('[Fallback] ' + label + ' failed:', error);
         return false;
       });
     } catch (error) {
-      console.warn('[Fallback] ' + label + '失败:', error);
+      console.warn('[Fallback] ' + label + ' failed:', error);
       return Promise.resolve(false);
     }
   }
@@ -84,7 +84,7 @@
         loading = window.AppLazyLoader.ensureGroup('browse-runtime');
       }
     } catch (error) {
-      console.warn('[Fallback] 加载题库状态 owner 失败:', error);
+      console.warn('[Fallback] Failed to load browse filter state owner:', error);
       return Promise.resolve(null);
     }
     if (!loading) {
@@ -94,7 +94,7 @@
       var loadedOwner = getBrowseFilterStateOwner();
       return loadedOwner ? { owner: loadedOwner, loaded: true } : null;
     }).catch(function (error) {
-      console.warn('[Fallback] 加载题库状态 owner 失败:', error);
+      console.warn('[Fallback] Failed to load browse filter state owner:', error);
       return null;
     });
   }
@@ -104,7 +104,7 @@
     if (activationOwner && typeof activationOwner.resetForActivation === 'function') {
       return invokeBrowseStateOwnerReset(
         activationOwner,
-        '通过题库状态 owner 完成激活前重置',
+        'pre-activation reset via browse state owner',
         options
       )
         .then(function (succeeded) {
@@ -115,12 +115,12 @@
       {
         fn: window.resetBrowseFilterStateToAll,
         context: window,
-        label: '重置题库筛选状态'
+        label: 'reset browse filter state'
       },
       {
         fn: window.ExamActions && window.ExamActions.resetBrowseFilterStateToAll,
         context: window.ExamActions,
-        label: '通过题库状态 owner 重置'
+        label: 'reset via browse state owner'
       }
     ];
 
@@ -130,7 +130,7 @@
         if (existingOwner) {
           return invokeBrowseStateOwnerReset(
             existingOwner,
-            '通过稳定题库状态 owner 重置',
+            'reset via stable browse state owner',
             options
           )
             .then(function (succeeded) {
@@ -143,7 +143,7 @@
           }
           return invokeBrowseStateOwnerReset(
             loaded.owner,
-            '通过延迟加载的题库状态 owner 重置',
+            'reset via lazy-loaded browse state owner',
             options
           )
             .then(function (succeeded) {
@@ -196,7 +196,7 @@
       var normalized = (typeof viewName === 'string' && viewName) ? viewName : 'overview';
       var target = document.getElementById(normalized + '-view');
       if (!target) {
-        console.warn('[Fallback] 未找到视图节点:', normalized);
+        console.warn('[Fallback] View node not found:', normalized);
         return;
       }
       var browseFunctionalReset = null;
@@ -228,7 +228,7 @@
             );
             browseResetBarrierRegistered = true;
           } catch (error) {
-            console.warn('[Fallback] 注册题库重置屏障失败:', error);
+            console.warn('[Fallback] Failed to register browse reset barrier:', error);
           }
         }
       }
@@ -245,7 +245,7 @@
             syncOnNavigate: false
           });
         } catch (err) {
-          console.warn('[Fallback] 初始化导航控制器失败:', err);
+          console.warn('[Fallback] Failed to initialize navigation controller:', err);
         }
       }
 
@@ -274,9 +274,9 @@
           if (searchClearButton) searchClearButton.hidden = true;
         }
         if (typeof window.setBrowseTitle === 'function') {
-          window.setBrowseTitle('题库浏览');
+          window.setBrowseTitle('Browse Library');
         } else {
-          var t = document.getElementById('browse-title'); if (t) t.textContent = '题库浏览';
+          var t = document.getElementById('browse-title'); if (t) t.textContent = 'Browse Library';
         }
       }
       var browseRefresh = null;
@@ -301,7 +301,7 @@
         if (browseFunctionalReset) {
           browseRefresh = Promise.resolve(browseFunctionalReset).then(function (resetResult) {
             if (!resetResult || resetResult.succeeded !== true) {
-              console.warn('[Fallback] 题库功能状态未能安全重置，跳过刷新');
+              console.warn('[Fallback] Failed to safely reset browse functional state; skipping refresh');
               return false;
             }
             if (browseFunctionalResetBarrier
@@ -341,7 +341,7 @@
         }
         if (browseRefresh && typeof browseRefresh.then === 'function') {
           browseRefresh = Promise.resolve(browseRefresh).catch(function (error) {
-            console.warn('[Fallback] 刷新题库视图失败:', error);
+            console.warn('[Fallback] Failed to refresh browse view:', error);
             return false;
           });
         }
@@ -400,10 +400,10 @@
           if (viewName === 'browse' && alreadyActive) {
             try {
               Promise.resolve(runRepeatedBrowseReset(viewName)).catch(function (error) {
-                console.warn('[Fallback] 重复题库导航重置失败:', error);
+                console.warn('[Fallback] Repeated browse navigation reset failed:', error);
               });
             } catch (error) {
-              console.warn('[Fallback] 重复题库导航重置失败:', error);
+              console.warn('[Fallback] Repeated browse navigation reset failed:', error);
             }
             return;
           }
@@ -416,7 +416,7 @@
       }
     }
   } catch (error) {
-    console.warn('[Fallback] 注册导航事件失败:', error);
+    console.warn('[Fallback] Failed to register navigation events:', error);
   }
 
   var _fallbackBackupDelegatesConfigured = false;
@@ -442,7 +442,7 @@
     await window.AppData.ready;
     var snapshot = await window.AppData.backups.export();
     _fallbackDownloadJson(snapshot, 'ielts-atlas-backup-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json');
-    try { await window.AppData.backups.recordExport({ type: 'full-v2', checksum: snapshot.checksum }); } catch (error) { console.warn('[Fallback] 导出历史记录失败:', error); }
+    try { await window.AppData.backups.recordExport({ type: 'full-v2', checksum: snapshot.checksum }); } catch (error) { console.warn('[Fallback] Failed to record export history:', error); }
     return snapshot;
   }
 
@@ -542,30 +542,30 @@
 
   async function _fallbackRestoreBackupById(backupId) {
     if (!backupId) {
-      window.showMessage && window.showMessage('无效的备份ID', 'error');
+      window.showMessage && window.showMessage('Invalid backup ID', 'error');
       return;
     }
 
-    if (!confirm('确定要恢复备份 ' + backupId + ' 吗？当前数据将被覆盖。')) {
+    if (!confirm('Are you sure you want to restore backup ' + backupId + '? Current data will be overwritten.')) {
       return;
     }
 
     try {
-      window.showMessage && window.showMessage('正在恢复备份...', 'info');
+      window.showMessage && window.showMessage('Restoring backup...', 'info');
       await window.AppData.backups.restore(backupId);
-      window.showMessage && window.showMessage('备份恢复成功', 'success');
+      window.showMessage && window.showMessage('Backup restored successfully', 'success');
       setTimeout(function () {
         try {
           if (typeof window.showBackupList === 'function') {
             window.showBackupList();
           }
         } catch (error) {
-          console.warn('[Fallback] 刷新备份列表失败:', error);
+          console.warn('[Fallback] Failed to refresh backup list:', error);
         }
       }, 1000);
     } catch (error) {
-      console.error('[Fallback] 恢复备份失败:', error);
-      window.showMessage && window.showMessage('备份恢复失败: ' + (error && error.message ? error.message : error), 'error');
+      console.error('[Fallback] Failed to restore backup:', error);
+      window.showMessage && window.showMessage('Backup restore failed: ' + (error && error.message ? error.message : error), 'error');
     }
   }
 
@@ -641,20 +641,20 @@
     closeBtn.type = 'button';
     closeBtn.className = 'close-btn-lite';
     closeBtn.innerHTML = '&times;';
-    closeBtn.ariaLabel = '关闭';
+    closeBtn.ariaLabel = 'Close';
     closeBtn.addEventListener('click', () => document.body.removeChild(overlay));
 
     const title = document.createElement('h4');
-    title.textContent = '选择导入模式';
+    title.textContent = 'Select Import Mode';
     const desc = document.createElement('p');
-    desc.textContent = '请选择适合当前场景的数据导入策略';
+    desc.textContent = 'Choose the data import strategy that fits your needs';
 
     const options = document.createElement('div');
     options.className = 'import-mode-options-lite';
 
     const defs = [
-      { mode: 'merge', icon: '📥', title: '增量导入', text: '合并新数据，保留现有记录。适合日常更新。' },
-      { mode: 'replace', icon: '⚠️', title: '覆盖练习记录', text: '仅用文件中的练习记录替换现有记录；提交前会显示删除数量。' }
+      { mode: 'merge', icon: '📥', title: 'Incremental Import', text: 'Merge new data while keeping existing records. Best for regular updates.' },
+      { mode: 'replace', icon: '⚠️', title: 'Replace Practice Records', text: 'Replace existing practice records with those from the file; deletion count is shown before confirming.' }
     ];
 
     defs.forEach((def) => {
@@ -803,17 +803,17 @@
   function processImportPayload(file, mode) {
     const inputFile = file;
     if (!inputFile) {
-      window.showMessage && window.showMessage('请选择要导入的文件', 'warning');
+      window.showMessage && window.showMessage('Please select a file to import', 'warning');
       return;
     }
     const reader = new FileReader();
-    reader.onerror = () => window.showMessage && window.showMessage('文件读取失败', 'error');
+    reader.onerror = () => window.showMessage && window.showMessage('Failed to read file', 'error');
     reader.onload = async () => {
       let data;
       try {
         data = JSON.parse(reader.result);
       } catch (error) {
-        window.showMessage && window.showMessage('文件格式无效，需为 JSON', 'error');
+        window.showMessage && window.showMessage('Invalid file format; JSON is required', 'error');
         return;
       }
       try {
@@ -822,16 +822,16 @@
         if (preview.destructive) {
           const practice = preview.practice || {};
           const summary = [
-            '这次导入会删除现有数据。',
-            `练习记录：现有 ${Number(practice.existingCount) || 0} 条 → 导入后 ${Number(practice.finalCount) || 0} 条`,
-            `将删除 ${Number(practice.removedCount) || 0} 条。`
+            'This import will delete existing data.',
+            `Practice records: ${Number(practice.existingCount) || 0} existing -> ${Number(practice.finalCount) || 0} after import`,
+            `${Number(practice.removedCount) || 0} records will be removed.`
           ];
           if (Array.isArray(preview.clearedKeys) && preview.clearedKeys.length) {
-            summary.push(`将清空数据域：${preview.clearedKeys.join('、')}`);
+            summary.push(`Data domains to be cleared: ${preview.clearedKeys.join(', ')}`);
           }
-          summary.push('', '是否确认继续？');
+          summary.push('', 'Do you want to continue?');
           if (!window.confirm(summary.join('\n'))) {
-            window.showMessage && window.showMessage('已取消导入，现有数据未改变', 'info');
+            window.showMessage && window.showMessage('Import cancelled; existing data was not changed', 'info');
             return;
           }
         }
@@ -839,11 +839,11 @@
         const result = await window.AppData.backups.commitImport(preview.id, {
           confirmDestructive: preview.destructive === true
         });
-        try { await window.AppData.backups.recordImport({ type: preview.format, keys: preview.keys, backupId: backup.id, practice: preview.practice }); } catch (historyError) { console.warn('[Fallback] 导入历史记录失败:', historyError); }
-        window.showMessage && window.showMessage(`导入成功：新增 ${result.importedCount || 0} 条，跳过 ${result.skippedCount || 0} 条。`, 'success');
+        try { await window.AppData.backups.recordImport({ type: preview.format, keys: preview.keys, backupId: backup.id, practice: preview.practice }); } catch (historyError) { console.warn('[Fallback] Failed to record import history:', historyError); }
+        window.showMessage && window.showMessage(`Import succeeded: ${result.importedCount || 0} added, ${result.skippedCount || 0} skipped.`, 'success');
       } catch (error) {
         console.error('[importData] failed', error);
-        window.showMessage && window.showMessage('导入失败：' + (error && error.message ? error.message : error), 'error');
+        window.showMessage && window.showMessage('Import failed: ' + (error && error.message ? error.message : error), 'error');
       }
     };
     reader.readAsText(inputFile, 'utf-8');
@@ -853,10 +853,10 @@
     window.exportAllData = async function () {
       try {
         await _fallbackExportAllData();
-        window.showMessage && window.showMessage('数据导出成功', 'success');
+        window.showMessage && window.showMessage('Data exported successfully', 'success');
       } catch (error) {
-        console.error('[Fallback] 数据导出失败:', error);
-        window.showMessage && window.showMessage('数据导出失败: ' + (error && error.message ? error.message : error), 'error');
+        console.error('[Fallback] Data export failed:', error);
+        window.showMessage && window.showMessage('Data export failed: ' + (error && error.message ? error.message : error), 'error');
       }
     };
   }
@@ -889,18 +889,18 @@
     window.createManualBackup = async function () {
       try {
         var backup = await window.AppData.backups.create({ type: 'manual' });
-        window.showMessage && window.showMessage('备份创建成功: ' + (backup && backup.id ? backup.id : ''), 'success');
+        window.showMessage && window.showMessage('Backup created: ' + (backup && backup.id ? backup.id : ''), 'success');
         try { if (typeof window.showBackupList === 'function') { window.showBackupList(); } } catch (_) { }
       } catch (error) {
         if (_fallbackIsQuotaExceeded(error)) {
           try {
             await _fallbackExportAllData();
-            window.showMessage && window.showMessage('存储不足：已将数据导出为文件', 'warning');
+            window.showMessage && window.showMessage('Insufficient storage: data exported to file instead', 'warning');
           } catch (exportErr) {
-            window.showMessage && window.showMessage('备份失败且导出失败: ' + (exportErr && exportErr.message ? exportErr.message : exportErr), 'error');
+            window.showMessage && window.showMessage('Backup and file export failed: ' + (exportErr && exportErr.message ? exportErr.message : exportErr), 'error');
           }
         } else {
-          window.showMessage && window.showMessage('备份创建失败: ' + (error && error.message ? error.message : error), 'error');
+          window.showMessage && window.showMessage('Failed to create backup: ' + (error && error.message ? error.message : error), 'error');
         }
       }
     };
@@ -913,8 +913,8 @@
       try {
         backups = await window.AppData.backups.list();
       } catch (error) {
-        console.warn('[Fallback] 获取备份列表失败:', error);
-        window.showMessage && window.showMessage('无法获取备份列表', 'error');
+        console.warn('[Fallback] Failed to fetch backup list:', error);
+        window.showMessage && window.showMessage('Unable to fetch backup list', 'error');
         return;
       }
 
@@ -934,8 +934,8 @@
           return [
             create('div', { className: 'backup-list-empty' }, [
               create('div', { className: 'backup-list-empty-icon', ariaHidden: 'true' }, '📂'),
-              create('p', { className: 'backup-list-empty-text' }, '暂无备份记录。'),
-              create('p', { className: 'backup-list-empty-hint' }, '创建手动备份后将显示在此列表中。')
+              create('p', { className: 'backup-list-empty-text' }, 'No backups found.'),
+              create('p', { className: 'backup-list-empty-hint' }, 'Manual backups you create will appear here.')
             ])
           ];
         }
@@ -957,7 +957,7 @@
                 type: 'button',
                 className: 'btn data-mgmt-btn backup-entry-restore',
                 dataset: { backupAction: 'restore', backupId: backup.id }
-              }, '恢复')
+              }, 'Restore')
             ])
           ]);
         });
@@ -975,13 +975,13 @@
         create('div', { className: 'theme-modal-header shui-secondary-modal__header' }, [
           create('div', { className: 'shui-secondary-modal__title-group' }, [
             create('div', { className: 'shui-secondary-modal__eyebrow' }, 'BACKUP'),
-            create('h3', { id: 'backup-list-title' }, '备份列表')
+            create('h3', { id: 'backup-list-title' }, 'Backup List')
           ]),
           create('button', {
             type: 'button',
             className: 'theme-modal-close backup-modal-close',
             dataset: { backupAction: 'close-modal' },
-            ariaLabel: '关闭备份列表'
+            ariaLabel: 'Close backup list'
           }, '\u00d7')
         ]),
         create('div', { className: 'theme-modal-body shui-secondary-modal__body backup-list-body' }, buildEntries())
@@ -997,7 +997,7 @@
         document.body.appendChild(overlay);
       }
       if (!Array.isArray(backups) || backups.length === 0) {
-        window.showMessage && window.showMessage('暂无备份记录', 'info');
+        window.showMessage && window.showMessage('No backups found', 'info');
       }
     };
 
@@ -1014,9 +1014,9 @@
       if (!Array.isArray(configs)) configs = [];
       var activeIndex = await window.resolveActiveLibraryIndex();
       var count = Array.isArray(activeIndex) ? activeIndex.length : 0;
-      return [{ name: '默认题库', key: '', id: null, builtIn: true, sourceType: 'built-in-manifest', examCount: count }].concat(configs);
+      return [{ name: 'Default Library', key: '', id: null, builtIn: true, sourceType: 'built-in-manifest', examCount: count }].concat(configs);
     } catch (e) {
-      console.warn('[Fallback] ensureDefaultConfig 失败:', e);
+      console.warn('[Fallback] ensureDefaultConfig failed:', e);
       return [];
     }
   }
@@ -1046,7 +1046,7 @@
         configs = [];
       }
       if (!Array.isArray(configs) || configs.length === 0) {
-        if (window.showMessage) showMessage('暂无题库配置记录', 'info');
+        if (window.showMessage) showMessage('No library configurations found', 'info');
         return;
       }
 
@@ -1086,7 +1086,7 @@
       header.className = 'library-config-panel__header';
       var title = document.createElement('h3');
       title.className = 'library-config-panel__title';
-      title.textContent = '📚 题库配置列表';
+      title.textContent = '📚 Library Configurations';
       header.appendChild(title);
       panel.appendChild(header);
 
@@ -1102,15 +1102,15 @@
         var info = document.createElement('div');
         info.className = 'library-config-panel__info';
         var titleLine = document.createElement('div');
-        titleLine.textContent = (isDefault ? '默认题库' : (cfg.name || cfg.key));
+        titleLine.textContent = (isDefault ? 'Default Library' : (cfg.name || cfg.key));
         info.appendChild(titleLine);
 
         var meta = document.createElement('div');
         meta.className = 'library-config-panel__meta';
         try {
-          meta.textContent = new Date(cfg.timestamp).toLocaleString() + ' · ' + (cfg.examCount || 0) + ' 个题目';
+          meta.textContent = new Date(cfg.timestamp).toLocaleString() + ' · ' + (cfg.examCount || 0) + ' items';
         } catch (err) {
-          meta.textContent = (cfg.examCount || 0) + ' 个题目';
+          meta.textContent = (cfg.examCount || 0) + ' items';
         }
         info.appendChild(meta);
 
@@ -1122,7 +1122,7 @@
         switchBtn.dataset.configAction = 'switch';
         switchBtn.dataset.configKey = cfg.key || '';
         if (isActive) switchBtn.disabled = true;
-        switchBtn.textContent = '切换';
+        switchBtn.textContent = 'Switch';
         actions.appendChild(switchBtn);
 
         if (!isDefault) {
@@ -1132,7 +1132,7 @@
           deleteBtn.dataset.configAction = 'delete';
           deleteBtn.dataset.configKey = cfg.key || '';
           if (isActive) deleteBtn.disabled = true;
-          deleteBtn.textContent = '删除';
+          deleteBtn.textContent = 'Delete';
           actions.appendChild(deleteBtn);
         }
 
@@ -1149,7 +1149,7 @@
       closeBtn.type = 'button';
       closeBtn.className = 'btn btn-secondary library-config-panel__close';
       closeBtn.dataset.configAction = 'close';
-      closeBtn.textContent = '关闭';
+      closeBtn.textContent = 'Close';
       footer.appendChild(closeBtn);
       panel.appendChild(footer);
 
@@ -1171,12 +1171,12 @@
 
   function _fallbackReasonLabel(reason) {
     var map = {
-      'insufficient-listening-signals': '听力题源信号不足',
-      'missing-answer-or-scoring-path': '缺少答案或评分链路',
-      'missing-listening-page-signals': '缺少听力页面结构',
-      'looks-like-reading': '疑似阅读题源',
-      'looks-like-listening': '疑似听力题源',
-      unknown: '未知原因'
+      'insufficient-listening-signals': 'Insufficient listening source signals',
+      'missing-answer-or-scoring-path': 'Missing answer or scoring path',
+      'missing-listening-page-signals': 'Missing listening page structure',
+      'looks-like-reading': 'Looks like a reading source',
+      'looks-like-listening': 'Looks like a listening source',
+      unknown: 'Unknown reason'
     };
     return map[reason] || reason || map.unknown;
   }
@@ -1211,8 +1211,8 @@
     container.className = 'library-loader-report library-loader-report--' + (report.status || 'info');
 
     var title = report.status === 'success'
-      ? '导入完成'
-      : (report.status === 'empty' ? '未识别到可用题源' : '导入报告');
+      ? 'Import Complete'
+      : (report.status === 'empty' ? 'No Usable Sources Detected' : 'Import Report');
     container.appendChild(_fallbackCreateElement('div', { className: 'library-loader-report__title' }, title));
 
     if (report.message) {
@@ -1220,19 +1220,19 @@
     }
 
     var stats = _fallbackCreateElement('div', { className: 'library-loader-report-stats' });
-    _fallbackAppendReportStat(stats, '识别题目', report.accepted);
-    _fallbackAppendReportStat(stats, '排除候选', report.rejected);
-    _fallbackAppendReportStat(stats, '扫描 HTML', report.html);
-    _fallbackAppendReportStat(stats, '音频文件', report.audio);
+    _fallbackAppendReportStat(stats, 'Detected Items', report.accepted);
+    _fallbackAppendReportStat(stats, 'Excluded Candidates', report.rejected);
+    _fallbackAppendReportStat(stats, 'HTML Scanned', report.html);
+    _fallbackAppendReportStat(stats, 'Audio Files', report.audio);
     if (report.merge) {
-      _fallbackAppendReportStat(stats, '新增', report.merge.added);
-      _fallbackAppendReportStat(stats, '更新', report.merge.updated);
+      _fallbackAppendReportStat(stats, 'Added', report.merge.added);
+      _fallbackAppendReportStat(stats, 'Updated', report.merge.updated);
     }
     container.appendChild(stats);
 
     if (report.runtime && report.runtime.html > 0) {
       container.appendChild(_fallbackCreateElement('p', { className: 'library-loader-report__note' },
-        '外部文件夹题源已用当前会话 Blob URL 打开；刷新浏览器后如原路径不可访问，请重新加载该文件夹。'
+        'External folder sources are opened via session Blob URLs. If original paths become unavailable after refreshing, please reload the folder.'
       ));
     }
 
@@ -1241,7 +1241,7 @@
     if (reasons.length) {
       var reasonList = _fallbackCreateElement('ul', { className: 'library-loader-report-reasons' });
       reasons.slice(0, 5).forEach(function (reason) {
-        reasonList.appendChild(_fallbackCreateElement('li', null, _fallbackReasonLabel(reason) + '：' + reasonCounts[reason]));
+        reasonList.appendChild(_fallbackCreateElement('li', null, _fallbackReasonLabel(reason) + ': ' + reasonCounts[reason]));
       });
       container.appendChild(reasonList);
     }
@@ -1297,7 +1297,7 @@
                 libraryAction: 'trigger-input',
                 libraryTarget: prefix + '-full-input'
               }
-            }, '创建全量配置'),
+            }, 'Create Full Config'),
             create('button', {
               type: 'button',
               className: 'btn data-mgmt-btn library-loader-secondary',
@@ -1306,7 +1306,7 @@
                 libraryAction: 'trigger-input',
                 libraryTarget: prefix + '-inc-input'
               }
-            }, '创建增量配置')
+            }, 'Create Incremental Config')
           ]),
           create('input', {
             type: 'file',
@@ -1350,26 +1350,26 @@
       var header = create('div', { className: 'theme-modal-header library-loader-header shui-secondary-modal__header' }, [
         create('div', { className: 'library-loader-title-group shui-secondary-modal__title-group' }, [
           create('div', { className: 'library-loader-eyebrow shui-secondary-modal__eyebrow' }, 'LIBRARY IMPORT'),
-          create('h3', { className: 'modal-title', id: 'library-loader-title' }, '加载题库')
+          create('h3', { className: 'modal-title', id: 'library-loader-title' }, 'Load Exam Library')
         ]),
         create('button', {
           type: 'button',
           className: 'theme-modal-close library-loader-close',
-          ariaLabel: '关闭',
+          ariaLabel: 'Close',
           dataset: { libraryAction: 'close' }
         }, '\u00d7')
       ]);
 
       var body = create('div', { className: 'theme-modal-body library-loader-body shui-secondary-modal__body' }, [
         create('div', { className: 'library-loader-grid' }, [
-          createLoaderCard('reading', '阅读题库', '从所选文件夹递归识别 HTML/PDF 题源。', '全量只替换阅读索引；增量只追加或更新新阅读题。'),
-          createLoaderCard('listening', '听力题库', '从任意层级识别带答案链路的听力 HTML 和音频。', '全量只替换听力索引；增量只追加或更新新听力题。')
+          createLoaderCard('reading', 'Reading Library', 'Recursively detect HTML/PDF reading sources from the selected folder.', 'Full replaces the reading index; Incremental appends or updates reading items only.'),
+          createLoaderCard('listening', 'Listening Library', 'Detect listening HTML files with answer pipelines and audio at any folder depth.', 'Full replaces the listening index; Incremental appends or updates listening items only.')
         ]),
         create('div', { className: 'library-loader-instructions' }, [
-          create('div', { className: 'library-loader-instructions-title' }, '配置隔离'),
+          create('div', { className: 'library-loader-instructions-title' }, 'Configuration Isolation'),
           create('ul', { className: 'library-loader-instructions-list' }, [
-            create('li', null, '每次导入都会创建新的题库配置，旧配置和练习记录保持不动。'),
-            create('li', null, '阅读与听力索引独立更新，另一类型从当前配置继承。')
+            create('li', null, 'Each import creates a new library configuration; existing configs and practice records remain untouched.'),
+            create('li', null, 'Reading and listening indexes update independently; the other type is inherited from the active configuration.')
           ])
         ]),
         create('div', {
@@ -1445,7 +1445,7 @@
             upload = window.handleLibraryUpload({ type: type, mode: mode }, files);
           }
         } catch (error) {
-          console.error('[Fallback] 处理题库上传失败:', error);
+          console.error('[Fallback] Failed to process library upload:', error);
           upload = Promise.reject(error);
         }
 
@@ -1457,7 +1457,7 @@
           }
           cleanup();
         }).catch(function (error) {
-          console.error('[Fallback] 题库上传流程出错:', error);
+          console.error('[Fallback] Library upload flow error:', error);
           if (typeof window.renderLibraryUploadReport === 'function') {
             window.renderLibraryUploadReport({
               status: 'error',
@@ -1465,7 +1465,7 @@
               rejected: 0,
               html: 0,
               audio: 0,
-              message: error && error.message ? error.message : '题库上传失败'
+              message: error && error.message ? error.message : 'Library upload failed'
             }, overlay.querySelector('#library-loader-report'));
             input.value = '';
             return;
@@ -1553,7 +1553,7 @@
 
     function _fallbackDefaultPathRoot(type) {
       if (type === 'reading') {
-        return '睡着过项目组/2. 所有文章(11.20)[192篇]/';
+        return 'reading/';
       }
       return 'ListeningPractice/';
     }
@@ -1624,7 +1624,7 @@
 
     async function _fallbackDiscoverLibraryEntries(files, type, label) {
       if (!window.LibraryDiscovery || typeof window.LibraryDiscovery.discover !== 'function') {
-        throw new Error('LibraryDiscovery 未加载，无法进行内容识别导入');
+        throw new Error('LibraryDiscovery is not loaded; cannot perform content-based import');
       }
       return window.LibraryDiscovery.discover(files, {
         type: type,
@@ -1685,32 +1685,32 @@
       var type = options && options.type;
       var mode = options && options.mode === 'incremental' ? 'incremental' : 'full';
       if (type !== 'reading' && type !== 'listening') {
-        window.showMessage && window.showMessage('未知的题库类型', 'error');
+        window.showMessage && window.showMessage('Unknown library type', 'error');
         return _fallbackBuildUploadReport(null, {
           status: 'error',
-          message: '未知的题库类型'
+          message: 'Unknown library type'
         });
       }
       if (!Array.isArray(files) || files.length === 0) {
-        window.showMessage && window.showMessage('请选择包含题目的文件夹', 'warning');
+        window.showMessage && window.showMessage('Please select a folder containing exam items', 'warning');
         return _fallbackBuildUploadReport(null, {
           status: 'empty',
-          message: '请选择包含题目的文件夹'
+          message: 'Please select a folder containing exam items'
         });
       }
 
-      var label = mode === 'incremental' ? ('增量-' + new Date().toISOString().slice(0, 10)) : '';
+      var label = mode === 'incremental' ? ('Incremental-' + new Date().toISOString().slice(0, 10)) : '';
 
-      window.showMessage && window.showMessage('正在递归扫描文件并识别题源...', 'info');
+      window.showMessage && window.showMessage('Scanning files recursively and detecting exam sources...', 'info');
       var discoveryResult;
       try {
         discoveryResult = await _fallbackDiscoverLibraryEntries(files, type, label);
       } catch (error) {
-        console.error('[Fallback] 题库内容识别失败:', error);
-        window.showMessage && window.showMessage('题库识别失败：' + (error && error.message ? error.message : '未知错误'), 'error');
+        console.error('[Fallback] Library content discovery failed:', error);
+        window.showMessage && window.showMessage('Library discovery failed: ' + (error && error.message ? error.message : 'Unknown error'), 'error');
         return _fallbackBuildUploadReport(null, {
           status: 'error',
-          message: error && error.message ? error.message : '题库识别失败'
+          message: error && error.message ? error.message : 'Library discovery failed'
         });
       }
 
@@ -1720,9 +1720,9 @@
       if (!Array.isArray(additions) || additions.length === 0) {
         var rejectedCount = discoveryResult && discoveryResult.stats ? discoveryResult.stats.rejected : 0;
         var hint = type === 'listening'
-          ? '未检测到有效听力HTML：需要同时包含听力页面结构和答案/评分/桥接链路。'
-          : '从所选文件中未检测到任何阅读题目。';
-        window.showMessage && window.showMessage(hint + (rejectedCount ? ' 已排除 ' + rejectedCount + ' 个候选文件。' : ''), 'warning');
+          ? 'No valid listening HTML detected: files must include both listening page structure and an answer/scoring/bridge pipeline.'
+          : 'No reading items were detected in the selected files.';
+        window.showMessage && window.showMessage(hint + (rejectedCount ? ' Excluded ' + rejectedCount + ' candidate files.' : ''), 'warning');
         return _fallbackBuildUploadReport(discoveryResult, {
           status: 'empty',
           message: hint
@@ -1742,7 +1742,7 @@
             discoveryResult: discoveryResult,
             activate: true
           });
-          window.showMessage && window.showMessage('新的题库配置已创建并激活：识别 ' + additions.length + ' 个题目', 'success');
+          window.showMessage && window.showMessage('New library configuration created and activated: detected ' + additions.length + ' items', 'success');
           return _fallbackBuildUploadReport(discoveryResult, {
             status: 'success',
             mode: mode,
@@ -1750,10 +1750,10 @@
             configName: created.name,
             counts: created.counts,
             merge: created.merge,
-            message: '新的题库配置已创建并激活'
+            message: 'New library configuration created and activated'
           });
         } catch (managerError) {
-          console.warn('[Fallback] LibraryManager 导入配置创建失败，使用旧降级路径:', managerError);
+          console.warn('[Fallback] Failed to create imported config via LibraryManager; using legacy fallback path:', managerError);
         }
       }
 
@@ -1802,21 +1802,21 @@
 
       if (mode === 'full') {
         var targetKey = 'library_import_' + Date.now();
-        var configName = (type === 'reading' ? '阅读' : '听力') + '全量-' + new Date().toLocaleString();
+        var configName = (type === 'reading' ? 'Reading' : 'Listening') + ' Full - ' + new Date().toLocaleString();
         try {
           await saveAndApply(targetKey, configName, true);
-          window.showMessage && window.showMessage('新的题库配置已创建并激活：识别 ' + additions.length + ' 个题目', 'success');
+          window.showMessage && window.showMessage('New library configuration created and activated: detected ' + additions.length + ' items', 'success');
           return _fallbackBuildUploadReport(discoveryResult, {
             status: 'success',
             mode: mode,
             configKey: targetKey,
             configName: configName,
             merge: mergeResult,
-            message: '新的题库配置已创建并激活'
+            message: 'New library configuration created and activated'
           });
         } catch (applyErr) {
-          console.warn('[Fallback] 应用新题库失败，尝试刷新页面', applyErr);
-          window.showMessage && window.showMessage('新的题库已保存，正在刷新界面...', 'warning');
+          console.warn('[Fallback] Failed to apply new library; reloading page', applyErr);
+          window.showMessage && window.showMessage('New library saved; refreshing interface...', 'warning');
           setTimeout(function () { try { location.reload(); } catch (_) { } }, 500);
           return _fallbackBuildUploadReport(discoveryResult, {
             status: 'warning',
@@ -1824,27 +1824,27 @@
             configKey: targetKey,
             configName: configName,
             merge: mergeResult,
-            message: '新的题库已保存，界面刷新后生效'
+            message: 'New library saved; changes will take effect after refresh'
           });
         }
       }
 
       var targetKeyInc = 'library_import_' + Date.now();
-      var configNameInc = (type === 'reading' ? '阅读' : '听力') + '增量-' + new Date().toLocaleString();
+      var configNameInc = (type === 'reading' ? 'Reading' : 'Listening') + ' Incremental - ' + new Date().toLocaleString();
       await saveAndApply(targetKeyInc, configNameInc, false);
       await _fallbackApplyLibraryConfig(targetKeyInc, newIndex, { setActive: true, skipConfigRefresh: false });
       try { if (typeof window.updateOverview === 'function') window.updateOverview(); } catch (_) { }
       if (document.getElementById('browse-view') && document.getElementById('browse-view').classList.contains('active') && typeof window.loadExamList === 'function') {
         try { window.loadExamList(); } catch (_) { }
       }
-      window.showMessage && window.showMessage('新的增量题库配置已创建并激活：新增/更新 ' + additions.length + ' 个题目', 'success');
+      window.showMessage && window.showMessage('New incremental library configuration created and activated: added/updated ' + additions.length + ' items', 'success');
       return _fallbackBuildUploadReport(discoveryResult, {
         status: 'success',
         mode: mode,
         configKey: targetKeyInc,
         configName: configNameInc,
         merge: mergeResult,
-        message: '新的增量题库配置已创建并激活'
+        message: 'New incremental library configuration created and activated'
       });
     };
   }
@@ -1896,8 +1896,8 @@
 
 /* ===== js/app.js ===== */
 /**
- * 主应用程序
- * 负责应用的初始化和整体协调
+ * Main Application
+ * Handles application initialization and overall coordination
  */
 
 class ExamSystemApp {
@@ -1907,9 +1907,9 @@ class ExamSystemApp {
         this.components = {};
         this.isInitialized = false;
 
-        // 统一状态管理 - 替代全局变量
+        // Unified state management (replaces legacy global variables)
         this.state = {
-            // 考试相关状态
+            // Exam state
             exam: {
                 currentCategory: 'all',
                 currentExamType: 'all',
@@ -1917,14 +1917,14 @@ class ExamSystemApp {
                 configurations: {}
             },
 
-            // 练习相关状态
+            // Practice state
             practice: {
                 selectedRecords: new Set(),
                 bulkDeleteMode: false,
                 dataCollector: null
             },
 
-            // UI状态
+            // UI state
             ui: {
                 browseFilter: { category: 'all', type: 'all' },
                 pendingBrowseFilter: null,
@@ -1935,14 +1935,14 @@ class ExamSystemApp {
                 loadingMessage: ''
             },
 
-            // 组件实例
+            // Component instances
             components: {
                 pdfHandler: null,
                 browseStateManager: null,
                 practiceListScroller: null
             },
 
-            // 系统状态
+            // System state
             system: {
                 processedSessions: new Set(),
                 fallbackExamSessions: new Map(),
@@ -1950,7 +1950,7 @@ class ExamSystemApp {
             }
         };
 
-        // 绑定方法上下文
+        // Bind method contexts
         this.handleResize = this.handleResize.bind(this);
     }
 
@@ -1974,7 +1974,7 @@ class ExamSystemApp {
             this.setState(path, { ...current, ...updates });
         },
         async checkComponents() {
-            console.log('=== 组件加载检查 ===');
+            console.log('=== Component Load Check ===');
             try {
                 if (window.AppActions && typeof window.AppActions.ensurePracticeSuite === 'function') {
                     await window.AppActions.ensurePracticeSuite();
@@ -1982,7 +1982,7 @@ class ExamSystemApp {
                     await window.AppLazyLoader.ensureGroup('practice-suite');
                 }
             } catch (error) {
-                console.warn('[App] 练习组件预加载失败:', error);
+                console.warn('[App] Failed to preload practice components:', error);
             }
             const components = {
                 SystemDiagnostics: window.SystemDiagnostics,
@@ -1993,7 +1993,7 @@ class ExamSystemApp {
             let allLoaded = true;
             Object.keys(components).forEach((name) => {
                 const component = components[name];
-                const status = component ? '✅ 已加载' : '❌ 未加载';
+                const status = component ? '✅ Loaded' : '❌ Not loaded';
                 console.log(`${name}: ${status}`);
                 if (!component) {
                     allLoaded = false;
@@ -2004,30 +2004,30 @@ class ExamSystemApp {
                 showRecordDetails: window.showRecordDetails,
                 showMessage: window.showMessage
             };
-            console.log('\n=== 全局函数检查 ===');
+            console.log('\n=== Global Functions Check ===');
             Object.keys(functions).forEach((name) => {
                 const func = functions[name];
-                const status = (typeof func === 'function') ? '✅ 可用' : '❌ 不可用';
+                const status = (typeof func === 'function') ? '✅ Available' : '❌ Unavailable';
                 console.log(`${name}: ${status}`);
             });
-            console.log('\n=== 数据检查 ===');
+            console.log('\n=== Data Check ===');
             try {
-                // 只统计条数，light 投影即可，避免为诊断日志拉取全量答题详情。
+                // Only count records; light projection suffices to avoid loading full answer details for diagnostic logs.
                 const records = await window.AppData.practice.list({ projection: 'light' });
                 const count = Array.isArray(records) ? records.length : 0;
-                console.log(`canonical practice records: ${count} 条记录`);
+                console.log(`canonical practice records: ${count} records`);
             } catch (_) {
-                console.log('canonical practice records: 0 条记录');
+                console.log('canonical practice records: 0 records');
             }
-            console.log('\n=== 检查完成 ===');
+            console.log('\n=== Check Complete ===');
             if (allLoaded) {
-                console.log('✅ 所有组件已正确加载');
+                console.log('✅ All components loaded properly');
                 if (window.practiceHistoryEnhancer && !window.practiceHistoryEnhancer.initialized) {
-                    console.log('🔄 手动初始化增强器...');
+                    console.log('🔄 Manually initializing enhancer...');
                     window.practiceHistoryEnhancer.initialize();
                 }
             } else {
-                console.log('⚠️ 部分组件未加载，功能可能受限');
+                console.log('⚠️ Some components failed to load; functionality may be limited');
             }
             return { allLoaded, components, functions };
         },
@@ -2074,7 +2074,7 @@ class ExamSystemApp {
                 await this._practiceRecorderRebindPromise;
                 return;
             }
-            console.warn('[App] PracticeRecorder类不可用，使用降级记录器');
+            console.warn('[App] PracticeRecorder class unavailable, using fallback recorder');
             this.components.practiceRecorder = this.createFallbackRecorder();
             this.ensurePracticeRecorderEvents();
             this.schedulePracticeRecorderUpgrade();
@@ -2102,11 +2102,11 @@ class ExamSystemApp {
                 this._practiceRecorderRebindPromise = Promise.resolve(recorderReady)
                     .then(() => this._rebindPracticeRecorderSessions(recorder, previous))
                     .catch((rebindError) => {
-                        console.warn('[App] PracticeRecorder ready 后重建活动会话失败:', rebindError);
+                        console.warn('[App] Failed to rebuild active sessions after PracticeRecorder ready:', rebindError);
                     });
                 return true;
             } catch (error) {
-                console.error('[App] PracticeRecorder初始化失败:', error);
+                console.error('[App] Failed to initialize PracticeRecorder:', error);
                 return false;
             }
         },
@@ -2159,12 +2159,12 @@ class ExamSystemApp {
                             }
                             seeded.add(String(examId));
                         } catch (seedError) {
-                            console.warn('[App] 升级 PracticeRecorder 时重建活动会话失败:', examId, seedError);
+                            console.warn('[App] Failed to rebuild active session during PracticeRecorder upgrade:', examId, seedError);
                         }
                     });
                 }
             } catch (error) {
-                console.warn('[App] 升级 PracticeRecorder 时扫描 examWindows 失败:', error);
+                console.warn('[App] Failed to scan examWindows during PracticeRecorder upgrade:', error);
             }
 
             // Carry over any sessions the fallback stub tracked in-memory before the class loaded.
@@ -2189,12 +2189,12 @@ class ExamSystemApp {
                                     : null
                             }));
                         } catch (seedError) {
-                            console.warn('[App] 升级 PracticeRecorder 时迁移降级会话失败:', examId, seedError);
+                            console.warn('[App] Failed to migrate fallback session during PracticeRecorder upgrade:', examId, seedError);
                         }
                     });
                 }
             } catch (error) {
-                console.warn('[App] 升级 PracticeRecorder 时读取降级会话失败:', error);
+                console.warn('[App] Failed to read fallback sessions during PracticeRecorder upgrade:', error);
             }
         },
         ensurePracticeRecorderEvents() {
@@ -2258,8 +2258,8 @@ class ExamSystemApp {
                     const receipt = await window.AppData.practice.completeAttempt({ record });
                     return receipt && receipt.record ? receipt.record : null;
                 },
-                // 兼容用的记录列表读取：调用方只做列表/统计展示，light 投影已覆盖，
-                // 不需要拉取答题详情、笔记与高亮等重负载字段。
+                // Compatibility record list reader: callers only display lists/stats, so light projection suffices
+                // without pulling heavy answer details, notes, or highlights.
                 getPracticeRecords: async () => window.AppData.practice.list({ projection: 'light' })
             };
         },
@@ -2272,14 +2272,14 @@ class ExamSystemApp {
                 if (this.instantiatePracticeRecorder()) {
                     clearInterval(this._practiceRecorderUpgradeTimer);
                     this._practiceRecorderUpgradeTimer = null;
-                    console.info('[App] PracticeRecorder 脚本加载完成，已升级为完整记录器');
+                    console.info('[App] PracticeRecorder script loaded; upgraded to full recorder');
                     return;
                 }
                 attempts += 1;
                 if (attempts >= maxAttempts) {
                     clearInterval(this._practiceRecorderUpgradeTimer);
                     this._practiceRecorderUpgradeTimer = null;
-                    console.warn('[App] PracticeRecorder 脚本仍未加载，继续使用降级模式');
+                    console.warn('[App] PracticeRecorder script still unavailable; staying in fallback mode');
                 }
             };
             this._practiceRecorderUpgradeTimer = setInterval(tryUpgrade, interval);
@@ -2363,32 +2363,32 @@ class ExamSystemApp {
                 });
             };
             const solutionList = createNode('ul', { className: 'solution-list' }, [
-                createNode('li', null, '🔄 刷新页面重新加载系统'),
-                createNode('li', null, '🧹 清除浏览器缓存和Cookie'),
-                createNode('li', null, '🌐 检查网络连接是否正常'),
-                createNode('li', null, '🔧 使用Chrome、Firefox或Edge等现代浏览器'),
-                createNode('li', null, '💾 确保有足够的系统内存')
+                createNode('li', null, '🔄 Refresh the page to reload the system'),
+                createNode('li', null, '🧹 Clear browser cache and cookies'),
+                createNode('li', null, '🌐 Check your network connection'),
+                createNode('li', null, '🔧 Use a modern browser such as Chrome, Firefox, or Edge'),
+                createNode('li', null, '💾 Ensure sufficient system memory is available')
             ]);
             const recoverySection = canRecover ? createNode('div', { className: 'recovery-options' }, [
-                createNode('h3', null, '恢复选项'),
+                createNode('h3', null, 'Recovery Options'),
                 createNode('div', { className: 'recovery-buttons' }, [
-                    createNode('button', { type: 'button', className: 'btn btn-secondary', dataset: { fallbackAction: 'attempt-recovery' } }, '尝试恢复'),
-                    createNode('button', { type: 'button', className: 'btn btn-outline', dataset: { fallbackAction: 'safe-mode' } }, '安全模式')
+                    createNode('button', { type: 'button', className: 'btn btn-secondary', dataset: { fallbackAction: 'attempt-recovery' } }, 'Attempt Recovery'),
+                    createNode('button', { type: 'button', className: 'btn btn-outline', dataset: { fallbackAction: 'safe-mode' } }, 'Safe Mode')
                 ])
             ]) : null;
             const fallbackRoot = createNode('div', { className: 'fallback-ui' }, [
                 createNode('div', { className: 'container' }, [
                     createNode('div', { className: 'fallback-header' }, [
-                        createNode('h1', null, '⚠️ 系统初始化失败'),
-                        createNode('p', { className: 'fallback-description' }, '抱歉，IELTS考试系统无法正常启动。这可能是由于网络问题、浏览器兼容性或系统资源不足导致的。')
+                        createNode('h1', null, '⚠️ System Initialization Failed'),
+                        createNode('p', { className: 'fallback-description' }, 'Sorry, the IELTS Exam System could not start properly. This may be due to network issues, browser compatibility, or insufficient system resources.')
                     ]),
-                    createNode('div', { className: 'fallback-solutions' }, [createNode('h3', null, '建议解决方案'), solutionList]),
+                    createNode('div', { className: 'fallback-solutions' }, [createNode('h3', null, 'Suggested Solutions'), solutionList]),
                     recoverySection,
                     createNode('div', { className: 'fallback-actions' }, [
-                        createNode('button', { type: 'button', className: 'btn btn-primary', dataset: { fallbackAction: 'reload' } }, '🔄 刷新页面'),
-                        createNode('button', { type: 'button', className: 'btn btn-outline', dataset: { fallbackAction: 'show-info' } }, '📊 系统信息')
+                        createNode('button', { type: 'button', className: 'btn btn-primary', dataset: { fallbackAction: 'reload' } }, '🔄 Refresh Page'),
+                        createNode('button', { type: 'button', className: 'btn btn-outline', dataset: { fallbackAction: 'show-info' } }, '📊 System Info')
                     ]),
-                    createNode('div', { className: 'fallback-footer' }, [createNode('p', null, '如果问题持续存在，请联系技术支持并提供系统信息。')])
+                    createNode('div', { className: 'fallback-footer' }, [createNode('p', null, 'If the issue persists, please contact technical support and provide system details.')])
                 ])
             ]);
             replaceContent(appContainer, fallbackRoot);
@@ -2403,12 +2403,12 @@ class ExamSystemApp {
                 });
             };
             bindAction('[data-fallback-action="reload"]', () => window.location.reload());
-            bindAction('[data-fallback-action="show-info"]', () => alert('系统信息功能已移除'));
+            bindAction('[data-fallback-action="show-info"]', () => alert('System info feature has been removed'));
             bindAction('[data-fallback-action="attempt-recovery"]', () => this.attemptRecovery());
             bindAction('[data-fallback-action="safe-mode"]', () => this.enterSafeMode());
         },
         attemptRecovery() {
-            this.showUserMessage('正在尝试恢复系统...', 'info');
+            this.showUserMessage('Attempting to recover the system...', 'info');
             this.components = {};
             this.isInitialized = false;
             if (this.globalErrors) {
@@ -2419,7 +2419,7 @@ class ExamSystemApp {
             }, 1000);
         },
         enterSafeMode() {
-            this.showUserMessage('正在启动安全模式...', 'info');
+            this.showUserMessage('Starting Safe Mode...', 'info');
             const appContainer = document.getElementById('app');
             if (!appContainer) {
                 return;
@@ -2479,18 +2479,18 @@ class ExamSystemApp {
                 });
             };
             const featuresList = createNode('ul', null, [
-                createNode('li', null, '基本题库浏览'),
-                createNode('li', null, '简单练习记录'),
-                createNode('li', null, '系统诊断')
+                createNode('li', null, 'Basic exam library browsing'),
+                createNode('li', null, 'Simple practice records'),
+                createNode('li', null, 'System diagnostics')
             ]);
             const safeModeRoot = createNode('div', { className: 'safe-mode-ui' }, [
                 createNode('div', { className: 'container' }, [
-                    createNode('h1', null, '🛡️ 安全模式'),
-                    createNode('p', null, '系统正在安全模式下运行，部分功能可能不可用。'),
-                    createNode('div', { className: 'safe-mode-features' }, [createNode('h3', null, '可用功能'), featuresList]),
+                    createNode('h1', null, '🛡️ Safe Mode'),
+                    createNode('p', null, 'The system is running in Safe Mode; some features may be unavailable.'),
+                    createNode('div', { className: 'safe-mode-features' }, [createNode('h3', null, 'Available Features'), featuresList]),
                     createNode('div', { className: 'safe-mode-actions' }, [
-                        createNode('button', { type: 'button', className: 'btn btn-primary', dataset: { safeModeAction: 'initialize' } }, '尝试完整启动'),
-                        createNode('button', { type: 'button', className: 'btn btn-secondary', dataset: { safeModeAction: 'reload' } }, '重新加载')
+                        createNode('button', { type: 'button', className: 'btn btn-primary', dataset: { safeModeAction: 'initialize' } }, 'Attempt Full Startup'),
+                        createNode('button', { type: 'button', className: 'btn btn-secondary', dataset: { safeModeAction: 'reload' } }, 'Reload')
                     ])
                 ])
             ]);
@@ -2668,7 +2668,7 @@ class ExamSystemApp {
                                 return false;
                             })
                             .catch((error) => {
-                                console.warn('[App] 应用待处理题库筛选失败:', error);
+                                console.warn('[App] Failed to apply pending browse filter:', error);
                             })
                             .finally(() => {
                                 const ownsCurrentConsumer = ownsPendingFilterConsumer();
@@ -2693,7 +2693,7 @@ class ExamSystemApp {
                     }
                     break;
                 case 'practice':
-                    console.log('[App] 练习视图已激活，开始加载练习记录模块');
+                    console.log('[App] Practice view activated; loading practice record modules');
                     Promise.resolve()
                         .then(() => (typeof window.ensureBrowseGroup === 'function' ? window.ensureBrowseGroup() : null))
                         .then(() => (typeof window.ensurePracticeSuiteReady === 'function' ? window.ensurePracticeSuiteReady() : null))
@@ -2710,7 +2710,7 @@ class ExamSystemApp {
                             return null;
                         })
                         .catch((error) => {
-                            console.error('[App] 激活练习视图失败:', error);
+                            console.error('[App] Failed to activate practice view:', error);
                         });
                     break;
                 case 'more':
@@ -2725,7 +2725,7 @@ class ExamSystemApp {
                             return null;
                         })
                         .catch((error) => {
-                            console.warn('[App] 激活更多视图时加载工具模块失败:', error);
+                            console.warn('[App] Failed to load tool modules when activating More view:', error);
                         });
                     break;
                 default:
@@ -2760,8 +2760,8 @@ class ExamSystemApp {
             } catch (_) {}
             this.navigateToView('browse');
             try {
-                // 非 browse → browse 时，onViewActivated 已经消费 pending filter；
-                // 只有原本就在 browse 页时才需要补一次应用，避免双重加载。
+                // When transitioning from another view to browse, onViewActivated already consumes pending filter;
+                // only apply directly when already on the browse view to avoid double loading.
                 if (wasAlreadyInBrowse && typeof window.applyBrowseFilter === 'function' && document.getElementById('browse-view')?.classList.contains('active')) {
                     window.applyBrowseFilter(category, type, filterMode, path);
                     delete window.__pendingBrowseFilter;
@@ -2772,7 +2772,7 @@ class ExamSystemApp {
             const examIndex = await window.resolveActiveLibraryIndex();
             const categoryExams = examIndex.filter((exam) => exam.category === category);
             if (categoryExams.length === 0) {
-                window.showMessage(`${category} 分类暂无可用题目`, 'warning');
+                window.showMessage(`No questions available in category ${category}`, 'warning');
                 return;
             }
             const randomExam = categoryExams[Math.floor(Math.random() * categoryExams.length)];
@@ -2789,26 +2789,26 @@ class ExamSystemApp {
         async initialize() {
             try {
                 this.showLoading(true);
-                this.updateLoadingMessage('正在检查系统依赖...');
+                this.updateLoadingMessage('Checking system dependencies...');
                 this.checkDependencies();
-                this.updateLoadingMessage('正在初始化状态管理...');
+                this.updateLoadingMessage('Initializing state management...');
                 this.initializeGlobalCompatibility();
-                this.updateLoadingMessage('正在初始化响应式功能...');
+                this.updateLoadingMessage('Initializing responsive features...');
                 this.initializeResponsiveFeatures();
-                this.updateLoadingMessage('正在加载系统组件...');
+                this.updateLoadingMessage('Loading system components...');
                 await this.initializeComponents();
-                this.updateLoadingMessage('正在设置事件监听器...');
+                this.updateLoadingMessage('Setting up event listeners...');
                 this.setupEventListeners();
                 if (typeof this.initializeSuiteMode === 'function') {
                     this.initializeSuiteMode();
                 }
                 if (typeof window.initializeLegacyComponents === 'function') {
-                    this.updateLoadingMessage('正在初始化遗留组件...');
+                    this.updateLoadingMessage('Initializing legacy components...');
                     await window.initializeLegacyComponents();
                 }
-                this.updateLoadingMessage('正在加载初始数据...');
+                this.updateLoadingMessage('Loading initial data...');
                 await this.loadInitialData();
-                this.updateLoadingMessage('正在设置用户界面...');
+                this.updateLoadingMessage('Setting up user interface...');
                 this.setupInitialView();
                 if (typeof this.startSessionMonitoring === 'function') {
                     this.startSessionMonitoring();
@@ -2816,26 +2816,26 @@ class ExamSystemApp {
                 this.setupGlobalErrorHandling();
                 this.isInitialized = true;
                 this.showLoading(false);
-                this.showUserMessage('系统初始化完成', 'success');
+                this.showUserMessage('System initialized', 'success');
             } catch (error) {
                 this.showLoading(false);
                 this.handleInitializationError(error);
             }
         },
         handleInitializationError(error) {
-            console.error('[App] 系统初始化失败:', error);
-            let userMessage = '系统初始化失败';
+            console.error('[App] System initialization failed:', error);
+            let userMessage = 'System initialization failed';
             let canRecover = false;
-            if (error.message.includes('组件加载超时')) {
-                userMessage = '系统组件加载超时，请刷新页面重试';
+            if (error.message.includes('timeout') || error.message.includes('timed out')) {
+                userMessage = 'System component load timed out. Please refresh and try again.';
                 canRecover = true;
-            } else if (error.message.includes('依赖')) {
-                userMessage = '系统依赖检查失败，请确保所有必需文件已正确加载';
-            } else if (error.message.includes('网络')) {
-                userMessage = '网络连接问题，请检查网络连接后重试';
+            } else if (error.message.includes('dependencies') || error.message.includes('dependency')) {
+                userMessage = 'System dependency check failed. Please ensure all required files are loaded.';
+            } else if (error.message.includes('network') || error.message.includes('Network')) {
+                userMessage = 'Network error. Please check your connection and try again.';
                 canRecover = true;
             } else {
-                userMessage = '系统遇到未知错误，请联系技术支持';
+                userMessage = 'The system encountered an unknown error. Please contact technical support.';
             }
             this.showUserMessage(userMessage, 'error');
             if (window.handleError) {
@@ -2845,13 +2845,13 @@ class ExamSystemApp {
         },
         setupGlobalErrorHandling() {
             window.addEventListener('unhandledrejection', (event) => {
-                console.error('[App] 未处理的Promise拒绝:', event.reason);
-                this.handleGlobalError(event.reason, 'Promise拒绝');
+                console.error('[App] Unhandled Promise rejection:', event.reason);
+                this.handleGlobalError(event.reason, 'Promise Rejection');
                 event.preventDefault();
             });
             window.addEventListener('error', (event) => {
-                console.error('[App] JavaScript错误:', event.error);
-                this.handleGlobalError(event.error, 'JavaScript错误');
+                console.error('[App] JavaScript error:', event.error);
+                this.handleGlobalError(event.error, 'JavaScript Error');
             });
         },
         handleGlobalError(error, context) {
@@ -2873,12 +2873,12 @@ class ExamSystemApp {
                 }
                 const recentErrors = this.globalErrors.filter((e) => Date.now() - e.timestamp < 60000);
                 if (recentErrors.length > 5) {
-                    this.showUserMessage('系统遇到多个错误，建议刷新页面', 'warning');
+                    this.showUserMessage('Multiple system errors occurred; refreshing the page is recommended', 'warning');
                 } else if (!normalizedError.message || !normalizedError.message.includes('Script error')) {
-                    this.showUserMessage('系统遇到错误，但仍可继续使用', 'warning');
+                    this.showUserMessage('A system error occurred, but you can continue using the app', 'warning');
                 }
             } catch (handlingError) {
-                console.error('[App] 错误处理失败:', handlingError);
+                console.error('[App] Error handling failed:', handlingError);
             }
         },
         updateLoadingMessage(message) {
@@ -3037,7 +3037,7 @@ class ExamSystemApp {
                 window.AppData.practice.list({ projection: 'light' })
             ]);
             if (!Array.isArray(examIndex) || !Array.isArray(practiceRecords)) {
-                console.warn('[App] 状态管理中的数据格式异常');
+                console.warn('[App] Invalid data format in state management');
                 return;
             }
             const totalExams = examIndex.length;
@@ -3090,7 +3090,7 @@ class ExamSystemApp {
                 }
                 const progressText = document.querySelector(`[data-category="${category}"] .progress-text`);
                 if (progressText) {
-                    progressText.textContent = `${completed}/${total} 已完成`;
+                    progressText.textContent = `${completed}/${total} completed`;
                 }
             });
         },
@@ -3137,7 +3137,7 @@ class ExamSystemApp {
                             return;
                         }
                         if (typeof window.showMessage === 'function') {
-                            window.showMessage('随机练习模块未就绪', 'warning');
+                            window.showMessage('Random practice module is not ready', 'warning');
                         }
                     },
                     onStartSuite(type) {
@@ -3150,27 +3150,27 @@ class ExamSystemApp {
                                 return;
                             }
                             if (typeof window.showMessage === 'function') {
-                                window.showMessage('套题模块未就绪', 'warning');
+                                window.showMessage('Suite practice module is not ready', 'warning');
                             }
                         }).catch((error) => {
-                            console.error('[App] 套题模块加载失败:', error);
+                            console.error('[App] Failed to load suite practice module:', error);
                             if (typeof window.showMessage === 'function') {
-                                window.showMessage('套题模块加载失败，请稍后重试', 'error');
+                                window.showMessage('Failed to load suite practice module. Please try again later.', 'error');
                             }
                         });
                     },
                     onStartEndless() {
                         if (window.AppActions && typeof window.AppActions.startEndlessPractice === 'function') {
                             Promise.resolve(window.AppActions.startEndlessPractice()).catch((error) => {
-                                console.error('[App] 无尽模式启动失败:', error);
+                                console.error('[App] Failed to start Endless Mode:', error);
                                 if (typeof window.showMessage === 'function') {
-                                    window.showMessage('无尽模式启动失败，请稍后重试', 'error');
+                                    window.showMessage('Failed to start Endless Mode. Please try again later.', 'error');
                                 }
                             });
                             return;
                         }
                         if (typeof window.showMessage === 'function') {
-                            window.showMessage('无尽模式未就绪，请稍后重试', 'warning');
+                            window.showMessage('Endless Mode is not ready. Please try again later.', 'warning');
                         }
                     }
                 }
@@ -3276,8 +3276,8 @@ class ExamSystemApp {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
-// 新增修复3E：在js/app.js的DOMContentLoaded初始化中去除顶层await
-// 应用启动
+// Fix 3E: Avoid top-level await in DOMContentLoaded initialization in js/app.js
+// Application startup
 document.addEventListener('DOMContentLoaded', () => {
     const existingPracticeConfig = (window.practiceConfig && typeof window.practiceConfig === 'object')
         ? window.practiceConfig
@@ -3309,13 +3309,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     window.app = new ExamSystemApp();
                     Promise.resolve(window.app.initialize())
                         .catch((error) => {
-                            console.error('[App] 初始化失败:', error);
+                            console.error('[App] Initialization failed:', error);
                         })
                         .finally(() => {
                             signalAppCoreReady();
                         });
                 } catch (e) {
-                    console.error('[App] 初始化失败:', e);
+                    console.error('[App] Initialization failed:', e);
                     signalAppCoreReady();
                 }
             })();
@@ -3330,7 +3330,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (container) {
                         const msg = document.createElement('div');
                         msg.className = 'message error';
-                        msg.textContent = '系统启动失败，请检查控制台日志。';
+                        msg.textContent = 'System startup failed. Please check the console logs.';
                         container.appendChild(msg);
                     }
                 } catch (_) {
@@ -3344,7 +3344,7 @@ document.addEventListener('DOMContentLoaded', () => {
     startApp();
 });
 
-// 页面卸载时清理
+// Cleanup on page unload
 window.addEventListener('beforeunload', () => {
     if (window.app) {
         window.app.destroy();
@@ -3354,14 +3354,14 @@ window.addEventListener('beforeunload', () => {
 
 /* ===== js/components/onboardingTour.js ===== */
 /**
- * Onboarding Tour - 首次引导流程组件
- * 用于引导新用户了解系统各项功能
- * 兼容 file:// 协议
+ * Onboarding Tour - First-time user onboarding flow
+ * Guides new users through key features of the system
+ * Compatible with the file:// protocol
  *
- * 数据层约定（0.6.2-fix 之后）：
- * - 示例记录必须经 AppData.practice.completeAttempt，且具备 canonical examId
- * - 回放依赖 realData.answers（object map）+ correctAnswerMap
- * - 引导状态键使用 exam_system_ 前缀，并兼容迁移旧键
+ * Data layer conventions (post 0.6.2-fix):
+ * - Demo records must go through AppData.practice.completeAttempt with a canonical examId
+ * - Replay depends on realData.answers (object map) + correctAnswerMap
+ * - Onboarding state keys use the exam_system_ prefix with legacy key migration support
  */
 (function (global) {
   'use strict';
@@ -3369,7 +3369,7 @@ window.addEventListener('beforeunload', () => {
   const DEMO_RECORD_ID = 'demo-onboarding-record';
   const PREFERRED_DEMO_EXAM_ID = 'p1-high-01';
 
-  // 与 p1-high-01.js answerKey 保持一致，供完整回放 demo 使用
+  // Matches p1-high-01.js answerKey for the full replay demo
   const P1_HIGH_01_ANSWER_KEY = Object.freeze({
     q1: 'viii',
     q2: 'iv',
@@ -3388,9 +3388,9 @@ window.addEventListener('beforeunload', () => {
 
   const P1_HIGH_01_META = Object.freeze({
     examId: PREFERRED_DEMO_EXAM_ID,
-    examTitle: 'A Brief History of Tea 茶叶简史',
+    examTitle: 'A Brief History of Tea',
     category: 'P1',
-    frequency: '高频',
+    frequency: 'high',
     type: 'reading'
   });
 
@@ -3401,124 +3401,124 @@ window.addEventListener('beforeunload', () => {
   const REPLAY_TRIGGER_SELECTOR =
     '#practice-record-modal .record-summary-replay-trigger';
 
-  // 默认步骤配置
+  // Default step configuration
   const DEFAULT_STEPS = [
     {
       id: 'welcome',
       target: null,
-      title: '👋 欢迎使用 IELTS Atlas',
-      content: '这是一个专为雅思备考设计的练习系统，提供阅读练习、练习回顾、词汇背诵和数据备份等功能。让我们快速了解一下各项功能吧！',
+      title: '👋 Welcome to IELTS Atlas',
+      content: 'This practice system is built for IELTS preparation, offering reading practice, session replay, vocabulary study, and data backup. Let\'s take a quick tour of the main features!',
       position: 'center',
       showSkip: false,
       showPrev: false,
-      nextText: '开始探索',
+      nextText: 'Get Started',
       activateView: null
     },
     {
       id: 'navigation',
       target: '.main-nav',
-      title: '📍 导航栏',
-      content: '顶部导航栏包含 5 个主要功能区：总览、题库浏览、练习记录、更多工具和设置。点击即可切换不同功能。',
+      title: '📍 Navigation Bar',
+      content: 'The top navigation bar provides 5 main sections: Overview, Browse Library, Practice History, More Tools, and Settings. Click any tab to switch views.',
       position: 'bottom',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: null
     },
     {
       id: 'overview',
       target: '#overview-view',
-      title: '📊 学习总览',
-      content: '这里显示您的学习数据统计，包括分类卡片、练习进度和成绩趋势。帮助您全面了解学习情况。',
+      title: '📊 Study Overview',
+      content: 'View your study statistics here, including category cards, practice progress, and score trends to stay on top of your preparation.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'overview'
     },
     {
       id: 'browse',
       target: '#browse-view',
-      title: '📚 题库浏览',
-      content: '浏览所有可用题目，支持搜索、筛选和排序功能。点击题目即可开始练习或查看解析。',
+      title: '📚 Browse Library',
+      content: 'Explore all available exams with search, filter, and sort support. Click any exam to start practicing or review answers.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'browse'
     },
     {
       id: 'practice',
       target: '#practice-view',
-      title: '📝 练习记录',
-      content: '查看您的练习历史、成绩统计和学习时长，追踪学习进度和成长轨迹。',
+      title: '📝 Practice History',
+      content: 'Review your practice history, score statistics, and study time to track your progress and growth.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'practice'
     },
     {
       id: 'review-mode',
-      title: '📖 回顾模式',
-      content: '接下来我们将用一条示例练习记录，演示如何打开详情并进入回顾回放。',
+      title: '📖 Review Mode',
+      content: 'Next, we will use a sample practice record to demonstrate how to open details and launch review replay.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'practice',
       subSteps: [
         {
           id: 'inject-demo-record',
           action: 'injectDemoRecord',
-          title: '📝 示例记录已添加',
-          content: '我们已为您添加了一条可回放的示例练习记录，请点击“我知道了”继续。',
+          title: '📝 Sample Record Added',
+          content: 'We have added a replayable sample practice record for you. Click "Got It" to continue.',
           target: HISTORY_ITEM_SELECTOR,
           position: 'right',
-          nextText: '我知道了',
+          nextText: 'Got It',
           lockScroll: true,
           lockPointer: true
         },
         {
           id: 'click-history-item',
-          title: '👆 点击记录标题进入详情',
-          content: '点击下方这条示例记录的标题，可以打开练习记录详情页。',
+          title: '👆 Click Record Title for Details',
+          content: 'Click the title of the sample record below to open the practice record details modal.',
           target: HISTORY_TITLE_SELECTOR,
           position: 'right',
-          nextText: '下一步',
+          nextText: 'Next',
           lockScroll: true,
           waitForClick: true,
           hideNext: true
         },
         {
           id: 'modal-opened',
-          title: '📋 练习记录详情',
-          content: '这里是练习记录详情弹窗，您可以看到本次练习的成绩与元数据。',
+          title: '📋 Practice Record Details',
+          content: 'This is the practice record details modal, showing your score and metadata for this session.',
           target: '#practice-record-modal .modal-container',
           position: 'right',
-          nextText: '下一步',
+          nextText: 'Next',
           waitForElement: '#practice-record-modal',
           lockScroll: true,
           lockPointer: true
         },
         {
           id: 'click-review-mode',
-          title: '📖 进入回顾模式',
-          content: '点击标题上的回顾触发器，将打开该记录的回放窗口（需允许浏览器弹窗）。',
+          title: '📖 Enter Review Mode',
+          content: 'Click the replay trigger in the heading to open the replay window for this record (popups must be allowed).',
           target: REPLAY_TRIGGER_SELECTOR,
           position: 'bottom',
-          nextText: '下一步',
+          nextText: 'Next',
           waitForClick: true,
           hideNext: true,
           lockScroll: true
         },
         {
           id: 'review-mode-active',
-          title: '✅ 回顾模式已打开',
-          content: '示例回放窗口应已打开。您可在回放中查看答案对错；关闭练习窗口后点“继续”完成引导。',
+          title: '✅ Review Mode Opened',
+          content: 'The sample replay window should now be open. You can inspect correct and incorrect answers there; close the exam window and click "Continue" to finish.',
           target: null,
           position: 'center',
-          nextText: '继续',
+          nextText: 'Continue',
           lockScroll: true,
           lockPointer: false
         }
@@ -3527,51 +3527,51 @@ window.addEventListener('beforeunload', () => {
     {
       id: 'more',
       target: '#more-view',
-      title: '🛠️ 更多工具',
-      content: '访问全屏时钟、单词背诵和成就系统等辅助工具，全方位提升备考效率。',
+      title: '🛠️ More Tools',
+      content: 'Access helpful study tools such as fullscreen clock, vocabulary trainer, and achievements to boost your preparation.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'more'
     },
     {
       id: 'settings',
       target: '#settings-view',
-      title: '⚙️ 系统设置',
-      content: '管理主题切换、数据备份导入导出、题库配置等系统选项。个性化您的学习体验！',
+      title: '⚙️ System Settings',
+      content: 'Manage themes, data backup/export/import, library configurations, and other preferences to personalize your experience.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'settings'
     },
     {
       id: 'data-management',
-      title: '💾 数据迁移与管理',
-      content: '这里是数据安全的核心。可通过导出/导入 JSON，或使用本地磁盘备份在版本升级时搬家。',
+      title: '💾 Data Migration & Management',
+      content: 'Keep your data safe here. Export/import JSON files or use local disk backups when upgrading versions.',
       position: 'right',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'settings',
       subSteps: [
         {
           id: 'data-mgmt-intro',
           target: '.data-management-panel',
-          title: '📂 数据管理面板',
-          content: '集中管理您的练习资产。升级或更换设备前，请务必先备份或导出。',
+          title: '📂 Data Management Panel',
+          content: 'Manage your practice data in one place. Always back up or export before upgrading or switching devices.',
           position: 'right',
-          nextText: '下一步',
+          nextText: 'Next',
           lockScroll: true
         },
         {
           id: 'export-data',
           target: '#export-data-btn',
-          title: '📤 导出数据',
-          content: '点击“导出数据”，系统会生成包含练习历史的 JSON 文件。请妥善保存，它是迁移到新版本的通行证。',
+          title: '📤 Export Data',
+          content: 'Click "Export Data" to download a JSON file with your practice history. Store it safely to migrate to newer versions.',
           position: 'top',
-          nextText: '下一步',
+          nextText: 'Next',
           lockScroll: true,
           disableHighlightPointer: true,
           offsetY: 10
@@ -3579,10 +3579,10 @@ window.addEventListener('beforeunload', () => {
         {
           id: 'import-data',
           target: '#import-data-btn',
-          title: '📥 导入数据',
-          content: '在新版本中点击“导入数据”并选择之前导出的 JSON 文件，即可找回练习历史。',
+          title: '📥 Import Data',
+          content: 'Click "Import Data" in a newer version and select your previously exported JSON file to restore your practice history.',
           position: 'top',
-          nextText: '下一步',
+          nextText: 'Next',
           lockScroll: true,
           disableHighlightPointer: true
         }
@@ -3591,24 +3591,24 @@ window.addEventListener('beforeunload', () => {
     {
       id: 'theme-switcher-guide',
       target: '#theme-switcher-btn-entry',
-      title: '🎨 主题切换',
-      content: '动态背景卡顿时可切换为静态主题，减轻设备负担。',
+      title: '🎨 Theme Switcher',
+      content: 'If animated backgrounds feel sluggish, switch to a static theme to reduce load on your device.',
       position: 'top',
       showSkip: true,
       showPrev: true,
-      nextText: '下一步',
+      nextText: 'Next',
       activateView: 'settings',
       disableHighlightPointer: true
     },
     {
       id: 'completion',
       target: null,
-      title: '🎉 恭喜完成！',
-      content: '您已了解系统的核心功能。现在开始您的雅思备考之旅吧！祝您取得理想的成绩。',
+      title: '🎉 All Set!',
+      content: 'You now know the core features of the system. Start your IELTS preparation journey now — best of luck achieving your target score!',
       position: 'center',
       showSkip: false,
       showPrev: true,
-      nextText: '开始练习',
+      nextText: 'Start Practicing',
       activateView: 'overview'
     }
   ];
@@ -3631,7 +3631,7 @@ window.addEventListener('beforeunload', () => {
     });
   }
 
-  // 状态管理器
+  // State manager
   class TourStateManager {
     constructor() {
       this._state = { completed: false, currentStep: 0, lastShown: null };
@@ -3652,7 +3652,7 @@ window.addEventListener('beforeunload', () => {
     _persist() {
       if (!global.AppData || !global.AppData.preferences) return;
       global.AppData.preferences.setOnboarding(this._state).catch((error) => {
-        console.warn('[Onboarding] 保存引导状态失败:', error);
+        console.warn('[Onboarding] Failed to save onboarding state:', error);
       });
     }
 
@@ -3682,7 +3682,7 @@ window.addEventListener('beforeunload', () => {
     }
   }
 
-  // 渲染器
+  // Renderer
   class TourRenderer {
     constructor() {
       this._overlay = null;
@@ -3726,7 +3726,7 @@ window.addEventListener('beforeunload', () => {
 
       this._highlightEl = el;
 
-      // 由 OnboardingTour 在锁滚前完成 scrollIntoView；此处仅测量与高亮
+      // OnboardingTour calls scrollIntoView before locking scroll; only measure and highlight here
       if (!options.skipScroll) {
         el.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
       }
@@ -3866,10 +3866,10 @@ window.addEventListener('beforeunload', () => {
         <h3 class="onboarding-tooltip__title">${step.title}</h3>
         <p class="onboarding-tooltip__content">${step.content}</p>
         <div class="onboarding-tooltip__actions">
-          ${step.showPrev ? '<button class="onboarding-tooltip__btn onboarding-tooltip__btn--secondary" data-action="prev">上一步</button>' : '<div></div>'}
+          ${step.showPrev ? '<button class="onboarding-tooltip__btn onboarding-tooltip__btn--secondary" data-action="prev">Previous</button>' : '<div></div>'}
           <div>
-            ${step.showSkip ? '<button class="onboarding-tooltip__btn onboarding-tooltip__btn--skip" data-action="skip">跳过</button>' : ''}
-            ${step.hideNext ? '' : `<button class="onboarding-tooltip__btn onboarding-tooltip__btn--primary" data-action="next">${step.nextText || '下一步'}</button>`}
+            ${step.showSkip ? '<button class="onboarding-tooltip__btn onboarding-tooltip__btn--skip" data-action="skip">Skip</button>' : ''}
+            ${step.hideNext ? '' : `<button class="onboarding-tooltip__btn onboarding-tooltip__btn--primary" data-action="next">${step.nextText || 'Next'}</button>`}
           </div>
         </div>
       `;
@@ -3917,7 +3917,7 @@ window.addEventListener('beforeunload', () => {
     }
   }
 
-  // 主类
+  // Main class
   class OnboardingTour {
     constructor(config = {}) {
       this._stateManager = new TourStateManager();
@@ -3958,7 +3958,7 @@ window.addEventListener('beforeunload', () => {
     start(fromBeginning = false) {
       if (this._isActive) return;
 
-      // 每次启动使用步骤副本，避免限级回放补丁污染默认配置
+      // Use a fresh copy of steps each start so limited-replay patches do not mutate default config
       this._steps = cloneSteps(this._baseSteps);
       this._currentStep = fromBeginning ? 0 : this._stateManager.getCurrentStep();
       this._lifecycleToken += 1;
@@ -3970,7 +3970,7 @@ window.addEventListener('beforeunload', () => {
       this._renderer.createOverlay();
       this._renderer.createTooltip();
 
-      // 全程滚动锁：启动即锁，仅在 stop 时解除，避免用户滚动导致高亮错位
+      // Full-tour scroll lock: lock on start, unlock on stop, preventing user scrolling from misaligning highlights
       this._lockScroll();
 
       this._boundKeyHandler = this._handleKeydown.bind(this);
@@ -4044,8 +4044,8 @@ window.addEventListener('beforeunload', () => {
     }
 
     /**
-     * 短暂解除 body fixed，以便 scrollIntoView 能把目标滚入视口，
-     * 随即按新滚动位置重新上锁。引导期间用户滚动仍被拦截。
+     * Temporarily release fixed body positioning so scrollIntoView can bring the target
+     * into view, then immediately re-lock at the new scroll position. User scrolling remains blocked.
      */
     _scrollTargetIntoView(el) {
       if (!el || typeof el.scrollIntoView !== 'function') return;
@@ -4073,7 +4073,7 @@ window.addEventListener('beforeunload', () => {
         } catch (__) {}
       }
 
-      // 无论是否曾锁定，引导激活期间都重新上锁到当前视口
+      // Always re-lock to the current viewport while the tour is active
       if (this._isActive) {
         this._lockScroll();
       }
@@ -4094,7 +4094,7 @@ window.addEventListener('beforeunload', () => {
 
       this._boundWheelBlock = (e) => {
         if (!this._isActive) return;
-        // 提示框内部也不允许带动页面/列表滚动
+        // Prevent wheel events inside tooltips from scrolling the page or lists
         e.preventDefault();
       };
       this._boundTouchBlock = (e) => {
@@ -4109,7 +4109,7 @@ window.addEventListener('beforeunload', () => {
           'ArrowUp', 'ArrowDown'
         ]);
         if (!scrollKeys.has(key)) return;
-        // 左右方向键留给引导翻步；上下/空格/Pg 禁止滚动
+        // Reserve Left/Right arrows for tour navigation; block vertical/space/page scroll keys
         e.preventDefault();
       };
 
@@ -4256,7 +4256,7 @@ window.addEventListener('beforeunload', () => {
         return;
       }
 
-      // 全程保持滚动锁；仅按步骤控制指针锁
+      // Keep scroll locked throughout the tour; control pointer lock per step
       this._lockScroll();
 
       if (step.lockPointer && !step.waitForClick) {
@@ -4305,14 +4305,14 @@ window.addEventListener('beforeunload', () => {
               return;
             }
             if (!result.replayable) {
-              // 已写入历史，但 exam 不在题库中：保留点击详情，跳过强制回放
+              // Written to history, but exam is not in library: keep detail click, skip forced replay
               this._patchReviewSubStepsForLimitedDemo(parentStep);
             }
             proceed();
           })
           .catch((err) => {
             if (!this._isDemoLifecycleCurrent(lifecycleToken)) return;
-            console.error('[Onboarding] 注入示例记录失败:', err);
+            console.error('[Onboarding] Failed to inject demo record:', err);
             this._lastDemoInjectResult = { ok: false, reason: 'exception', error: err };
             this._showInjectFailureSubStep(parentStep, this._lastDemoInjectResult);
           });
@@ -4327,23 +4327,23 @@ window.addEventListener('beforeunload', () => {
       parentStep.subSteps = parentStep.subSteps.map((step) => {
         if (step.id === 'inject-demo-record') {
           return Object.assign({}, step, {
-            content: '示例记录已写入练习历史。当前题库中未找到对应题目，详情可打开，完整回放需先加载阅读题库。'
+            content: 'Sample record added to practice history. The corresponding exam is not in the current library; details can be viewed, and full replay requires loading the reading library first.'
           });
         }
         if (step.id === 'click-review-mode') {
           return Object.assign({}, step, {
-            content: '可尝试点击回顾触发器。若提示题目不存在，请先在题库浏览中加载阅读题库后再体验完整回放。',
+            content: 'You can try clicking the replay trigger. If it reports the exam is missing, load the reading library in Browse Library to try full replay.',
             waitForClick: false,
             hideNext: false,
-            nextText: '跳过回放',
+            nextText: 'Skip Replay',
             lockPointer: true
           });
         }
         if (step.id === 'review-mode-active') {
           return Object.assign({}, step, {
-            title: 'ℹ️ 回放需完整题库',
-            content: '示例记录已保存。加载阅读题库后，可从练习记录详情再次进入回顾模式。',
-            nextText: '继续'
+            title: 'ℹ️ Full Library Required for Replay',
+            content: 'The sample record has been saved. After loading the reading library, you can enter Review Mode from Practice Record Details.',
+            nextText: 'Continue'
           });
         }
         return step;
@@ -4351,7 +4351,7 @@ window.addEventListener('beforeunload', () => {
     }
 
     _showInjectFailureSubStep(parentStep, result) {
-      // 失败提示仍保持滚动锁，避免页面漂移
+      // Keep scroll locked on failure prompt to prevent page shift
       this._lockScroll();
       this._unlockPointer();
       this._renderer.clearHighlight();
@@ -4360,11 +4360,11 @@ window.addEventListener('beforeunload', () => {
       const reason = result && result.reason ? String(result.reason) : 'unknown';
       const failureStep = {
         id: 'inject-demo-failed',
-        title: '示例记录未能写入',
-        content: `练习数据层暂不可用（${reason}）。您可跳过回顾演示，继续了解其他功能。`,
+        title: 'Unable to Save Sample Record',
+        content: `The practice data layer is currently unavailable (${reason}). You can skip the review walkthrough and explore other features.`,
         showSkip: true,
         showPrev: false,
-        nextText: '跳过回顾',
+        nextText: 'Skip Review',
         hideNext: false
       };
 
@@ -4401,7 +4401,7 @@ window.addEventListener('beforeunload', () => {
 
         this._renderer._tooltip?.classList.remove('is-visible');
 
-        // 全程滚动锁；步骤切换时重新确认锁定
+        // Maintain scroll lock across step transitions
         this._lockScroll();
 
         if (subStep.lockPointer) {
@@ -4420,11 +4420,11 @@ window.addEventListener('beforeunload', () => {
 
         if (subStep.waitForClick) {
           if (!targetEl) {
-            // 目标丢失时不卡死：显示下一步
+            // Avoid getting stuck if the target element is missing
             return;
           }
           this._waitForElementClick(targetEl, () => {
-            // 点击后不解锁滚动，保持高亮坐标系稳定
+            // Keep scroll locked after click so highlight coordinates stay stable
             this._unlockPointer();
             this._currentSubStep++;
             this._showSubStep(parentStep);
@@ -4536,7 +4536,7 @@ window.addEventListener('beforeunload', () => {
         };
       }
 
-      // 题库未加载：仍写入 preferred examId，便于用户稍后加载题库后回放
+      // Library not loaded: still write preferred examId so user can replay once loaded
       return {
         examId: preferredId,
         title: P1_HIGH_01_META.examTitle,
@@ -4550,7 +4550,7 @@ window.addEventListener('beforeunload', () => {
 
     _buildDemoUserAnswers(correctMap) {
       const userAnswers = cloneMap(correctMap);
-      // 故意答错若干题，便于回放中看到对错对比
+      // Intentionally mark a few answers incorrect to demonstrate right/wrong comparison in replay
       if (userAnswers.q3) userAnswers.q3 = 'ii';
       if (userAnswers.q7) userAnswers.q7 = 'i';
       if (userAnswers.q9) userAnswers.q9 = 'A';
@@ -4589,7 +4589,7 @@ window.addEventListener('beforeunload', () => {
       const percentage = Math.round(accuracy * 100);
       const markedQuestions = ['q3', 'q9'].filter((key) => Object.prototype.hasOwnProperty.call(correctMap, key));
       const examId = examContext.examId;
-      const title = `示例练习 - ${examContext.title || examId}`;
+      const title = `Sample Practice - ${examContext.title || examId}`;
       const scoreInfo = {
         correct: correctAnswers,
         total: totalQuestions,
@@ -4627,13 +4627,13 @@ window.addEventListener('beforeunload', () => {
           examId,
           examTitle: examContext.title || title,
           category: examContext.category || 'P1',
-          frequency: examContext.frequency || '高频',
+          frequency: examContext.frequency || 'high',
           type: examContext.type || 'reading',
           markedQuestions: cloneArray(markedQuestions),
           source: 'onboarding-demo'
         },
-        frequency: examContext.frequency || '高频',
-        // 顶层 map 会被 standardize 转为 answers[]；回放仍依赖 realData.answers
+        frequency: examContext.frequency || 'high',
+        // Top-level map is standardized into answers[]; replay still depends on realData.answers
         answers: cloneMap(userAnswers),
         correctAnswerMap: cloneMap(correctMap),
         answerComparison,
@@ -4734,16 +4734,17 @@ window.addEventListener('beforeunload', () => {
         }
         const demoRecordObj = this._buildDemoRecord(examContext);
 
-        // 演示记录带 metadata.source = 'onboarding-demo'，会被统一的来源判定
-        // （js/data/practiceRecordSource.js）排除在练习记录列表、成绩统计与成就之外。
-        // 引导需要用户看见这一行，所以显式为这一个 id 申请"视图层预览"许可：
-        // 只放行渲染，投影器读不到该白名单，统计与成就仍然不会被演示数据污染。
+        // Demo records carry metadata.source = 'onboarding-demo' and are excluded from the
+        // practice history list, score stats, and achievements by the unified source classifier
+        // (js/data/practiceRecordSource.js). Because onboarding needs the user to see this row,
+        // request an explicit view-layer preview allowance for this id only; projectors ignore the
+        // allowlist so stats and achievements remain unpolluted by demo data.
         this._allowDemoRecordPreview();
 
         try {
           await api.completeAttempt({ record: demoRecordObj });
         } catch (err) {
-          console.error('[Onboarding] 注入示例记录失败:', err);
+          console.error('[Onboarding] Failed to inject demo record:', err);
           this._clearDemoRecordPreview();
           return {
             ok: false,
@@ -4800,9 +4801,10 @@ window.addEventListener('beforeunload', () => {
     }
 
     /**
-     * 申请/撤销演示记录的"视图层预览"许可。
-     * 见 js/data/practiceRecordSource.js 的引导预览白名单说明：许可只影响练习记录列表渲染，
-     * practice.stats 与 achievements.progress 投影器永远按"演示数据"排除这条记录。
+     * Request or revoke view-layer preview permission for the demo record.
+     * See js/data/practiceRecordSource.js for the onboarding preview allowlist: permission
+     * only affects practice history list rendering; practice.stats and achievements.progress
+     * projectors always exclude this record as demo data.
      */
     _allowDemoRecordPreview() {
       const classifier = global.PracticeRecordSource;
@@ -4819,7 +4821,7 @@ window.addEventListener('beforeunload', () => {
     }
 
     async _cleanupDemoRecord(options = {}) {
-      // 先撤销预览许可再删除并重渲染：即使删除失败，这条演示记录也不会继续留在列表里。
+      // Revoke preview permission before deleting and re-rendering so the demo row never lingers even if deletion fails.
       this._clearDemoRecordPreview();
 
       if (this._demoCleanupPromise) return this._demoCleanupPromise;
@@ -4844,7 +4846,7 @@ window.addEventListener('beforeunload', () => {
             }));
           }
         } catch (err) {
-          console.warn('[Onboarding] 清理示例记录失败:', err);
+          console.warn('[Onboarding] Failed to clean up demo record:', err);
         }
       })();
       this._demoCleanupPromise = cleanupPromise;
@@ -4889,7 +4891,7 @@ window.addEventListener('beforeunload', () => {
         }
 
         if (Date.now() - startTime > maxWait) {
-          console.warn(`[Onboarding] 等待元素超时: ${selector}`);
+          console.warn(`[Onboarding] Timed out waiting for element: ${selector}`);
           if (this._inSubSteps) {
             this._currentSubStep++;
             const parentStep = this._steps[this._currentStep];

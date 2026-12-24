@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p3-high-221",
   "meta": {
-    "title": "The Animal Connection 动物联结",
+    "title": "The Animal Connection",
     "category": "P3",
     "frequency": "low",
-    "pdfFilename": "221. P3 - The Animal Connection 动物联结.pdf",
+    "pdfFilename": "221. P3 - The Animal Connection.pdf",
     "legacyPath": "ReadingPractice/PDF/",
-    "legacyFilename": "221. P3 - The Animal Connection 动物联结.pdf",
+    "legacyFilename": "221. P3 - The Animal Connection.pdf",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -81,7 +81,7 @@
   },
   "sourceRefs": {
     "shuiHtml": null,
-    "pdf": "ReadingPractice/PDF/221. P3 - The Animal Connection 动物联结.pdf",
+    "pdf": "ReadingPractice/PDF/221. P3 - The Animal Connection.pdf",
     "ieltsHtml": null,
     "passageRelease": {
       "passageId": "passage.b006.p3-055.animal-connection",

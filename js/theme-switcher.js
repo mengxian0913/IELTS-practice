@@ -36,7 +36,7 @@ const themePreferenceController = {
             theme: themeId,
             updatedAt: Date.now()
         };
-        this.save(snapshot).catch((error) => console.warn('[Theme] 保存主题首选项失败:', error));
+        this.save(snapshot).catch((error) => console.warn('[Theme] Failed to save theme preferences:', error));
         return snapshot;
     }
 };
@@ -51,7 +51,7 @@ function applyTheme(theme) {
     if (!theme) return;
     try {
         root.setAttribute('data-theme', theme);
-        window.AppData.preferences.setTheme(theme).catch((error) => console.warn('[Theme] 保存主题失败:', error));
+        window.AppData.preferences.setTheme(theme).catch((error) => console.warn('[Theme] Failed to save theme:', error));
         themePreferenceController.recordInternalTheme(theme);
     } catch (e) {}
 }
@@ -60,7 +60,7 @@ function applyDefaultTheme() {
     const root = document.documentElement;
     try {
         root.removeAttribute('data-theme');
-        window.AppData.preferences.setTheme('default').catch((error) => console.warn('[Theme] 保存主题失败:', error));
+        window.AppData.preferences.setTheme('default').catch((error) => console.warn('[Theme] Failed to save theme:', error));
         themePreferenceController.recordInternalTheme('default');
     } catch (e) {}
 }

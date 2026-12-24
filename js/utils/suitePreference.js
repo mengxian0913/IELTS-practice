@@ -6,18 +6,13 @@
 
     const FREQUENCY_ALIASES = new Map([
         ['high', 'high'],
-        ['高频', 'high'],
         ['ultrahigh', 'high'],
         ['ultra-high', 'high'],
-        ['超高频', 'high'],
         ['medium', 'medium'],
         ['mid', 'medium'],
-        ['中频', 'medium'],
         ['veryhigh', 'medium'],
         ['very-high', 'medium'],
-        ['次高频', 'medium'],
-        ['low', 'low'],
-        ['低频', 'low']
+        ['low', 'low']
     ]);
 
     function ensurePracticeConfig() {
@@ -59,15 +54,6 @@
         }
         if (normalized === 'custom' || normalized === 'self_select' || normalized === 'self-select') {
             return 'custom';
-        }
-        if (normalized === '高频' || normalized === '仅高频') {
-            return 'high';
-        }
-        if (normalized === '高频+次高频' || normalized === '高频次高频') {
-            return 'high_medium';
-        }
-        if (normalized === '全部' || normalized === '全部频率') {
-            return 'all';
         }
         return '';
     }
@@ -130,7 +116,7 @@
             if (stored && typeof stored === 'object') Object.assign(ensurePracticeConfig().suite, stored);
             return true;
         }).catch((error) => {
-            console.warn('[SuitePreference] 加载失败:', error);
+            console.warn('[SuitePreference] Failed to load:', error);
             return false;
         });
         // A transient AppData initialization failure should be retryable on the
@@ -203,7 +189,7 @@
                 frequencyScope,
                 autoAdvanceAfterSubmit
             });
-        }).catch((error) => console.warn('[SuitePreference] 保存失败:', error));
+        }).catch((error) => console.warn('[SuitePreference] Failed to save:', error));
 
         return {
             flowMode,

@@ -7,12 +7,12 @@
   "schemaVersion": "ReadingExamSourceV1",
   "examId": "p2-low-50",
   "meta": {
-    "title": "Jellyfish – The Dominant Species 水母·海洋中的优势物种",
+    "title": "Jellyfish – The Dominant Species",
     "category": "P2",
     "frequency": "medium",
-    "pdfFilename": "143. P2 - Jellyfish – The Dominant Species 水母·海洋中的优势物种.pdf",
-    "legacyPath": "睡着过项目组/2. 所有文章(11.20)[192篇]/143. P2 - Jellyfish – The Dominant Species 水母·海洋中的优势物种/",
-    "legacyFilename": "143. P2 - Jellyfish – The Dominant Species 水母·海洋中的优势物种.html",
+    "pdfFilename": "143. P2 - Jellyfish – The Dominant Species.pdf",
+    "legacyPath": "",
+    "legacyFilename": "143. P2 - Jellyfish – The Dominant Species.html",
     "questionIntroHtml": "<h3>Questions</h3>",
     "frequencyMonth": "2026-12"
   },
@@ -85,8 +85,8 @@
     "q13": "prevention"
   },
   "sourceRefs": {
-    "shuiHtml": "睡着过项目组/2. 所有文章(11.20)[192篇]/143. P2 - Jellyfish – The Dominant Species 水母·海洋中的优势物种/143. P2 - Jellyfish – The Dominant Species 水母·海洋中的优势物种.html",
-    "pdf": "ReadingPractice/PDF/143. P2 - Jellyfish – The Dominant Species 水母·海洋中的优势物种.pdf",
+    "shuiHtml": "/2. (11.20)[192 ]/143. P2 - Jellyfish – The Dominant Species/143. P2 - Jellyfish – The Dominant Species.html",
+    "pdf": "ReadingPractice/PDF/143. P2 - Jellyfish – The Dominant Species.pdf",
     "ieltsHtml": "IELTS/P2/Jellyfish – The Dominant Species.html",
     "passageRelease": {
       "passageId": "passage.b007.p2-022.jellyfish-dominant-species",
